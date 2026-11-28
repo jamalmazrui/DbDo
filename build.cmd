@@ -419,6 +419,19 @@ if exist "!sHere!scripts\makeTalkingBookTopics.py" (
   echo TalkingBookTopics: exit code !iTbt!>> "!log!"
   if not "!iTbt!"=="0" echo The TalkingBookTopics template was not built; its log in logs names why. The build goes on.
 )
+rem DISABILITY EMPLOYMENT (28 November 2026, Jamal: "Give me DisabilityEmployment.db. This one should be public.").
+rem makeDisabilityEmployment builds templates\DisabilityEmployment\DisabilityEmployment.db from a clone of the Disability
+rem Employment repository (the DisabilityEmployment environment variable, or DisabilityEmployment at a drive's root), each
+rem publication's body the best Markdown the kit's bestMarkdown finds among its .doc, .docx, .pdf and .htm. It ships with
+rem DbDo. --due returns at once when the database is newer than the script, the kit's bestMarkdown and every publication;
+rem with no clone, the database is kept as it is. A failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeDisabilityEmployment.py" (
+  echo DisabilityEmployment: python scripts\makeDisabilityEmployment.py --due>> "!log!"
+  python "!sHere!scripts\makeDisabilityEmployment.py" --due
+  set "iDe=!errorlevel!"
+  echo DisabilityEmployment: exit code !iDe!>> "!log!"
+  if not "!iDe!"=="0" echo DisabilityEmployment.db was not built; its log in logs names why. The build goes on.
+)
 rem APP HELP GUIDES (27 November 2026, Jamal: "create AppHelpGuides.db as part of the build_release process, and like
 rem the Braille Forum/Monitor dbs, make it personal to me"). makeAppHelpGuides reads every guide in the AppHelpGuides
 rem folder into templates\AppHelpGuides\AppHelpGuides.db with a full-text index. LocalFiles.txt keeps the script and the
@@ -477,7 +490,7 @@ rem the shipped ones beside the program and %LOCALAPPDATA%\DbDo\templates, the p
 rem from the program. This puts the master copy there, only what is newer, leaving out the copy being built and any
 rem stray logs; the next time DbDo lists its templates, it seeds its own copy into the data folder as it does any other.
 rem robocopy's exit codes below 8 mean success.
-for %%M in (BrailleForum BrailleMonitor TalkingBookTopics AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
+for %%M in (BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
   if exist "!sHere!templates\%%M\%%M.db" (
     set "sUserTemplates=%LOCALAPPDATA%\DbDo\templates\%%M"
     robocopy "!sHere!templates\%%M" "!sUserTemplates!" /E /XO /XD logs /XF *.building *.db-journal *.db-wal *.db-shm /R:2 /W:2 /NP /NJH /NJS /NDL >> "!log!" 2>&1

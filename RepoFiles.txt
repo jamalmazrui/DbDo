@@ -61,6 +61,13 @@ scripts/makeBrailleForum.cmd
 scripts/makeBrailleForum.py
 scripts/makeBrailleMonitor.cmd
 scripts/makeBrailleMonitor.py
+# DisabilityEmployment (28 November 2026): makeDisabilityEmployment builds the template from a clone of the collection's
+# repository, with docCollection and kbCore, the shared code of the knowledge bases made from collections. The database
+# itself is built here and shipped by the installer, not pushed: see LocalFiles.txt.
+scripts/docCollection.py
+scripts/kbCore.py
+scripts/makeDisabilityEmployment.cmd
+scripts/makeDisabilityEmployment.py
 scripts/makeTalkingBookTopics.cmd
 scripts/makeTalkingBookTopics.py
 # probeOdbcFts (25 November 2026): every build tests FTS5 through DbDo's ODBC driver, and logs what it finds.

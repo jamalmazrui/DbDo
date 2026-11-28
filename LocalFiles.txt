@@ -45,6 +45,10 @@ data/TalkingBookTopics/
 # The template itself until its size is known and it is decided how it ships (cycle 2, 27 November 2026).
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building
+# DisabilityEmployment (28 November 2026): built here from the collection's clone and shipped by the installer; the
+# repository has its builder, settings and saved searches, not the database.
+templates/DisabilityEmployment/DisabilityEmployment.db
+templates/DisabilityEmployment/DisabilityEmployment.db.building
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.
@@ -60,8 +64,8 @@ templates/PodcastDirectories/
 scripts/makePodcastDirectories.cmd
 scripts/makePodcastDirectories.py
 
-# Personal (27 November 2026): more knowledge bases from Jamal's own collections, built with the shared kbCore.
-scripts/kbCore.py
+# Personal (27 November 2026): more knowledge bases from Jamal's own collections, built with the shared kbCore and
+# docCollection, which are pushed (28 November 2026) since the public DisabilityEmployment builder uses them too.
 scripts/makeDocCollections.cmd
 scripts/makeDocCollections.py
 scripts/makeDirectoryDbs.cmd

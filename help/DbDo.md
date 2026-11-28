@@ -1260,6 +1260,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Alt+Right lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
+- **DisabilityEmployment** -- over 400 federal publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC and others: hiring, accommodations, rights and careers, each readable as a web page and searched by full text
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 
@@ -1366,6 +1367,41 @@ Searches of In Brief, in Filter Records on updates:
 - `digital & player*`: the move to digital talking-book players.
 
 Each build runs every search here and logs how many records it finds.
+
+#### DisabilityEmployment, publications to read and search
+
+**DisabilityEmployment** holds the Disability Employment collection: over 400
+publications of the federal government on hiring, accommodating, advancing and
+keeping workers with disabilities, gathered in 2019 from the Departments of
+Education, Health and Human Services, Justice and Labor, the Equal Employment
+Opportunity Commission, the National Council on Disability, the Office of Personnel
+Management and Social Security. As government works, they are free to share.
+
+DbDo opens on **pubs**, one row a publication, and each row says the title and how
+many words it holds. Preview Markdown in Web Browser (Control+Shift+H) shows the
+publication as a web page, with its headings, lists and tables, and Control+Shift+U
+opens it as published, a PDF or Word document. **tags** names the agencies its text
+mentions, such as EEOC or ODEP, so Keywords finds a publication by agency.
+
+Many publications were kept twice: as published, and as a web page made from it.
+The copies are not equal. A web page made from a PDF can lose the boxes of text
+on its pages, and one made from a Word document can turn a list into loose lines.
+So each copy was read, and the one that kept the most words and structure, with
+the fewest flaws, became the text you read. Page numbers, dot leaders, pictures
+without a description, and tables used only for layout are left out.
+
+Filter Records (Control+F) offers **Full-text match** on title, agencies and text.
+The saved searches (Invoke Script, Alt+V) are Accommodation-Series, the guides to
+accommodating one condition or kind of work; Hiring and Job-Seekers, best matches
+first with the passage that matched; and By-Agency, how many publications name
+each agency.
+
+Searches to try, each a Homer pattern:
+
+- `reasonable accommodation`: two words together are a phrase.
+- `autism | autistic`: either word.
+- `telework* | telecommut*`: working from home, in every form of the words.
+- `interview & disclos*`: both, anywhere in the publication.
 
 #### RadioTrail plays Internet radio
 

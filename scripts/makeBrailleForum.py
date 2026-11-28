@@ -68,7 +68,11 @@ for sPath in (os.path.join(sKit, "scripts"), os.path.join(sKit, "exec", "Python"
 import homerFetch, homerFts
 import makeMusicTrail as trail
 
-sVersion = "2026-11-26 version 6: no rebuild for a thin search_text, which was never thin; where body's bulk comes from is logged"
+sVersion = "2026-11-28 version 7: body's Markdown through the kit's bestMarkdown filter, without visual frills"
+# THE BODIES' FORM, KEPT IN THE FILE (28 November 2026). PRAGMA user_version holds it: 2 is Markdown made through the kit's
+# bestMarkdown filter. A template of an older form is rebuilt from the saved pages by the build's --repair, asking the site
+# for nothing, so the bodies change without a fetch.
+iBodyForm = 2
 sSource = "BrailleForum"
 # ONE BUILDER, TWO MAGAZINES (26 November 2026, Jamal asked for BrailleMonitor.db "structured in an analogous manner").
 # makeBrailleMonitor imports this file and sets these names and its own discoverIssues and readIssue, so the database,
@@ -370,18 +374,37 @@ def pandocPath():
 def toMarkdown(sPandoc, lsFragments, sFormat=""):
     """Each fragment of markup as Pandoc's Markdown, in one run of Pandoc. Only what the markup holds is written:
     raw HTML, classes and spans are dropped, and lines are not wrapped. sFormat "plain" gives Pandoc's plain text
-    instead: the same words with no markup, which is what search_text holds from version 5 on."""
+    instead: the same words with no markup, which is what search_text holds from version 5 on.
+
+    NO VISUAL FRILLS (28 November 2026, Jamal: Markdown that preserves "structure but not visual frills that do not
+    help readability for a screen reader user"). Pandoc now runs through the kit's bestMarkdown filter, the one every
+    knowledge base's Markdown goes through: a layout table gives up its contents in reading order, a data table becomes
+    a pipe table read by row and column, Word's Symbol-font bullets become lists, pictures keep only a real description,
+    and underline, rules and empty headings go; bestMarkdown's tidy then joins justified spacing and drops dot leaders.
+    Where the kit has no bestMarkdown yet, Pandoc runs as before."""
     if not lsFragments: return []
+    lsFilter, fnTidy = [], (lambda s: s)
+    try:
+        import bestMarkdown, tempfile
+        sFilterDir = os.path.join(tempfile.gettempdir(), "homerBestMarkdown")
+        os.makedirs(sFilterDir, exist_ok=True)
+        lsFilter = ["--lua-filter=" + bestMarkdown.filterPath(sFilterDir)]
+        sWriter = bestMarkdown.sWriter
+        if not sFormat: fnTidy = lambda s: bestMarkdown.tidy(s, "htm")
+    except Exception as oError:
+        log("bestMarkdown not usable (%s); Pandoc runs without its filter" % oError)
+        sWriter = "markdown-raw_html-native_divs-native_spans-fenced_divs-bracketed_spans-link_attributes-header_attributes-raw_attribute"
+    sFormat = sFormat or sWriter
+    lsRun = [sPandoc, "-f", "html", "-t", sFormat, "--wrap=none"] + lsFilter
     if len(lsFragments) == 1:
         # ONE FRAGMENT, ONE RUN (27 November 2026): TalkingBookTopics sends each issue whole, and a whole page puts the
         # split marker before its <html>, where Pandoc drops it -- so every issue logged "0 parts for 1 fragments" and
         # was converted twice. A single fragment needs no marker.
-        oOne = subprocess.run([sPandoc, "-f", "html", "-t", sFormat or "markdown-raw_html-native_divs-native_spans-fenced_divs-bracketed_spans-link_attributes-header_attributes-raw_attribute", "--wrap=none"], input=lsFragments[0].encode("utf-8"), capture_output=True)
+        oOne = subprocess.run(lsRun, input=lsFragments[0].encode("utf-8"), capture_output=True)
         if oOne.returncode != 0: raise RuntimeError("Pandoc exit %d: %s" % (oOne.returncode, oOne.stderr.decode("utf-8", "replace")[:300]))
-        return [re.sub(r"\n{3,}", "\n\n", oOne.stdout.decode("utf-8").replace("\r\n", "\n")).strip()]
+        return [fnTidy(re.sub(r"\n{3,}", "\n\n", oOne.stdout.decode("utf-8").replace("\r\n", "\n")).strip())]
     sJoined = "".join("<p>HOMERSPLIT%04d</p>\n%s\n" % (i, s) for i, s in enumerate(lsFragments))
-    sFormat = sFormat or "markdown-raw_html-native_divs-native_spans-fenced_divs-bracketed_spans-link_attributes-header_attributes-raw_attribute"
-    oRun = subprocess.run([sPandoc, "-f", "html", "-t", sFormat, "--wrap=none"], input=sJoined.encode("utf-8"), capture_output=True)
+    oRun = subprocess.run(lsRun, input=sJoined.encode("utf-8"), capture_output=True)
     if oRun.returncode != 0: raise RuntimeError("Pandoc exit %d: %s" % (oRun.returncode, oRun.stderr.decode("utf-8", "replace")[:300]))
     lsParts = re.split(r"(?m)^HOMERSPLIT\d{4}\s*$", oRun.stdout.decode("utf-8").replace("\r\n", "\n"))[1:]
     if len(lsParts) != len(lsFragments):
@@ -393,10 +416,10 @@ def toMarkdown(sPandoc, lsFragments, sFormat=""):
         log("PANDOC %d parts for %d fragments in one run; converting each fragment alone" % (len(lsParts), len(lsFragments)))
         lsParts = []
         for sFragment in lsFragments:
-            oOne = subprocess.run([sPandoc, "-f", "html", "-t", sFormat, "--wrap=none"], input=sFragment.encode("utf-8"), capture_output=True)
+            oOne = subprocess.run(lsRun, input=sFragment.encode("utf-8"), capture_output=True)
             if oOne.returncode != 0: raise RuntimeError("Pandoc exit %d: %s" % (oOne.returncode, oOne.stderr.decode("utf-8", "replace")[:300]))
             lsParts.append(oOne.stdout.decode("utf-8").replace("\r\n", "\n"))
-    return [re.sub(r"\n{3,}", "\n\n", s).strip() for s in lsParts]
+    return [fnTidy(re.sub(r"\n{3,}", "\n\n", s).strip()) for s in lsParts]
 
 
 # ---------------------------------------------------------------- an issue's .txt
@@ -730,6 +753,7 @@ def build(lIssues, sPorter, sOut):
     templateCheck.sLogPath = sLogPath
     templateCheck.repair(sSource, sTemp)
     oDb = sqlite3.connect(sTemp, isolation_level=None)
+    oDb.execute("PRAGMA user_version = %d" % iBodyForm)
     oDb.execute("VACUUM")
     lsProblems = ["DbDo's template repair: " + s for s in templateCheck.lErrors]
     if oDb.execute("PRAGMA integrity_check").fetchone()[0] != "ok": lsProblems.append("SQLite's integrity check failed")
@@ -1087,6 +1111,12 @@ def repairTemplate():
             global bFromSaved
             bFromSaved = True
             return main([])
+        iForm = oDb.execute("PRAGMA user_version").fetchone()[0]
+        if iForm < iBodyForm:
+            oDb.close()
+            log("REPAIR body form %d, older than %d" % (iForm, iBodyForm))
+            say(sSource + ".db is being rebuilt from saved pages, so its articles' Markdown drops visual frills.")
+            return main(["--offline"])
         if "search_text" not in lsColumns or not bAuthors or "writer" not in lsColumns or "issue" not in lsColumns:
             oDb.close()
             say(sSource + ".db is being rebuilt from saved pages for the newest design.")

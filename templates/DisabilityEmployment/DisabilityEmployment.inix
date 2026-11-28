@@ -1,0 +1,25 @@
+﻿; DisabilityEmployment.inix -- how this database opens, and how its table is heard.
+;
+; FEDERAL PUBLICATIONS ON DISABILITY EMPLOYMENT. The Disability Employment collection: over 400 publications of the
+; Departments of Education, Health and Human Services, Justice and Labor, the EEOC, the National Council on Disability,
+; OPM and Social Security, on hiring, accommodating, advancing and keeping workers with disabilities, one a row in pubs.
+;
+; READ ONE. Control+Shift+H, Preview Markdown in Web Browser, shows the publication as a web page with its headings,
+; lists and tables, made from whichever of its files kept them best. Control+Shift+U opens it as published.
+;
+; FIND ONE. The row speaks title and words. tags name the federal agencies the text names, such as EEOC or ODEP, so
+; Keywords finds a publication by agency. Full-text match in Filter Records uses the index on title, tags and text.
+;
+; scripts\makeDisabilityEmployment in DbDo's development folder builds this file from a clone of the collection's
+; GitHub repository; the build runs it when the database is missing or older than the script or any publication.
+
+[Database]
+FollowTemplate = yes
+InitialTable = pubs
+
+[Table:pubs]
+SelectFields = title, words
+
+[Table:defs]
+
+[Table:maps]

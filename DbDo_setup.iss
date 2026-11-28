@@ -247,6 +247,9 @@ Type: files; Name: "{app}\templates\TechTraining\*.db-journal"
 Type: files; Name: "{app}\templates\TalkingBookTopics\*.db-wal"
 Type: files; Name: "{app}\templates\TalkingBookTopics\*.db-shm"
 Type: files; Name: "{app}\templates\TalkingBookTopics\*.db-journal"
+Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-wal"
+Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-shm"
+Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-journal"
 Type: files; Name: "{app}\templates\chinook\*.db-wal"
 Type: files; Name: "{app}\templates\chinook\*.db-shm"
 Type: files; Name: "{app}\templates\chinook\*.db-journal"
@@ -437,6 +440,8 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; release asset to keep in step, on a release weekend. The database is 144 MB but mostly text, which lzma2 packs
 ; tightly; the build log gives the installer's size. BrailleForum and BrailleMonitor stay out: they are Jamal's own,
 ; named in no public document. A half-built TalkingBookTopics.db.building is never shipped (*.building).
+; DISABILITYEMPLOYMENT SHIPS (28 November 2026, Jamal: "This one should be public"): federal publications, free to share,
+; built from the collection's clone by makeDisabilityEmployment, so it is not in the Excludes below.
 Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being

@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 28 November 2026 -- DisabilityEmployment, and the best text of every publication
+
+- **DisabilityEmployment comes with DbDo.** Over 400 federal publications on the employment of people with disabilities, one a row: Control+Shift+H reads one as a web page with its headings and lists, Control+Shift+U opens it as published, and full-text search reaches every word. Its saved searches are Accommodation-Series, Hiring, Job-Seekers and By-Agency.
+- **Each publication's text comes from its best copy.** A publication kept as a Word document or PDF and as a web page made from it is read every way, and the copy that kept the most words and structure, with the fewest flaws, is the one you read. The web pages often proved the weakest: some had lost whole pages of a PDF, and others had turned lists into loose lines.
+- **Markdown without visual frills.** Every article and publication shown by Preview Markdown in Web Browser drops page numbers, dot leaders, pictures with no description, underlining and tables used only for layout, and a data table becomes one a screen reader reads by row and column. The In Brief articles of TalkingBookTopics are rebuilt this way.
+
 ## 27 November 2026, night -- What testers ran into
 
 - **Typing a title's first letters is quick in a big table.** In TalkingBookTopics' 60,000 books, each letter took seven to ten seconds while DbDo moved through the records one by one. DbDo now reads the column once and searches that, so a letter lands at once.
