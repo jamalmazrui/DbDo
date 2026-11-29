@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, before dawn -- JobTrail for a blind job seeker
+
+- **JobTrail learns from DisabilityEmployment.** Its publications were read for what a job seeker who is blind or has low vision needs to track, and JobTrail now keeps those things.
+- **Two new fields on each job.** disclosure says whether and when you told that employer about your disability. commute says how you would get there, such as paratransit or not needed.
+- **More choices on F4.** Accommodations from the Job Accommodation Network's list for blind employees. Outcomes for a request: granted, alternative offered or denied. Steps of kind concern and job_fair. Roles for a benefits counselor, a reference and a federal selective placement coordinator. Documents for a Schedule A letter and an accommodation request. Story tags for explaining how you do a task without sight.
+- **Stories link to jobs.** A used_for link says which stories you told for which job; Shift+W on a job lists them.
+- **Full-text match** now works on jobs, actions, stories and contacts, so a word in a pasted posting or a story is found at once.
+- **Three saved searches:** Accommodation-Requests, Concerns (with the days since, as an EEOC charge has a deadline) and Disclosure-By-Job.
+- **Your own JobTrail is upgraded by the build.** Nothing is removed, the old copy is kept as JobTrail.db.before-upgrade.bak, and a copy open in DbDo is left for the next build.
+
 ## 29 November 2026, early morning -- Say Position and Say Yield Marked twice
 
 - **The reading keys now spell or show on the second press**, as testSay found: Row, Row Header, Column Header, Column and Cell Coordinates all did.

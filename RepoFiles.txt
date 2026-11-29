@@ -86,6 +86,9 @@ scripts/tests/sayBasics.inix
 # testSay (9 November 2026; the kit's since 17 November 2026): every Say command run once, twice and described.
 scripts/testSay.cmd
 scripts/testSay.py
+# upgradeJobTrail (29 November 2026): the build brings JobTrail, and your working copy of it, up to the current design.
+scripts/upgradeJobTrail.cmd
+scripts/upgradeJobTrail.py
 # DbDo's screen reader sources (3 November 2026). They were not named here, so tidy moved scripts\jaws and
 # scripts\nvda to notes, every build after that packed no JAWS or NVDA support, and Setup compiled an old
 # DbDo_JAWS.zip left in Program Files. Named one by one, as the scripts are.

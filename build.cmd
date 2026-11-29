@@ -484,6 +484,23 @@ if exist "!sHere!scripts\refreshReferenceCopies.py" (
   python "!sHere!scripts\refreshReferenceCopies.py"
   echo refreshReferenceCopies: exit code !errorlevel!>> "!log!"
 )
+rem JOBTRAIL FOR A BLIND JOB SEEKER (29 November 2026, Jamal: "See if there are learnings from DisabilityEmployment.db
+rem for design (and configuration) of JobTrail.db"). upgradeJobTrail adds what the DisabilityEmployment publications showed
+rem a blind or low vision job seeker keeps track of: disclosure and commute on each job, accommodation, outcome, kind, role,
+rem document and story choices, a used_for link from a story to a job, and full-text indexes on jobs, actions, stories and
+rem contacts. It adds and never removes, in one transaction, and writes nothing when a database is already current. With
+rem --working it upgrades your own copy in %LOCALAPPDATA%\DbDo\data\JobTrail too, keeping JobTrail.db.before-upgrade.bak;
+rem a copy that may be open is left for the next build. A template that cannot be upgraded stops the build; your copy never does.
+if exist "!sHere!scripts\upgradeJobTrail.py" (
+  echo upgradeJobTrail: python scripts\upgradeJobTrail.py --working>> "!log!"
+  python "!sHere!scripts\upgradeJobTrail.py" --working
+  set "iJt=!errorlevel!"
+  echo upgradeJobTrail: exit code !iJt!>> "!log!"
+  if not "!iJt!"=="0" (
+    echo The JobTrail template could not be upgraded. Its log is in logs, named DbDo-upgradeJobTrail with the date and time.
+    popd & exit /b 1
+  )
+)
 rem RETIRED BRAILLEFORUM FILES (26 November 2026). Searches.md and Coverage.md sat beside the template, outside the
 rem Homer doc set: the search guide is now the BrailleForum part of help\DbDo.md, and the coverage notes are
 rem notes\BrailleForum_Coverage.md, beside the new notes\BrailleForum_Statistics.md. Authors.sql became Writers.sql with

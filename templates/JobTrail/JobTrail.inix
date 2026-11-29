@@ -30,9 +30,27 @@
 ; set is alphabetical and its ordinals follow the alphabet: a listener types the
 ; first letter and lands on the value.
 ;
-; 23 fields here have pick lists, including the 51 USPS states and the ISO
+; 25 fields here have pick lists, including the 51 USPS states and the ISO
 ; country list from DbDo's own defs.db, copied in under contacts because the
 ; match is on the table name and a blank one matches nothing.
+;
+; FOR A JOB SEEKER WHO IS BLIND OR HAS LOW VISION (29 November 2026). Read
+; against the DisabilityEmployment publications, a search needs a few things
+; a general tracker leaves out. jobs.disclosure records whether and when you
+; told each employer about your disability, since that is your choice for each
+; one, and a Schedule A application includes a letter. jobs.commute records
+; the trip, since paratransit is booked ahead and transportation is among the
+; most common accommodations. The accommodation and outcome pick lists follow
+; JAN's list for blind employees and the back and forth of asking. A concern
+; step keeps a barrier or an improper question on record the same day, and
+; Concerns counts the days since, as an EEOC charge has a deadline. The
+; scripts\upgradeJobTrail step of DbDo's build adds these to an older copy.
+;
+; FIND ONE. Full-Text Match in Filter Records searches by whole words in jobs
+; (employer, title, posting, notes, tags), actions (summary, detail, details,
+; accommodation, notes, tags), stories (all four parts) and contacts. Saved
+; searches: Accommodation-Requests, Concerns and Disclosure-By-Job join
+; Ats-Experience, Neglected-Contacts and Weekly-Count.
 
 [Database]
 
@@ -67,6 +85,9 @@ OrderFields = action_date DESC
 ;
 ; Sorted by employer rather than by date, so the same job is always in the same
 ; place and the alphabet is the index.
+;
+; disclosure and commute sit in the record, not the row: they are decided
+; once a job, and Disclosure-By-Job lists them side by side before interviews.
 
 [Table:contacts]
 
@@ -81,7 +102,9 @@ OrderFields = action_date DESC
 [Table:stories]
 
 ; The name is what you search for under pressure. tags say which questions the
-; story answers, which is the reason you are in this table at all.
+; story answers, which is the reason you are in this table at all. A used_for
+; link ties a story to each job where you told it, so Shift+W on a job says
+; which stories that interviewer has already heard.
 
 [Table:defs]
 

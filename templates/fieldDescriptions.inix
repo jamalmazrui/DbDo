@@ -134,7 +134,7 @@ terms = What watching it takes there, as ADP notes it, such as Buy, Rent, Free w
 voice = Synthetic when ADP marks the description as text-to-speech; empty when it marks no synthetic voice.
 
 [JobTrail/actions]
-accommodation = Any disability accommodation asked for or given at this step.
+accommodation = Any disability accommodation asked for or given at this step; F4 offers common ones. The DisabilityEmployment database's guide Employees with Blindness lists more.
 action_date = When the step happened, or is planned, as year-month-day.
 contact_id = The person this step involved.
 counts = Whether the step counts as a work search activity for unemployment reports, 1 for yes.
@@ -181,6 +181,8 @@ version = Which version this is, such as a date or a number.
 applied_date = When you applied, as year-month-day.
 ats = The applicant tracking system the employer uses, such as Workday or Greenhouse.
 closing_date = The last day to apply, as year-month-day.
+commute = How you would get to work, such as public transit, paratransit or not needed for a remote job; F4 offers the choices.
+disclosure = Whether and when you told this employer about your disability; F4 offers the choices. It is your choice for each employer, and the DisabilityEmployment database's Dos and Don'ts of Disclosure says more.
 employer = The company or agency offering the job.
 employer_contact = The person at the employer you are dealing with.
 hiring_path = The way in, such as an open posting, Schedule A or a referral.

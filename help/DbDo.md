@@ -1254,7 +1254,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 
 - **BookTrail** -- books read, reading, and meant to be read. It comes with six sample books; bookFido fills your copy from your Audible, Kindle, Goodreads, Bookshare and BARD libraries, and removes the samples you have not touched once your own books are in. Reading-List shows what is next, series in order, and the reading_log report writes up what you have finished.
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
-- **JobTrail** -- a job search: applications, contacts, and what you did, with the work search record an unemployment office asks for
+- **JobTrail** -- a job search: applications, contacts, and what you did, with the work search record an unemployment office asks for. Built for a job seeker who is blind or has low vision, it keeps accommodation requests, disclosure to each employer and the commute, and searches postings and stories by full text.
 - **MusicTrail** -- 100 great albums and 200 great musicians across ten genres, from two books by DbDo's author, with who recorded what and who played in which band. Top-5-By-Genre lists each genre's best, Albums-By-Decade counts them by decade, and the listening_list report writes up the albums you mark.
 - **RadioTrail** -- Internet radio, some 50,000 working stations, with a script that refreshes the catalog. Most-Voted gives the 100 stations listeners like best, and News-and-Talk the news and talk stations of the United States.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
@@ -1416,6 +1416,54 @@ Searches to try, each a Homer pattern:
 - `autism | autistic`: either word.
 - `telework* | telecommut*`: working from home, in every form of the words.
 - `interview & disclos*`: both, anywhere in the publication.
+
+#### JobTrail, a job search kept by ear
+
+**JobTrail** keeps a job search in one place: the jobs, the people, each step
+you take, the documents you send, and the stories you tell in interviews. It
+opens on **actions**, newest first, because the first question of a working day
+is what you owe somebody. Each step says its date, what happened and how it
+turned out. With 1 in **counts**, a step is part of the work search record an
+unemployment office asks for, and Weekly-Count totals them.
+
+It is built for a job seeker who is blind or has low vision. The
+DisabilityEmployment publications were read for what such a search has to keep
+track of, and JobTrail keeps those things too:
+
+- **Accommodations:** a step's **accommodation** offers common ones from the Job
+  Accommodation Network's list for blind employees, such as screen reading
+  software, a qualified reader, braille, a sighted guide or an accessible
+  application form. Its **outcome** can say granted, alternative offered or
+  denied, since asking is often a back and forth. Accommodation-Requests lists
+  every request with its job, the open ones first.
+- **Concerns:** a step of kind **concern** keeps a barrier or an improper
+  question on record the day it happens, such as a test that would not work with
+  a screen reader. Concerns lists them with the days since, since a charge with
+  the EEOC usually has to be filed within 180 days, or 300 in many states. It is
+  a reminder, not legal advice.
+- **Disclosure:** a job's **disclosure** says whether and when you told that
+  employer about your disability: not at all, on a self-identification form, in a
+  Schedule A letter, to arrange the interview, at the interview, after the offer
+  or after starting. It is your choice for each employer, and you can ask for an
+  accommodation at any point. Disclosure-By-Job lists the jobs still in play with
+  how you came in, what you told them and how you would get there.
+- **Getting there:** a job's **commute** says how you would travel, such as
+  public transit, paratransit or not needed for a remote job. Paratransit is
+  booked a day or more ahead, so it decides which interview times you can take.
+- **Stories:** each story is told as challenge, action and result, and its tags
+  say which interview questions it answers, including how you do a task without
+  sight. A **used_for** link ties a story to each job where you told it, so
+  Shift+W on a job says which stories that employer has heard.
+
+Filter Records (Control+F) offers **Full-text match** on jobs (employer, title,
+the posting you pasted, notes), actions, stories and contacts, so `JAWS` finds
+every posting that names it. The other saved searches (Invoke Script, Alt+V) are
+Ats-Experience, how far applications got through each hiring system, and
+Neglected-Contacts, the people you have not been in touch with lately.
+
+DbDo's build brings an older JobTrail up to date: it adds the new fields, choices
+and indexes to your own copy, keeps the old one as JobTrail.db.before-upgrade.bak,
+and never removes anything. A copy open in DbDo is left for the next build.
 
 #### RadioTrail plays Internet radio
 
