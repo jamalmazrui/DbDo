@@ -16495,11 +16495,26 @@ namespace DbDo
                     || kCode == Keys.RControlKey || kCode == Keys.LMenu || kCode == Keys.RMenu
                     || kCode == Keys.LWin || kCode == Keys.RWin) return;
                 int iNow = Environment.TickCount;
+                // WHY A SECOND PRESS IS NOT ONE, IN THE LOG (29 November 2026). The push walk of 28 November pressed
+                // Alt+Control+Shift+RightArrow twice, 84 ms apart, with its modifiers held, and DbDo answered twice as a
+                // first press, with no note from the kit; Alt+Control+Shift+NumPad5, 81 ms apart, showed its window. The
+                // two ways a press is set aside before the kit counts it -- taken for the same message seen again, or
+                // marked by Windows as a held key's repeat -- are now logged for a key with modifiers, so the next run says
+                // which it was.
+                bool bModified = (keyData & Keys.Modifiers) != Keys.None;
                 if (msg.HWnd == hKitLastWindow && msg.WParam == iKitLastWParam && msg.LParam == iKitLastLParam
-                    && unchecked(iNow - iKitLastTick) >= 0 && unchecked(iNow - iKitLastTick) < 50) return;
+                    && unchecked(iNow - iKitLastTick) >= 0 && unchecked(iNow - iKitLastTick) < 50)
+                {
+                    if (bModified) DbDoLog.write("press: " + keyData + " taken for the same message again, " + unchecked(iNow - iKitLastTick) + " ms after it; not counted");
+                    return;
+                }
                 hKitLastWindow = msg.HWnd; iKitLastWParam = msg.WParam; iKitLastLParam = msg.LParam; iKitLastTick = iNow;
                 bool bAutoRepeat = (msg.LParam.ToInt64() & 0x40000000L) != 0;
+                int iCountBefore = Homer.KeyMap.iPressCount;
                 Homer.KeyMap.notePress(keyData, this, bAutoRepeat);
+                if (bModified && bAutoRepeat)
+                    DbDoLog.write("press: " + keyData + " counted " + Homer.KeyMap.iPressCount + (bAutoRepeat ? " (Windows marked it a held key's repeat)" : "")
+                        + "; lParam 0x" + msg.LParam.ToInt64().ToString("X") + ", count before " + iCountBefore);
             }
             catch (Exception) { }
         }
