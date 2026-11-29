@@ -5,11 +5,6 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
-## 29 November 2026, early morning -- Why Say Row's second press is missed
-
-- **The deleted record is back.** The build put Talking Book Topics' working copy back from its template: 60,674 records again.
-- **Say Row's second press is still a first press, and the log will now say why.** The test after the build pressed Alt+Control+Shift+Right Arrow twice with its modifiers held, 84 milliseconds apart, and DbDo said the row twice; Alt+Control+Shift+Number Pad 5, pressed the same way, showed its window. DbDo's log now notes a key with modifiers that is set aside as the same message seen again, or that Windows marks as a held key's repeat, the two ways a press can go uncounted without a note from HomerDev.
-
 ## 28 November 2026, night -- A test deleted a record; now it cannot
 
 - **What happened.** testSay's double presses sent their second key without its modifiers, so the second press of Alt+Delete, Say Position, was a plain Delete. DbDo asked "Delete the current record?", Escape did not answer it, and the next step's Alt+Y answered Yes. One record, Westward to Home: Joshua's Oregon Trail Diary, Book 1, was deleted from the developer's working copy of Talking Book Topics. The template and the published database were not touched.
