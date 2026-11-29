@@ -29,6 +29,18 @@ Paine. Word's lock files (~$...) and the ReadMe are not publications.
 
 The index, pubs_fts, is over title, author, tags and plain_text; a title counts ten, an author five, an agency three,
 the text one.
+
+ONE RECORD A WORK; LINKS BETWEEN EDITIONS (29 November 2026, Jamal: "avoiding redundancy, maximizing the value of the set
+of tables and their relationships (via mappings)"). A publication downloaded twice keeps two file names -- the Job
+Accommodation Network adds a code, so "Employees with Lyme Disease" came back as "Employees with Lyme Diseased" -- and
+both were kept as records. Now a publication whose text is the same as one already kept (nine tenths of its five-word
+runs found there, at much the same length) is left out as a repeat, and the log names both. A publication that shares
+half or more of its text with another, without being the same -- a newer edition, or a part printed on its own -- is
+kept, and maps links the two with the kind shares_text_with, so either leads to the other.
+
+A COLLECTION'S OWN ADDITIONS. A builder's dSpec may give fnKind(title, text), which sorts each publication into a
+kind kept in a kind column after author, and fnExtend(oKb, oDb), which adds tables and maps of its own once pubs is
+filled; DisabilityEmployment adds its conditions this way.
 """
 
 import os, re, subprocess, sys, tempfile, urllib.parse
@@ -56,6 +68,23 @@ dAgencies = {"Consumer Financial Protection Bureau": "CFPB", "consumerfinance.go
              "Department of Energy": "Energy", "Securities and Exchange Commission": "SEC", "Department of Justice": "Justice",
              "Equal Employment Opportunity Commission": "EEOC", "National Council on Disability": "NCD",
              "Office of Disability Employment Policy": "ODEP", "Rehabilitation Services Administration": "RSA"}
+
+
+nSameText, nSharedText = 0.9, 0.5   # of the shorter's five-word runs found in the other
+
+
+def textPrint(sPlain):
+    """A sample of a text's five-word runs, an eighth of them chosen by their hash, so two texts compare fast."""
+    import zlib
+    lsWords = re.findall(r"[a-z0-9]+", (sPlain or "").lower())
+    setRuns = {" ".join(lsWords[i:i + 5]) for i in range(max(0, len(lsWords) - 4))}
+    return {s for s in setRuns if zlib.crc32(s.encode()) % 8 == 0}
+
+
+def sharedShare(setA, setB):
+    """How much of the shorter text's sample is in the other's."""
+    if not setA or not setB: return 0.0
+    return len(setA & setB) / float(min(len(setA), len(setB)))
 
 
 def cacheFolder():
@@ -164,7 +193,11 @@ def build(oKb, dSpec, sDescriptor="publications"):
         return 1
     oKb.log("pandoc %s; Word by COM: %s" % (sPandoc, "present" if conversion.engineAvailable("officecom") else "absent, so .doc files are passed over"))
     oDb = oKb.newDatabase()
-    oKb.table(oDb, "pubs", "pub_id", ["title", "author", "headings", "words", "body", "plain_text"], ["title", "author"], ["title", "author"], dTypes)
+    fnKind = dSpec.get("fnKind")
+    lsFields = ["title", "author"] + (["kind"] if fnKind else []) + ["headings", "words", "body", "plain_text"]
+    oKb.table(oDb, "pubs", "pub_id", lsFields, ["title", "author"], ["title", "author"], dict(dTypes, kind="TEXTLINE"))
+    lKept = []   # (pub_id, title, words, text sample), for repeats and shared text
+    lCandidates = []   # each publication read, before it is kept or left out
     iWords, iFlat, iRepeats, iEmpty, dAgencyCounts, dFrom = 0, 0, 0, 0, {}, {}
     sBase, setTracked = publicBase(os.path.dirname(oKb.lsSources[0]), oKb.log)
     iPublic, iLocal, iNoLink = 0, 0, 0
@@ -190,23 +223,48 @@ def build(oKb, dSpec, sDescriptor="publications"):
             iLocal += 1
         else:
             iNoLink += 1
-        oCursor = oDb.execute("INSERT OR IGNORE INTO pubs (title, author, headings, words, body, plain_text, tags, url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                              (sTitle, sAuthor or None, iHeadings, iPubWords, sBody or None, sPlain or None, "\n".join(lsAgencies) or None, sUrl))
+        # The row waits until every publication is read: what text is shared boilerplate can be told only then.
+        sKind = fnKind(sTitle, sPlain) if fnKind else None
+        lCandidates.append({"stem": sStem, "title": sTitle, "words": iPubWords, "print": textPrint(sPlain), "agencies": lsAgencies,
+                            "row": {"title": sTitle, "author": sAuthor or None, "kind": sKind, "headings": iHeadings, "words": iPubWords, "body": sBody or None,
+                                    "plain_text": sPlain or None, "tags": "\n".join(lsAgencies) or None, "url": sUrl},
+                            "log": "PUB %s%s: body from .%s; %s, %s, agencies %s%s%s" % (sTitle, (" by " + sAuthor) if sAuthor else "", sFrom,
+                                   kbCore.plural(iPubWords, "word"), kbCore.plural(iHeadings, "heading"), ", ".join(lsAgencies) or "none named",
+                                   "" if sMedia else "; no PDF, Word document or EPUB, so no url", "; NO BODY: " + dBest["why"] if not sBody else "")})
+        sName = stemTitle(sStem)
+        if splitAuthor(sName)[0] != sTitle: lCandidates[-1]["log"] += "; titled from the page, since its file name is not a title"
+        elif isCode(sName): lCandidates[-1]["log"] += "; KEPT FILE NAME: neither the file name nor the page gives a title, so renaming the file would help"
+        oKb.heartbeat("  %d of %d publications ..." % (iPub, len(lPubs)), iPub % 25 == 0)
+    # BOILERPLATE IS NOT SHARED TEXT. A series repeats its own paragraphs -- every Job Accommodation Network guide ends
+    # with the same paragraphs on JAN and the ADA -- so two guides on different conditions shared half their text, and
+    # the first build linked 1,937 pairs. A five-word run found in four or more publications is boilerplate, and is left
+    # out of the comparison.
+    dSeen = {}
+    for d in lCandidates:
+        for s in d["print"]: dSeen[s] = dSeen.get(s, 0) + 1
+    setCommon = {s for s, n in dSeen.items() if n >= 4}
+    oKb.log("BOILERPLATE %s of %s sampled five-word runs are in four or more publications, and are left out when texts are compared"
+            % ("{:,}".format(len(setCommon)), "{:,}".format(len(dSeen))))
+    lsInsert = lsFields + ["tags", "url"]
+    for d in lCandidates:
+        setPrint = d["print"] - setCommon
+        tSame = next((t for t in lKept if len(setPrint) >= 10 and sharedShare(setPrint, t[3]) >= nSameText and 0.8 <= (d["words"] + 1.0) / (t[2] + 1.0) <= 1.25), None)
+        if tSame:
+            iRepeats += 1
+            oKb.log("REPEAT %s: its text is the same as %s, so this copy is left out" % (os.path.basename(d["stem"]), tSame[1]))
+            continue
+        oCursor = oDb.execute("INSERT OR IGNORE INTO pubs (%s) VALUES (%s)" % (", ".join(lsInsert), ", ".join("?" * len(lsInsert))), [d["row"][s] for s in lsInsert])
         if not oCursor.rowcount:
             iRepeats += 1
-            oKb.log("REPEAT %s: a publication of this title is already here, so this copy is left out" % os.path.basename(sStem))
+            oKb.log("REPEAT %s: a publication of this title is already here, so this copy is left out" % os.path.basename(d["stem"]))
             continue
-        for s in lsAgencies: dAgencyCounts[s] = dAgencyCounts.get(s, 0) + 1
-        iWords += iPubWords
-        sNote = ""
-        sName = stemTitle(sStem)
-        if splitAuthor(sName)[0] != sTitle: sNote = "; titled from the page, since its file name is not a title"
-        elif isCode(sName): sNote = "; KEPT FILE NAME: neither the file name nor the page gives a title, so renaming the file would help"
-        oKb.log("PUB %s%s: body from .%s; %s, %s, agencies %s%s%s%s" % (sTitle, (" by " + sAuthor) if sAuthor else "", sFrom,
-                kbCore.plural(iPubWords, "word"), kbCore.plural(iHeadings, "heading"), ", ".join(lsAgencies) or "none named",
-                "" if sMedia else "; no PDF, Word document or EPUB, so no url", "; NO BODY: " + dBest["why"] if not sBody else "", sNote))
-        oKb.heartbeat("  %d of %d publications ..." % (iPub, len(lPubs)), iPub % 25 == 0)
+        lKept.append((oCursor.lastrowid, d["title"], d["words"], setPrint))
+        for s in d["agencies"]: dAgencyCounts[s] = dAgencyCounts.get(s, 0) + 1
+        iWords += d["words"]
+        oKb.log(d["log"])
     iKept = len(lPubs) - iRepeats
+    iShared = linkSharedText(oKb, oDb, lKept)
+    if dSpec.get("fnExtend"): dSpec["fnExtend"](oKb, oDb)
     oKb.log("BODIES " + "; ".join("%s from .%s" % (kbCore.plural(n, "body", "bodies"), s) for s, n in sorted(dFrom.items(), key=lambda t: -t[1])))
     oKb.log("AGENCIES " + ("; ".join("%s %d" % t for t in sorted(dAgencyCounts.items(), key=lambda t: -t[1])) or "none named"))
     oKb.log("LINKS %s open from the public repository, %s from this computer only, %s" % (kbCore.plural(iPublic, "publication"),
@@ -214,7 +272,9 @@ def build(oKb, dSpec, sDescriptor="publications"):
     oKb.log("STRUCTURE %s with no heading; %s with no body; %s left out as repeats" % (kbCore.plural(iFlat, "publication"),
             kbCore.plural(iEmpty, "publication"), kbCore.plural(iRepeats, "file")))
     oKb.say("%s: bodies from %s." % (oKb.sName, ", ".join("%d .%s" % (n, s) for s, n in sorted(dFrom.items(), key=lambda t: -t[1]))))
-    oKb.describe(oDb, {
+    dDescriptions = dict(dSpec.get("dDescriptions", {}))
+    if fnKind: dDescriptions.setdefault(("pubs", "kind"), "What sort of publication it is.")
+    dAll = {
         ("*", ""): dSpec["about"],
         ("pubs", ""): "The %s, one a row; Control+Shift+H shows one as a web page, Control+Shift+U opens it as published." % sDescriptor,
         ("pubs", "author"): "Who wrote or spoke it, when its title names them after \"by\".",
@@ -224,9 +284,31 @@ def build(oKb, dSpec, sDescriptor="publications"):
         ("pubs", "tags"): "The federal agencies the publication's text names, by their short names, one a line.",
         ("pubs", "title"): "The publication's title.",
         ("pubs", "url"): "The publication as published, a PDF, Word document or EPUB: from its public repository, so a shared copy opens it too.",
-        ("pubs", "words"): "How many words the publication holds."})
+        ("pubs", "words"): "How many words the publication holds."}
+    dAll.update(dDescriptions)
+    oKb.describe(oDb, dAll)
     oKb.index(oDb, "pubs", "pub_id", ["title", "author", "tags", "plain_text"], "bm25(10.0, 5.0, 3.0, 1.0)", dSpec["samples"], ["title"])
     return oKb.finish(oDb, "%s, %s" % (kbCore.plural(iKept, "publication"), kbCore.plural(iWords, "word")))
+
+
+def linkSharedText(oKb, oDb, lKept):
+    """maps rows linking each pair of publications that share half or more of the shorter one's text."""
+    dPrime = dict(oDb.execute("SELECT pub_id, prime FROM pubs").fetchall())
+    iLinks = 0
+    for i in range(len(lKept)):
+        for j in range(i + 1, len(lKept)):
+            tA, tB = lKept[i], lKept[j]
+            nShare = sharedShare(tA[3], tB[3])
+            if nShare < nSharedText or len(tA[3]) < 20 or len(tB[3]) < 20: continue   # 20 distinctive runs: a page or so
+            tShort, tLong = (tA, tB) if tA[2] <= tB[2] else (tB, tA)
+            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES ('pubs', ?, 'shares_text_with', 'pubs', ?)", (dPrime[tShort[0]], dPrime[tLong[0]]))
+            iLinks += 1
+            oKb.log("SHARED %s (%s) and %s (%s): %d%% of the shorter's text is in the other" % (tShort[1], kbCore.plural(tShort[2], "word"), tLong[1], kbCore.plural(tLong[2], "word"), int(nShare * 100)))
+    if iLinks:
+        oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'maps', 'kind', 'shares_text_with', ?, ?)",
+                    (os.path.splitext(os.path.basename(oKb.sScript))[0], 900, "The shorter publication (subject) shares half or more of its text with the longer one (object): another edition, or a part printed on its own."))
+    oKb.log("SHARED %s between publications that share half or more of their text" % kbCore.plural(iLinks, "link"))
+    return iLinks
 
 
 def kitModules():

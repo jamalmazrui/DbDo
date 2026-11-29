@@ -14226,6 +14226,9 @@ namespace DbDo
             // What DbDo says goes into the runtime log beside what the user
             // pressed, so a log can be read as the conversation it was.
             Say.onSpoken = delegate(string sLine) { DbDoLog.write(sLine); };
+            // The kit's notes on how a press was counted go to the same session log (29 November 2026): they went to the
+            // kit's own log, which no upload held, so why a second press was missed could not be read.
+            Homer.KeyMap.onPressNote = delegate(string sLine) { DbDoLog.write(sLine); };
 
             // ELEVATE, SO F11 AND THE HELP BOX KNOW WHERE THE RELEASES ARE.
             // The kit's Elevate compares this version with the latest release
@@ -17519,6 +17522,16 @@ namespace DbDo
 
         // virtSayRow: every shown column of the current record, header and value, one
         // utterance each -- Narrator's Read Current Row.
+        // The reading keys' own count of presses (29 November 2026): the key, when it was queued, and how many presses.
+        private Keys kReadingLast = Keys.None;
+        private int iReadingTick = 0, iReadingCount = 0;
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetMessageTime")]
+        private static extern int readingMessageTimeNative();
+        private static int readingMessageTime()
+        {
+            try { int i = readingMessageTimeNative(); return i != 0 ? i : Environment.TickCount; } catch (Exception) { return Environment.TickCount; }
+        }
+
         private void virtSayRow()
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0 || grid == null) { Say.say("No rows"); return; }
@@ -17527,7 +17540,9 @@ namespace DbDo
             // An empty field earns no words: its header is left out with it.
             for (int iCol = 0; iCol < grid.Columns.Count; iCol++)
             {
-                string sValue = speakableCellText(iVirtualRow, iCol);
+                // AN EMPTY FIELD IS SKIPPED, NOT SAID AS "blank" (29 November 2026): speakableCellText answers "blank"
+                // for Say Cell, so the row read "state, blank" in testSay; the row takes the value itself.
+                string sValue = virtCellValue(iVirtualRow, iCol);
                 if (string.IsNullOrEmpty(sValue)) continue;
                 lParts.Add(grid.Columns[iCol].Text);
                 lParts.Add(sValue);
@@ -18295,7 +18310,23 @@ namespace DbDo
             if ((keyData & Keys.Modifiers) == (Keys.Alt | Keys.Control | Keys.Shift)
                 && (kReading == Keys.Left || kReading == Keys.Up || kReading == Keys.Right || kReading == Keys.Down
                     || kReading == Keys.Clear || kReading == Keys.NumPad5))
+            {
                 noteKitPress(ref msg, keyData);
+                // THE READING KEYS COUNT THEIR OWN SECOND PRESS (29 November 2026). Counted by the kit, Number Pad 5's
+                // second press, 81 ms after its first, showed its window, but Right Arrow's and Left Arrow's, 82 ms after
+                // theirs, were counted as first presses in every run, and no note said why (JAWS passes these arrow
+                // chords on, Number Pad 5 it does not). So these five keys keep their own count, by the time Windows
+                // queued each press, as Say Current (Alt+Control+Number Pad 5) always has, and hand it to the kit, so
+                // answer spells or shows on the second press. The log names each count.
+                int iQueued = msg.HWnd != IntPtr.Zero ? readingMessageTime() : Environment.TickCount;
+                int iGap = unchecked(iQueued - iReadingTick);
+                // The same message seen twice (the same key queued at the same moment) is one press, not two.
+                bool bSameMessage = keyData == kReadingLast && iGap == 0 && iReadingCount > 0;
+                int iReadingPress = bSameMessage ? iReadingCount : (keyData == kReadingLast && iGap > 0 && iGap <= SystemInformation.DoubleClickTime) ? iReadingCount + 1 : 1;
+                kReadingLast = keyData; iReadingTick = iQueued; iReadingCount = iReadingPress;
+                Homer.KeyMap.iPressCount = iReadingPress;
+                DbDoLog.write("press: " + keyData + " is press " + iReadingPress + (iReadingPress > 1 ? ", " + iGap + " ms after the last" : ""));
+            }
             if (keyData == (Keys.Alt | Keys.Control | Keys.Shift | Keys.Left))
             {
                 string sLabel = (db != null && db.hasRecordset() && db.recordCount > 0) ? rowLabel(iVirtualRow, "") : "";

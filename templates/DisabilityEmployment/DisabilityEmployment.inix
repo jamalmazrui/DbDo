@@ -1,14 +1,23 @@
-﻿; DisabilityEmployment.inix -- how this database opens, and how its table is heard.
+﻿; DisabilityEmployment.inix -- how this database opens, and how its tables are heard.
 ;
-; FEDERAL PUBLICATIONS ON DISABILITY EMPLOYMENT. The Disability Employment collection: over 400 publications of the
-; Departments of Education, Health and Human Services, Justice and Labor, the EEOC, the National Council on Disability,
-; OPM and Social Security, on hiring, accommodating, advancing and keeping workers with disabilities, one a row in pubs.
+; PUBLICATIONS ON DISABILITY EMPLOYMENT. The Disability Employment collection: over 450 publications of the Departments
+; of Education, Health and Human Services, Justice and Labor, the EEOC, the National Council on Disability, OPM and
+; Social Security, and of the programs they fund -- the Job Accommodation Network (JAN), the Employer Assistance and
+; Resource Network (EARN) and the Partnership on Employment and Accessible Technology (PEAT) -- on hiring, accommodating,
+; advancing and keeping workers with disabilities, one a row in pubs.
 ;
 ; READ ONE. Control+Shift+H, Preview Markdown in Web Browser, shows the publication as a web page with its headings,
 ; lists and tables, made from whichever of its files kept them best. Control+Shift+U opens it as published.
 ;
-; FIND ONE. The row speaks title and words. tags name the federal agencies the text names, such as EEOC or ODEP, so
-; Keywords finds a publication by agency. Full-text match in Filter Records uses the index on title, tags and text.
+; FIND ONE. The row speaks title, kind and words. kind says what sort it is -- checklist, form, job description,
+; publication, slides, transcript or worksheet -- so a filter on kind finds every form. tags name the federal agencies
+; the text names, such as EEOC or ODEP, so Keywords finds a publication by agency. Full-text match in Filter Records
+; uses the index on title, tags and text.
+;
+; BY CONDITION (29 November 2026). conditions holds about 100 disabilities and conditions, such as Blindness or Lupus,
+; each with its category and its other names. maps links each condition to its guide (about) and to the publications
+; that name it at least three times (mentions), and links two publications that share half or more of their text
+; (shares_text_with), such as two editions. Shift+W on a condition or a publication says the records it is linked to.
 ;
 ; scripts\makeDisabilityEmployment in DbDo's development folder builds this file from a clone of the collection's
 ; GitHub repository; the build runs it when the database is missing or older than the script or any publication.
@@ -18,7 +27,10 @@ FollowTemplate = yes
 InitialTable = pubs
 
 [Table:pubs]
-SelectFields = title, words
+SelectFields = title, kind, words
+
+[Table:conditions]
+SelectFields = name, category, pubs
 
 [Table:defs]
 

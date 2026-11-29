@@ -5,6 +5,25 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, small hours -- Second presses of the reading keys, again
+
+- **The reading keys count their own second press.** Say Row (Alt+Control+Shift+Right Arrow) and Say Row Header (Left Arrow) still said the same thing twice in testSay, though Cell Coordinates (Number Pad 5) showed its window. The five reading keys now keep their own count by when each press was made, as Say Current always has, and the log names each press.
+- **Say Row skips an empty field.** It read "state, blank" for a station with no state; an empty field and its header are now left out, as intended.
+- **HomerDev's notes on counting presses go to DbDo's own log,** so a missed second press can be explained from the log you upload.
+- **DbDo needs HomerDev 1.318.0.**
+
+## 29 November 2026, night -- DisabilityEmployment grows and links to conditions
+
+- **About 60 more publications.** The collection adds guides, checklists, training slides and transcripts of the Job Accommodation Network, the Employer Assistance and Resource Network and the Partnership on Employment and Accessible Technology, among them Caregivers, COVID-19, Reassignment, the Workplace Mentoring Playbook and the Autism @ Work Playbook. Three guides, Performance, Five Practical Tips and Workplace Accommodations: Low Cost, High Impact, are replaced by newer, longer editions.
+- **A conditions table.** About 100 disabilities and conditions, each with a category and its other names, are linked to the guide that is about them and to every publication that names them at least three times. From a condition, Shift+W says what is written on it; from a publication, the conditions it covers.
+- **A kind for each publication:** checklist, form, job description, publication, slides, transcript or worksheet.
+- **One record a publication.** A publication saved twice under two names, such as "Employees with Lyme Disease" and "Employees with Lyme Diseased", was two records; it is now one, and the log names the copy left out. Two publications that share half or more of their own text, such as two editions, are linked, leaving out the paragraphs a whole series repeats. This applies to every collection the same builder makes.
+
+## 29 November 2026, early morning -- Why Say Row's second press is missed
+
+- **The deleted record is back.** The build put Talking Book Topics' working copy back from its template: 60,674 records again.
+- **Say Row's second press is still a first press, and the log will now say why.** The test after the build pressed Alt+Control+Shift+Right Arrow twice with its modifiers held, 84 milliseconds apart, and DbDo said the row twice; Alt+Control+Shift+Number Pad 5, pressed the same way, showed its window. DbDo's log now notes a key with modifiers that is set aside as the same message seen again, or that Windows marks as a held key's repeat, the two ways a press can go uncounted without a note from HomerDev.
+
 ## 28 November 2026, night -- A test deleted a record; now it cannot
 
 - **What happened.** testSay's double presses sent their second key without its modifiers, so the second press of Alt+Delete, Say Position, was a plain Delete. DbDo asked "Delete the current record?", Escape did not answer it, and the next step's Alt+Y answered Yes. One record, Westward to Home: Joshua's Oregon Trail Diary, Book 1, was deleted from the developer's working copy of Talking Book Topics. The template and the published database were not touched.

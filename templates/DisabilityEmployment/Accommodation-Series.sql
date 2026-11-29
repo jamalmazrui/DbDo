@@ -1,7 +1,9 @@
-﻿-- Accommodation-Series.sql -- the publications on accommodating one condition or one kind of work, such as the Job
--- Accommodation Network's Employees with ... series, in order by title.
+﻿-- Accommodation-Series.sql -- each condition with the guide that is about it, such as the Job Accommodation Network's
+-- Employees with ... series, by category, then by condition (29 November 2026: from the conditions and their maps,
+-- in place of a match on titles).
 
-SELECT title, words FROM pubs
-WHERE title LIKE 'Employees with %' OR title LIKE 'Accommodating %' OR title LIKE 'Workplace Accommodations for %'
-   OR title LIKE 'Job Accommodations for %' OR title LIKE 'Working Effectively with %'
-ORDER BY title COLLATE NOCASE;
+SELECT c.category, c.name AS condition, p.title AS guide, p.words
+FROM conditions c
+JOIN maps m ON m.kind = 'about' AND m.tbl1 = 'pubs' AND m.tbl2 = 'conditions' AND m.prime2 = c.prime
+JOIN pubs p ON p.prime = m.prime1
+ORDER BY c.category, c.name COLLATE NOCASE, p.title COLLATE NOCASE;
