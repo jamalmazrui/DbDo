@@ -132,6 +132,8 @@
 !/scripts/recordWalk.py
 !/scripts/recoverRadioTrail.cmd
 !/scripts/recoverRadioTrail.py
+!/scripts/refreshReferenceCopies.cmd
+!/scripts/refreshReferenceCopies.py
 !/scripts/renameToPrime.sql
 !/scripts/runMacro.cmd
 !/scripts/runMacro.py

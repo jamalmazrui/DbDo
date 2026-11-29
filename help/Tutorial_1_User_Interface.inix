@@ -23,7 +23,7 @@ Hear=DbDo ready
 
 [step]
 
-Say=The main view is a list of records. Down Arrow moves by row, and the reader speaks the record: here, a station's name, its country, and its genres.
+Say=The main view is a list of records. Down Arrow moves by row, and the reader speaks the record: here, a station's name, its genres, its state and its country.
 Key=Down Arrow
 Hear=2 of
 Note=Confirm the wording with a live run: buildTutorials -live. Hear keeps only the words that do not depend on the data (10 November 2026).
@@ -32,21 +32,21 @@ Note=Confirm the wording with a live run: buildTutorials -live. Hear keeps only 
 
 Say=Right Arrow moves by column within the record, saying the column's name and its value.
 Key=Right Arrow
-Hear=country
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=genre
+Note=RadioTrail shows name, genre, state, country, so Right Arrow from the name reaches the genre (heard in the live run of 28 November 2026).
 
 [step]
 
 Say=Now the Say keys. Shift and a letter asks, and changes nothing. Shift plus O is Say Order: first its word, then the answer.
 Key=Shift+O
-Hear=Order, source, name
+Hear=Order, name
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=One question a key. Shift plus C, C for Cell, says cell, then what is in the cell you are on; Shift plus H, H for Header, says header, then which column it is.
 Key=Shift+H
-Hear=Header, country
+Hear=Header, genre
 Note=Since 26 November 2026 every Shift+letter says its word before its value. Shift+C's value depends on the data, so the walk presses Shift+H, whose answer does not. Confirm the wording with a live run: buildTutorials -live.
 
 [step]

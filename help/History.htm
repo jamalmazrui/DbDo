@@ -257,6 +257,9 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#november-2026-night-a-test-deleted-a-record-now-it-cannot"
+id="toc-november-2026-night-a-test-deleted-a-record-now-it-cannot">28
+November 2026, night – A test deleted a record; now it cannot</a></li>
 <li><a href="#november-2026-evening-the-live-test-checks-second-presses"
 id="toc-november-2026-evening-the-live-test-checks-second-presses">28
 November 2026, evening – The live test checks second presses</a></li>
@@ -1083,6 +1086,31 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="november-2026-night-a-test-deleted-a-record-now-it-cannot">28
+November 2026, night – A test deleted a record; now it cannot</h2>
+<ul>
+<li><strong>What happened.</strong> testSay’s double presses sent their
+second key without its modifiers, so the second press of Alt+Delete, Say
+Position, was a plain Delete. DbDo asked “Delete the current record?”,
+Escape did not answer it, and the next step’s Alt+Y answered Yes. One
+record, Westward to Home: Joshua’s Oregon Trail Diary, Book 1, was
+deleted from the developer’s working copy of Talking Book Topics. The
+template and the published database were not touched.</li>
+<li><strong>The build puts it back.</strong> A reference database is
+read, not edited. Each build now compares the records in each reference
+database’s working copy with its template, and puts back a copy that
+differs, keeping the changed copy as a .bak beside it. A copy that may
+be open in DbDo is left for the next build. DbDo’s own tables for your
+view of the database, such as its order and place, are not
+compared.</li>
+<li><strong>The cause is fixed in HomerDev 1.315.0.</strong> Escape
+answers No in a Yes or No question, the walks hold modifiers through
+both presses, and a walk answers No to any question it did not ask.</li>
+<li><strong>Tutorial 1 hears RadioTrail as it is.</strong> Right Arrow
+from a station’s name reaches its genre, and Say Order and Say Header
+say the name and the genre, as the live run of 28 November heard.</li>
+<li><strong>DbDo needs HomerDev 1.315.0.</strong></li>
+</ul>
 <h2 id="november-2026-evening-the-live-test-checks-second-presses">28
 November 2026, evening – The live test checks second presses</h2>
 <ul>

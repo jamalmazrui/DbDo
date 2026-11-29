@@ -1091,7 +1091,7 @@ Screen reader:
 
 ### Step 3: Down Arrow
 
-The main view is a list of records. Down Arrow moves by row, and the reader speaks the record: here, a station's name, its country, and its genres.
+The main view is a list of records. Down Arrow moves by row, and the reader speaks the record: here, a station's name, its genres, its state and its country.
 
 Screen reader:
 
@@ -1105,9 +1105,9 @@ Right Arrow moves by column within the record, saying the column's name and its 
 
 Screen reader:
 
-- country
+- genre
 
-Confirm the wording with a live run: buildTutorials -live.
+RadioTrail shows name, genre, state, country, so Right Arrow from the name reaches the genre (heard in the live run of 28 November 2026).
 
 ### Step 5: Shift+O
 
@@ -1115,7 +1115,7 @@ Now the Say keys. Shift and a letter asks, and changes nothing. Shift plus O is 
 
 Screen reader:
 
-- Order, source, name
+- Order, name
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1125,7 +1125,7 @@ One question a key. Shift plus C, C for Cell, says cell, then what is in the cel
 
 Screen reader:
 
-- Header, country
+- Header, genre
 
 Since 26 November 2026 every Shift+letter says its word before its value. Shift+C's value depends on the data, so the walk presses Shift+H, whose answer does not. Confirm the wording with a live run: buildTutorials -live.
 

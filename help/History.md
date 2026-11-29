@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 28 November 2026, night -- A test deleted a record; now it cannot
+
+- **What happened.** testSay's double presses sent their second key without its modifiers, so the second press of Alt+Delete, Say Position, was a plain Delete. DbDo asked "Delete the current record?", Escape did not answer it, and the next step's Alt+Y answered Yes. One record, Westward to Home: Joshua's Oregon Trail Diary, Book 1, was deleted from the developer's working copy of Talking Book Topics. The template and the published database were not touched.
+- **The build puts it back.** A reference database is read, not edited. Each build now compares the records in each reference database's working copy with its template, and puts back a copy that differs, keeping the changed copy as a .bak beside it. A copy that may be open in DbDo is left for the next build. DbDo's own tables for your view of the database, such as its order and place, are not compared.
+- **The cause is fixed in HomerDev 1.315.0.** Escape answers No in a Yes or No question, the walks hold modifiers through both presses, and a walk answers No to any question it did not ask.
+- **Tutorial 1 hears RadioTrail as it is.** Right Arrow from a station's name reaches its genre, and Say Order and Say Header say the name and the genre, as the live run of 28 November heard.
+- **DbDo needs HomerDev 1.315.0.**
+
 ## 28 November 2026, evening -- The live test checks second presses
 
 - **The live test after each build presses two reading keys twice.** Say Row and Say Cell Coordinates, pressed twice, must each open a window named for the command; Escape closes it. A second press that says the same again, or nothing, now fails the build's test rather than waiting for a full testSay run.

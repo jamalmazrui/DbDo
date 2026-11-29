@@ -169,7 +169,7 @@ rem 1.278.0: Show Columns and Order Records list each group's columns with Lbc's
 rem 1.297.0: Homer.Log.watchUi logs any freeze of the window with its call stack.
 rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of about 2,000.
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
-set "kitNeeded=1.314.0"
+set "kitNeeded=1.315.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -473,6 +473,16 @@ for %%S in (makeDocCollections makeDirectoryDbs) do if exist "!sHere!scripts\%%S
   set "iKb=!errorlevel!"
   echo %%S: exit code !iKb!>> "!log!"
   if not "!iKb!"=="0" echo %%S did not finish; its log in logs names why. The build goes on.
+)
+rem REFERENCE COPIES PUT BACK (28 November 2026). A reference database is read, not edited, and DbDo follows its template
+rem only when the template is newer; testSay's run of 28 November deleted a record from the working copy of
+rem TalkingBookTopics, which is newer than its template, so nothing would have put it back. refreshReferenceCopies
+rem compares each reference copy's records with its template's and puts back one that differs, keeping the old copy as
+rem a .bak; a copy that may be open is left for the next build. It never stops the build.
+if exist "!sHere!scripts\refreshReferenceCopies.py" (
+  echo refreshReferenceCopies: python scripts\refreshReferenceCopies.py>> "!log!"
+  python "!sHere!scripts\refreshReferenceCopies.py"
+  echo refreshReferenceCopies: exit code !errorlevel!>> "!log!"
 )
 rem RETIRED BRAILLEFORUM FILES (26 November 2026). Searches.md and Coverage.md sat beside the template, outside the
 rem Homer doc set: the search guide is now the BrailleForum part of help\DbDo.md, and the coverage notes are

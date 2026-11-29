@@ -75,6 +75,8 @@ scripts/probeOdbcFts.cmd
 scripts/probeOdbcFts.ps1
 scripts/recordWalk.cmd
 scripts/recordWalk.py
+scripts/refreshReferenceCopies.cmd
+scripts/refreshReferenceCopies.py
 scripts/walks/pilot.inix
 # runMacro (17 November 2026): the kit's player of macro scripts, plain lines of commands heard through the reader;
 # scripts\tests holds the live tests tidy plays with it.
