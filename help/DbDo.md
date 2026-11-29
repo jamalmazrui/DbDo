@@ -1261,6 +1261,8 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Alt+Right lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
+- **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
+- **WCAG** -- WCAG 2.2, the Web Content Accessibility Guidelines, from WCAG in a Book: all 87 success criteria with their W3C Understanding documents, the guidelines and the glossary, linked together and searched by full text
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 
@@ -1464,6 +1466,71 @@ Neglected-Contacts, the people you have not been in touch with lately.
 DbDo's build brings an older JobTrail up to date: it adds the new fields, choices
 and indexes to your own copy, keeps the old one as JobTrail.db.before-upgrade.bak,
 and never removes anything. A copy open in DbDo is left for the next build.
+
+#### AccessICT, guidance on accessible technology
+
+**AccessICT** holds Access ICT, a collection by DbDo's author of over 300 free
+publications on accessible information and communication technology (ICT):
+guides, checklists, toolkits, standards, playbooks and reports. They cover web,
+document, mobile and desktop accessibility, assistive technology, captions and
+audio description, laws and procurement, education, and meetings. The collection
+also holds help compendia for apps such as Chrome and Claude.
+
+DbDo opens on **pubs**, one row a publication, and each row says the title, its
+kind and how many words it holds. **kind** comes from the title: checklist,
+compendium, guide, handbook, letter, playbook, report, standard, template,
+toolkit, or publication when the title names none of those. Control+Shift+H
+shows a publication as a web page, made from whichever of its files kept the
+most structure: its PDF, Word document, EPUB or web page. Control+Shift+U opens it
+as published.
+
+The **topics** table lists 30 subjects in six categories, such as Screen readers
+under technology or Procurement under law and management. A topic is linked to
+each publication whose title names it, and to each publication that uses its
+terms at least three times. Shift+W on a topic says its publications, and Shift+W
+on a publication says its topics.
+
+Filter Records (Control+F) offers **Full-text match** on title, tags and text.
+The saved searches (Invoke Script, Alt+V) are By-Topic, each topic with its
+publications; Checklists, every checklist, playbook, template and toolkit,
+shortest first; and Screen-Reader-Testing, the publications on testing with a
+screen reader, best matches first with the passage that matched.
+
+#### WCAG, the accessibility guidelines
+
+**WCAG** holds WCAG 2.2, the Web Content Accessibility Guidelines, from WCAG in a
+Book, DbDo's author's compendium of the W3C's guidance. It opens on **criteria**,
+the 87 success criteria in WCAG's own order, and each row says the number, the
+name and the level, such as 2.4.7, Focus Visible, AA. Control+Shift+H shows a
+criterion's W3C Understanding document as a web page: its intent, benefits,
+examples and resources. Shift+Enter on its **url** opens it at W3C.
+
+Each criterion also has three short answers from the W3C, called In brief:
+**goal**, what the criterion is for; **what_to_do**, what an author does; and
+**why**, who it helps. **level** is A, AA or AAA, and **version** says which
+version of WCAG added it: 2.0, 2.1 or 2.2. F4 on either says what each value
+means, and a filter on version 2.2 finds what is new.
+
+The other tables are **guidelines**, the 13 guidelines; **terms**, the WCAG
+glossary; and **sections**, the book's preface and its Part Two on ARIA, ATAG,
+UAAG, ACT, contrast formulas, WCAG2ICT, laws and conformance statements. Links
+tie them together:
+
+- **part_of** links a criterion to its guideline, so Shift+W on a guideline lists
+  its criteria.
+- **refers_to** links a criterion to each other criterion its Understanding
+  document names, such as Contrast (Minimum) to Non-text Contrast.
+- **uses_term** links a criterion to each glossary term in its own words. Where
+  a criterion uses a defined term, the definition applies, so Shift+W on a
+  criterion says which terms to read.
+
+Filter Records (Control+F) offers **Full-text match** on criteria, terms and
+sections. The saved searches (Invoke Script, Alt+V) are Level-AA-Checklist, the
+55 criteria most laws and policies require, with what to do for each;
+New-Since-2.0, the 26 criteria WCAG 2.1 and 2.2 added; and By-Guideline, how
+many criteria each guideline holds at each level.
+
+The W3C text is reproduced under the W3C Document License.
 
 #### RadioTrail plays Internet radio
 

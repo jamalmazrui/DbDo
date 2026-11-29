@@ -70,6 +70,13 @@ scripts/makeDisabilityEmployment.cmd
 scripts/makeDisabilityEmployment.py
 scripts/makeTalkingBookTopics.cmd
 scripts/makeTalkingBookTopics.py
+# WCAG (29 November 2026): makeWCAG builds the WCAG template from WCAG in a Book; the database, 2 MB, is pushed with it.
+scripts/makeWCAG.cmd
+scripts/makeWCAG.py
+# AccessICT (29 November 2026): makeAccessICT builds the template from a clone of the Access ICT repository, with
+# docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
+scripts/makeAccessICT.cmd
+scripts/makeAccessICT.py
 # probeOdbcFts (25 November 2026): every build tests FTS5 through DbDo's ODBC driver, and logs what it finds.
 scripts/probeOdbcFts.cmd
 scripts/probeOdbcFts.ps1

@@ -1,0 +1,45 @@
+﻿; WCAG.inix -- how this database opens, and how its tables are heard.
+;
+; WCAG 2.2, FROM WCAG IN A BOOK. Jamal Mazrui's compendium of the W3C's Web Content Accessibility Guidelines: all 87
+; success criteria in WCAG's own order, each with its W3C Understanding document, one a row in criteria; the 13
+; guidelines; the glossary, in terms; and the book's front matter and Part Two, in sections. W3C text is reproduced
+; under the W3C Document License.
+;
+; READ ONE. Say Row speaks a criterion's number, name and level. Control+Shift+H, Preview Markdown in Web Browser,
+; shows the Understanding document as a web page, and Shift+Enter on url opens it at W3C. goal, what_to_do and why are
+; the In brief answers: what the criterion is for, what to do, and who it helps.
+;
+; FIND ONE. level (A, AA or AAA) and version (the WCAG version that added it: 2.0, 2.1 or 2.2) each have a pick list
+; that says what its values mean, so a filter on version 2.2 finds what is new. Full-text match in Filter Records
+; searches criteria, terms and sections by whole words.
+;
+; LINKS. maps links each criterion to its guideline (part_of), to each glossary term in its own words (uses_term), and
+; to each other criterion its Understanding document names (refers_to). Shift+W on a criterion says them; on a term,
+; the criteria that use it; on a guideline, its criteria.
+;
+; IN ORDER. criteria and sections open in the book's order, by seq, so 1.4.10 comes after 1.4.9 rather than after 1.4.1.
+;
+; scripts\makeWCAG in DbDo's development folder builds this file from wcag_in_a_book.md in Jamal's wcag_in_a_book
+; project; the build runs it when the database is missing or older than the script or the book.
+
+[Database]
+FollowTemplate = yes
+InitialTable = criteria
+
+[Table:criteria]
+SelectFields = number, name, level
+OrderFields = seq
+
+[Table:guidelines]
+SelectFields = number, name, criteria
+
+[Table:sections]
+SelectFields = title, part, words
+OrderFields = seq
+
+[Table:terms]
+SelectFields = term, criteria
+
+[Table:defs]
+
+[Table:maps]

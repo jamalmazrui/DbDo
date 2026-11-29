@@ -100,6 +100,8 @@
 !/scripts/jaws/DbDo.jss
 !/scripts/kbCore.py
 !/scripts/kind.py
+!/scripts/makeAccessICT.cmd
+!/scripts/makeAccessICT.py
 !/scripts/makeBlindSkills.cmd
 !/scripts/makeBlindSkills.py
 !/scripts/makeBrailleForum.cmd
@@ -119,6 +121,8 @@
 !/scripts/makeTechTraining.py
 !/scripts/makeTutorials.cmd
 !/scripts/makeTutorials.py
+!/scripts/makeWCAG.cmd
+!/scripts/makeWCAG.py
 !/scripts/measureSqlite.cmd
 !/scripts/measureSqlite.py
 !/scripts/nvda/appModules/dbdo.py
@@ -188,6 +192,9 @@ templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building
 templates/DisabilityEmployment/DisabilityEmployment.db
 templates/DisabilityEmployment/DisabilityEmployment.db.building
+templates/WCAG/WCAG.db.building
+templates/AccessICT/AccessICT.db
+templates/AccessICT/AccessICT.db.building
 data/AppHelpGuides/
 templates/AppHelpGuides/
 scripts/makeAppHelpGuides.cmd

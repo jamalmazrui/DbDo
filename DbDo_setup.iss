@@ -250,6 +250,12 @@ Type: files; Name: "{app}\templates\TalkingBookTopics\*.db-journal"
 Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-wal"
 Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-shm"
 Type: files; Name: "{app}\templates\DisabilityEmployment\*.db-journal"
+Type: files; Name: "{app}\templates\WCAG\*.db-wal"
+Type: files; Name: "{app}\templates\WCAG\*.db-shm"
+Type: files; Name: "{app}\templates\WCAG\*.db-journal"
+Type: files; Name: "{app}\templates\AccessICT\*.db-wal"
+Type: files; Name: "{app}\templates\AccessICT\*.db-shm"
+Type: files; Name: "{app}\templates\AccessICT\*.db-journal"
 Type: files; Name: "{app}\templates\chinook\*.db-wal"
 Type: files; Name: "{app}\templates\chinook\*.db-shm"
 Type: files; Name: "{app}\templates\chinook\*.db-journal"
@@ -442,6 +448,10 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; named in no public document. A half-built TalkingBookTopics.db.building is never shipped (*.building).
 ; DISABILITYEMPLOYMENT SHIPS (28 November 2026, Jamal: "This one should be public"): federal publications, free to share,
 ; built from the collection's clone by makeDisabilityEmployment, so it is not in the Excludes below.
+; WCAG SHIPS (29 November 2026, Jamal: "Add public WCAG.md with fts"): WCAG 2.2 from WCAG in a Book, W3C text under the
+; W3C Document License, built by makeWCAG, so it is not in the Excludes below either.
+; ACCESSICT SHIPS (29 November 2026, Jamal: "also create public AccessICT.db with fts"): free guidance on accessible ICT,
+; built by makeAccessICT from the collection's clone. Over 100 MB, mostly text, which lzma2 packs tightly.
 Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being

@@ -201,7 +201,7 @@ class Builder:
         """VACUUM, the size of each table, the new file swapped in, and the totals said."""
         oDb.commit()
         oDb.close()
-        # DbDo'S OWN REPAIRS BEFORE THE SWAP (28 November 2026), as makeBrailleForum does: the build's checkTemplates
+        # DbDo'S OWN REPAIRS BEFORE THE SWAP (28 November 2026), as a magazine-archive builder does: the build's checkTemplates
         # --repair otherwise found defs out of its order and without its lookup index after every rebuild, and rewrote the
         # file. Done here, once, on the new copy, so the database a builder leaves is the one that ships.
         try:

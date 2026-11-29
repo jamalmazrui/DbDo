@@ -169,7 +169,7 @@ rem 1.278.0: Show Columns and Order Records list each group's columns with Lbc's
 rem 1.297.0: Homer.Log.watchUi logs any freeze of the window with its call stack.
 rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of about 2,000.
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
-set "kitNeeded=1.319.0"
+set "kitNeeded=1.321.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -433,6 +433,32 @@ if exist "!sHere!scripts\makeDisabilityEmployment.py" (
   set "iDe=!errorlevel!"
   echo DisabilityEmployment: exit code !iDe!>> "!log!"
   if not "!iDe!"=="0" echo DisabilityEmployment.db was not built; its log in logs names why. The build goes on.
+)
+rem WCAG (29 November 2026, Jamal: "Add public WCAG.md with fts"). makeWCAG builds templates\WCAG\WCAG.db from WCAG in a
+rem Book, wcag_in_a_book.md in Jamal's wcag_in_a_book project (the wcag_in_a_book environment variable, or that folder at a
+rem drive's root): the 87 WCAG 2.2 success criteria with their Understanding documents, the guidelines, the glossary and
+rem the book's other sections, each searched by full text. It ships with DbDo. --due returns at once when the database is
+rem newer than the script and the book; with no book, the database is kept as it is. A failure is reported and logged but
+rem does not stop the build.
+if exist "!sHere!scripts\makeWCAG.py" (
+  echo WCAG: python scripts\makeWCAG.py --due>> "!log!"
+  python "!sHere!scripts\makeWCAG.py" --due
+  set "iWcag=!errorlevel!"
+  echo WCAG: exit code !iWcag!>> "!log!"
+  if not "!iWcag!"=="0" echo WCAG.db was not built; its log in logs names why. The build goes on.
+)
+rem ACCESS ICT (29 November 2026, Jamal: "also create public AccessICT.db with fts"). makeAccessICT builds
+rem templates\AccessICT\AccessICT.db from a clone of the Access ICT repository (the AccessICT environment variable, or
+rem AccessICT at a drive's root), each publication's body the best Markdown the kit's bestMarkdown finds among its .docx,
+rem .epub, .xlsx, .pdf and .htm, sorted into 30 topics. It ships with DbDo through the installer; at over 100 MB it is not
+rem pushed (LocalFiles.txt). --due returns at once when the database is newer than the script, the kit's bestMarkdown and
+rem every publication; with no clone, the database is kept as it is. A failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeAccessICT.py" (
+  echo AccessICT: python scripts\makeAccessICT.py --due>> "!log!"
+  python "!sHere!scripts\makeAccessICT.py" --due
+  set "iAict=!errorlevel!"
+  echo AccessICT: exit code !iAict!>> "!log!"
+  if not "!iAict!"=="0" echo AccessICT.db was not built; its log in logs names why. The build goes on.
 )
 rem APP HELP GUIDES (27 November 2026, Jamal: "create AppHelpGuides.db as part of the build_release process, and like
 rem the Braille Forum/Monitor dbs, make it personal to me"). makeAppHelpGuides reads every guide in the AppHelpGuides

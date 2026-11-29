@@ -94,7 +94,9 @@ def cacheFolder():
 def isPublication(sName):
     sLower = sName.lower()
     sStem, sExt = os.path.splitext(sLower)
-    return (sExt.lstrip(".") in bestMarkdown.lsCandidateTypes + ["html"] and not sStem.startswith("readme") and not sName.startswith("~$"))
+    # A LICENSE IS NOT A PUBLICATION (29 November 2026): AccessICT keeps its license.htm beside the documents, as the ReadMe is.
+    return (sExt.lstrip(".") in bestMarkdown.lsCandidateTypes + ["html"] and not sStem.startswith("readme") and sStem != "license"
+            and not sName.startswith("~$"))
 
 
 def sourceFiles(sFolder):
@@ -131,12 +133,14 @@ def stemTitle(sStem):
     sName = re.sub(r"\s+", " ", os.path.basename(sStem)).strip()
     sName = re.sub(r"\.pdf$", "", sName, flags=re.I).strip()
     if " " not in sName and sName.count("-") >= 2: sName = sName.replace("-", " ")
+    # UNDERSCORES TOO (29 November 2026): AccessICT's Alexa_Help_Compendium is the title Alexa Help Compendium.
+    if " " not in sName and "_" in sName: sName = sName.replace("_", " ").strip()
     return sName
 
 
 def titleOf(sStem, lsFiles):
     """The file's name, unless it is not a title; then the .htm's own title, if that is one. The file's name otherwise:
-    a title is never guessed from the text (28 November 2026: three of WritingGuides' files name no title anywhere)."""
+    a title is never guessed from the text (28 November 2026: three files of one collection name no title anywhere)."""
     sName = stemTitle(sStem)
     if not isCode(sName): return sName
     for sPath in lsFiles:
@@ -252,6 +256,10 @@ def build(oKb, dSpec, sDescriptor="publications"):
         if tSame:
             iRepeats += 1
             oKb.log("REPEAT %s: its text is the same as %s, so this copy is left out" % (os.path.basename(d["stem"]), tSame[1]))
+            # THE OTHER NAME IS KEPT (29 November 2026): AccessICT's Excel Accessibility for Windows is the same text as its
+            # ... for Mac; the kept record's notes say so, so a person looking for either title finds it.
+            if d["title"].lower() != tSame[1].lower():
+                oDb.execute("UPDATE pubs SET notes = coalesce(notes || char(10), '') || ? WHERE pub_id = ?", ("Also saved as %s." % d["title"], tSame[0]))
             continue
         oCursor = oDb.execute("INSERT OR IGNORE INTO pubs (%s) VALUES (%s)" % (", ".join(lsInsert), ", ".join("?" * len(lsInsert))), [d["row"][s] for s in lsInsert])
         if not oCursor.rowcount:
@@ -264,6 +272,7 @@ def build(oKb, dSpec, sDescriptor="publications"):
         oKb.log(d["log"])
     iKept = len(lPubs) - iRepeats
     iShared = linkSharedText(oKb, oDb, lKept)
+    if dSpec.get("lTopics"): addTopics(oKb, oDb, dSpec["lTopics"])
     if dSpec.get("fnExtend"): dSpec["fnExtend"](oKb, oDb)
     oKb.log("BODIES " + "; ".join("%s from .%s" % (kbCore.plural(n, "body", "bodies"), s) for s, n in sorted(dFrom.items(), key=lambda t: -t[1])))
     oKb.log("AGENCIES " + ("; ".join("%s %d" % t for t in sorted(dAgencyCounts.items(), key=lambda t: -t[1])) or "none named"))
@@ -273,6 +282,8 @@ def build(oKb, dSpec, sDescriptor="publications"):
             kbCore.plural(iEmpty, "publication"), kbCore.plural(iRepeats, "file")))
     oKb.say("%s: bodies from %s." % (oKb.sName, ", ".join("%d .%s" % (n, s) for s, n in sorted(dFrom.items(), key=lambda t: -t[1]))))
     dDescriptions = dict(dSpec.get("dDescriptions", {}))
+    if dSpec.get("lTopics"):
+        for tKey, sSentence in dTopicDescriptions.items(): dDescriptions.setdefault(tKey, sSentence)
     if fnKind: dDescriptions.setdefault(("pubs", "kind"), "What sort of publication it is.")
     dAll = {
         ("*", ""): dSpec["about"],
@@ -289,6 +300,64 @@ def build(oKb, dSpec, sDescriptor="publications"):
     oKb.describe(oDb, dAll)
     oKb.index(oDb, "pubs", "pub_id", ["title", "author", "tags", "plain_text"], "bm25(10.0, 5.0, 3.0, 1.0)", dSpec["samples"], ["title"])
     return oKb.finish(oDb, "%s, %s" % (kbCore.plural(iKept, "publication"), kbCore.plural(iWords, "word")))
+
+
+# TOPICS (29 November 2026, first for a personal collection, then AccessICT). What DisabilityEmployment's conditions taught, made
+# shared: a collection's dSpec may give lTopics, a list of (name, category, title rule, terms), and docCollection adds a
+# topics table, each topic in its category, linked by maps to the publications about it (the title matches the rule) and
+# to those that mention it (they name one of its terms at least iTopicMentions times). A term in capitals of five letters
+# or fewer must be in capitals in the text too, so "HIV" is not found in another word. Every publication whose title
+# matches no topic is named in the log, so a rule can be widened.
+iTopicMentions = 3
+dTopicDescriptions = {
+    ("topics", ""): "The subjects the publications cover, one a row; maps links each to the publications about it (about) and to those that name it (mentions).",
+    ("topics", "category"): "Which group the topic is in.",
+    ("topics", "name"): "The topic.",
+    ("topics", "pubs"): "How many publications are about the topic or mention it.",
+    ("topics", "tags"): "The terms a publication may use for the topic, one a line; these are what the mentions links look for."}
+
+
+def termRule(sTerm):
+    """A whole-word rule for a topic's term, plurals included; a short term in capitals (HIV) must be in capitals."""
+    sBody = re.escape(sTerm).replace("\\ ", r"[\s-]+").replace("'", "['\u2019]?")
+    if sTerm.isupper() and len(sTerm) <= 5: return re.compile(r"(?<![A-Za-z])" + sBody + r"(?![A-Za-z])")
+    return re.compile(r"(?i)(?<![A-Za-z])" + sBody + r"(?:s|es)?(?![A-Za-z])")
+
+
+def addTopics(oKb, oDb, lTopics):
+    """The topics table, and maps linking each topic to the publications about it (about) and those naming it (mentions)."""
+    sSource = os.path.splitext(os.path.basename(oKb.sScript))[0]
+    oKb.table(oDb, "topics", "topic_id", ["name", "category", "pubs"], ["name"], ["name"],
+              {"name": "TEXTLINE", "category": "TEXTLINE", "pubs": "INTEGER"}, ["category"])
+    lPubs = oDb.execute("SELECT pub_id, title, prime, plain_text FROM pubs").fetchall()
+    setCovered, iAbout, iMentioned = set(), 0, 0
+    for sName, sCategory, sTitleRule, lsTerms in lTopics:
+        oTitle = re.compile(r"(?i)" + sTitleRule)
+        lRules = [termRule(s) for s in lsTerms]
+        lsAbout, lMentions = [], []
+        for iId, sTitle, sPrime, sText in lPubs:
+            if oTitle.search(sTitle or ""):
+                lsAbout.append(sPrime); setCovered.add(iId); continue
+            iCount = sum(len(oRule.findall(sText or "")) for oRule in lRules)
+            if iCount >= iTopicMentions: lMentions.append((iCount, sPrime))
+        oDb.execute("INSERT INTO topics (name, category, pubs, tags) VALUES (?, ?, ?, ?)",
+                    (sName, sCategory, len(lsAbout) + len(lMentions), "\n".join(lsTerms)))
+        for sPrime in lsAbout:
+            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES ('pubs', ?, 'about', 'topics', ?)", (sPrime, sName))
+        for _iCount, sPrime in sorted(lMentions, reverse=True):
+            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES ('pubs', ?, 'mentions', 'topics', ?)", (sPrime, sName))
+        iAbout += len(lsAbout); iMentioned += len(lMentions)
+        oKb.log("TOPIC %s (%s): about %s; mentioned in %s" % (sName, sCategory, kbCore.plural(len(lsAbout), "publication"), kbCore.plural(len(lMentions), "publication")))
+    lsUncovered = sorted((t[1] for t in lPubs if t[0] not in setCovered), key=str.lower)
+    oKb.log("TOPICS no topic in the title of %s: %s" % (kbCore.plural(len(lsUncovered), "publication"), "; ".join(lsUncovered) or "none"))
+    for iOrdinal, (sKind, sMeaning) in enumerate([("about", "The publication (subject) is about the topic (object): its title says so."),
+                                                  ("mentions", "The publication (subject) names one of the topic's terms (object) at least %d times." % iTopicMentions)], 1):
+        oDb.execute("INSERT OR IGNORE INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'maps', 'kind', ?, ?, ?)", (sSource, sKind, iOrdinal, sMeaning))
+    for iOrdinal, sCategory in enumerate(sorted({t[1] for t in lTopics}, key=str.lower), 1):
+        oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'topics', 'category', ?, ?, NULL)", (sSource, sCategory, iOrdinal))
+    oKb.say("%s: %s, linked %s times about and %s times mentioning; %s with no topic in its title." % (oKb.sName, kbCore.plural(len(lTopics), "topic"),
+            "{:,}".format(iAbout), "{:,}".format(iMentioned), kbCore.plural(len(lsUncovered), "publication")))
+    return len(lTopics)
 
 
 def linkSharedText(oKb, oDb, lKept):

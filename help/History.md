@@ -5,6 +5,23 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, early afternoon -- AccessICT, guidance on accessible technology
+
+- **A new template, AccessICT.** It holds the Access ICT collection: over 300 free publications on accessible information and communication technology, each with the best Markdown of its PDF, Word, EPUB, spreadsheet or web copies, searched by full text.
+- **Kinds and topics.** Each publication's kind comes from its title, such as checklist, playbook or toolkit, and 30 topics in six categories link to the publications about them or that mention them.
+- **Saved searches:** By-Topic, Checklists and Screen-Reader-Testing.
+- **Topics are shared.** The code that makes a topics table now serves every collection DbDo builds, so the next one needs only its list of topics.
+- **WCAG builds on a first run.** Its builder looked for a kit module before it had put the kit on Python's path, so the first build stopped before writing its log. It now loads them in the right order.
+
+## 29 November 2026, late morning -- WCAG, the accessibility guidelines
+
+- **A new template, WCAG.** It holds WCAG 2.2 from WCAG in a Book: the 87 success criteria in WCAG's order, each with its In brief goal, what to do and why, and its whole W3C Understanding document, viewable as a web page.
+- **Level and version.** Each criterion's level (A, AA or AAA) and the WCAG version that added it (2.0, 2.1 or 2.2) have pick lists that say what each value means.
+- **Guidelines, glossary and sections.** The 13 guidelines, the 101 glossary terms and the book's other 17 sections are tables of their own.
+- **Links.** A criterion is linked to its guideline, to the glossary terms in its own words, and to the other criteria its Understanding document names.
+- **Full-text match** on criteria, terms and sections.
+- **Saved searches:** Level-AA-Checklist, New-Since-2.0 and By-Guideline.
+
 ## 29 November 2026, before dawn -- JobTrail for a blind job seeker
 
 - **JobTrail learns from DisabilityEmployment.** Its publications were read for what a job seeker who is blind or has low vision needs to track, and JobTrail now keeps those things.

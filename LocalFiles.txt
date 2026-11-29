@@ -49,6 +49,12 @@ templates/TalkingBookTopics/TalkingBookTopics.db.building
 # repository has its builder, settings and saved searches, not the database.
 templates/DisabilityEmployment/DisabilityEmployment.db
 templates/DisabilityEmployment/DisabilityEmployment.db.building
+# WCAG (29 November 2026): the database is pushed, being 2 MB; only a half-built copy stays here.
+templates/WCAG/WCAG.db.building
+# AccessICT (29 November 2026): built here from the collection's clone and shipped by the installer; at over 100 MB it
+# is past GitHub's limit for a file, so the repository has its builder, settings and saved searches, not the database.
+templates/AccessICT/AccessICT.db
+templates/AccessICT/AccessICT.db.building
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.
