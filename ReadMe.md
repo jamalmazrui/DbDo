@@ -60,8 +60,14 @@ Seven things to try:
   the current one.
 - **Open another database.** Control+Shift+O, Open Template Database, offers the
   others that come with DbDo: JobTrail for a job search, BookTrail for books,
-  TalkingBookTopics for sixty thousand talking books, and more. Control+O, Open Database, opens your own files,
+  and four knowledge bases searched by whole words -- AccessICT, free guides on
+  accessible technology; DisabilityEmployment, on work and disability;
+  TalkingBookTopics, sixty thousand talking books; and WCAG, the web
+  accessibility guidelines. Control+O, Open Database, opens your own files,
   spreadsheets and text files included.
+- **Get a shared database.** Control+Shift+G, Get Database, adds a DbDo
+  database someone shares with you, from a path or a web address, to your own
+  collection, with every file it carries.
 
 ## Learning more
 

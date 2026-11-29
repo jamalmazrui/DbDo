@@ -3327,11 +3327,20 @@ namespace DbDo
                 if (Directory.Exists(sDir)) foreach (string sOld in Directory.GetFiles(sDir)) { try { File.Delete(sOld); } catch { } }
                 Directory.CreateDirectory(sDir);
                 int iFound, iWritten = 0;
-                foreach (string[] a in queryRowsSql("SELECT name, coalesce(content, '') FROM files WHERE coalesce(name, '') <> ''", 100000, out iFound))
+                // PATHS AND BYTES (29 November 2026): a name is a path relative to the database's folder, so a carried file
+                // keeps its subfolder (audio/intro.mp3); a binary kind's content is its bytes in base64 (carriedPath and
+                // carriedBytes say why).
+                if (Directory.Exists(sDir)) foreach (string sOldDir in Directory.GetDirectories(sDir)) { try { Directory.Delete(sOldDir, true); } catch { } }
+                foreach (string[] a in queryRowsSql("SELECT name, coalesce(content, ''), coalesce(kind, '') FROM files WHERE coalesce(name, '') <> ''", 100000, out iFound))
                 {
-                    string sName = Path.GetFileName((a[0] ?? "").Trim());
-                    if (sName.Length == 0 || sName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) continue;
-                    File.WriteAllText(Path.Combine(sDir, sName), a.Length > 1 ? a[1] ?? "" : "", new UTF8Encoding(true));
+                    string sRel = carriedPath(a[0]);
+                    if (sRel == null) { DbDoLog.write("Carried files: skipped unsafe name " + (a[0] ?? "")); continue; }
+                    string sTarget = Path.Combine(sDir, sRel);
+                    Directory.CreateDirectory(Path.GetDirectoryName(sTarget));
+                    string sContent = a.Length > 1 ? a[1] ?? "" : "", sKind = a.Length > 2 ? a[2] ?? "" : "";
+                    byte[] aBytes = carriedBytes(sKind, sContent);
+                    if (aBytes != null) File.WriteAllBytes(sTarget, aBytes);
+                    else File.WriteAllText(sTarget, sContent, new UTF8Encoding(true));
                     iWritten++;
                 }
                 sCarriedFolder = sDir;
@@ -3367,21 +3376,58 @@ namespace DbDo
             invokeSql(sFilesTableSql, TextWriter.Null);
             foreach (string sExtra in aFilesTableExtras) invokeSql(sExtra, TextWriter.Null);
             string sOwnInix = Path.GetFileNameWithoutExtension(filePath) + ".inix";
+            string sBase = Path.GetDirectoryName(Path.GetFullPath(filePath));
             int iPacked = 0;
             foreach (string sPath in lPaths)
             {
-                string sName = Path.GetFileName(sPath);
+                // THE NAME IS A RELATIVE PATH (29 November 2026, Jamal: the files table "should probably adopt some kind of
+                // path convention where a file has a path relative to the location of the .db file"): a file under the
+                // database's folder is named by its path from there, with forward slashes, so unpacking puts it back
+                // where it was; any other file by its own name.
+                string sFull = Path.GetFullPath(sPath), sName;
+                if (sFull.StartsWith(sBase + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    sName = sFull.Substring(sBase.Length + 1).Replace('\\', '/');
+                else sName = Path.GetFileName(sFull);
                 if (string.Equals(sName, sOwnInix, StringComparison.OrdinalIgnoreCase)) sName = sCarriedSettingsName;
-                string sText = File.ReadAllText(sPath);
+                if (carriedPath(sName) == null) { DbDoLog.write("Carried files: not packed, unsafe name " + sName); continue; }
+                // kind: the file's format, in the same vocabulary as declared types (TEXTSQL, TEXTINIX, BLOBMP3, ...). A
+                // file of no known format that holds a zero byte is bytes, not text: plain BLOB.
+                byte[] aBytes = File.ReadAllBytes(sFull);
+                string sKind = Homer.ColumnTypes.typeForName(sName);
+                if (!Homer.ColumnTypes.isBinary(sKind) && Array.IndexOf(aBytes, (byte) 0) >= 0) sKind = "BLOB";
+                string sContent = Homer.ColumnTypes.isBinary(sKind) ? Convert.ToBase64String(aBytes) : File.ReadAllText(sFull);
                 invokeSql("DELETE FROM files WHERE lower(name) = lower('" + sName.Replace("'", "''") + "')", TextWriter.Null);
-                // kind: the format of the row's text, in the same vocabulary as declared types (TEXTSQL, TEXTINIX, ...).
-                invokeSql("INSERT INTO files (name, kind, content) VALUES ('" + sName.Replace("'", "''") + "', '" + Homer.ColumnTypes.typeForName(sName)
-                    + "', '" + sText.Replace("'", "''") + "')", TextWriter.Null);
+                invokeSql("INSERT INTO files (name, kind, content) VALUES ('" + sName.Replace("'", "''") + "', '" + sKind
+                    + "', '" + sContent.Replace("'", "''") + "')", TextWriter.Null);
                 iPacked++;
             }
             sCarriedFor = null;   // unpacked afresh at the next use
             DbDoLog.write("Carried files: " + iPacked + " packed into " + Path.GetFileName(filePath));
             return iPacked;
+        }
+
+        // carriedPath: a carried file's name as a safe path relative to the database's folder, in Windows form, or null when
+        // it could reach outside that folder -- a drive, a leading slash, a .. step -- or holds a character no file name may.
+        // THE CONVENTION (29 November 2026): files.name is the path from the folder holding the .db to the file, with
+        // forward slashes (Most-Voted.sql, audio/welcome.mp3); settings.inix is the database's own <name>.inix.
+        public static string carriedPath(string sName)
+        {
+            string s = (sName ?? "").Trim().Replace('/', '\\');
+            if (s.Length == 0 || Path.IsPathRooted(s) || s.StartsWith("\\") || s.Contains(":")) return null;
+            foreach (string sPart in s.Split('\\'))
+                if (sPart.Length == 0 || sPart == "." || sPart == ".." || sPart.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return null;
+            return s;
+        }
+
+        // carriedBytes: a binary file's bytes from its row, or null for a text file. BYTES AS BASE64 (29 November 2026):
+        // DbDo reads every value through ADO as text, so a binary file's bytes are kept as base64 text in content, and its
+        // kind -- BLOBMP3, BLOBJPG, or BLOB for bytes of no known format -- says so. The cost is a third more space, small
+        // beside what one file in the database carries; the gain is that every reader of the files table, DbDo's C# and
+        // the build's Python alike, gets the file back with code it already has.
+        public static byte[] carriedBytes(string sKind, string sContent)
+        {
+            if (!Homer.ColumnTypes.isBinary(sKind)) return null;
+            try { return Convert.FromBase64String(sContent ?? ""); } catch { return null; }
         }
 
         // carriedFileNames: the names of the files the database carries.
@@ -14595,13 +14641,36 @@ namespace DbDo
             if (db.readOnly) { Say.sayForced("This database is open read only, so nothing can be packed into it."); return; }
             string sFolder = currentDbFolder();
             List<string> lPaths = new List<string>();
+            // A FOLDER OF ITS OWN IS PACKED WHOLE (29 November 2026, Jamal: "a db can be like a mini app if well designed,
+            // with ways of consuming information including text and audio"). A database in a folder of its own name --
+            // DbDo's layout, data\<Name>\<Name>.db, which Get Database makes -- packs every file in that folder and its
+            // subfolders, audio and pictures included, by its path from there. A database lying among other files
+            // packs only its scripts and settings, as before, so nothing unrelated is swept in.
+            bool bOwnFolder = !string.IsNullOrEmpty(sFolder) && string.Equals(Path.GetFileName(sFolder.TrimEnd('\\')),
+                Path.GetFileNameWithoutExtension(db.filePath), StringComparison.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(sFolder) && !ScriptHelper.isDbDoInstallFolder(sFolder))
             {
-                foreach (string sName in ScriptHelper.listScriptsInFolder(sFolder)) lPaths.Add(Path.Combine(sFolder, sName));
-                foreach (string sPath in Directory.GetFiles(sFolder, "*.inix")) lPaths.Add(sPath);
+                if (bOwnFolder)
+                {
+                    string sDbName = Path.GetFileName(db.filePath);
+                    foreach (string sPath in Directory.GetFiles(sFolder, "*", SearchOption.AllDirectories))
+                    {
+                        string sLeaf = Path.GetFileName(sPath);
+                        if (sLeaf.StartsWith(sDbName, StringComparison.OrdinalIgnoreCase)) continue;  // the database, its -wal, -shm, -journal and backups
+                        string sExt = Path.GetExtension(sLeaf).ToLowerInvariant();
+                        if (sExt == ".db" || sExt == ".bak" || sExt == ".tmp" || sLeaf.StartsWith("~$")) continue;
+                        lPaths.Add(sPath);
+                    }
+                }
+                else
+                {
+                    foreach (string sName in ScriptHelper.listScriptsInFolder(sFolder)) lPaths.Add(Path.Combine(sFolder, sName));
+                    foreach (string sPath in Directory.GetFiles(sFolder, "*.inix")) lPaths.Add(sPath);
+                }
             }
-            if (lPaths.Count == 0) { Say.sayForced("No scripts or .inix files are beside this database to pack."); return; }
-            List<string> lNames = new List<string>(); foreach (string sPath in lPaths) lNames.Add(Path.GetFileName(sPath));
+            if (lPaths.Count == 0) { Say.sayForced(bOwnFolder ? "No files are in this database's folder to pack." : "No scripts or .inix files are beside this database to pack."); return; }
+            List<string> lNames = new List<string>();
+            foreach (string sPath in lPaths) lNames.Add(Path.GetFullPath(sPath).Substring(Path.GetFullPath(sFolder).TrimEnd('\\').Length + 1).Replace('\\', '/'));
             if (LbcMessage.show(this, "Pack " + lPaths.Count + (lPaths.Count == 1 ? " file" : " files") + " into " + Path.GetFileName(db.filePath)
                     + ", so the database alone carries them: " + string.Join(", ", lNames.ToArray())
                     + ". A file it already carries with the same name is replaced. Your own column and order choices in its .inix travel too.",
@@ -14623,7 +14692,11 @@ namespace DbDo
             string sFolder = currentDbFolder(), sCarried = db.carriedFolder();
             if (string.IsNullOrEmpty(sFolder) || string.IsNullOrEmpty(sCarried)) return;
             List<string> lClash = new List<string>();
-            foreach (string sName in lNames) if (File.Exists(Path.Combine(sFolder, unpackedName(sName)))) lClash.Add(unpackedName(sName));
+            foreach (string sName in lNames)
+            {
+                string sRel = DbDoManager.carriedPath(unpackedName(sName));
+                if (sRel != null && File.Exists(Path.Combine(sFolder, sRel))) lClash.Add(unpackedName(sName));
+            }
             bool bReplace = false;
             if (lClash.Count > 0)
             {
@@ -14636,9 +14709,11 @@ namespace DbDo
             int iWritten = 0;
             foreach (string sName in lNames)
             {
-                string sTarget = Path.Combine(sFolder, unpackedName(sName)), sSource = Path.Combine(sCarried, sName);
+                string sRel = DbDoManager.carriedPath(unpackedName(sName)), sCarriedRel = DbDoManager.carriedPath(sName);
+                if (sRel == null || sCarriedRel == null) continue;
+                string sTarget = Path.Combine(sFolder, sRel), sSource = Path.Combine(sCarried, sCarriedRel);
                 if (!File.Exists(sSource) || (File.Exists(sTarget) && !bReplace)) continue;
-                try { File.Copy(sSource, sTarget, true); iWritten++; } catch (Exception ex) { DbDoLog.write("Unpack Files: " + sName + ": " + ex.Message); }
+                try { Directory.CreateDirectory(Path.GetDirectoryName(sTarget)); File.Copy(sSource, sTarget, true); iWritten++; } catch (Exception ex) { DbDoLog.write("Unpack Files: " + sName + ": " + ex.Message); }
             }
             Say.sayForced(iWritten + (iWritten == 1 ? " file" : " files") + " written beside " + Path.GetFileName(db.filePath) + ".");
         }
@@ -14894,7 +14969,12 @@ namespace DbDo
                 // displayed columns. The "where am I?" question is
                 // a frequent need for screen-reader users; making
                 // it a single character keeps the answer fast.
-                if (key == (Keys.Shift | Keys.OemQuestion))
+                // QUESTION MARK RETIRED (29 November 2026, the menu audit Jamal asked for: "commands with distinct
+                // functionality that could be consolidated well are done so"). It read the title, the status bar whole and
+                // the row: Where Am I (Control+Slash) answers the same question, and a status-bar readout was ruled out
+                // on 26 November. sayWhere stays for a rollback; the key is no longer taken.
+                const bool bQuestionMarkSaysWhere = false;
+                if (bQuestionMarkSaysWhere && key == (Keys.Shift | Keys.OemQuestion))
                 { evArgs.Handled = true; evArgs.SuppressKeyPress = true; sayWhere(); return; }
             }
 
@@ -15119,7 +15199,11 @@ namespace DbDo
             // the templates are DbDo's special databases, as FileDir's Open Special Folder, on the same key, opens Windows'
             // special folders. No menu letter: Open Database has O. Alt+D is free.
             miFileSampleDb= addItem(miFile, "Open Template Database...",  "Open Template Database", Keys.Control | Keys.Shift | Keys.O, openTemplateDbClicked);
-            addItem(miFile, "&Get Database...", "Get Database", Keys.None, fileGetDatabaseClicked);  // a DbDo database from a path or url, copied into DbDo's folder (26 November 2026)
+            // GET DATABASE ON CONTROL+SHIFT+G (29 November 2026, Jamal: "It is critical that there is a friendly hotkey for
+            // opening or pointing to a file in the file system and adding it to the local DbDo space"). G begins Get;
+            // adding a database to DbDo's folder changes what DbDo holds, and Control is for commands that change things.
+            // Control+G is Go to, so Shift makes the variation. It was free on every menu and in every script.
+            addItem(miFile, "&Get Database...", "Get Database", Keys.Control | Keys.Shift | Keys.G, fileGetDatabaseClicked);  // a DbDo database from a path or url, copied into DbDo's folder (26 November 2026)
             // MERGE DATA ON ALT+SHIFT+M (23 November 2026): on Alt+M it ran before Windows saw the menu letter, so Alt+M
             // could not open the Misc menu, as Alt+M does in EdSharp and FileDir. M for Merge still.
             // MERGE DATA ON CONTROL+SHIFT+M (24 November 2026): merging changes data, which prefers Control; Semicolon and
@@ -15129,7 +15213,8 @@ namespace DbDo
             // what two did. Control+Shift+M is free. A hidden item is not in the Alternate Menu either (the kit lists
             // only available items), so Merge Data is retired; its code stays, for a rollback.
             miFileMerge   = addItem(miFile, "Merge Data...",             "Merge Data",            Keys.None,       mergeClicked); miFileMerge.Visible = false;
-            addItem(miFile, "Transfer Import...",       "Transfer Import",  Keys.None,                            importTransferClicked);
+            // TRANSFER IMPORT RETIRED (29 November 2026): Import Data's Transfer map button does it. Hidden, keyless, kept.
+            addItem(miFile, "Transfer Import...",       "Transfer Import",  Keys.None,                            importTransferClicked).Visible = false;
             addItem(miFile, "Run Report...",           "Run Report",       Keys.Alt | Keys.Shift | Keys.R,       produceReportClicked);
             miFileExport  = addItem(miFile, "E&xport Data...",            "Export Data",      Keys.Control | Keys.Shift | Keys.X,                fileExportClicked);
             addSep(miFile);
@@ -15642,7 +15727,10 @@ namespace DbDo
             // SQL is Control+Q, Query, and always was.
             miViewSelect     = addItem(miQuery, "&Filter Records...",                               "Filter Records",     Keys.Control | Keys.F,             viewSelectClicked);
             miViewResetFilter= addItem(miQuery, "Clear Filter",                                    "Clear Filter",      Keys.Control | Keys.Shift | Keys.F, viewResetFilterClicked);
+            // FILTER WITH REGEX AND FACET COLUMN RETIRED (29 November 2026): both are choices in Filter Records (Control+F)
+            // now, Pattern match and Value list, so there is one filter command. Hidden, keyless, code kept for a rollback.
             miViewFilterRegex= addItem(miQuery, "Filter with Regex...",                                 "Filter with Regex",      Keys.None,                          filterRegexClicked);
+            miViewFilterRegex.Visible = false;
             addSep(miQuery);
             miViewResetSort  = addItem(miQuery, "&Clear Order",                                      "Clear Order",        Keys.None,                          viewResetSortClicked);
             // Sort Records: the universal sort. Defaults to the
@@ -15768,6 +15856,7 @@ namespace DbDo
             miMiscFacetColumn = addItem(miQuery, "Facet Column...", "Facet Column", Keys.None, facetColumnClicked,
                 "List the distinct values in the column under the cursor with their row counts, then filter the grid to a chosen value",
                 "Datasette-style faceting: groups the current table by the cursor's column and lists each distinct value with how many rows have it, most common first; picking a value filters the grid to just those rows. An accessible way to hear what a column contains and how it's distributed, then drill in. The value list is capped (1000) so a high-cardinality column can't flood the picker; filtering replaces any current filter, and blank/null and date values aren't filterable yet. Read-only until you pick. Unbound by default.");
+            miMiscFacetColumn.Visible = false;  // Filter Records' Value list now (29 November 2026)
             addSep(miMisc);
             ToolStripMenuItem miTools = new ToolStripMenuItem("Tools");
             miMisc.DropDownItems.Add(miTools);
@@ -16050,7 +16139,7 @@ namespace DbDo
             add("Open Template Database", "Open one of the template databases that come with DbDo, such as RadioTrail or JobTrail",
                 "Control+Shift+O. Your own copy of the template is opened, so changes are yours to keep. Databases added with Get Database are listed too.");
             add("Get Database", "Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it",
-                "A .db, or a .zip holding one with its saved searches and scripts. A database of the same name is replaced only when you say so, and kept beside it as a dated backup.");
+                "Control+Shift+G. A .db, or a .zip holding one with its saved searches and scripts. A database of the same name is replaced only when you say so, and kept beside it as a dated backup.");
             add("Play Media",        "Play the current record's stream address in the Homer Player; with records marked, play all of them",
                 "Control+P. Takes the first of stream_url, url, stream, link or address that begins with http, or the current cell. Marked records make a play list, current one first. The player is mpv; if it is not installed, DbDo offers to fetch it.");
             add("Close Database",     "Close the currently open database", "");
@@ -16073,7 +16162,7 @@ namespace DbDo
             add("Save As",          "Save a copy to another path or file format", "");
             add("Backup Database",    "Write a timestamped copy of the open database", "");
             add("Import Data",             "Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window",
-                "A merge matches records by the table's prime, adds the ones not found, and asks whether the source's or the target's values are final; a blank never replaces a value. A database source also offers All tables. With no database open, the file opens as one.");
+                "A merge matches records by the table's prime, adds the ones not found, and asks whether the source's or the target's values are final; a blank never replaces a value. A dBASE, Access or SQLite source also offers Transfer map, which merges through a map (.inix) that renames and reshapes fields. A database source also offers All tables. With no database open, the file opens as one.");
             add("Merge Data",              "Hidden: Import Data merges now. Add rows from a Markdown table, JSON, or Inix file to the current table",
                 "Fields are matched by name; unmatched fields are dropped and one bad row does not sink the import.");
             add("Export Data",        "Export the records in view, with the shown columns, to a file or to a table of a DbDo database",
@@ -16207,9 +16296,9 @@ namespace DbDo
                 "Plain text only; non-text and empty clipboards announce that fact rather than going silent. Double-press opens the read-only memo dialog for line-by-line review of long pasted content.");
             add("Say Filter and Order",    "Speak the current filter and order, or none for each",
                 "Single-press speaks; double-press opens the same text in the multi-line dialog. Useful when the filter or sort string is long.");
-            add("Filter Records",      "Show only the records that match what you choose", "Control+F. A list of choices, its first selected, so Enter takes it; each begins with its own letter. Keywords match asks for keywords, opening on the last ones, and keeps the records Keywords (Control+K) finds; Jump match does the same for the field under the cursor and Jump (Control+J); Bookmarked records keeps the records saved with Control+B. Full-text match, offered only for a table with a full-text index, such as the books of TalkingBookTopics, asks for words and keeps the records the index finds: whole words, a phrase in quotes, OR, NOT, NEAR and word starts. Fields asks Main, Standard or All, then opens a form with a box per field in DbDo's natural order: a value on its own matches anywhere in the field, case aside; = in front means is, and a symbol in front compares (> >= < <= !=); dates are typed as year-month-day; several boxes must all match. Marked and Unmarked take the records you have marked, or the rest. With a filter in force the list adds Clear, Edit (the field filter), Narrow (add a field condition) and, for a field filter, Widen. A search that finds nothing leaves the view as it was.");
-            add("Filter with Regex",        "Filter to rows whose current column matches a regular expression (SQLean REGEXP)",
-                "Server-side, so it works on large tables and the result stays editable. Prompts for a pattern and applies it to the column under virtual focus; an empty pattern clears the filter. Needs sqlean.dll beside DbDo.exe. Unbound by default -- assign a chord if you use it often.");
+            add("Filter Records",      "Show only the records that match what you choose", "Control+F. A list of choices, its first selected, so Enter takes it; each begins with its own letter. Keywords match asks for keywords, opening on the last ones, and keeps the records Keywords (Control+K) finds; Jump match does the same for the field under the cursor and Jump (Control+J); Pattern match keeps the records whose field under the cursor matches a regular expression; Value list lists that field's values, most common first, and keeps the records with the one picked; Bookmarked records keeps the records saved with Control+B. Full-text match, offered only for a table with a full-text index, such as the books of TalkingBookTopics, asks for words and keeps the records the index finds: whole words, a phrase in quotes, OR, NOT, NEAR and word starts. Fields asks Main, Standard or All, then opens a form with a box per field in DbDo's natural order: a value on its own matches anywhere in the field, case aside; = in front means is, and a symbol in front compares (> >= < <= !=); dates are typed as year-month-day; several boxes must all match. Marked and Unmarked take the records you have marked, or the rest. With a filter in force the list adds Clear, Edit (the field filter), Narrow (add a field condition) and, for a field filter, Widen. A search that finds nothing leaves the view as it was.");
+            add("Filter with Regex",        "Hidden: Filter Records' Pattern match does this now",
+                "Retired 29 November 2026: Control+F, then Pattern match, keeps the records whose field under the cursor matches a regular expression, and can be narrowed, expanded and inverted like any filter.");
             add("Clear Filter",       "Clear the active filter", "Control+Shift+F.");
             add("Order Records",       "Order the records by the fields you choose",
                 "Alt+O. Fields lists every column, shown or not, in DbDo's natural order (the id, added and edited, then the main fields in table order, then notes, tags, url, look, prime and marked), the column under the cursor selected. Enter or Add Ascending adds it to Picks; Add Descending adds it the other way. The Picks order is the sort order, and the order in force is already there to change. Remove (or Enter or Delete in Picks) takes one back; Clear empties Picks, and OK with no picks clears the sort.");
@@ -25084,7 +25173,10 @@ namespace DbDo
                 List<string> lCompanions = new List<string>();
                 if (sCompanions != null)
                 {
-                    foreach (string sFile in Directory.GetFiles(sCompanions))
+                    // SUBFOLDERS COME TOO (29 November 2026): a database's folder may hold audio/ or pictures/ beside its
+                    // scripts, named in its files table by their paths from there, so every file under the folder comes,
+                    // in the same place under the new one.
+                    foreach (string sFile in Directory.GetFiles(sCompanions, "*", SearchOption.AllDirectories))
                     {
                         string sLeaf = Path.GetFileName(sFile);
                         if (string.Equals(sFile, sDb, StringComparison.OrdinalIgnoreCase) || sLeaf.EndsWith("-wal", StringComparison.OrdinalIgnoreCase) || sLeaf.EndsWith("-shm", StringComparison.OrdinalIgnoreCase)
@@ -25096,10 +25188,13 @@ namespace DbDo
                 foreach (string sFile in lCompanions)
                 {
                     string sLeaf = Path.GetFileName(sFile);
+                    string sSub = sCompanions == null ? "" : Path.GetDirectoryName(Path.GetFullPath(sFile)).Substring(Path.GetFullPath(sCompanions).TrimEnd('\\').Length).TrimStart('\\');
                     // A companion named for the database takes the new name with it, when Keep both renamed it.
-                    if (sLeaf.StartsWith(Path.GetFileNameWithoutExtension(sDb) + ".", StringComparison.OrdinalIgnoreCase))
+                    if (sSub.Length == 0 && sLeaf.StartsWith(Path.GetFileNameWithoutExtension(sDb) + ".", StringComparison.OrdinalIgnoreCase))
                         sLeaf = sName + sLeaf.Substring(Path.GetFileNameWithoutExtension(sDb).Length);
-                    File.Copy(sFile, Path.Combine(sDestDir, sLeaf), true);
+                    string sTo = Path.Combine(Path.Combine(sDestDir, sSub), sLeaf);
+                    Directory.CreateDirectory(Path.GetDirectoryName(sTo));
+                    File.Copy(sFile, sTo, true);
                     iFiles++;
                 }
                 DbDoLog.write(sTitle + ": copied " + sDb + " to " + sDest + " with " + iFiles + " companion file" + (iFiles == 1 ? "" : "s"));
@@ -25421,7 +25516,11 @@ namespace DbDo
         // of the legacy DbDialog transfer.ini -- useful, for instance,
         // to import a DOS-era CTS dBASE file into a DbDo contact table,
         // reformatting its packed YYYYMMDD dates along the way.
-        private void importTransferClicked(object sender, EventArgs evArgs)
+        private void importTransferClicked(object sender, EventArgs evArgs) { importByTransferMap(null); }
+
+        // importByTransferMap: Import Data's Transfer map choice (29 November 2026), with the source already chosen
+        // there; null asks for it after the map, as the retired Transfer Import command did.
+        private void importByTransferMap(string sGivenSource)
         {
             if (db == null || !db.hasRecordset())
             {
@@ -25464,8 +25563,9 @@ namespace DbDo
                 : promptListChoice("Transfer Import", "Choose the mapping to apply:", lSections, lSections[0]);
             if (string.IsNullOrEmpty(sSection)) return;
 
-            // 3. Choose the source file.
-            string sSource;
+            // 3. Choose the source file, unless Import Data already has.
+            string sSource = sGivenSource;
+            if (string.IsNullOrEmpty(sSource))
             using (OpenFileDialog dlgSrc = new OpenFileDialog())
             {
                 dlgSrc.Title = "Choose the source file to import from";
@@ -25757,12 +25857,22 @@ namespace DbDo
                 string sHow = "New table";
                 if (!bNewOnly && sTarget != null)
                 {
+                    // TRANSFER MAP IS AN IMPORT CHOICE (29 November 2026, Jamal: "some kind of transfer-import command, and I
+                    // did not understand why that would be a separate command"). Transfer Import brought records in through
+                    // a map (.inix) that renames fields and may reshape values, the heir of DbDialog's transfer.ini; it is
+                    // a third way to import, so it is a third button here, offered for the formats a map reads (dBASE,
+                    // Access and SQLite). T is free on this dialog.
+                    string sExt = Path.GetExtension(sOrigin).ToLowerInvariant();
+                    bool bMappable = sExt == ".dbf" || sExt == ".mdb" || sExt == ".accdb" || sExt == ".db" || sExt == ".sqlite" || sExt == ".sqlite3";
                     using (LbcDialog dlgHow = new LbcDialog(sTitle, this))
                     {
-                        dlgHow.addLabel("Make " + sSource + " a new table, or merge its records into " + sTarget + "?");
-                        sHow = dlgHow.runWithButtons(new string[] { "&New table", "&Merge records", "Cancel" });
+                        dlgHow.addLabel("Make " + sSource + " a new table, or merge its records into " + sTarget + "?"
+                            + (bMappable ? " Transfer map merges them through a map that renames and reshapes fields." : ""));
+                        sHow = dlgHow.runWithButtons(bMappable ? new string[] { "&New table", "&Merge records", "&Transfer map", "Cancel" }
+                                                               : new string[] { "&New table", "&Merge records", "Cancel" });
                     }
                     if (string.IsNullOrEmpty(sHow) || sHow.StartsWith("Cancel", StringComparison.OrdinalIgnoreCase)) return;
+                    if (sHow.Replace("&", "").StartsWith("Transfer", StringComparison.OrdinalIgnoreCase)) { importByTransferMap(sOrigin); return; }
                 }
                 List<string[]> lGrid = sourceTableGrid(sOrigin, sScratch, sSource);
                 if (sHow.StartsWith("New", StringComparison.OrdinalIgnoreCase))
@@ -29338,6 +29448,14 @@ namespace DbDo
             // FULL-TEXT MATCH (25 November 2026, after BrailleForum): offered only for a table that has an SQLite FTS5
             // index over it. See askFullTextCondition for why it is a filter.
             const string sFullText = "&Full-text match";
+            // PATTERN MATCH AND VALUE LIST (29 November 2026, Jamal: "There should only be one filter command, Control+F,
+            // with a subdialog that offers choices of how to do the filtering"). Filter with Regex and Facet Column were
+            // commands of their own that filtered too; they are choices here now, so every filter is one command and
+            // can be narrowed, expanded and inverted like the rest. Pattern match is the regular expression (SQLean's
+            // REGEXP) on the field under the cursor: P, since R is Marked records' and "regex" is jargon to many. Value
+            // list is Facet Column's list of the field's values, most common first, with their counts: V.
+            const string sPatternMatch = "&Pattern match";
+            const string sValueList = "&Value list";
             const string sMainCols = "Main columns", sStandardCols = "Standard columns", sAllCols = "All columns";
             // MARKED AND UNMARKED (19 October 2026, from DbDialog's Tagged and Untagged):
             // the records you have marked, or the rest, as a condition like any other, so
@@ -29359,6 +29477,8 @@ namespace DbDo
                 List<string> lsHow = new List<string> { sAny };
                 if (bFullText) lsHow.Add(sFullText);
                 if (bJumpable) lsHow.Add(sJumpMatch);
+                bool bColumnChoices = bJumpable && !db.currentIsCustomQuery;
+                if (bColumnChoices) { lsHow.Add(sPatternMatch); lsHow.Add(sValueList); }
                 lsHow.AddRange(new string[] { sMainCols, sStandardCols, sAllCols });
                 if (bMarks) { lsHow.Add(sMarked); lsHow.Add(sUnmarked); }
                 if (sBookmarkWhere.Length > 0) lsHow.Add(sBookmarked);
@@ -29366,6 +29486,7 @@ namespace DbDo
                     new List<string> { "Keywords match keeps the records Keywords finds, in any field, whatever its case."
                         + (bFullText ? " Full-text match keeps the records whose words match a search of the table's full-text index: whole words, phrases in quotes, OR, NOT and NEAR." : "")
                         + (bJumpable ? " Jump match keeps the records whose " + virtCurrentColumnName() + " Jump finds." : "")
+                        + (bColumnChoices ? " Pattern match keeps the records whose " + virtCurrentColumnName() + " matches a regular expression. Value list lists its values, most common first, and keeps the records with the one you pick." : "")
                         + " Main columns, Standard columns and All columns each give a box for those columns, whose value may begin with an operator: = is, != is not, > more than, >= at least, < less than, <= at most, % contains; = alone is blank and != alone is not blank."
                         + (bMarks ? " Marked records takes the records you have marked, and Unmarked records the rest." : "")
                         + (sBookmarkWhere.Length > 0 ? " Bookmarked records takes the records saved with Control+B." : "") },
@@ -29376,6 +29497,8 @@ namespace DbDo
                 if (sHow == sMarked) { sNewWhere = sMarkedSql; sNewSpoken = "marked"; bGiven = true; }
                 else if (sHow == sBookmarked) { sNewWhere = sBookmarkWhere; sNewSpoken = "bookmarked"; bGiven = true; }
                 else if (sHow == sJumpMatch) bGiven = askJumpCondition(out sNewWhere, out sNewSpoken);
+                else if (sHow == sPatternMatch) bGiven = askPatternCondition(out sNewWhere, out sNewSpoken);
+                else if (sHow == sValueList) bGiven = askValueListCondition(sTable, out sNewWhere, out sNewSpoken);
                 else if (sHow == sFullText) bGiven = askFullTextCondition(sTable, sFtsIndex, sFtsKey, out sNewWhere, out sNewSpoken);
                 else if (sHow == sUnmarked) { sNewWhere = "(marked IS NULL OR NOT " + sMarkedSql + ")"; sNewSpoken = "unmarked"; bGiven = true; }
                 else bGiven = (sHow == sAny) ? askAnyFieldCondition(out sNewWhere, out sNewSpoken)
@@ -29514,6 +29637,70 @@ namespace DbDo
             sWhere = db.columnSearchSql(sCol, sText);
             sSpoken = sCol + " matches " + sText;
             return sWhere.Length > 0;
+        }
+
+        // askPatternCondition: Filter Records' Pattern match, once Filter with Regex. The records whose field under the
+        // cursor matches a regular expression, by SQLean's REGEXP, which DbDo loads with every SQLite database; the box
+        // opens on the last pattern.
+        private string sLastFilterPattern = "";
+        private bool askPatternCondition(out string sWhere, out string sSpoken)
+        {
+            sWhere = ""; sSpoken = "";
+            string sCol = virtCurrentColumnName();
+            if (string.IsNullOrEmpty(sCol)) return false;
+            string sPattern;
+            using (LbcDialog dlg = new LbcDialog("Pattern Match", this))
+            {
+                TextBox tb = dlg.addInputBox("&Pattern for " + sCol, sLastFilterPattern,
+                    "Records whose " + sCol + " matches this regular expression; ^ begins the value, $ ends it, and (?i) ignores case.");
+                if (!dlg.runOkCancel()) return false;
+                sPattern = tb.Text ?? "";
+            }
+            if (sPattern.Length == 0) return false;
+            sLastFilterPattern = sPattern;
+            sWhere = "\"" + sCol.Replace("\"", "\"\"") + "\" REGEXP '" + sPattern.Replace("'", "''") + "'";
+            sSpoken = sCol + " matches pattern " + sPattern;
+            DbDoLog.write("Filter, Pattern match: " + sWhere);
+            return true;
+        }
+
+        // askValueListCondition: Filter Records' Value list, once Facet Column. The distinct values of the field under the
+        // cursor, most common first, each with its count; the one picked becomes the condition. A blank value is kept
+        // as "(blank)" and matches an empty or missing field, which Facet Column could not filter to.
+        private bool askValueListCondition(string sTable, out string sWhere, out string sSpoken)
+        {
+            const int iValueMax = 1000;
+            sWhere = ""; sSpoken = "";
+            string sCol = virtCurrentColumnName();
+            if (string.IsNullOrEmpty(sCol) || string.IsNullOrEmpty(sTable)) return false;
+            string sQCol = "\"" + sCol.Replace("\"", "\"\"") + "\"";
+            string sSql = "SELECT " + sQCol + ", count(*) AS n FROM \"" + sTable.Replace("\"", "\"\"") + "\" GROUP BY " + sQCol
+                + " ORDER BY n DESC, " + sQCol + " LIMIT " + (iValueMax + 1);
+            int iFound;
+            List<string[]> lRows;
+            try { lRows = db.queryRowsSql(sSql, iValueMax, out iFound); }
+            catch (Exception ex) { ErrorDialog.show(this, "Value List", "Could not read the values of " + sCol + ": " + ex.Message); return false; }
+            DbDoLog.write("Filter, Value list: " + sSql + " -- " + lRows.Count + " values");
+            if (lRows.Count == 0) { Say.sayForced(sCol + " has no values."); return false; }
+            List<string> lsLabels = new List<string>();
+            Dictionary<string, string> dValues = new Dictionary<string, string>();
+            foreach (string[] aRow in lRows)
+            {
+                string sValue = aRow.Length > 0 ? (aRow[0] ?? "") : "";
+                string sCount = aRow.Length > 1 ? (aRow[1] ?? "") : "";
+                string sLabel = (sValue.Length == 0 ? "(blank)" : sValue) + " (" + sCount + ")";
+                if (dValues.ContainsKey(sLabel)) continue;
+                lsLabels.Add(sLabel); dValues[sLabel] = sValue;
+            }
+            string sChosen = promptListChoice("Value List", "Values of " + sCol + ", most common first"
+                + (iFound > iValueMax ? ", the first " + iValueMax : "") + ":", lsLabels, null);
+            if (string.IsNullOrEmpty(sChosen) || !dValues.ContainsKey(sChosen)) return false;
+            string sPicked = dValues[sChosen];
+            if (sPicked.Length == 0)
+            { sWhere = "(" + sQCol + " IS NULL OR CAST(" + sQCol + " AS TEXT) = '')"; sSpoken = sCol + " is blank"; }
+            else
+            { sWhere = "CAST(" + sQCol + " AS TEXT) = '" + sPicked.Replace("'", "''") + "'"; sSpoken = sCol + " is " + sPicked; }
+            return true;
         }
 
         // bookmarkedWhere: the records of this table saved with Control+B, as SQL on the table's key; "" when there

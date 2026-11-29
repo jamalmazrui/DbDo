@@ -64,6 +64,8 @@ Invert filter = Shows the records this filter leaves out, and hides the ones it 
 Revise filter = Opens the filter in force so its values can be changed.
 Bookmarked records = Keeps the records of this table you saved with Control+B.
 Jump match = Keeps the records whose field under the cursor holds the text, as Jump finds them.
+Pattern match = Keeps the records whose field under the cursor matches a regular expression, such as ^The for values that begin with The.
+Value list = Lists the values of the field under the cursor, most common first, with how many records hold each, and keeps the records with the one picked.
 Keywords match = Keeps the records holding the keywords in any field, as Keywords finds them.
 Marked records = Keeps the records you have marked.
 Unmarked records = Keeps the records you have not marked.
@@ -88,6 +90,11 @@ Clone fields = Starts a new table with the same fields as the table now open, an
 Merge template = Adds what the template has and your copy lacks, keeping everything of yours.
 Replace copy = Makes your copy the template again, keeping your old copy beside it as a dated backup.
 All copies = Merges or replaces every copy of DbDo's templates at once, asking once which.
+
+[Import Data]
+New table = Makes the chosen table of the file a new table of this database, in DbDo's standard shape.
+Merge records = Adds the file's records to the table in this window, matching existing ones by the table's prime.
+Transfer map = Adds the file's records to the table in this window through a map (.inix) that renames and reshapes fields.
 
 [Get Database]
 Source path or url = A .db file, or a .zip holding one, on this computer or at a web address.

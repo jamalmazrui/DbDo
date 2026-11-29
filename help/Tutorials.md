@@ -882,7 +882,7 @@ Countable contacts first, with weekly totals; everything else after.
 
 ## 0 - Overview
 
-What DbDo is, the ready-made databases that come with it, three keys of the screen reader's own, and the table of contents.
+What DbDo is, the ready-made databases and knowledge bases that come with it, how a database is shared, three keys of the screen reader's own, and the table of contents.
 
 **Before you start:** Nothing is needed; this walk is listened to.
 
@@ -940,13 +940,27 @@ Screen reader:
 
 ### Step 10
 
-Walk seven searches TalkingBookTopics, sixty thousand books from the National Library Service, by whole words. More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+Knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service; WCAG, the web accessibility guidelines; AccessICT, three hundred free guides on accessible technology; and DisabilityEmployment, on work and disability. Walk seven searches two.
 
 ### Step 11
 
+More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+
+### Step 12: Control+Shift+G
+
+A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so a knowledge base you build can be shared. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours.
+
+Screen reader:
+
+- Get Database dialog
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 13
+
 Two voices take these walks. I am the host; the other voice plays the screen reader. It is a simulation, so your own reader's words may differ a little.
 
-### Step 12: Insert+Up Arrow
+### Step 14: Insert+Up Arrow
 
 You know your screen reader's own keys already, and three of them are worth remembering whenever you feel lost. Insert plus Up Arrow says the line you are on again.
 
@@ -956,7 +970,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 13: Insert+Tab
+### Step 15: Insert+Tab
 
 Insert plus Tab says what has the focus: its name, its role, and its value or state.
 
@@ -966,7 +980,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 14: Insert+T
+### Step 16: Insert+T
 
 Insert plus T says the title of the window.
 
@@ -976,23 +990,23 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15
+### Step 17
 
 On a laptop keyboard, Caps Lock usually stands in for Insert, though in some laptop layouts the line command moves to a letter, such as Caps Lock plus L. And if speech goes by before you catch it, your reader can replay it: Insert plus X in some readers, a speech history in others.
 
-### Step 16
+### Step 18
 
 DbDo has two keys of its own for the same moments. Shift plus F1 says what the thing you are on is for. Control plus slash says where you are, and pressed twice lists every key. Walk one shows them; for now, just remember they are there.
 
-### Step 17
+### Step 19
 
 These walks do not read the guide to you, and they do not cover every command. Each gives you a practical route into one task, so that you feel ready to try the rest yourself. The guide, on F1, has every detail.
 
-### Step 18
+### Step 20
 
 Now the table of contents. I say the number and the title; the reader says what the walk covers.
 
-### Step 19
+### Step 21
 
 One, User Interface.
 
@@ -1000,7 +1014,7 @@ Screen reader:
 
 - The window, the record list, the Say keys that ask without changing, the menus, the rules every key follows, and where help lives.
 
-### Step 20
+### Step 22
 
 Two, Install and Tune In.
 
@@ -1008,7 +1022,7 @@ Screen reader:
 
 - The installer, DbDo opening on RadioTrail, a station found by name and playing.
 
-### Step 21
+### Step 23
 
 Three, Find a Station.
 
@@ -1016,7 +1030,7 @@ Screen reader:
 
 - A station that may carry the Seahawks game: searched, filtered, narrowed, put in order and played.
 
-### Step 22
+### Step 24
 
 Four, Track Job Leads.
 
@@ -1024,7 +1038,7 @@ Screen reader:
 
 - JobTrail: a status brought up to date, a job added, notes kept, and the people linked to a job.
 
-### Step 23
+### Step 25
 
 Five, Catalog Your Books.
 
@@ -1032,7 +1046,7 @@ Screen reader:
 
 - BookTrail: what you are reading next, counts by format, and a reading log written as a document.
 
-### Step 24
+### Step 26
 
 Six, Explore Music.
 
@@ -1040,7 +1054,7 @@ Screen reader:
 
 - MusicTrail: from an album to the band that recorded it, to its members, and back.
 
-### Step 25
+### Step 27
 
 Seven, Search a Library.
 
@@ -1048,7 +1062,7 @@ Screen reader:
 
 - Sixty thousand talking books searched by whole words, the best matches first, a news article read as a web page, and a wish list of marked books.
 
-### Step 26
+### Step 28
 
 Eight, Analyze a Dataset: the Titanic's passengers, the list the pandas tutorials use, filtered, averaged by group, counted, given a new column and charted.
 
@@ -1056,7 +1070,7 @@ Screen reader:
 
 - A dataset brought in, profiled, filtered, grouped, counted, charted and handed on.
 
-### Step 27
+### Step 29
 
 Nine, Conclusion.
 
@@ -1064,7 +1078,7 @@ Screen reader:
 
 - What to carry away, the words DbDo uses, and the help built in.
 
-### Step 28
+### Step 30
 
 That is the map. Take walks one and two first; then the walk for the database you want most. It is your database, so make it your own as you go.
 
@@ -2469,7 +2483,7 @@ Screen reader:
 
 ## 7 - Search a Library
 
-TalkingBookTopics, sixty thousand books the National Library Service announced, searched by whole words: a phrase, two words at once, a word left out, a word's start; a saved search that puts the best matches first; one of the magazine's own news articles read as a web page; and books marked and written up as a wish list.
+TalkingBookTopics, sixty thousand books the National Library Service announced, searched by whole words: a phrase, two words at once, a word left out, a word's start; a saved search that puts the best matches first; one of the magazine's own news articles read as a web page; and books marked and written up as a wish list; and the same search in WCAG, the web accessibility guidelines.
 
 **Before you start:** DbDo is open.
 
@@ -2669,11 +2683,62 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21
+### Step 21: Control+Shift+O
+
+Escape. The same search works in every knowledge base DbDo ships, among them WCAG, AccessICT and DisabilityEmployment. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+
+Screen reader:
+
+- Open Template Database dialog
+- WCAG
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 22: Enter
+
+Enter. Each row is one success criterion, in the guidelines' own order: its number, its name and its level.
+
+Screen reader:
+
+- 1.1.1, Non-text Content, A, Row 1 of 87
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 23: Control+F
+
+Control plus F, then F for Full-text match, and I type keyboard trap, in quotes so the two words stay together.
+
+Screen reader:
+
+- Filter Records dialog
+- Full-text match
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 24: Enter
+
+Enter. One criterion of the eighty-seven, and Control plus Shift plus H would show what the W3C says about it.
+
+Screen reader:
+
+- 1 record matches.
+- 2.1.2, No Keyboard Trap, A
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 25
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 22
+### Step 26
+
+Open a database DbDo ships.
+
+Screen reader:
+
+- Control plus Shift plus O
+
+### Step 27
 
 Keep the records whose words match.
 
@@ -2681,7 +2746,7 @@ Screen reader:
 
 - Control plus F, then F
 
-### Step 23
+### Step 28
 
 Run a saved search, best first.
 
@@ -2689,7 +2754,7 @@ Screen reader:
 
 - Alt plus V
 
-### Step 24
+### Step 29
 
 Show a Markdown field as a web page.
 
@@ -2697,7 +2762,7 @@ Screen reader:
 
 - Control plus Shift plus H
 
-### Step 25
+### Step 30
 
 Mark a record.
 
@@ -2705,7 +2770,7 @@ Screen reader:
 
 - Semicolon
 
-### Step 26
+### Step 31
 
 Write the marked records up.
 
@@ -3322,7 +3387,7 @@ When a template improves, Update from Template offers two buttons; Merge, the fi
 Screen reader:
 
 - Update from Template: Alt plus H, then U
-- Get Database: Alt plus F, then G
+- Get Database: Control plus Shift plus G
 
 ### Step 6
 

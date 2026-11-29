@@ -207,7 +207,7 @@ Each pairs with a Say key: Shift+B says the bookmark, Shift+J the Jump text and 
 ### Opening databases and recordsets
 
 - **Open Template Database** (Control+Shift+O) starts from one of the databases DbDo ships -- BookTrail, JobTrail and the rest -- opening your own copy of it.
-- **Get Database** (File menu, G) adds a DbDo database that someone has shared. A DbDo database is an SQLite file that keeps DbDo's conventions, so it opens with its fields described, its links working and its scripts inside it. Type, paste or browse to a .db file, or a .zip that holds one with its saved searches and scripts, on your computer or at a web address. DbDo copies it into its own folder and opens it, and from then on Open Template Database lists it with the others. If you already have a database by that name, **Replace database** puts the new one in its place and keeps yours beside it as a dated backup, and **Keep both** gives the new one a numbered name. A file that is not an SQLite database is refused before anything is copied; Open Database opens other kinds of file.
+- **Get Database** (Control+Shift+G) adds a DbDo database that someone has shared. A DbDo database is an SQLite file that keeps DbDo's conventions, so it opens with its fields described, its links working and its scripts inside it. Type, paste or browse to a .db file, or a .zip that holds one with its saved searches and scripts, on your computer or at a web address. DbDo copies it into its own folder, in a folder of the database's name with any files and subfolders that came with it, and opens it, and from then on Open Template Database lists it with the others. If you already have a database by that name, **Replace database** puts the new one in its place and keeps yours beside it as a dated backup, and **Keep both** gives the new one a numbered name. A file that is not an SQLite database is refused before anything is copied; Open Database opens other kinds of file.
 - **Open Database** (Control+O) opens a database file, choosing the right driver from the extension. **New Database** creates a fresh SQLite database; **Add Table** adds a table to it.
 
   **Add Table** asks first whether to **Define** a new table, **Clone** the open one's fields (when a table is open), or make one **From file**: a CSV or TSV file becomes a table of the open database, named for the file and shaped as Import shapes it, numbers as numbers. That is how two files meet in one database, so a query can look a value up from one in the other. Define or Clone which then fill the form for you to name the new table and change what you like. Every new table gets DbDo's standard columns: its id, added, edited, notes, tags and marked. The form has ten name-and-type slots; its **Text** button opens the same fields as lines you can read and edit like any text, one field a line in the form `name: TYPE`, with no limit to how many, and you can paste a structure in. On OK, if fields begin with the same letter, DbDo says which, since only the first of each gets an Alt letter in the record form, and offers to go back and rename them.
@@ -343,7 +343,7 @@ Filtering and sorting reshape the grid without touching the physical table.
   - **Grouping.** The condition in force, however many parts it has, is wrapped whole in parentheses before the AND or OR, and the new condition in its own. So narrowing and expanding in turn always mean exactly what was asked. Say Filter (Shift+F) speaks the whole condition, led by "where" and grouped the same way.
   - **Nothing found.** A condition that would keep no record says so and leaves the view as it was.
   - **Clear Filter** (Control+Shift+F) removes the filter, keeping you on the same record. A table that reopens with a filter still in force says so as it opens.
-  - **Filter with Regex** filters by pattern; **Say Filter** (Shift+F) speaks the current filter.
+  - **Filter Records** (Control+F) also filters by a pattern, with its Pattern match choice; **Say Filter** (Shift+F) speaks the current filter.
 - **Order Records** (Alt+O) has the same buttons as Show Columns. In any order, blank values come last, whether the order is ascending or descending. **Prime columns** comes first and is the default (the first focus, so Enter takes it): it sorts by the primary key, prime's fields, ascending. **Look columns** sorts by look's fields, the default columns. **Main columns**, **Standard columns** and **All columns** sort by those columns, ascending. **Choose columns** picks the columns and the direction of each, in two lists; **Type columns** takes them separated by commas, with desc after a column for largest or latest first. When look and prime hold the same fields, one button, **Look columns**, stands for both, in Order Records and Show Columns alike. Last comes **Reverse order** (R), which turns the order in force the other way, as **Reverse Order** (Alt+Shift+O) does from the grid.
 
 Sorting reads numbers as numbers: volume 9 comes after 7 and 6.5 even if some
@@ -437,7 +437,7 @@ DbDo has many ways to work with data, and each has one job. Pick by what you wan
 
 ### To ask a question
 
-- **Filter Records** (Control+F) shows only the records that meet a condition, with no SQL: text in any field, or a value in each column. **Facet Column**, on the Query menu, lists the values of the current column with their counts, and shows just the records holding the one you pick.
+- **Filter Records** (Control+F) shows only the records that meet a condition, with no SQL: text in any field, or a value in each column. Its choices include **Pattern match**, which keeps the records whose field under the cursor matches a regular expression, and **Value list**, which lists that field's values with their counts, most common first, and keeps the records holding the one you pick. Every way to filter is a choice here, so each can be narrowed, expanded or inverted like the rest.
 - **Query** (Control+Q) asks in **SQL**, the database's own language, for answers no single command gives: counts by group, averages, records joined from several tables. The answer opens as a table you move through like any other. **Query History** (Alt+Shift+Q) asks a recent question again.
 - **Chat about Table** (Shift+F12) asks in plain words, of a model on this computer, so the records are not sent anywhere.
 - **Evaluate Expression** (Control+Equals) works out a single calculation -- 2+2*10, a date plus 30 days -- and says the answer.
@@ -525,10 +525,14 @@ Pressing Alt+A or Alt+Shift+A on the column that is already first just sets its 
 
 ### One file carries it all
 
-A DbDo database can carry everything it needs besides its data -- its scripts, its report definitions, its transfer maps and its settings -- inside the .db itself, so sharing the one file shares everything you have built around it. The person you send it to opens it in DbDo, and its reports, scripts, opening table and newest-first orders are there.
+A DbDo database can carry everything it needs besides its data -- its scripts, its report definitions, its transfer maps, its settings, and even its own audio, pictures and documents -- inside the .db itself, so sharing the one file shares everything you have built around it. The person you send it to gets it with Get Database (Control+Shift+G), and its reports, scripts, opening table and newest-first orders are there.
 
-- **Pack Files into Database** (Tools menu, P) puts the scripts and .inix files beside the database into it. The database's own settings file travels as settings.inix, a name that survives renaming the database. Packing a file again replaces the copy it carried.
-- **Unpack Files from Database** (Tools menu, U) writes the carried files back beside the database, to read or change them; pack them again afterwards.
+Think of a well-made database as a small app. A knowledge base of guides can carry a welcome recording, a reading list as a web page, and saved searches for the questions people ask most. Anyone with DbDo can then search it by ear, play its audio with Control+P, and open its web addresses with Control+Shift+U.
+
+- **Where each file goes.** The files table names each file by its path from the folder that holds the database, with forward slashes: `Most-Voted.sql` sits beside the database, and `audio/welcome.mp3` sits in an audio folder beside it. Unpacking puts every file back in the same place, and a name can never point outside that folder.
+- **Text and other files.** A script, a report or a web page is kept as text. An audio file, a picture or a Word document is kept as its bytes, and its kind, such as BLOBMP3, says what it is.
+- **Pack Files into Database** (Tools menu, P) puts the database's files into it. A database in a folder of its own name -- the way DbDo keeps every database it holds -- packs every file in that folder and its subfolders. A database lying among other files, in Downloads, say, packs only the scripts and .inix files beside it, so nothing unrelated is swept in. The database's own settings file travels as settings.inix, a name that survives renaming the database. Packing a file again replaces the copy it carried.
+- **Unpack Files from Database** (Tools menu, U) writes the carried files back where they belong, folders and all, to read or change them; pack them again afterwards.
 - **A file beside the database wins** over a carried file of the same name, so you can always override what a database carries with a copy of your own.
 - **Your own choices stay yours.** The columns, orders and filters you pick are saved beside your copy, never inside the .db, so opening a shared database never changes it.
 - **Every template carries its own files,** so a template copied anywhere keeps its scripts and reports.
@@ -539,7 +543,7 @@ The files are kept in DbDo's own table, **files**, beside defs and maps; DbDo le
 
 ### Which one do I want?
 
-- **To see some records:** Filter Records, or Facet Column.
+- **To see some records:** Filter Records.
 - **To answer a question once:** Query, Chat about Table, or Evaluate Expression.
 - **To understand a column or a pair:** Generate Statistics.
 - **To show a sighted colleague:** Generate Graphics.
@@ -618,6 +622,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Add Table | — |
 | Open Database | Control+O |
 | Open Template Database | Control+Shift+O |
+| Get Database | Control+Shift+G |
 | Design Database | Alt+Shift+D |
 | Open Table | Control+T |
 | Recent Databases | Alt+R |
@@ -626,7 +631,6 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Close Database | — |
 | Backup Database | — |
 | Compare Database | — |
-| Transfer Import | — |
 | Run Report | Alt+Shift+R |
 | Export Data | Control+Shift+X |
 | Print | — |
@@ -752,7 +756,6 @@ The Query menu holds record inspection and the Say-X status family.
 | Say Prime | Shift+P |
 | Filter Records | Control+F |
 | Clear Filter | Control+Shift+F |
-| Filter with Regex | — |
 | Clear Order | — |
 | Order Records | Alt+O |
 | Reverse Order | Alt+Shift+O |
@@ -781,7 +784,6 @@ The Query menu holds record inspection and the Say-X status family.
 | Test Integrity | — |
 | Hotkey Summary | Help menu; Control+Slash pressed twice |
 | Field Statistics | — |
-| Facet Column | — |
 | Open in Explorer | Alt+Pipe |
 | Open Command Prompt | Control+Backslash |
 | Open Dot Prompt | Control+GraveAccent |

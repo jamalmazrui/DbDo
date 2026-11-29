@@ -1,5 +1,5 @@
 ﻿; Tutorial_7_Search_a_Library.inix -- TalkingBookTopics searched by full text: a phrase, both, leaving a word out, a word's
-; start, a ranked saved search, an In Brief article shown as a web page, and books marked and written up as a wish list.
+; start, a ranked saved search, an In Brief article shown as a web page, books marked and written up as a wish list; and the same search in WCAG, the web accessibility guidelines.
 ;
 ; WHY THIS WALK (27 November 2026, Jamal: tutorials should show good examples, not every feature). It replaces More
 ; Templates, a brief tour of five templates: the overview names them, and full-text search, the newest way to find
@@ -9,7 +9,7 @@
 
 [about]
 Title=7 - Search a Library
-Intro=TalkingBookTopics, sixty thousand books the National Library Service announced, searched by whole words: a phrase, two words at once, a word left out, a word's start; a saved search that puts the best matches first; one of the magazine's own news articles read as a web page; and books marked and written up as a wish list.
+Intro=TalkingBookTopics, sixty thousand books the National Library Service announced, searched by whole words: a phrase, two words at once, a word left out, a word's start; a saved search that puts the best matches first; one of the magazine's own news articles read as a web page; and books marked and written up as a wish list; and the same search in WCAG, the web accessibility guidelines.
 Setup=DbDo is open.
 Homework=Find three books on a subject you love, mark them, and run the Wish List.
 
@@ -161,9 +161,46 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
+Say=Escape. The same search works in every knowledge base DbDo ships, among them WCAG, AccessICT and DisabilityEmployment. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Key=Control+Shift+O
+Hear=Open Template Database dialog
+Hear=WCAG
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Enter. Each row is one success criterion, in the guidelines' own order: its number, its name and its level.
+Key=Enter
+Hear=1.1.1, Non-text Content, A, Row 1 of 87
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Control plus F, then F for Full-text match, and I type keyboard trap, in quotes so the two words stay together.
+Key=Control+F
+Hear=Filter Records dialog
+Hear=Full-text match
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Enter. One criterion of the eighty-seven, and Control plus Shift plus H would show what the W3C says about it.
+Key=Enter
+Hear=1 record matches.
+Hear=2.1.2, No Keyboard Trap, A
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
 Say=What this walk taught. I name the command; the reader gives the key.
 Key=
 Hear=
+
+[step]
+
+Say=Open a database DbDo ships.
+Key=
+Hear=Control plus Shift plus O
 
 [step]
 

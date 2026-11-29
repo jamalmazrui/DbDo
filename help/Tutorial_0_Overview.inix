@@ -9,7 +9,7 @@ Base=
 
 [about]
 Title=0 - Overview
-Intro=What DbDo is, the ready-made databases that come with it, three keys of the screen reader's own, and the table of contents.
+Intro=What DbDo is, the ready-made databases and knowledge bases that come with it, how a database is shared, three keys of the screen reader's own, and the table of contents.
 Setup=Nothing is needed; this walk is listened to.
 Homework=Take walks one and two, then the walk for the database you want first.
 
@@ -69,9 +69,22 @@ Hear=100 albums and 270 performers, each album linked to who recorded it.
 
 [step]
 
-Say=Walk seven searches TalkingBookTopics, sixty thousand books from the National Library Service, by whole words. More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+Say=Knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service; WCAG, the web accessibility guidelines; AccessICT, three hundred free guides on accessible technology; and DisabilityEmployment, on work and disability. Walk seven searches two.
 Key=
 Hear=
+
+[step]
+
+Say=More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+Key=
+Hear=
+
+[step]
+
+Say=A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so a knowledge base you build can be shared. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours.
+Key=Control+Shift+G
+Hear=Get Database dialog
+Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 Say=Two voices take these walks. I am the host; the other voice plays the screen reader. It is a simulation, so your own reader's words may differ a little.

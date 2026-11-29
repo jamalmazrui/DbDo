@@ -780,18 +780,20 @@ recordsets</h3>
 <li><p><strong>Open Template Database</strong> (Control+Shift+O) starts
 from one of the databases DbDo ships – BookTrail, JobTrail and the rest
 – opening your own copy of it.</p></li>
-<li><p><strong>Get Database</strong> (File menu, G) adds a DbDo database
-that someone has shared. A DbDo database is an SQLite file that keeps
-DbDo’s conventions, so it opens with its fields described, its links
-working and its scripts inside it. Type, paste or browse to a .db file,
-or a .zip that holds one with its saved searches and scripts, on your
-computer or at a web address. DbDo copies it into its own folder and
-opens it, and from then on Open Template Database lists it with the
-others. If you already have a database by that name, <strong>Replace
-database</strong> puts the new one in its place and keeps yours beside
-it as a dated backup, and <strong>Keep both</strong> gives the new one a
-numbered name. A file that is not an SQLite database is refused before
-anything is copied; Open Database opens other kinds of file.</p></li>
+<li><p><strong>Get Database</strong> (Control+Shift+G) adds a DbDo
+database that someone has shared. A DbDo database is an SQLite file that
+keeps DbDo’s conventions, so it opens with its fields described, its
+links working and its scripts inside it. Type, paste or browse to a .db
+file, or a .zip that holds one with its saved searches and scripts, on
+your computer or at a web address. DbDo copies it into its own folder,
+in a folder of the database’s name with any files and subfolders that
+came with it, and opens it, and from then on Open Template Database
+lists it with the others. If you already have a database by that name,
+<strong>Replace database</strong> puts the new one in its place and
+keeps yours beside it as a dated backup, and <strong>Keep both</strong>
+gives the new one a numbered name. A file that is not an SQLite database
+is refused before anything is copied; Open Database opens other kinds of
+file.</p></li>
 <li><p><strong>Open Database</strong> (Control+O) opens a database file,
 choosing the right driver from the extension. <strong>New
 Database</strong> creates a fresh SQLite database; <strong>Add
@@ -1200,8 +1202,9 @@ record says so and leaves the view as it was.</li>
 <li><strong>Clear Filter</strong> (Control+Shift+F) removes the filter,
 keeping you on the same record. A table that reopens with a filter still
 in force says so as it opens.</li>
-<li><strong>Filter with Regex</strong> filters by pattern; <strong>Say
-Filter</strong> (Shift+F) speaks the current filter.</li>
+<li><strong>Filter Records</strong> (Control+F) also filters by a
+pattern, with its Pattern match choice; <strong>Say Filter</strong>
+(Shift+F) speaks the current filter.</li>
 </ul></li>
 <li><strong>Order Records</strong> (Alt+O) has the same buttons as Show
 Columns. In any order, blank values come last, whether the order is
@@ -1452,9 +1455,12 @@ what you want to do.</p>
 <ul>
 <li><strong>Filter Records</strong> (Control+F) shows only the records
 that meet a condition, with no SQL: text in any field, or a value in
-each column. <strong>Facet Column</strong>, on the Query menu, lists the
-values of the current column with their counts, and shows just the
-records holding the one you pick.</li>
+each column. Its choices include <strong>Pattern match</strong>, which
+keeps the records whose field under the cursor matches a regular
+expression, and <strong>Value list</strong>, which lists that field’s
+values with their counts, most common first, and keeps the records
+holding the one you pick. Every way to filter is a choice here, so each
+can be narrowed, expanded or inverted like the rest.</li>
 <li><strong>Query</strong> (Control+Q) asks in <strong>SQL</strong>, the
 database’s own language, for answers no single command gives: counts by
 group, averages, records joined from several tables. The answer opens as
@@ -1679,19 +1685,38 @@ wide and L is lean: Alt+W and Alt+L read many records, and Shift+W and
 Shift+L say the one you are on.</p>
 <h3 id="one-file-carries-it-all">One file carries it all</h3>
 <p>A DbDo database can carry everything it needs besides its data – its
-scripts, its report definitions, its transfer maps and its settings –
-inside the .db itself, so sharing the one file shares everything you
-have built around it. The person you send it to opens it in DbDo, and
+scripts, its report definitions, its transfer maps, its settings, and
+even its own audio, pictures and documents – inside the .db itself, so
+sharing the one file shares everything you have built around it. The
+person you send it to gets it with Get Database (Control+Shift+G), and
 its reports, scripts, opening table and newest-first orders are
 there.</p>
+<p>Think of a well-made database as a small app. A knowledge base of
+guides can carry a welcome recording, a reading list as a web page, and
+saved searches for the questions people ask most. Anyone with DbDo can
+then search it by ear, play its audio with Control+P, and open its web
+addresses with Control+Shift+U.</p>
 <ul>
+<li><strong>Where each file goes.</strong> The files table names each
+file by its path from the folder that holds the database, with forward
+slashes: <code>Most-Voted.sql</code> sits beside the database, and
+<code>audio/welcome.mp3</code> sits in an audio folder beside it.
+Unpacking puts every file back in the same place, and a name can never
+point outside that folder.</li>
+<li><strong>Text and other files.</strong> A script, a report or a web
+page is kept as text. An audio file, a picture or a Word document is
+kept as its bytes, and its kind, such as BLOBMP3, says what it is.</li>
 <li><strong>Pack Files into Database</strong> (Tools menu, P) puts the
-scripts and .inix files beside the database into it. The database’s own
-settings file travels as settings.inix, a name that survives renaming
-the database. Packing a file again replaces the copy it carried.</li>
+database’s files into it. A database in a folder of its own name – the
+way DbDo keeps every database it holds – packs every file in that folder
+and its subfolders. A database lying among other files, in Downloads,
+say, packs only the scripts and .inix files beside it, so nothing
+unrelated is swept in. The database’s own settings file travels as
+settings.inix, a name that survives renaming the database. Packing a
+file again replaces the copy it carried.</li>
 <li><strong>Unpack Files from Database</strong> (Tools menu, U) writes
-the carried files back beside the database, to read or change them; pack
-them again afterwards.</li>
+the carried files back where they belong, folders and all, to read or
+change them; pack them again afterwards.</li>
 <li><strong>A file beside the database wins</strong> over a carried file
 of the same name, so you can always override what a database carries
 with a copy of your own.</li>
@@ -1721,8 +1746,7 @@ which needs Python to refresh the station list, is not carried: it is a
 tool, not part of the database.</p>
 <h3 id="which-one-do-i-want">Which one do I want?</h3>
 <ul>
-<li><strong>To see some records:</strong> Filter Records, or Facet
-Column.</li>
+<li><strong>To see some records:</strong> Filter Records.</li>
 <li><strong>To answer a question once:</strong> Query, Chat about Table,
 or Evaluate Expression.</li>
 <li><strong>To understand a column or a pair:</strong> Generate
@@ -1895,6 +1919,10 @@ is reachable through its menu or through Alternate Menu (Alt+F10).</p>
 <td>Control+Shift+O</td>
 </tr>
 <tr>
+<td>Get Database</td>
+<td>Control+Shift+G</td>
+</tr>
+<tr>
 <td>Design Database</td>
 <td>Alt+Shift+D</td>
 </tr>
@@ -1924,10 +1952,6 @@ is reachable through its menu or through Alternate Menu (Alt+F10).</p>
 </tr>
 <tr>
 <td>Compare Database</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Transfer Import</td>
 <td>—</td>
 </tr>
 <tr>
@@ -2402,10 +2426,6 @@ family.</p>
 <td>Control+Shift+F</td>
 </tr>
 <tr>
-<td>Filter with Regex</td>
-<td>—</td>
-</tr>
-<tr>
 <td>Clear Order</td>
 <td>—</td>
 </tr>
@@ -2506,10 +2526,6 @@ family.</p>
 </tr>
 <tr>
 <td>Field Statistics</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Facet Column</td>
 <td>—</td>
 </tr>
 <tr>

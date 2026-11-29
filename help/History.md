@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, afternoon -- One filter, one import, and databases as packages
+
+- **One filter command.** Filter Records (Control+F) now offers Pattern match, a regular expression on the field under the cursor, and Value list, the field's values with their counts, most common first. They replace Filter with Regex and Facet Column, so every way to filter is in one place and can be narrowed, expanded or inverted.
+- **One import command.** Import Data (Control+Shift+I) now offers Transfer map beside New table and Merge records for a dBASE, Access or SQLite source, replacing the separate Transfer Import command.
+- **Get Database on Control+Shift+G.** Adding a database someone shares with you now has a key. It brings the database's folder with it, subfolders included.
+- **A database is a package.** The files table names each file by its path from the database's folder, such as audio/welcome.mp3, and keeps audio, pictures and other files as well as text. Pack Files takes every file in a database's own folder, and Unpack Files puts each back where it was. A name can never point outside that folder.
+- **The question mark retired.** In the grid it read the status bar whole; Where Am I (Control+Slash) answers the same question.
+- **Tutorials and guide.** The overview and the library walk now show the knowledge bases DbDo ships, among them WCAG and AccessICT, and how a database is shared. The announcement is new.
+
 ## 29 November 2026, early afternoon -- AccessICT, guidance on accessible technology
 
 - **A new template, AccessICT.** It holds the Access ICT collection: over 300 free publications on accessible information and communication technology, each with the best Markdown of its PDF, Word, EPUB, spreadsheet or web copies, searched by full text.

@@ -44,7 +44,7 @@ Hear=TalkingBookTopics, to search
 Say=When a template improves, Update from Template offers two buttons; Merge, the first, adds what is new and keeps all of yours. And when someone shares a DbDo database, Get Database brings it in from its path or web address.
 Key=
 Hear=Update from Template: Alt plus H, then U
-Hear=Get Database: Alt plus F, then G
+Hear=Get Database: Control plus Shift plus G
 
 [step]
 
