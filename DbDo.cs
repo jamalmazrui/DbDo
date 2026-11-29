@@ -17551,6 +17551,10 @@ namespace DbDo
             // TWICE SHOWS THE ROW (28 November 2026): the second press shows one field a line, name then value, in a
             // window, where testSay heard it say the row again.
             if (lParts.Count == 0) { Say.say("No values in this record"); return; }
+            // A ROW IS SHOWN, NEVER SPELLED (29 November 2026): a short row -- a RadioTrail station's "name: 1, genre:
+            // misc, country: Australia" -- is under the 40 characters that make the kit spell an answer, so its second
+            // press spelled the whole row, letter by letter, where the push walk expected its window.
+            if (Homer.KeyMap.iPressCount == 2) { Homer.HelpDialog.show(this, "Row", string.Join("\r\n", lLines.ToArray())); return; }
             Homer.KeyMap.answerUnworded("Row", string.Join("\r\n", lLines.ToArray()), lParts.ToArray());
         }
 

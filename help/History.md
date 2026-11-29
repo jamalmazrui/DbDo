@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, early morning -- Say Position and Say Yield Marked twice
+
+- **The reading keys now spell or show on the second press**, as testSay found: Row, Row Header, Column Header, Column and Cell Coordinates all did.
+- **Say Row's second press always shows the record in a window,** one field a line. A short row was spelled letter by letter, being under the length the kit spells.
+- **Say Position and Say Yield Marked should follow**, with HomerDev 1.319.0, which compares each press with the same key's last press. DbDo needs HomerDev 1.319.0.
+
 ## 29 November 2026, small hours -- Second presses of the reading keys, again
 
 - **The reading keys count their own second press.** Say Row (Alt+Control+Shift+Right Arrow) and Say Row Header (Left Arrow) still said the same thing twice in testSay, though Cell Coordinates (Number Pad 5) showed its window. The five reading keys now keep their own count by when each press was made, as Say Current always has, and the log names each press.
