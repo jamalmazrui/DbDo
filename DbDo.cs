@@ -17497,7 +17497,9 @@ namespace DbDo
             // RECORD, AS THE DESCRIPTION SAYS (17 November 2026): DbDo speaks of records, not rows; testSay heard "row 1 of 52550".
             // THE CELL'S ADDRESS (24 November 2026, Jamal): the column's name first, then the record's number, as a
             // spreadsheet's address names its column and row. JAWS+A asks for it in the grid, in JAWS's desktop layout.
-            Say.say(grid.Columns[iVirtualCol].Text, "record " + iVirtualRow + " of " + db.recordCount, "column " + (iVirtualCol + 1) + " of " + grid.Columns.Count);
+            // TWICE SHOWS IT (28 November 2026): testSay heard the second press say the address again; the kit's unworded
+            // answer shows the three lines in a window instead, as every Say key's second press does for a long answer.
+            Homer.KeyMap.answerUnworded("Cell Coordinates", null, grid.Columns[iVirtualCol].Text, "record " + iVirtualRow + " of " + db.recordCount, "column " + (iVirtualCol + 1) + " of " + grid.Columns.Count);
         }
 
         // virtSayRow: every shown column of the current record, header and value, one
@@ -17506,6 +17508,7 @@ namespace DbDo
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0 || grid == null) { Say.say("No rows"); return; }
             List<string> lParts = new List<string>();
+            List<string> lLines = new List<string>();
             // An empty field earns no words: its header is left out with it.
             for (int iCol = 0; iCol < grid.Columns.Count; iCol++)
             {
@@ -17513,8 +17516,12 @@ namespace DbDo
                 if (string.IsNullOrEmpty(sValue)) continue;
                 lParts.Add(grid.Columns[iCol].Text);
                 lParts.Add(sValue);
+                lLines.Add(grid.Columns[iCol].Text + ": " + sValue);
             }
-            Say.say(lParts.ToArray());
+            // TWICE SHOWS THE ROW (28 November 2026): the second press shows one field a line, name then value, in a
+            // window, where testSay heard it say the row again.
+            if (lParts.Count == 0) { Say.say("No values in this record"); return; }
+            Homer.KeyMap.answerUnworded("Row", string.Join("\r\n", lLines.ToArray()), lParts.ToArray());
         }
 
         // virtSayCurrent: announce the current virtual cell. On a
@@ -18266,10 +18273,20 @@ namespace DbDo
             // reads without moving -- Left the row's header (the look), Up the column's
             // header, Right the whole row, Down the whole column -- and with Number Pad 5
             // the cell's row and column.
+            // THESE KEYS ARE COUNTED TOO (28 November 2026). They answer here, before the kit's router, which counts
+            // presses for every key it sees, so they were never counted: testSay's second presses of Row, Row Header,
+            // Column Header and Cell Coordinates were all first presses. Counted here, they spell or show as Say keys do.
+            Keys kReading = keyData & Keys.KeyCode;
+            if ((keyData & Keys.Modifiers) == (Keys.Alt | Keys.Control | Keys.Shift)
+                && (kReading == Keys.Left || kReading == Keys.Up || kReading == Keys.Right || kReading == Keys.Down
+                    || kReading == Keys.Clear || kReading == Keys.NumPad5))
+                noteKitPress(ref msg, keyData);
             if (keyData == (Keys.Alt | Keys.Control | Keys.Shift | Keys.Left))
             {
                 string sLabel = (db != null && db.hasRecordset() && db.recordCount > 0) ? rowLabel(iVirtualRow, "") : "";
-                Say.say(sLabel.Length > 0 ? sLabel : "No rows");
+                // TWICE SPELLS OR SHOWS, AS EVERY SAY KEY DOES (28 November 2026): testSay found Row Header's second
+                // press silent, its line dropped as a repeat. The kit's unworded answer gives it the second meaning.
+                Homer.KeyMap.answerUnworded("Row Header", null, sLabel.Length > 0 ? sLabel : "No rows");
                 return true;
             }
             if (keyData == (Keys.Alt | Keys.Control | Keys.Shift | Keys.Up)) { saySayHeader(this, EventArgs.Empty); return true; }

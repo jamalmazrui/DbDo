@@ -4,6 +4,8 @@
 Title=3 - Find a Station
 Intro=RadioTrail searched for words, filtered to the stations that mention the Seattle Seahawks, narrowed to Washington, put in order, and one played; then stations marked to keep.
 Setup=DbDo is open on RadioTrail.
+; Open= is the file recordWalk opens before a live run, so the walk hears RadioTrail whatever was open (28 November 2026).
+Open=%LOCALAPPDATA%\DbDo\data\RadioTrail\RadioTrail.db
 Homework=Filter RadioTrail for your own team or a favorite genre, then play what is left.
 
 [step]

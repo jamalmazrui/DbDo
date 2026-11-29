@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 28 November 2026, late night -- Second presses of the reading keys
+
+- **Row, Row Header and Cell Coordinates have a second meaning.** Pressed twice, Alt+Control+Shift+Right Arrow shows the record one field a line, Alt+Control+Shift+Left Arrow spells or shows its look, and Alt+Control+Shift+Number Pad 5 shows the cell's address, as every Say key's second press does. Before, the second press said the same again, or nothing.
+- **The reading keys count their presses.** Alt+Control+Shift with an arrow or Number Pad 5 answers before the shared key handling that counts presses, so these keys were never counted, and Say Column Header and Say Column could not reach their second meaning either. They are counted now.
+- **The walks open RadioTrail first.** Tutorial 1, Tutorial 3 and the pilot walk are about RadioTrail, and a live run used whatever database was open, so the station names, countries and genres they listen for were never heard. Each now names RadioTrail.db, and recordWalk opens it before the first step.
+- **The pilot walk no longer listens for "Shown now" and "Ordered now",** which Show Columns and Order Records stopped saying on 23 November.
+- **DbDo needs HomerDev 1.313.0,** for the second press of a reading key that says no word first.
+
 ## 28 November 2026 -- DisabilityEmployment, and the best text of every publication
 
 - **DisabilityEmployment comes with DbDo.** Over 400 federal publications on the employment of people with disabilities, one a row: Control+Shift+H reads one as a web page with its headings and lists, Control+Shift+U opens it as published, and full-text search reaches every word. Its saved searches are Accommodation-Series, Hiring, Job-Seekers and By-Agency.
