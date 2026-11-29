@@ -2,7 +2,7 @@
 ;
 ; Tidy plays every macro in scripts\tests when DbDo is closed, a screen reader is running, and the macro, the program
 ; or the key file changed since its last pass. It opens the build just made, presses these keys, listens to the reader
-; and checks what Windows shows. It only says things and opens and closes the Alternate Menu, so it changes nothing.
+; and checks what Windows shows. It only says things and opens and closes the Alternate Menu and two answer windows, so it changes nothing.
 ; Play it by hand with: scripts\runMacro scripts\tests\sayBasics.inix
 
 FileTask = macroScript
@@ -24,3 +24,11 @@ Key Describer Toggle
 Say Filter and Order
 Expect speech filter and order
 Key Describer Toggle
+; SECOND PRESSES (28 November 2026): testSay found that the reading keys' second press said the same again or nothing,
+; where every Say key spells or shows. A long answer pressed twice opens a window named for the command; Escape closes it.
+Say Row twice
+Expect window Row
+Press Escape
+Say Cell Coordinates twice
+Expect window Cell Coordinates
+Press Escape

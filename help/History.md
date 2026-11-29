@@ -5,7 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
-## 28 November 2026, late night -- Second presses of the reading keys
+## 28 November 2026, evening -- The live test checks second presses
+
+- **The live test after each build presses two reading keys twice.** Say Row and Say Cell Coordinates, pressed twice, must each open a window named for the command; Escape closes it. A second press that says the same again, or nothing, now fails the build's test rather than waiting for a full testSay run.
+- **The build refreshes recordWalk from HomerDev again.** It had dropped out of the list of the kit's tools DbDo's build copies, so the live test ran an old copy.
+- **DbDo needs HomerDev 1.314.0.**
+
+## 28 November 2026, late afternoon -- Second presses of the reading keys
 
 - **Row, Row Header and Cell Coordinates have a second meaning.** Pressed twice, Alt+Control+Shift+Right Arrow shows the record one field a line, Alt+Control+Shift+Left Arrow spells or shows its look, and Alt+Control+Shift+Number Pad 5 shows the cell's address, as every Say key's second press does. Before, the second press said the same again, or nothing.
 - **The reading keys count their presses.** Alt+Control+Shift with an arrow or Number Pad 5 answers before the shared key handling that counts presses, so these keys were never counted, and Say Column Header and Say Column could not reach their second meaning either. They are counted now.
