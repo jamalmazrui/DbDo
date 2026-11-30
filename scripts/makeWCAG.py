@@ -778,6 +778,28 @@ def check(oKb):
         # ReSpec's own labels, which the source does not hold: "Note 1", "Example", section numbers.
         sBody = re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
         dOfficial[oNumber.group(1)] = words(plain(sBody))
+    # BY HEADING WHEN NO SECTION SAYS sc (30 November 2026). Jamal's build fetched the page whole -- ReSpec 35.2, 140
+    # sections and 97 h4 headings -- and not one section carried the class sc the parser looked for. Each criterion is
+    # an h4 whose words begin with its number, so each is also found that way: its words run from its heading to the
+    # next heading of level 2 to 4. Logged by which way it was read.
+    sWay = "by sections of class sc"
+    if len(dOfficial) * 2 < 86:
+        dByHeading = {}
+        lHeads = list(re.finditer(r"(?is)<h([2-4])\b[^>]*>(.*?)</h\1>", sPage))
+        for iAt, oHead in enumerate(lHeads):
+            if oHead.group(1) != "4": continue
+            oNumber = re.match(r"\s*(?:Success Criterion\s+)?(\d\.\d+\.\d+)\b", plain(oHead.group(2)))
+            if not oNumber or oNumber.group(1) in dByHeading: continue
+            iEnd = lHeads[iAt + 1].start() if iAt + 1 < len(lHeads) else len(sPage)
+            sBody = sPage[oHead.end():iEnd]
+            oClose = re.search(r"(?is)</section>", sBody)
+            if oClose: sBody = sBody[:oClose.start()]
+            sBody = re.sub(r'(?is)<(p|div) class="(conformance-level|change|doclinks)"[^>]*>.*?</\1>', "", sBody)
+            sBody = re.sub(r"(?is)<a [^>]*class=\"self-link\"[^>]*>.*?</a>", "", sBody)
+            sBody = re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
+            dByHeading[oNumber.group(1)] = words(plain(sBody))
+        if len(dByHeading) > len(dOfficial): dOfficial, sWay = dByHeading, "by h4 headings"
+    oKb.log("CHECK read %d criteria from the page, %s" % (len(dOfficial), sWay))
     # A PAGE NOT RECOGNIZED IS NOT 86 DIFFERENCES (30 November 2026). Jamal's build fetched the page and found none of
     # its criteria, so every one was reported as differing. When fewer than half are found, the page is not the one the
     # parser knows (a changed layout, or a page put in front of it); say so, keep a copy for the next cycle to study,
