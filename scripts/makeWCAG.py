@@ -744,7 +744,9 @@ def check(oKb):
     import sqlite3
     # ONCE PER DATABASE (29 November 2026): build.cmd asks on every build, but the page is fetched only when WCAG.db has
     # changed since the last comparison; the stamp, in DbDo's sources folder, keeps the database's time and the answer.
-    sStamp = os.path.join(sLocalSources, "wcag-official-check.txt")
+    # The stamp's name changed on 30 November 2026, when a page not recognized stopped counting as 86 differences, so the
+    # stamp that recorded that answer is not trusted.
+    sStamp = os.path.join(sLocalSources, "wcag-official-check2.txt")
     sWhen = "%.0f" % os.path.getmtime(oKb.sTarget) if os.path.isfile(oKb.sTarget) else ""
     try:
         lsStamp = open(sStamp, encoding="utf-8").read().split("\n", 1)
@@ -776,6 +778,27 @@ def check(oKb):
         # ReSpec's own labels, which the source does not hold: "Note 1", "Example", section numbers.
         sBody = re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
         dOfficial[oNumber.group(1)] = words(plain(sBody))
+    # A PAGE NOT RECOGNIZED IS NOT 86 DIFFERENCES (30 November 2026). Jamal's build fetched the page and found none of
+    # its criteria, so every one was reported as differing. When fewer than half are found, the page is not the one the
+    # parser knows (a changed layout, or a page put in front of it); say so, keep a copy for the next cycle to study,
+    # and write no stamp, so the next build asks again.
+    oDbCount = sqlite3.connect(oKb.sTarget)
+    iExpected = oDbCount.execute("SELECT count(*) FROM criteria").fetchone()[0]
+    oDbCount.close()
+    if len(dOfficial) * 2 < iExpected:
+        sCopy = os.path.join(sLocalSources, "wcag-official-page.html")
+        try:
+            os.makedirs(sLocalSources, exist_ok=True)
+            with open(sCopy, "w", encoding="utf-8") as fCopy: fCopy.write(sPage)
+        except OSError as oError:
+            sCopy = "not saved: %s" % oError
+        oTitle = re.search(r"(?is)<title[^>]*>(.*?)</title>", sPage)
+        oKb.log("CHECK page not recognized: %d characters, title \"%s\", %d criteria sections found of %d; %d <section> tags, %d h4 tags; copy %s"
+                % (len(sPage), plain(oTitle.group(1)) if oTitle else "", len(dOfficial), iExpected, len(re.findall(r"(?i)<section\b", sPage)),
+                   len(re.findall(r"(?i)<h4\b", sPage)), sCopy))
+        oKb.log("CHECK page begins: %s" % re.sub(r"\s+", " ", sPage[:1500]))
+        oKb.say("WCAG.db was not compared: the official WCAG 2.2 page did not look as expected. The log says what came back.")
+        return 0
     oDb = sqlite3.connect(oKb.sTarget)
     lsDiffer = []
     iCompared = 0

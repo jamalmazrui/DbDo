@@ -169,7 +169,8 @@ rem 1.278.0: Show Columns and Order Records list each group's columns with Lbc's
 rem 1.297.0: Homer.Log.watchUi logs any freeze of the window with its call stack.
 rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of about 2,000.
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
-set "kitNeeded=1.332.0"
+rem 1.333.0 (30 November 2026): the registry states its format and each database's hash, for the library client.
+set "kitNeeded=1.333.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

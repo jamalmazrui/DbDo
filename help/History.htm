@@ -1164,6 +1164,17 @@ be rebuilt.</strong> If the download fails, the build still writes
 WCAG’s license, source and notice into the database from configs.inix,
 as it already does for the other public databases. Either way, all 16
 public databases are ready for the library.</li>
+<li><strong>The official-page check no longer cries wolf.</strong> The
+build compares WCAG’s words with the W3C’s published page. Last time it
+reported all 86 criteria as different, because the page that came back
+was not the one it knows how to read. It now says the page did not look
+as expected, keeps a copy for the next build to study, and asks again
+next time.</li>
+<li><strong>The library’s client is ready for testing.</strong> The
+client that will install, update and remove library databases, and add a
+database from a path or web address, is now in the Homer kit and proved
+against a local test copy in every kit build. The dialog that uses it
+comes next.</li>
 <li><strong>WCAG ships rebuilt.</strong> This release’s WCAG in a
 database was rebuilt from the W3C’s current source, with its license,
 source and notice inside it.</li>
