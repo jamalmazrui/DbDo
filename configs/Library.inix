@@ -14,6 +14,13 @@
 ; from being published until the concern is settled. license, licenseUrl, notice, source and sourceUrl, when given
 ; here, are written into the database by publishLibrary if its builder did not write them itself.
 
+; PUBLISHING (30 November 2026, cycle 4). build_release's last step, library, publishes after DbDo's own release.
+; publishing=dry reads GitHub and logs each change it would make, and makes none; pilot publishes only the databases
+; pilot= names; all publishes every ready one. The first live run is the WCAG pilot, once a dry run's log looks right.
+publishing=dry
+pilot=WCAG
+repository=JamalMazrui/DbDoLibrary
+
 [AccessICT]
 title=Access ICT
 kind=knowledge base

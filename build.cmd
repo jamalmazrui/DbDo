@@ -171,7 +171,8 @@ rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of ab
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
 rem 1.333.0 (30 November 2026): the registry states its format and each database's hash, for the library client.
 rem 1.334.0 (30 November 2026): the library measure names changed tables and checks a database opens in any SQLite reader.
-set "kitNeeded=1.334.0"
+rem 1.335.0 (30 November 2026): build_release's library step publishes, as Library.inix's publishing= allows.
+set "kitNeeded=1.335.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
