@@ -258,6 +258,10 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#november-2026-night-open-template-database-lists-the-library"
+id="toc-november-2026-night-open-template-database-lists-the-library">30
+November 2026, night – Open Template Database lists the library</a></li>
+<li><a
 href="#november-2026-evening-six-databases-ship-ten-wait-in-the-library"
 id="toc-november-2026-evening-six-databases-ship-ten-wait-in-the-library">30
 November 2026, evening – six databases ship, ten wait in the
@@ -1155,6 +1159,31 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="november-2026-night-open-template-database-lists-the-library">30
+November 2026, night – Open Template Database lists the library</h2>
+<ul>
+<li><strong>Open Template Database shows what is installed.</strong>
+Control+Shift+O now lists every template database: those you have, each
+with its sentence, and those still in the library, marked not installed,
+recommended or extra, with the download’s size. Choosing one not
+installed downloads it and opens it in one step. Get Database stays the
+place for a database someone shared and for the library’s updates,
+reinstalls and removals. So Control+Shift+O opens, and Control+Shift+G
+brings in and keeps up to date.</li>
+<li><strong>A table of large documents opens with one load, not two, and
+says it is coming.</strong> A personal database of 45 documents in 44 MB
+took 27 seconds to load, then 25 more to sort, so it seemed to hang. The
+first load now takes the table’s natural order, so it is not loaded
+again to sort it. Before a table whose records hold large documents
+loads, DbDo says so, since the load can still take a while.</li>
+<li><strong>The build measures why such tables are slow.</strong> A new
+probe times each template table holding a text of 32,000 characters or
+more four ways and writes logs-longText-<time>.log. The ODBC driver
+seems to convert a long text again for every piece it hands over, so the
+cost grows with the square of its length; the measurements will decide
+the fix, such as leaving long columns out of the grid’s load and reading
+them when needed.</li>
+</ul>
 <h2
 id="november-2026-evening-six-databases-ship-ten-wait-in-the-library">30
 November 2026, evening – six databases ship, ten wait in the

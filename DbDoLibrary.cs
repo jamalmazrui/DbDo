@@ -114,6 +114,118 @@ namespace DbDo
             return oConn;
         }
 
+        // runLongTextProbe (30 November 2026): WHY A TABLE OF DOCUMENTS LOADS SLOWLY, measured in every build. Jamal's
+        // personal civics database, 45 records in 44 MB, took 27 seconds to load, while RadioTrail's 52,000 records in
+        // 69 MB take 2. The suspicion: the SQLite ODBC driver hands a long text to ADO in pieces and converts the whole
+        // text to wide characters again for every piece, so the cost grows with the square of a value's length. For each
+        // table in templates whose longest text is 32,000 characters or more, this times four ways of reading it: every
+        // column as DbDo opens a table today; the long columns left out; the long columns read as bytes (CAST AS BLOB),
+        // which the driver copies without converting; and the longest single value fetched alone. The next cycle's
+        // report decides how DbDo opens such tables. It never fails the build; a database it cannot read is a warning.
+        //   DbDo --probe-long-text <report> <templates folder>
+        internal static int runLongTextProbe(string sReport, string sTemplates)
+        {
+            List<string> lsOut = new List<string>();
+            const int iLongChars = 32000;
+            try
+            {
+                foreach (string sFolder in Directory.GetDirectories(sTemplates))
+                {
+                    string sName = Path.GetFileName(sFolder);
+                    string sDb = Path.Combine(sFolder, sName + ".db");
+                    if (!File.Exists(sDb)) continue;
+                    dynamic oConn = null;
+                    try
+                    {
+                        oConn = openSideConnection(sDb);
+                        List<string> lsTables = new List<string>();
+                        dynamic oRs = oConn.Execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND sql NOT LIKE 'CREATE VIRTUAL%' ORDER BY name");
+                        while (!(bool)oRs.EOF) { lsTables.Add(Convert.ToString(oRs.Fields[0].Value)); oRs.MoveNext(); }
+                        closeQuietly(oRs);
+                        foreach (string sTable in lsTables)
+                        {
+                            if (sTable.Contains("_fts_") || sTable.EndsWith("_data") || sTable.EndsWith("_idx") || sTable.EndsWith("_docsize") || sTable.EndsWith("_config") || sTable.EndsWith("_content")) continue;
+                            string sQuoted = "\"" + sTable.Replace("\"", "\"\"") + "\"";
+                            List<string> lsCols = new List<string>(), lsTypes = new List<string>();
+                            oRs = oConn.Execute("SELECT name, type FROM pragma_table_info('" + sTable.Replace("'", "''") + "')");
+                            while (!(bool)oRs.EOF) { lsCols.Add(Convert.ToString(oRs.Fields[0].Value)); lsTypes.Add(Convert.ToString(oRs.Fields[1].Value) ?? ""); oRs.MoveNext(); }
+                            closeQuietly(oRs);
+                            if (lsCols.Count == 0) continue;
+                            List<string> lsMeasures = new List<string>();
+                            foreach (string sCol in lsCols) lsMeasures.Add("coalesce(max(length(\"" + sCol.Replace("\"", "\"\"") + "\")), 0)");
+                            oRs = oConn.Execute("SELECT count(*), " + string.Join(", ", lsMeasures.ToArray()) + " FROM " + sQuoted);
+                            long iRows = Convert.ToInt64(oRs.Fields[0].Value);
+                            List<string> lsLong = new List<string>();
+                            long iLongest = 0;
+                            string sLongest = "";
+                            for (int i = 0; i < lsCols.Count; i++)
+                            {
+                                long iMax = Convert.ToInt64(oRs.Fields[i + 1].Value);
+                                bool bText = lsTypes[i].ToUpperInvariant().Contains("TEXT") || lsTypes[i].Length == 0;
+                                if (bText && iMax >= iLongChars) lsLong.Add(lsCols[i]);
+                                if (bText && iMax > iLongest) { iLongest = iMax; sLongest = lsCols[i]; }
+                            }
+                            closeQuietly(oRs);
+                            if (lsLong.Count == 0) continue;
+                            List<string> lsShort = new List<string>(), lsAsBytes = new List<string>();
+                            foreach (string sCol in lsCols)
+                            {
+                                string sQ = "\"" + sCol.Replace("\"", "\"\"") + "\"";
+                                if (lsLong.Contains(sCol)) lsAsBytes.Add("CAST(" + sQ + " AS BLOB) AS " + sQ);
+                                else { lsShort.Add(sQ); lsAsBytes.Add(sQ); }
+                            }
+                            string sAll = timeClientOpen(oConn, "SELECT * FROM " + sQuoted);
+                            string sWithout = lsShort.Count == 0 ? "no short columns" : timeClientOpen(oConn, "SELECT " + string.Join(", ", lsShort.ToArray()) + " FROM " + sQuoted);
+                            string sBytes = timeClientOpen(oConn, "SELECT " + string.Join(", ", lsAsBytes.ToArray()) + " FROM " + sQuoted);
+                            string sQL = "\"" + sLongest.Replace("\"", "\"\"") + "\"";
+                            string sOne = timeClientOpen(oConn, "SELECT " + sQL + " FROM " + sQuoted + " ORDER BY length(" + sQL + ") DESC LIMIT 1");
+                            lsOut.Add(string.Format(CultureInfo.InvariantCulture,
+                                "PROBE {0}.{1}: {2} records; long columns {3}; longest {4} characters in {5}; every column {6}; long columns left out {7}; long columns as bytes {8}; the longest value alone {9}",
+                                sName, sTable, iRows, string.Join(", ", lsLong.ToArray()), iLongest, sLongest, sAll, sWithout, sBytes, sOne));
+                        }
+                    }
+                    catch (Exception oError) { lsOut.Add("WARN " + sName + " could not be probed: " + oError.Message); }
+                    finally { closeQuietly(oConn); }
+                }
+                if (lsOut.Count == 0) lsOut.Add("INFO no template table holds a text of " + iLongChars + " characters or more");
+            }
+            catch (Exception oError) { lsOut.Add("WARN the probe could not run: " + oError.Message); }
+            try { File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
+            foreach (string s in lsOut) Console.WriteLine(s);
+            return 0;
+        }
+
+        // timeClientOpen: opens a query as DbDo opens a table -- client cursor, static, read-only -- and touches every
+        // value of every record, as the grid's cache does; answers the milliseconds, or the error.
+        private static string timeClientOpen(dynamic oConn, string sSql)
+        {
+            const int adUseClient = 3, adOpenStatic = 3, adLockReadOnly = 1, adCmdText = 1;
+            dynamic oRs = null;
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                oRs = Activator.CreateInstance(Type.GetTypeFromProgID("ADODB.Recordset"));
+                oRs.CursorLocation = adUseClient;
+                oRs.Open(sSql, oConn, adOpenStatic, adLockReadOnly, adCmdText);
+                long iOpen = sw.ElapsedMilliseconds;
+                int iFields = (int)oRs.Fields.Count;
+                long iChars = 0;
+                while (!(bool)oRs.EOF)
+                {
+                    for (int i = 0; i < iFields; i++)
+                    {
+                        object oValue = oRs.Fields[i].Value;
+                        if (oValue is string) iChars += ((string)oValue).Length;
+                        else if (oValue is byte[]) iChars += ((byte[])oValue).Length;
+                    }
+                    oRs.MoveNext();
+                }
+                return string.Format(CultureInfo.InvariantCulture, "{0} ms to open, {1} ms in all, {2} characters or bytes read", iOpen, sw.ElapsedMilliseconds, iChars);
+            }
+            catch (Exception oError) { return "failed after " + sw.ElapsedMilliseconds + " ms: " + oError.Message; }
+            finally { closeQuietly(oRs); }
+        }
+
         // closeQuietly: Close, then let go of the COM object at once rather than when .NET next collects it.
         private static void closeQuietly(dynamic oComObject)
         {
@@ -360,7 +472,9 @@ namespace DbDo
         }
 
         // installLibraryDatabases: each marked library database by its verb, with progress, then one results message.
-        private void installLibraryDatabases(string sTitle, Homer.Library library, LibraryRegistry registry, List<LibraryEntry> lEntries, List<int> lsChosen)
+        // bShowResults: Get Database shows what was done; Open Template Database, which opens the database at once, shows only a
+        // failure. Answers how many were done.
+        private int installLibraryDatabases(string sTitle, Homer.Library library, LibraryRegistry registry, List<LibraryEntry> lEntries, List<int> lsChosen, bool bShowResults = true)
         {
             List<string> lsReport = new List<string>();
             int iDone = 0;
@@ -410,8 +524,10 @@ namespace DbDo
                     + (result.lsAdvice.Count > 0 ? " Advice: " + string.Join("; ", result.lsAdvice.ToArray()) + "." : ""));
             }
             DbDoLog.write(sTitle + ": " + string.Join(" | ", lsReport.ToArray()));
-            LbcMessage.show(this, (iDone == lsChosen.Count ? "Done. " : iDone + " of " + lsChosen.Count + " done. ") + string.Join("\n\n", lsReport.ToArray()),
-                sTitle, MessageBoxButtons.OK, iDone == lsChosen.Count ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            if (bShowResults || iDone < lsChosen.Count)
+                LbcMessage.show(this, (iDone == lsChosen.Count ? "Done. " : iDone + " of " + lsChosen.Count + " done. ") + string.Join("\n\n", lsReport.ToArray()),
+                    sTitle, MessageBoxButtons.OK, iDone == lsChosen.Count ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            return iDone;
         }
     }
 }

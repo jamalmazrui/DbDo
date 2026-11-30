@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, night -- Open Template Database lists the library
+
+- **Open Template Database shows what is installed.** Control+Shift+O now lists every template database: those you have, each with its sentence, and those still in the library, marked not installed, recommended or extra, with the download's size. Choosing one not installed downloads it and opens it in one step. Get Database stays the place for a database someone shared and for the library's updates, reinstalls and removals. So Control+Shift+O opens, and Control+Shift+G brings in and keeps up to date.
+- **A table of large documents opens with one load, not two, and says it is coming.** A personal database of 45 documents in 44 MB took 27 seconds to load, then 25 more to sort, so it seemed to hang. The first load now takes the table's natural order, so it is not loaded again to sort it. Before a table whose records hold large documents loads, DbDo says so, since the load can still take a while.
+- **The build measures why such tables are slow.** A new probe times each template table holding a text of 32,000 characters or more four ways and writes logs\DbDo-longText-<time>.log. The ODBC driver seems to convert a long text again for every piece it hands over, so the cost grows with the square of its length; the measurements will decide the fix, such as leaving long columns out of the grid's load and reading them when needed.
+
 ## 30 November 2026, evening -- six databases ship, ten wait in the library
 
 - **DbDo's installer carries six databases.** They are BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG, the ones the tutorials walk through. Sixteen were a lot to take in at once, and most people need only a few. WCAG ships because it is small and walk seven searches it.

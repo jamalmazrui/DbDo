@@ -3485,7 +3485,59 @@ namespace DbDo
                 if (!string.IsNullOrEmpty(sOrd)) sSort = sOrd;
             }
             catch { }
+            // THE NATURAL SORT, ON THE FIRST LOAD TOO (30 November 2026). With no saved sort, applyTableSettings sorts by
+            // prime's fields, which loaded the table a second time. A table of large documents paid twice: a library
+            // database of 45 records took 27 seconds to load and 25 more to sort (Jamal's log, 13:40), so he thought
+            // DbDo had hung. The first load now takes prime's order, as applyTableSettings would, and it finds that sort
+            // in force and does not load again. ROLLBACK: set bNaturalSortOnFirstOpen to false.
+            if (string.IsNullOrEmpty(sSort) && bNaturalSortOnFirstOpen)
+            {
+                try
+                {
+                    List<string> lPrime = lParseGeneratedFields(sTable, "prime");
+                    if (lPrime.Count > 0) sSort = string.Join(", ", lPrime.ToArray());
+                }
+                catch { }
+            }
             return sSort;
+        }
+
+        private const bool bNaturalSortOnFirstOpen = true;
+
+        // SAY BEFORE A SLOW OPEN (30 November 2026). The ODBC driver hands over a long text in pieces and converts the
+        // whole text again for each piece, so a table whose records hold whole documents loads slowly however few they
+        // are, while RadioTrail's 52,000 short records take 2 seconds. Before such a table loads, DbDo says that it is
+        // opening a table of large records, so a long silence is not taken for a hang. The test is cheap: only a table
+        // with few records for the size of its file has its longest value measured, so ordinary opens pay nothing more
+        // than a count. Measured: a value of 256,000 characters or more is large.
+        private const long iLargeValueChars = 256000, iLargeBytesPerRecord = 65536;
+
+        private void sayIfSlowOpen(string sTable)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(sFilePath) || !System.IO.File.Exists(sFilePath)) return;
+                string sExt = System.IO.Path.GetExtension(sFilePath).ToLowerInvariant();
+                if (sExt != ".db" && sExt != ".sqlite" && sExt != ".sqlite3" && sExt != ".db3") return;
+                long iFileBytes = new System.IO.FileInfo(sFilePath).Length;
+                int iFound;
+                string sQuoted = "\"" + sTable.Replace("\"", "\"\"") + "\"";
+                List<string[]> lCount = queryRowsSql("SELECT count(*) FROM " + sQuoted, 1, out iFound);
+                long iRecords = 0;
+                if (lCount.Count > 0) long.TryParse(lCount[0][0], out iRecords);
+                if (iRecords <= 0 || iFileBytes / iRecords < iLargeBytesPerRecord) return;
+                List<string> lCols = new List<string>();
+                foreach (string[] a in queryRowsSql("SELECT name, type FROM pragma_table_info('" + sTable.Replace("'", "''") + "')", 500, out iFound))
+                    if ((a[1] ?? "").ToUpperInvariant().Contains("TEXT") || (a[1] ?? "").Length == 0) lCols.Add("coalesce(max(length(\"" + a[0].Replace("\"", "\"\"") + "\")), 0)");
+                if (lCols.Count == 0) return;
+                List<string[]> lMax = queryRowsSql("SELECT max(" + (lCols.Count == 1 ? lCols[0] + ", 0" : string.Join(", ", lCols.ToArray())) + ") FROM " + sQuoted, 1, out iFound);
+                long iLongest = 0;
+                if (lMax.Count > 0) long.TryParse(lMax[0][0], out iLongest);
+                DbDoLog.write("Open: " + sTable + " has " + iRecords + " records in a file of " + iFileBytes + " bytes; its longest text is " + iLongest + " characters");
+                if (iLongest < iLargeValueChars) return;
+                Say.say("Opening " + sTable + ", whose records hold large documents. This can take a minute.");
+            }
+            catch (Exception oError) { DbDoLog.write("Open: the size check of " + sTable + " was skipped: " + oError.Message); }
         }
 
         private void applyTableSettings(string sTable)
@@ -3752,6 +3804,7 @@ namespace DbDo
             {
                 try { sSortFirst = (savedSortFor(sTable) ?? "").Trim(); } catch { sSortFirst = ""; }
             }
+            sayIfSlowOpen(sTable);
             DateTime dtOpenStarted = DateTime.Now;
             bool bOpenedSorted = false;
             if (sSortFirst.Length > 0)
@@ -25131,7 +25184,28 @@ namespace DbDo
         private void openTemplateDbClicked(object sender, EventArgs evArgs)
         {
             string[] aPaths = ScriptHelper.listSampleDatabases();
-            if (aPaths.Length == 0)
+            // THE LIBRARY IN THE SAME LIST (30 November 2026, Jamal: "I wish that Control+Shift+O indicated which dbs were
+            // already installed, or needed to be added as an extra"). Open Template Database is where a person chooses
+            // a database to work in, so it lists every one: those here, by name and the sentence that says what each
+            // holds, and those still in DbDo's library, marked not installed, recommended or extra, with the download's
+            // size. Choosing one not installed downloads it and opens it, in one step. Get Database (Control+Shift+G)
+            // keeps the rest: a database someone shared, by path or web address, and the library's updates, reinstalls
+            // and removals. So Control+Shift+O opens, installing on the way when it must, and Control+Shift+G brings in
+            // and keeps up to date. If the library's list cannot be read just now, the list is the databases here.
+            Homer.Library libraryForOpen = null;
+            LibraryRegistry registryForOpen = null;
+            Dictionary<string, LibraryEntry> dLibrary = new Dictionary<string, LibraryEntry>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                string sLibraryProblem;
+                libraryForOpen = libraryClient();
+                registryForOpen = libraryForOpen.readRegistry(new LibraryWebTransport(), sLibraryRegistryUrl, sLibraryReleasePrefix, out sLibraryProblem);
+                if (registryForOpen != null) foreach (LibraryEntry entry in registryForOpen.lEntries) dLibrary[entry.sId] = entry;
+                if (registryForOpen == null || !registryForOpen.bFresh) DbDoLog.write("Open Template Database: the library's list was not read fresh, so databases not installed are not offered: " + sLibraryProblem);
+            }
+            catch (Exception oLibraryError) { DbDoLog.write("Open Template Database: the library's list was not read: " + oLibraryError.Message); }
+            bool bOfferLibrary = registryForOpen != null && registryForOpen.bFresh;
+            if (aPaths.Length == 0 && !bOfferLibrary)
             {
                 LbcMessage.show(this,
                     "No template databases found in:\n\n" + ScriptHelper.getTemplateDir()
@@ -25153,11 +25227,51 @@ namespace DbDo
                            + "\\" + System.IO.Path.GetFileName(sP);
                 dMap[sLabel] = sP;
             }
-            List<string> lNames = new List<string>(dMap.Keys);
+            System.Collections.Generic.SortedDictionary<string, string> dLabels =
+                new System.Collections.Generic.SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> dLabelPath = new Dictionary<string, string>();
+            Dictionary<string, LibraryEntry> dLabelEntry = new Dictionary<string, LibraryEntry>();
+            foreach (KeyValuePair<string, string> kv in dMap)
+            {
+                LibraryEntry known;
+                string sSummary = dLibrary.TryGetValue(kv.Key, out known) ? (known.sSummary ?? "").Trim() : "";
+                string sLabel = kv.Key + (sSummary.Length > 0 ? ": " + sSummary : "");
+                dLabels[kv.Key] = sLabel;
+                dLabelPath[sLabel] = kv.Value;
+            }
+            if (bOfferLibrary)
+            {
+                foreach (LibraryEntry entry in registryForOpen.lEntries)
+                {
+                    if (dMap.ContainsKey(entry.sId) || !entry.bAvailable) continue;
+                    string sVerb = libraryForOpen.verbFor(entry);
+                    if (sVerb == "Withdrawn" || sVerb == "Needs") continue;
+                    string sSummary = (entry.sSummary ?? "").Trim();
+                    string sLabel = entry.sId + ", not installed, " + (string.Equals(entry.sOffer, "extra", StringComparison.OrdinalIgnoreCase) ? "extra" : "recommended")
+                        + ", " + librarySize(entry.iSize) + (sSummary.Length > 0 ? ": " + sSummary : "");
+                    dLabels[entry.sId] = sLabel;
+                    dLabelEntry[sLabel] = entry;
+                }
+            }
+            List<string> lNames = new List<string>(dLabels.Values);
+            if (lNames.Count == 0) return;
             string sChosen = promptListChoice("Template Databases",
-                "Choose a template database to open:", lNames, lNames[0]);
+                dLabelEntry.Count > 0 ? "Choose a template database to open. One not installed is downloaded from DbDo's library first:" : "Choose a template database to open:",
+                lNames, lNames[0]);
             if (string.IsNullOrEmpty(sChosen)) return;
-            string sPath = dMap[sChosen];
+            LibraryEntry entryToGet;
+            if (dLabelEntry.TryGetValue(sChosen, out entryToGet))
+            {
+                DbDoLog.write("Open Template Database: " + entryToGet.sId + " is not installed, so it is installed from the library first");
+                int iEntry = registryForOpen.lEntries.IndexOf(entryToGet);
+                if (installLibraryDatabases("Template Databases", libraryForOpen, registryForOpen, registryForOpen.lEntries, new List<int> { iEntry }, false) < 1) return;
+                string sInstalled = null;
+                foreach (string sP in ScriptHelper.listSampleDatabases())
+                    if (string.Equals(System.IO.Path.GetFileNameWithoutExtension(sP), entryToGet.sId, StringComparison.OrdinalIgnoreCase)) { sInstalled = sP; break; }
+                if (sInstalled == null) { ErrorDialog.show(this, "Template Databases", entryToGet.sId + " was installed, but its copy could not be found to open."); return; }
+                dLabelPath[sChosen] = sInstalled;
+            }
+            string sPath = dLabelPath[sChosen];
             if (!System.IO.File.Exists(sPath))
             {
                 ErrorDialog.show(this, "Template Databases", "The chosen database no longer exists: " + sPath);
@@ -43099,6 +43213,12 @@ namespace DbDo
                 {
                     if (sArg.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase)) return runSearchSelfTest(aArgs);
                     if (sArg.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase)) return runLibrarySelfTest(aArgs);
+                    if (sArg.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int iProbeAt = Array.FindIndex(aArgs, x => x.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase));
+                        if (aArgs.Length < iProbeAt + 3) { Console.WriteLine("Usage: DbDo --probe-long-text <report> <templates folder>"); return 2; }
+                        return DbDoForm.runLongTextProbe(aArgs[iProbeAt + 1], aArgs[iProbeAt + 2]);
+                    }
                     if (sArg.Equals("--measure-sqlite", StringComparison.OrdinalIgnoreCase)) return runMeasureSqlite(aArgs);
                     if (sArg.Equals("--install-jaws-settings", StringComparison.OrdinalIgnoreCase)
                      || sArg.Equals("-install-jaws-settings", StringComparison.OrdinalIgnoreCase)

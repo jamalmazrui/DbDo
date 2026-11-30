@@ -1331,6 +1331,20 @@ if not "!iLibraryTest!"=="0" (
   popd & popd & exit /b 1
 )
 echo The library's databases passed their audit.
+rem ---- the long-text probe (30 November 2026) ----
+rem A table of whole documents loads slowly however few its records: 45 records in 44 MB took 27 seconds. DbDo.exe
+rem --probe-long-text times each template table with a text of 32,000 characters or more four ways -- every column, the
+rem long columns left out, the long columns read as bytes, and the longest value alone -- so the next change to how
+rem DbDo opens such tables rests on measurements. It never stops the build. Its report is logs\DbDo-longText-<time>.log.
+echo Timing the tables of large documents, which can take a few minutes ...
+"DbDo.exe" --probe-long-text "!sHere!logs\DbDo-longText-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
+echo Long-text probe: exit code !errorlevel!>> "!log!"
+if exist "!sHere!logs\DbDo-longText-%sStamp%.log" (
+  type "!sHere!logs\DbDo-longText-%sStamp%.log" >> "!log!"
+  echo The timings are in logs\DbDo-longText-%sStamp%.log.
+) else (
+  echo The long-text probe wrote no report; see the build log.
+)
 dir DbDo.exe | findstr DbDo.exe
 
 rem ---- build the 2db importer in BOTH bitnesses ----
