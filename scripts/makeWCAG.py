@@ -570,6 +570,17 @@ def build(oKb, sFolder):
     dTechniques = readTechniques(sFolder, oKb)
     dAssoc = associations(sFolder)
     dCriteriaBySlug = {d["slug"]: d for d in lCriteria}
+    # THE OFFICIAL WORDS (30 November 2026). The repository is the W3C's working copy, and its words for 6 criteria had
+    # moved on from the WCAG 2.2 Recommendation ("all of the following" for "the following", among others); Jamal asked
+    # for the latest official version only. Each criterion's own words now come from the published page, with its
+    # links made whole; the repository still gives everything else, and its own copy still finds the glossary terms
+    # a criterion uses. A criterion the page does not give keeps the repository's words, and the log says which.
+    sPage = fetchOfficial(oKb)
+    dOfficialHtml, sWay = officialCriteria(sPage) if sPage else ({}, "not fetched")
+    if len(dOfficialHtml) * 2 < len(lCriteria): dOfficialHtml = {}
+    lsFromRepository = [d["number"] for d in lCriteria if d["number"] not in dOfficialHtml]
+    oKb.log("OFFICIAL words for %d of %d criteria from %s, read %s%s" % (len(lCriteria) - len(lsFromRepository), len(lCriteria), sOfficialUrl, sWay,
+            "; from the repository: " + ", ".join(lsFromRepository) if lsFromRepository else ""))
 
     oDb = oKb.newDatabase()
     lsCriteria = ["seq", "number", "name", "level", "version", "guideline", "principle", "criterion", "goal", "what_to_do", "why",
@@ -589,7 +600,9 @@ def build(oKb, sFolder):
         oKb.heartbeat("WCAG: criterion %s of %s, %s" % (dCriterion["seq"], len(lCriteria), dCriterion["number"]))
         dBrief, sUnderstanding, dIds = understandingOf(sFolder, dCriterion, dAssoc, dTechniques)
         dCriterion.update(dBrief)
-        dCriterion["criterion"] = toMarkdown(dCriterion["ownHtml"], sOfficialUrl)
+        sOfficialHtml = dOfficialHtml.get(dCriterion["number"], "")
+        if sOfficialHtml: sOfficialHtml = re.sub(r'(?i)(<a\b[^>]*\bhref=")#', r"\1" + sOfficialUrl + "#", sOfficialHtml)
+        dCriterion["criterion"] = toMarkdown(sOfficialHtml or dCriterion["ownHtml"], sOfficialUrl)
         dCriterion["understanding"] = sUnderstanding
         dCriterion["techniques"] = len(set(dIds["sufficient"] + dIds["advisory"] + dIds["failure"]))
         sPlain = bestMarkdown.plainWords(dCriterion["criterion"] + "\n\n" + sUnderstanding)
@@ -738,6 +751,51 @@ def build(oKb, sFolder):
 
 # ---- the official text --------------------------------------------------------------------------------------------
 
+def officialCriteria(sPage):
+    """Each criterion's own words on the official WCAG 2.2 page, as HTML, by number, and how they were found. The
+    criterion's heading, its level, its change note and ReSpec's own labels are left out.
+
+    BY HEADING WHEN NO SECTION SAYS sc (30 November 2026). Jamal's build fetched the page whole -- ReSpec 35.2, 140
+    sections and 97 h4 headings -- and not one section carried the class sc this looked for. Each criterion is an h4
+    whose words begin with its number, so each is also found that way: its words run from its heading to the next
+    heading of level 2 to 4, or the end of its section."""
+    def cleaned(sBody):
+        sBody = re.sub(r'(?is)<(p|div) class="(conformance-level|change|doclinks)"[^>]*>.*?</\1>', "", sBody)
+        sBody = re.sub(r"(?is)<a [^>]*class=\"self-link\"[^>]*>.*?</a>", "", sBody)
+        # ReSpec's own labels, which the source does not hold: "Note 1", "Example", section numbers.
+        return re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
+    dBySection = {}
+    for oSc in re.finditer(r'(?is)<section\b[^>]*class="[^"]*\bsc\b[^"]*"[^>]*>', sPage):
+        sSc = sPage[oSc.start():balancedEnd(sPage, oSc.start(), "section")]
+        oHead = re.search(r"(?is)<h4[^>]*>(.*?)</h4>", sSc)
+        if not oHead: continue
+        oNumber = re.search(r"(\d\.\d+\.\d+)", plain(oHead.group(1)))
+        if oNumber: dBySection[oNumber.group(1)] = cleaned(re.sub(r"(?is)<h4[^>]*>.*?</h4>", "", sSc))
+    if len(dBySection) * 2 >= iExpectedCriteria: return dBySection, "by sections of class sc"
+    dByHeading = {}
+    lHeads = list(re.finditer(r"(?is)<h([2-4])\b[^>]*>(.*?)</h\1>", sPage))
+    for iAt, oHead in enumerate(lHeads):
+        if oHead.group(1) != "4": continue
+        oNumber = re.match(r"\s*(?:Success Criterion\s+)?(\d\.\d+\.\d+)\b", plain(oHead.group(2)))
+        if not oNumber or oNumber.group(1) in dByHeading: continue
+        iEnd = lHeads[iAt + 1].start() if iAt + 1 < len(lHeads) else len(sPage)
+        sBody = sPage[oHead.end():iEnd]
+        oClose = re.search(r"(?is)</section>", sBody)
+        if oClose: sBody = sBody[:oClose.start()]
+        dByHeading[oNumber.group(1)] = cleaned(sBody)
+    return (dByHeading, "by h4 headings") if len(dByHeading) > len(dBySection) else (dBySection, "by sections of class sc")
+
+
+def fetchOfficial(oKb):
+    """The official WCAG 2.2 page's text, or "" when it cannot be had (logged)."""
+    try:
+        oRequest = urllib.request.Request(sOfficialUrl, headers={"User-Agent": "DbDo-makeWCAG"})
+        with urllib.request.urlopen(oRequest, timeout=120) as oResponse: return oResponse.read().decode("utf-8", "replace")
+    except Exception as oError:
+        oKb.log("OFFICIAL page not fetched: %s" % oError)
+        return ""
+
+
 def check(oKb):
     """Each criterion's words in WCAG.db against the official WCAG 2.2 page; every difference logged. Returns 0 when they
     agree or the page cannot be had (said so), 2 when any differ."""
@@ -757,48 +815,13 @@ def check(oKb):
         pass
     oKb.startLog()
     oKb.log("CHECK against %s" % sOfficialUrl)
-    try:
-        oRequest = urllib.request.Request(sOfficialUrl, headers={"User-Agent": "DbDo-makeWCAG"})
-        with urllib.request.urlopen(oRequest, timeout=120) as oResponse: sPage = oResponse.read().decode("utf-8", "replace")
-    except Exception as oError:
-        oKb.log("CHECK the official page could not be fetched: %s" % oError)
+    sPage = fetchOfficial(oKb)
+    if not sPage:
         oKb.say("WCAG.db was not compared with the official WCAG 2.2 page, which could not be fetched; the log says why.")
         return 0
     def words(sText): return re.sub(r"[^a-z0-9]+", " ", html.unescape(sText).lower()).split()
-    dOfficial = {}
-    for oSc in re.finditer(r'(?is)<section\b[^>]*class="[^"]*\bsc\b[^"]*"[^>]*>', sPage):
-        sSc = sPage[oSc.start():balancedEnd(sPage, oSc.start(), "section")]
-        oHead = re.search(r"(?is)<h4[^>]*>(.*?)</h4>", sSc)
-        if not oHead: continue
-        oNumber = re.search(r"(\d\.\d+\.\d+)", plain(oHead.group(1)))
-        if not oNumber: continue
-        sBody = re.sub(r"(?is)<h4[^>]*>.*?</h4>", "", sSc)
-        sBody = re.sub(r'(?is)<(p|div) class="(conformance-level|change|doclinks)"[^>]*>.*?</\1>', "", sBody)
-        sBody = re.sub(r"(?is)<a [^>]*class=\"self-link\"[^>]*>.*?</a>", "", sBody)
-        # ReSpec's own labels, which the source does not hold: "Note 1", "Example", section numbers.
-        sBody = re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
-        dOfficial[oNumber.group(1)] = words(plain(sBody))
-    # BY HEADING WHEN NO SECTION SAYS sc (30 November 2026). Jamal's build fetched the page whole -- ReSpec 35.2, 140
-    # sections and 97 h4 headings -- and not one section carried the class sc the parser looked for. Each criterion is
-    # an h4 whose words begin with its number, so each is also found that way: its words run from its heading to the
-    # next heading of level 2 to 4. Logged by which way it was read.
-    sWay = "by sections of class sc"
-    if len(dOfficial) * 2 < 86:
-        dByHeading = {}
-        lHeads = list(re.finditer(r"(?is)<h([2-4])\b[^>]*>(.*?)</h\1>", sPage))
-        for iAt, oHead in enumerate(lHeads):
-            if oHead.group(1) != "4": continue
-            oNumber = re.match(r"\s*(?:Success Criterion\s+)?(\d\.\d+\.\d+)\b", plain(oHead.group(2)))
-            if not oNumber or oNumber.group(1) in dByHeading: continue
-            iEnd = lHeads[iAt + 1].start() if iAt + 1 < len(lHeads) else len(sPage)
-            sBody = sPage[oHead.end():iEnd]
-            oClose = re.search(r"(?is)</section>", sBody)
-            if oClose: sBody = sBody[:oClose.start()]
-            sBody = re.sub(r'(?is)<(p|div) class="(conformance-level|change|doclinks)"[^>]*>.*?</\1>', "", sBody)
-            sBody = re.sub(r"(?is)<a [^>]*class=\"self-link\"[^>]*>.*?</a>", "", sBody)
-            sBody = re.sub(r'(?is)<(div|span|bdi)\b[^>]*class="[^"]*\b(note-title|marker|secno|example-title)\b[^"]*"[^>]*>.*?</\1>', "", sBody)
-            dByHeading[oNumber.group(1)] = words(plain(sBody))
-        if len(dByHeading) > len(dOfficial): dOfficial, sWay = dByHeading, "by h4 headings"
+    dOfficialHtml, sWay = officialCriteria(sPage)
+    dOfficial = dict((sNumber, words(plain(sBody))) for sNumber, sBody in dOfficialHtml.items())
     oKb.log("CHECK read %d criteria from the page, %s" % (len(dOfficial), sWay))
     # A PAGE NOT RECOGNIZED IS NOT 86 DIFFERENCES (30 November 2026). Jamal's build fetched the page and found none of
     # its criteria, so every one was reported as differing. When fewer than half are found, the page is not the one the
