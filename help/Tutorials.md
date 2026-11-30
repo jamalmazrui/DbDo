@@ -1879,7 +1879,7 @@ Enter. Each row is one success criterion, in the guidelines' own order: its numb
 
 Screen reader:
 
-- 1.1.1, Non-text Content, A, Row 1 of 87
+- 1.1.1, Non-text Content, A, Row 1 of 86
 
 Confirm the wording with a live run: buildTutorials -live.
 

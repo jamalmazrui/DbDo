@@ -1,44 +1,57 @@
 ﻿; WCAG.inix -- how this database opens, and how its tables are heard.
 ;
-; WCAG 2.2 IN A DATABASE. The W3C's Web Content Accessibility Guidelines as a knowledge base: all 87 success criteria
-; in WCAG's own order, each with its W3C Understanding document, one a row in criteria; the 13 guidelines; the glossary,
-; in terms; and how WCAG is organized, with the W3C accessibility work around it, in sections. W3C text is reproduced
-; under the W3C Document License.
+; WCAG 2.2 IN A DATABASE. The W3C's Web Content Accessibility Guidelines, the latest official version, as a knowledge
+; base, with the W3C's own supporting publications: the 86 success criteria in WCAG's order, each with its In brief
+; answers, its Understanding document and its techniques, one a row in criteria; the 13 guidelines; the glossary, in
+; definitions; the W3C's techniques and failures, in techniques; its approved ACT rules, in act_rules; and WCAG 2.2's
+; introduction, conformance, input purposes, general Understanding documents, errata and requirements, in
+; publications. W3C text is used under the W3C Document License.
 ;
 ; READ ONE. Say Row speaks a criterion's number, name and level. Control+Shift+H, Preview Markdown in Web Browser,
-; shows the Understanding document as a web page, and Shift+Enter on url opens it at W3C. goal, what_to_do and why are
-; the In brief answers: what the criterion is for, what to do, and who it helps.
+; shows the Understanding document as a web page, techniques and failures included, and Shift+Enter on url opens it at
+; W3C. goal, what_to_do and why are the In brief answers: what the criterion is for, what to do, and who it helps.
 ;
 ; FIND ONE. level (A, AA or AAA) and version (the WCAG version that added it: 2.0, 2.1 or 2.2) each have a pick list
-; that says what its values mean, so a filter on version 2.2 finds what is new. Full-text match in Filter Records
-; searches criteria, terms and sections by whole words.
+; that says what its values mean, so a filter on version 2.2 finds what is new. A technique's technology, such as html
+; or aria, has one too. Full-text match in Filter Records searches every table by whole words.
 ;
-; LINKS. maps links each criterion to its guideline (part_of), to each glossary term in its own words (uses_term), and
-; to each other criterion its Understanding document names (refers_to). Shift+W on a criterion says them; on a term,
-; the criteria that use it; on a guideline, its criteria.
+; LINKS. maps links each criterion to its guideline (part_of), to each glossary term WCAG links in its words
+; (uses_term), and to each other criterion its Understanding document links (refers_to); each technique to the
+; criteria it serves (sufficient_for, advisory_for, failure_of); and each ACT rule to the criteria it tests (tests).
+; Shift+W on a row says its links.
 ;
-; IN ORDER. criteria and sections open in WCAG's order, by seq, so 1.4.10 comes after 1.4.9 rather than after 1.4.1.
+; WHAT IS LEFT OUT. 4.1.1 Parsing, which WCAG 2.2 removed, so 4.1.1 is a gap in the numbering; techniques the W3C marks
+; obsolete; ACT rules still proposed or deprecated; and older versions' errata and requirements.
 ;
-; scripts\makeWCAG in DbDo's development folder builds this file from its source when the source is on the computer;
-; the build runs it when the database is missing or older than the script or the source.
+; IN ORDER. criteria and publications open in WCAG's order, by seq, so 1.4.10 comes after 1.4.9 rather than after
+; 1.4.1.
+;
+; scripts\makeWCAG in DbDo's development folder builds this file from the W3C's WCAG repository when it is on the
+; computer (makeWCAG --fetch gets it), and makeWCAG --check compares the criteria with the official WCAG 2.2 page.
 
 [Database]
 FollowTemplate = yes
 InitialTable = criteria
 
+[Table:act_rules]
+SelectFields = title, rule_type, criteria
+
 [Table:criteria]
 SelectFields = number, name, level
 OrderFields = seq
 
+[Table:definitions]
+SelectFields = term, criteria
+
 [Table:guidelines]
 SelectFields = number, name, criteria
 
-[Table:sections]
-SelectFields = title, part, words
+[Table:publications]
+SelectFields = title, kind, words
 OrderFields = seq
 
-[Table:terms]
-SelectFields = term, criteria
+[Table:techniques]
+SelectFields = code, title, criteria
 
 [Table:defs]
 

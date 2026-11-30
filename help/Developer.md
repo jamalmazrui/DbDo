@@ -108,6 +108,20 @@ section for the voices and timing, then one `[step]` per exchange --
 into `help\tutorials\N_Topic.mp3` and writes the playlist; `scripts\makeTutorials`
 writes `help\Tutorials.md` and the feed; `scripts\verifyTutorials` proves they match.
 
+## The library
+
+DbDo's library (plan: DbDoLibrary_Claude1.md, 29 November 2026) will let a user install, update and reinstall the public
+databases Jamal publishes as GitHub releases, from a registry file on GitHub. It is built in test-and-learn cycles.
+Cycle 1 is in the build: the kit's publishLibrary reads configs\Library.inix, measures each database it names -- its
+size, the zip that would be published with its SHA-256, a content fingerprint over every user table's rows (leaving out
+the added and edited stamps, full-text index tables, and the version and fingerprint facts), and its license, source and
+version facts in defs -- and writes the registry it would publish to results\DbDoLibrary-preview.inix. data\library.inix
+keeps what was measured, so the next build reports each fingerprint as unchanged or changed. Nothing is sent to GitHub
+until cycle 2. Only a database named in configs\Library.inix can ever be published.
+
+Undo Delete's Control+Z is the one key whose letter starts none of its command's words: Control+Z is Windows' own undo
+key, and scripts\auditPatterns.py allows it for a command whose name begins with Undo.
+
 ## Releasing
 
 After a build, `scripts\release` tags the version stamped in `DbDo_setup.exe`,

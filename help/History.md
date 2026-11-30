@@ -5,6 +5,24 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, late night -- the first step toward a database library
+
+- **The build measures the databases DbDo would offer from GitHub.** DbDo is getting a library: a place to install, update and reinstall public databases published on GitHub, in the way the installer offers its components. Nothing is published yet. Each build now measures every database the library would offer: its size, the size of the file that would be downloaded, and a fingerprint of its records, so a database is offered again only when its records change. The list of databases is configs\Library.inix.
+- **The Search index dialog's list has its own letter.** Its list was "Columns to search", whose C clashed with "Change columns" in the same dialog. It is now "Text columns to search", on T.
+
+## 29 November 2026, night -- Undo Delete and forgiving table names
+
+- **Undo Delete, Control+Z.** Deleting is no longer final. DbDo keeps the records each delete command takes, and Undo Delete puts back the last command's records with their own ids, so their links hold again. The last 20 delete commands are kept for each window while it is open, in a DbDo or SQLite database. The idea comes from dBASE and Clipper, where a deleted record could be recalled until the file was packed.
+- **Table names typed forgivingly.** At the dot prompt, table and select-table find a table however its name is typed: in any case, with spaces or hyphens for underscores, or as a singular for a plural, as long as only one table is meant. "act rule" reaches act_rules. When two tables might be meant, DbDo names both.
+- **Counts in saved searches are checked.** When a saved search's comment says how many rows it gives, the build compares it with what the search gives and says if the comment needs a new number.
+
+## 29 November 2026, evening -- WCAG from the W3C, duplicates, and a search index for any table
+
+- **WCAG is built from the W3C's own source, and holds only WCAG 2.2.** It has the 86 success criteria of WCAG 2.2, each with its Understanding document and, now, its techniques and failures. Its new tables hold the W3C's techniques and failures, its approved ACT test rules, and WCAG 2.2's other publications: its introduction, conformance and input purposes, the general Understanding documents, the errata and the requirements. 4.1.1 Parsing, which WCAG 2.2 removed, is gone, along with obsolete techniques and rules not yet approved. Each table starts with its own letter, so typing it in Open Table reaches it. The build also compares each criterion's words with the official WCAG 2.2 page and says any that differ.
+- **Duplicates in Filter Records.** A new choice keeps the records whose field under the cursor holds a value another record holds too, and orders them so each set of copies is heard together.
+- **Search index in Design Database.** A new button gives a table of your own a full-text index over the text columns you check, so Filter Records offers Full-text match on it, as in the knowledge bases DbDo ships. The index keeps itself current as records change.
+- **The announcement's heading is found again.** Announce.md began with two invisible byte order marks, so the document checker did not see its title.
+
 ## 29 November 2026, late afternoon -- Tutorials proved, and WCAG as a knowledge base
 
 - **The spoken walks are checked on every build.** The build now speaks any walk whose words or voices changed, judged by a fingerprint rather than a file date, and then proves that each recording, the written transcript, the playlist and the podcast feed all match the walks. If they do not, the build stops rather than shipping a walk that says other words than its transcript.

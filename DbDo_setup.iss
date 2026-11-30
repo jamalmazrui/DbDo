@@ -448,7 +448,7 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; named in no public document. A half-built TalkingBookTopics.db.building is never shipped (*.building).
 ; DISABILITYEMPLOYMENT SHIPS (28 November 2026, Jamal: "This one should be public"): federal publications, free to share,
 ; built from the collection's clone by makeDisabilityEmployment, so it is not in the Excludes below.
-; WCAG SHIPS (29 November 2026, Jamal: "Add public WCAG.md with fts"): WCAG 2.2 from WCAG in a Book, W3C text under the
+; WCAG SHIPS (29 November 2026, Jamal: "Add public WCAG.md with fts"): WCAG 2.2 from the W3C's WCAG repository, W3C text under the
 ; W3C Document License, built by makeWCAG, so it is not in the Excludes below either.
 ; ACCESSICT SHIPS (29 November 2026, Jamal: "also create public AccessICT.db with fts"): free guidance on accessible ICT,
 ; built by makeAccessICT from the collection's clone. Over 100 MB, mostly text, which lzma2 packs tightly.

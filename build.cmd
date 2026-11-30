@@ -169,7 +169,7 @@ rem 1.278.0: Show Columns and Order Records list each group's columns with Lbc's
 rem 1.297.0: Homer.Log.watchUi logs any freeze of the window with its call stack.
 rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of about 2,000.
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
-set "kitNeeded=1.323.0"
+set "kitNeeded=1.327.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -231,6 +231,12 @@ set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Conversion.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\ConversionMedia.cs""
 rem DataReport.cs too (kit 1.269.0, 21 November 2026): Generate Graphics draws its charts with Python through it.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\DataReport.cs""
+rem Fts.cs too (kit 1.324.0, 29 November 2026): Design Database's Search index makes a table's full-text index with the
+rem same statements as the kit's homerFts, so an index made by either is found and kept by both.
+set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Fts.cs""
+rem Names.cs too (kit 1.325.0, 29 November 2026): a typed table name is matched forgivingly at the dot prompt -- case,
+rem spaces, hyphens, underscores, singular or plural -- when exactly one table is meant.
+set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Names.cs""
 rem ConversionPage.cs too (kit 1.87.1): every web page in the Homer page form, as in every app.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\ConversionPage.cs""
 rem ConversionPdf.cs and PdfReader.cs (kit 1.88.0): PDFs read with the kit's own reader, as in every app.
@@ -287,7 +293,7 @@ rem on 21 November 2026: Generate Graphics offers it when Python or its chart pa
 rem joined on 25 November 2026: makeBrailleForum fetches with the first and builds its full-text index with the second.
 rem recordWalk was back out of the list by 28 November 2026, so the push gate's walk ran an old copy and none of kit
 rem 1.313.0's recordWalk fixes reached it; it is in the list again, and the kit's runMacro now prefers the kit's copy.
-for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
+for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py publishLibrary.cmd publishLibrary.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
   if exist "!homerDev!\scripts\%%F" (
     copy /y "!homerDev!\scripts\%%F" scripts\ >nul
     echo Kit script copied: %%F, exit code !ERRORLEVEL! >> "!log!"
@@ -434,18 +440,25 @@ if exist "!sHere!scripts\makeDisabilityEmployment.py" (
   echo DisabilityEmployment: exit code !iDe!>> "!log!"
   if not "!iDe!"=="0" echo DisabilityEmployment.db was not built; its log in logs names why. The build goes on.
 )
-rem WCAG (29 November 2026, Jamal: "Add public WCAG.md with fts"). makeWCAG builds templates\WCAG\WCAG.db from WCAG in a
-rem Book, wcag_in_a_book.md in Jamal's wcag_in_a_book project (the wcag_in_a_book environment variable, or that folder at a
-rem drive's root): the 87 WCAG 2.2 success criteria with their Understanding documents, the guidelines, the glossary and
-rem the book's other sections, each searched by full text. It ships with DbDo. --due returns at once when the database is
-rem newer than the script and the book; with no book, the database is kept as it is. A failure is reported and logged but
-rem does not stop the build.
+rem WCAG (29 November 2026, Jamal: "Add public WCAG.md with fts"; later, "I only want WCAG material included that relates
+rem to the latest official version ... I do want related support docs to WCAG if also published by the W3C"). makeWCAG
+rem builds templates\WCAG\WCAG.db from the W3C's WCAG repository (the wcag environment variable, wcag or wcag-main at a
+rem drive's root, or DbDo's sources folder, where makeWCAG --fetch puts it): WCAG 2.2's 86 success criteria with their
+rem Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its approved
+rem ACT rules and WCAG 2.2's other publications. It ships with DbDo. --due returns at once when the database is newer than
+rem the script and the repository; with no repository, the database is kept as it is. Then makeWCAG --check compares
+rem each criterion's words with the official WCAG 2.2 page at W3C, once per change of the database, and says any that
+rem differ. A failure of either is reported and logged but does not stop the build.
 if exist "!sHere!scripts\makeWCAG.py" (
   echo WCAG: python scripts\makeWCAG.py --due>> "!log!"
   python "!sHere!scripts\makeWCAG.py" --due
   set "iWcag=!errorlevel!"
   echo WCAG: exit code !iWcag!>> "!log!"
   if not "!iWcag!"=="0" echo WCAG.db was not built; its log in logs names why. The build goes on.
+  echo WCAG: python scripts\makeWCAG.py --check>> "!log!"
+  python "!sHere!scripts\makeWCAG.py" --check
+  set "iWcagCheck=!errorlevel!"
+  echo WCAG: official comparison exit code !iWcagCheck!>> "!log!"
 )
 rem ACCESS ICT (29 November 2026, Jamal: "also create public AccessICT.db with fts"). makeAccessICT builds
 rem templates\AccessICT\AccessICT.db from a clone of the Access ICT repository (the AccessICT environment variable, or
@@ -632,6 +645,17 @@ if not "!iTemplates!"=="0" (
 rem A directory template rebuilt above is recorded now that the check has passed.
 if "!bSkillsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
 if "!bCreationsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
+rem THE LIBRARY, CYCLE 1: MEASURE ONLY (29 November 2026, Jamal: "design a way that a DbDo user can manage public dbs
+rem available as releases in the DbDo github space", plan DbDoLibrary_Claude1.md). The kit's publishLibrary measures each
+rem database configs\Library.inix names -- its size, the zip that would be published, its content fingerprint and its
+rem license, source and version facts -- and writes the registry it would publish to results\DbDoLibrary-preview.inix.
+rem Nothing is sent to GitHub. data\library.inix keeps the fingerprints, so the next build shows whether they hold still.
+rem A measure never stops the build.
+if exist "!sHere!scripts\publishLibrary.py" (
+  echo Library: python scripts\publishLibrary.py>> "!log!"
+  python "!sHere!scripts\publishLibrary.py" "%CD%"
+  echo Library: exit code !errorlevel!>> "!log!"
+)
 rem FULL-TEXT SEARCH THROUGH DbDo'S DRIVER IS TESTED EVERY BUILD (25 November 2026, Jamal: "incorporate tests, with
 rem catch guards, in the build_release process, so that you can learn from the results of one cycle to improve the
 rem next one"). Python's SQLite has FTS5; whether the SQLite3 ODBC Driver's does is what scripts\probeOdbcFts finds

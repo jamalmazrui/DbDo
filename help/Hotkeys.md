@@ -101,6 +101,9 @@ section says why each key is the one it is.
 - Toggle Mark\
   Control+Space toggles a selection in any Windows list.\
   Control+Space
+- Undo Delete\
+  Put back the records the last delete command took. Z is for sleep: it wakes this behavior or puts it to sleep.\
+  Control+Z
 
 ### Edit, Bulk Marking
 
@@ -709,6 +712,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Y\
   Say how many records there are from the current one on.\
   Say Yield from Current
+- Control+Z\
+  Put back the records the last delete command took.\
+  Undo Delete
 
 ### Control+Shift
 
@@ -1331,6 +1337,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Alt+T
 - Toggle Mark\
   Control+Space
+- Undo Delete\
+  Put back the records the last delete command took.\
+  Control+Z
 - Unmark All\
   Control+Shift+A
 - What This Does\

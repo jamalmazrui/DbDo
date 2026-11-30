@@ -312,7 +312,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 - **Rename Column** (Edit menu, no key) gives a column of the open table a new name and keeps its values; look and prime follow, and so do the order, the filter and the shown columns. The columns DbDo keeps itself keep their names.
 - **Extract with Regex** (Control+Shift+E) copies every match of a regular expression to the clipboard, one per line, from the same Columns and Records choices; it starts on all columns, hidden ones too, so an email address in the notes is found. It has the same name and key as in EdSharp and FileDir.
 - **Yield with Regex** (Control+Shift+Y) asks the same questions and says how many matches there are, and in how many records, leaving the clipboard alone. It has the same name and key as in EdSharp, FileDir and HomerView.
-- **Delete Record** (Control+D) deletes the current record with confirmation; **Delete without Confirmation** (Control+Shift+D) skips the prompt.
+- **Delete Record** (Control+D) deletes the current record with confirmation; **Delete without Confirmation** (Control+Shift+D) skips the prompt. **Undo Delete** (Control+Z) puts back the records the last delete command took, with their own ids, so their links hold again; DbDo keeps the last 20 delete commands' records for each window while it is open, in a DbDo or SQLite database. Control+Z is undo in nearly every Windows program, so it is the key, though Z is not in the name.
 
 All edits auto-commit. If a table is read-only, **Read Only Toggle** (Control+Shift+Z) reports and controls that.
 
@@ -338,7 +338,7 @@ Filtering and sorting reshape the grid without touching the physical table.
 
 - **Filter Records** (Control+F) limits the grid to the records that meet a condition.
   - **In a query window too.** A window holding the results of your own SQL is filtered the same way: DbDo runs your query again inside SQL, with the condition around it, so every choice works there, Invert filter included.
-  - **How to give a condition.** With no filter in force, it asks at once how to give one. **Keywords match** keeps the records Keywords (Control+K) finds; its box opens on the last keywords, and what you type there becomes Control+K's keywords too. **Jump match** does the same for Jump (Control+J): the records whose field under the cursor holds the text. **Bookmarked records** keeps the records of this table saved with Control+B; it is offered when there are some. **Full-text match** keeps the records a table's full-text index finds for your words; it is offered when the table has one. **Main columns**, **Standard columns** and **All columns** each give a box for those columns, and a value typed with no operator finds records whose field contains it, whatever its case: `seattle` in RadioTrail's city box finds "Seattle, Washington". A value with no operator also takes a Homer pattern, reading the field as a name: `*.com` is a value ending in .com, `smith | jones` either, `!draft` not. A value may begin with an operator: `=` is, `!=` is not, `>` more than, `>=` at least, `<` less than, `<=` at most, `%` contains, `!%` does not contain. Is not and does not contain also keep records whose field is empty. An operator alone tests for an empty field: `=` alone finds records whose field is blank, and `!=` alone finds those whose field holds something. A number typed after `>`, `>=`, `<` or `<=` is compared as a number, so `> 35` in an age box finds ages above 35; a blank, or text that is not a number, never passes. Two values joined by two dots give a range, both ends included: `2025..2026` in date_read finds the books finished in those two years, `2026-01-01..2026-03-31` a span of dates, and `5..12` a span of numbers. A year stands for every day in it, since dates are kept as year-month-day. Several filled boxes must all match.
+  - **How to give a condition.** With no filter in force, it asks at once how to give one. **Keywords match** keeps the records Keywords (Control+K) finds; its box opens on the last keywords, and what you type there becomes Control+K's keywords too. **Jump match** does the same for Jump (Control+J): the records whose field under the cursor holds the text. **Bookmarked records** keeps the records of this table saved with Control+B; it is offered when there are some. **Full-text match** keeps the records a table's full-text index finds for your words; it is offered when the table has one, and Design Database's Search index gives a table of your own one. **Pattern match** keeps the records whose field under the cursor matches a regular expression. **Value list** lists that field's values, most common first, and keeps the records holding the one you pick. **Duplicates** keeps the records whose field under the cursor holds a value another record holds too, ignoring case, and orders them by that field so each set of copies is together. **Main columns**, **Standard columns** and **All columns** each give a box for those columns, and a value typed with no operator finds records whose field contains it, whatever its case: `seattle` in RadioTrail's city box finds "Seattle, Washington". A value with no operator also takes a Homer pattern, reading the field as a name: `*.com` is a value ending in .com, `smith | jones` either, `!draft` not. A value may begin with an operator: `=` is, `!=` is not, `>` more than, `>=` at least, `<` less than, `<=` at most, `%` contains, `!%` does not contain. Is not and does not contain also keep records whose field is empty. An operator alone tests for an empty field: `=` alone finds records whose field is blank, and `!=` alone finds those whose field holds something. A number typed after `>`, `>=`, `<` or `<=` is compared as a number, so `> 35` in an age box finds ages above 35; a blank, or text that is not a number, never passes. Two values joined by two dots give a range, both ends included: `2025..2026` in date_read finds the books finished in those two years, `2026-01-01..2026-03-31` a span of dates, and `5..12` a span of numbers. A year stands for every day in it, since dates are kept as year-month-day. Several filled boxes must all match.
   - **With a filter in force,** Control+F first offers its buttons. **Start over** begins a new filter. **Clear filter** shows every record again and returns you to the list on the same record. **Narrow filter** keeps only the records that also meet a new condition, joining it with AND. **Expand filter** also takes in the records that meet a new condition, joining it with OR. Then it asks how to give the new condition, as above.
   - **Grouping.** The condition in force, however many parts it has, is wrapped whole in parentheses before the AND or OR, and the new condition in its own. So narrowing and expanding in turn always mean exactly what was asked. Say Filter (Shift+F) speaks the whole condition, led by "where" and grouped the same way.
   - **Nothing found.** A condition that would keep no record says so and leaves the view as it was.
@@ -437,7 +437,7 @@ DbDo has many ways to work with data, and each has one job. Pick by what you wan
 
 ### To ask a question
 
-- **Filter Records** (Control+F) shows only the records that meet a condition, with no SQL: text in any field, or a value in each column. Its choices include **Pattern match**, which keeps the records whose field under the cursor matches a regular expression, and **Value list**, which lists that field's values with their counts, most common first, and keeps the records holding the one you pick. Every way to filter is a choice here, so each can be narrowed, expanded or inverted like the rest.
+- **Filter Records** (Control+F) shows only the records that meet a condition, with no SQL: text in any field, or a value in each column. Its choices include **Pattern match**, which keeps the records whose field under the cursor matches a regular expression, **Value list**, which lists that field's values with their counts, most common first, and keeps the records holding the one you pick, and **Duplicates**, which keeps the records whose field holds a value another record holds too, ignoring case, ordered so each set of copies is heard together. Every way to filter is a choice here, so each can be narrowed, expanded or inverted like the rest.
 - **Query** (Control+Q) asks in **SQL**, the database's own language, for answers no single command gives: counts by group, averages, records joined from several tables. The answer opens as a table you move through like any other. **Query History** (Alt+Shift+Q) asks a recent question again.
 - **Chat about Table** (Shift+F12) asks in plain words, of a model on this computer, so the records are not sent anywhere.
 - **Evaluate Expression** (Control+Equals) works out a single calculation -- 2+2*10, a date plus 30 days -- and says the answer.
@@ -645,6 +645,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Edit Cell | F2 |
 | Delete Record | Control+D |
 | Delete without Confirmation | Control+Shift+D |
+| Undo Delete | Control+Z |
 | Copy Record | Control+Shift+C |
 | Copy Append Record | Alt+Shift+C |
 | New Copy | Control+Shift+N |
@@ -1264,7 +1265,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
-- **WCAG** -- WCAG 2.2, the Web Content Accessibility Guidelines, in a database: all 87 success criteria with their W3C Understanding documents, the guidelines and the glossary, linked together and searched by full text
+- **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 
@@ -1500,12 +1501,18 @@ screen reader, best matches first with the passage that matched.
 
 #### WCAG, the accessibility guidelines
 
-**WCAG** holds WCAG 2.2, the Web Content Accessibility Guidelines, as a knowledge
-base you can search, filter and follow from rule to rule. It opens on **criteria**,
-the 87 success criteria in WCAG's own order, and each row says the number, the
-name and the level, such as 2.4.7, Focus Visible, AA. Control+Shift+H shows a
-criterion's W3C Understanding document as a web page: its intent, benefits,
-examples and resources. Shift+Enter on its **url** opens it at W3C.
+**WCAG** holds WCAG 2.2, the latest official version of the Web Content
+Accessibility Guidelines, as a knowledge base you can search, filter and follow
+from rule to rule, with the W3C's own supporting publications. It is built from
+the W3C's own source, and nothing from older versions or drafts is in it.
+
+It opens on **criteria**, the 86 success criteria in WCAG's own order, and each
+row says the number, the name and the level, such as 2.4.7, Focus Visible, AA.
+WCAG 2.2 removed 4.1.1 Parsing, so the numbers skip from 3.3.9 to 4.1.2 in that
+guideline, as WCAG's own do. Control+Shift+H shows a criterion's W3C
+Understanding document as a web page: its intent, benefits, examples, resources,
+and the techniques and failures for it. Shift+Enter on its **url** opens it at
+W3C.
 
 Each criterion also has three short answers from the W3C, called In brief:
 **goal**, what the criterion is for; **what_to_do**, what an author does; and
@@ -1513,26 +1520,42 @@ Each criterion also has three short answers from the W3C, called In brief:
 version of WCAG added it: 2.0, 2.1 or 2.2. F4 on either says what each value
 means, and a filter on version 2.2 finds what is new.
 
-The other tables are **guidelines**, the 13 guidelines; **terms**, the WCAG
-glossary; and **sections**, how WCAG is organized and the W3C work around it:
-ARIA, ATAG, UAAG, ACT, contrast formulas, WCAG2ICT, laws and conformance statements. Links
-tie them together:
+The other tables, each with its own first letter so typing it in Open Table
+(Control+T) reaches it:
+
+- **act_rules**, the W3C's approved ACT rules: tests that tools and people can
+  run the same way, each linked to the criteria it tests.
+- **definitions**, the WCAG glossary: each term, the other words WCAG uses for
+  it, and its definition.
+- **guidelines**, the 13 guidelines.
+- **publications**, the rest of what the W3C publishes for WCAG 2.2: its
+  introduction, conformance requirements and input purposes, the general
+  Understanding documents, the errata and the requirements.
+- **techniques**, the W3C's techniques and failures, such as H37, using alt
+  attributes on images. Those the W3C marks obsolete are left out.
+
+Links tie them together:
 
 - **part_of** links a criterion to its guideline, so Shift+W on a guideline lists
   its criteria.
 - **refers_to** links a criterion to each other criterion its Understanding
-  document names, such as Contrast (Minimum) to Non-text Contrast.
-- **uses_term** links a criterion to each glossary term in its own words. Where
-  a criterion uses a defined term, the definition applies, so Shift+W on a
-  criterion says which terms to read.
+  document links, such as Contrast (Minimum) to Non-text Contrast.
+- **sufficient_for**, **advisory_for** and **failure_of** link a technique to the
+  criteria it serves, so Shift+W on a technique says where it applies.
+- **tests** links an ACT rule to the criteria it tests.
+- **uses_term** links a criterion to each glossary term WCAG links in its own
+  words. Where a criterion uses a defined term, the definition applies, so
+  Shift+W on a criterion says which terms to read.
 
-Filter Records (Control+F) offers **Full-text match** on criteria, terms and
-sections. The saved searches (Invoke Script, Alt+V) are Level-AA-Checklist, the
+Filter Records (Control+F) offers **Full-text match** on every one of these
+tables. The saved searches (Invoke Script, Alt+V) are Level-AA-Checklist, the
 55 criteria most laws and policies require, with what to do for each;
-New-Since-2.0, the 26 criteria WCAG 2.1 and 2.2 added; and By-Guideline, how
-many criteria each guideline holds at each level.
+New-Since-2.0, the 26 criteria WCAG 2.1 and 2.2 added; By-Guideline, how many
+criteria each guideline holds at each level; and Failures-By-Criterion, the 117
+documented failures beside the criteria they fail, a checklist of mistakes to
+look for.
 
-The W3C text is reproduced under the W3C Document License.
+The W3C text is used under the W3C Document License.
 
 #### RadioTrail plays Internet radio
 
@@ -1703,8 +1726,11 @@ anything NOT on that list is yours and is offered.
 
 **Design Database (Alt+Shift+D)** is where you reach them, along with the other
 parts of a database you build rather than fill. Its buttons are Add table, Defs
-table, Files table, Maps table and Table properties. D is for Design and for
-Database: Shift+D says the database, and Alt+Shift+D designs this one. With no database open, it offers New database and
+table, Files table, Maps table, Search index and Table properties. D is for Design and for
+Database: Shift+D says the database, and Alt+Shift+D designs this one. **Search index**, the button between
+Maps table and Table properties, gives the table in this window a full-text index over the text columns you
+check, so Filter Records offers Full-text match on it, as it does in the knowledge bases DbDo ships. The index
+keeps itself current as records change; on a table that has one, the button changes its columns or removes it. With no database open, it offers New database and
 Open template database.
 
 Defs table, Files table and Maps table each open that table in its own window,

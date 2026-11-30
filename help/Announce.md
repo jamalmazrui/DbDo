@@ -1,4 +1,4 @@
-﻿﻿# DbDo: Databases You Can Search, Hear and Share
+﻿# DbDo: Databases You Can Search, Hear and Share
 
 ## A free database program and knowledge-base library for screen reader users on Windows
 
@@ -13,7 +13,7 @@ DbDo comes with sixteen databases. Four are knowledge bases, searched by whole w
 - AccessICT, over three hundred free guides on accessible technology.
 - DisabilityEmployment, guidance on work and disability.
 - TalkingBookTopics, 60,000 talking books announced by the National Library Service.
-- WCAG, the web accessibility guidelines, every success criterion with the explanation of the World Wide Web Consortium.
+- WCAG 2.2, the web accessibility guidelines, every success criterion with the World Wide Web Consortium's explanation, techniques and known failures.
 
 Others hold real data to explore: some 49,000 Internet radio stations to play, 10,000 movies with audio description, 1,170 presentations on technology, lessons in blindness skills, and great albums with the musicians who made them. Others are ready for your own records: a job search designed for blind or low vision persons, your reading, contacts and recipes. Two classic teaching databases complete the set.
 

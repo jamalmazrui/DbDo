@@ -129,6 +129,7 @@ Edit Record=Control+E, Edit the current record field by field
 Edit Cell=F2, Edit the current cell in place
 Delete Record=Control+D or Delete, Delete the current record, or the marked ones, after you confirm
 Delete without Confirmation=Control+Shift+D, Delete the current record without asking
+Undo Delete=Control+Z, Put back the records the last delete command took
 Copy Cell=Control+C, Copy the current cell's value to the clipboard
 Copy Append=Alt+C, Add the current cell's value to the end of the clipboard
 Copy Record=Control+Shift+C, Copy the current record to the clipboard

@@ -1,0 +1,115 @@
+﻿; Library.inix -- the public databases DbDo offers in its library, one section each, in lowercase alphabetical order.
+; Read by the kit's publishLibrary in DbDo's build (cycle 1 of the library plan, 29 November 2026: it measures each
+; database and writes the registry it would publish to results\DbDoLibrary-preview.inix; nothing is sent to GitHub).
+; Only a database named here can ever be published. Keys: title (what the library's list says), kind (knowledge base,
+; trail or sample), offer (recommended: Install is marked by default; extra: unmarked), ship (yes when DbDo's installer
+; also ships it), summary (one line about it).
+
+[AccessICT]
+title=Access ICT
+kind=knowledge base
+offer=extra
+summary=Free guidance on accessible information and communication technology, searchable by full text
+
+[BlindCreations]
+title=Blind Creations
+kind=knowledge base
+offer=recommended
+ship=yes
+summary=Apps, books, creators and presenters from the blind community
+
+[BlindSkills]
+title=Blind Skills
+kind=knowledge base
+offer=recommended
+ship=yes
+summary=Accessibility skills for AI agents, gathered from public GitHub repositories
+
+[BookTrail]
+title=Book Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=A starting point for cataloging your own books
+
+[chinook]
+title=Chinook
+kind=sample
+offer=extra
+ship=yes
+summary=A well-known sample database of a music store, for learning SQL
+
+[ContactTrail]
+title=Contact Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=A starting point for keeping your contacts
+
+[DescribedFilms]
+title=Described Films
+kind=knowledge base
+offer=extra
+summary=Films with audio description
+
+[DisabilityEmployment]
+title=Disability Employment
+kind=knowledge base
+offer=extra
+summary=Publications on disability and employment, searchable by full text
+
+[JobTrail]
+title=Job Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=A starting point for tracking a job search
+
+[MusicTrail]
+title=Music Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=A starting point for exploring and keeping music
+
+[northwind]
+title=Northwind
+kind=sample
+offer=extra
+ship=yes
+summary=A well-known sample database of a trading company, for learning SQL
+
+[RadioTrail]
+title=Radio Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=Radio stations to find and tune in
+
+[RecipeTrail]
+title=Recipe Trail
+kind=trail
+offer=recommended
+ship=yes
+summary=A starting point for keeping recipes
+
+[TalkingBookTopics]
+title=Talking Book Topics
+kind=knowledge base
+offer=recommended
+ship=yes
+summary=Talking books the National Library Service announced since 1997, searchable by full text
+
+[TechTraining]
+title=Tech Training
+kind=knowledge base
+offer=recommended
+ship=yes
+summary=Free audio and video tech and accessibility presentations
+
+[WCAG]
+title=WCAG in a database
+kind=knowledge base
+offer=recommended
+ship=yes
+summary=The latest WCAG standard with its W3C supporting documents, searchable by full text

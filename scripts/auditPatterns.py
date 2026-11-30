@@ -556,7 +556,11 @@ def checkAccessLetters():
         # same act, Preview Markdown in Web Browser, so H starts none of its words: a standing association he chose, like X
         # for Export, scoped to that one command.
         bHtmlH = sHot == "H" and sPlain.rstrip(". ") == "Preview Markdown in Web Browser"
-        bSoundX = bSoundX or bSleepZ or bSoundV or bHtmlH
+        # Z FOR UNDO (29 November 2026): Control+Z is Windows' own undo key in every program, the kind of mainstream
+        # convention the suite keeps (Control+P plays media, Control+Slash lists keys). Undo Delete takes it, so Z starts
+        # none of its words; scoped to Control+Z on a command whose name begins with Undo.
+        bUndoZ = sHot == "Z" and "Control" in sExpr and "Shift" not in sExpr and "Alt" not in sExpr and sPlain.startswith("Undo")
+        bSoundX = bSoundX or bSleepZ or bSoundV or bHtmlH or bUndoZ
         if oAmp:
             iAt = sCaption.index("&")
             bStart = iAt == 0 or not sCaption[iAt - 1].isalnum()

@@ -630,6 +630,14 @@ def checkSqlFiles(sRoot, sFolder, oDb):
             iRun += 1
             log(sRoot + ": " + sWhich + " gave " + plural(len(lRows), "row"))
             if not lRows: fail(sRoot, sWhich + " runs but gives no rows on the shipped data, so a broken join could hide there")
+            # A COUNT IN WORDS IS CHECKED (29 November 2026, from MyPages' post, which keeps every number a page states
+            # true to its data). A search's opening comment that says how many rows it gives -- "55 rows." -- is
+            # compared with what it gave; a difference is said, not failed, since shipped data can grow on purpose.
+            if len(lStatements) == 1:
+                sComments = " ".join(l.strip()[2:] for l in sSql.splitlines() if l.strip().startswith("--"))
+                oStated = re.search(r"(?i)\b(\d[\d,]*) rows?\b", sComments)
+                if oStated and int(oStated.group(1).replace(",", "")) != len(lRows):
+                    say("Note: " + sRoot + "'s " + sName + " says " + oStated.group(1) + " rows in its comment but gave " + str(len(lRows)) + "; its comment needs the new number.")
     return iRun
 
 

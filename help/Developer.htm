@@ -202,6 +202,7 @@ and the order they run in</a></li>
 <li><a href="#checks" id="toc-checks">Checks</a></li>
 <li><a href="#keys" id="toc-keys">Keys</a></li>
 <li><a href="#tutorials" id="toc-tutorials">Tutorials</a></li>
+<li><a href="#the-library" id="toc-the-library">The library</a></li>
 <li><a href="#releasing" id="toc-releasing">Releasing</a></li>
 <li><a href="#learnings-from-dbdialog"
 id="toc-learnings-from-dbdialog">Learnings from DbDialog</a>
@@ -354,6 +355,23 @@ into <code>help\tutorials\N_Topic.mp3</code> and writes the playlist;
 <code>scripts\makeTutorials</code> writes <code>help\Tutorials.md</code>
 and the feed; <code>scripts\verifyTutorials</code> proves they
 match.</p>
+<h2 id="the-library">The library</h2>
+<p>DbDo’s library (plan: DbDoLibrary_Claude1.md, 29 November 2026) will
+let a user install, update and reinstall the public databases Jamal
+publishes as GitHub releases, from a registry file on GitHub. It is
+built in test-and-learn cycles. Cycle 1 is in the build: the kit’s
+publishLibrary reads configs.inix, measures each database it names – its
+size, the zip that would be published with its SHA-256, a content
+fingerprint over every user table’s rows (leaving out the added and
+edited stamps, full-text index tables, and the version and fingerprint
+facts), and its license, source and version facts in defs – and writes
+the registry it would publish to results-preview.inix. data.inix keeps
+what was measured, so the next build reports each fingerprint as
+unchanged or changed. Nothing is sent to GitHub until cycle 2. Only a
+database named in configs.inix can ever be published.</p>
+<p>Undo Delete’s Control+Z is the one key whose letter starts none of
+its command’s words: Control+Z is Windows’ own undo key, and scripts.py
+allows it for a command whose name begins with Undo.</p>
 <h2 id="releasing">Releasing</h2>
 <p>After a build, <code>scripts\release</code> tags the version stamped
 in <code>DbDo_setup.exe</code>, creates the GitHub release, and checks

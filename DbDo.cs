@@ -7458,11 +7458,134 @@ namespace DbDo
             catch { return lEditable; }
         }
 
+        // UNDO DELETE (29 November 2026, from xBase's DELETE and RECALL, in the study of other database tools). dBASE and
+        // Clipper only marked a deleted record until PACK, so a slip could be recalled; DbDo's Delete Record was final.
+        // Now each record deleted from a table of a DbDo or SQLite database is kept first -- its stored fields as SQL
+        // literals, generated ones such as look and prime left for SQLite to compute again -- in batches, one batch per
+        // delete command, the last 20 kept for as long as this window is open. Undo Delete (Control+Z) puts the last
+        // batch back with the same ids, so links in maps that name them hold again. Nothing is kept for a view, a query
+        // or another kind of database, and Undo Delete says so.
+        private const int iUndoBatches = 20;
+        private sealed class DeletedRecord { public string sTable; public List<string> lsColumns = new List<string>(); public List<string> lsValues = new List<string>(); }
+        private readonly List<List<DeletedRecord>> lUndoBatches = new List<List<DeletedRecord>>();
+        private bool bNewDeleteBatch = true;
+        private readonly Dictionary<string, HashSet<string>> dGeneratedColumns = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
+        // startDeleteBatch: the next record deleted begins a new batch, so one Undo Delete puts back one command's deletions.
+        public void startDeleteBatch() { bNewDeleteBatch = true; }
+
+        public bool canUndoDelete { get { return lUndoBatches.Count > 0; } }
+
+        private HashSet<string> generatedColumns(string sTable)
+        {
+            HashSet<string> hsOut;
+            if (dGeneratedColumns.TryGetValue(sTable, out hsOut)) return hsOut;
+            hsOut = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "look", "prime" };
+            try
+            {
+                int iFound;
+                // table_xinfo's last column, hidden, is 2 or 3 for a generated column.
+                foreach (string[] aRow in queryRowsSqlOrThrow("PRAGMA table_xinfo(\"" + sTable.Replace("\"", "\"\"") + "\")", 1000, out iFound))
+                    if (aRow.Length >= 7 && (aRow[6] == "2" || aRow[6] == "3")) hsOut.Add(aRow[1]);
+            }
+            catch (Exception ex) { DbDoLog.write("Undo Delete: table_xinfo for " + sTable + " failed, so look and prime alone are taken as computed: " + ex.Message); }
+            dGeneratedColumns[sTable] = hsOut;
+            return hsOut;
+        }
+
+        private static string sqlLiteral(object oValue)
+        {
+            if (oValue == null || oValue is DBNull) return "NULL";
+            byte[] aBytes = oValue as byte[];
+            if (aBytes != null)
+            {
+                StringBuilder sb = new StringBuilder("X'");
+                foreach (byte b in aBytes) sb.Append(b.ToString("X2"));
+                return sb.Append("'").ToString();
+            }
+            if (oValue is bool) return (bool)oValue ? "1" : "0";
+            if (oValue is int || oValue is long || oValue is short || oValue is byte || oValue is decimal || oValue is double || oValue is float || oValue is uint || oValue is ulong || oValue is ushort || oValue is sbyte)
+                return Convert.ToString(oValue, System.Globalization.CultureInfo.InvariantCulture);
+            if (oValue is DateTime) return "'" + ((DateTime)oValue).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + "'";
+            return "'" + Convert.ToString(oValue, System.Globalization.CultureInfo.InvariantCulture).Replace("'", "''") + "'";
+        }
+
+        // keepForUndo: the current record, kept before it is deleted; a failure is logged and never stops the delete.
+        private void keepForUndo()
+        {
+            try
+            {
+                string sExt = currentExtensionForSql();
+                if (sExt != "db" && sExt != "sqlite" && sExt != "sqlite3") return;
+                if (currentIsView || currentIsCustomQuery || string.IsNullOrEmpty(sCurrentTable)) return;
+                HashSet<string> hsGenerated = generatedColumns(sCurrentTable);
+                // THE ROW AS STORED, read afresh by its key: the grid's recordset may show a linked record's look in
+                // place of an id, or leave columns out, so its fields are not the table's.
+                string sKey = actualPrimaryKey(sCurrentTable);
+                if (string.IsNullOrEmpty(sKey)) { DbDoLog.write("Undo Delete: " + sCurrentTable + " has no primary key, so the record is not kept"); return; }
+                object oKeyValue = oRecordset.Fields[sKey].Value;
+                if (oKeyValue == null || oKeyValue is DBNull) return;
+                DeletedRecord oRecord = new DeletedRecord { sTable = sCurrentTable };
+                dynamic oRs = null;
+                try
+                {
+                    oRs = createComObject("ADODB.Recordset");
+                    oRs.Open("SELECT * FROM \"" + sCurrentTable.Replace("\"", "\"\"") + "\" WHERE \"" + sKey.Replace("\"", "\"\"") + "\" = " + sqlLiteral(oKeyValue),
+                        oConn, 0 /* adOpenForwardOnly */, 1 /* adLockReadOnly */, 1 /* adCmdText */);
+                    if ((bool)oRs.EOF) return;
+                    int iFieldCount = (int)oRs.Fields.Count;
+                    for (int iField = 0; iField < iFieldCount; iField++)
+                    {
+                        dynamic oField = oRs.Fields[iField];
+                        string sName = Convert.ToString(oField.Name);
+                        if (hsGenerated.Contains(sName)) continue;
+                        oRecord.lsColumns.Add(sName);
+                        oRecord.lsValues.Add(sqlLiteral((object)oField.Value));
+                    }
+                }
+                finally { try { if (oRs != null) oRs.Close(); } catch { } }
+                if (oRecord.lsColumns.Count == 0) return;
+                if (bNewDeleteBatch || lUndoBatches.Count == 0)
+                {
+                    lUndoBatches.Add(new List<DeletedRecord>());
+                    if (lUndoBatches.Count > iUndoBatches) lUndoBatches.RemoveAt(0);
+                    bNewDeleteBatch = false;
+                }
+                lUndoBatches[lUndoBatches.Count - 1].Add(oRecord);
+            }
+            catch (Exception ex) { DbDoLog.write("Undo Delete: the record could not be kept before deleting: " + ex.Message); }
+        }
+
+        // undoDelete: the last batch of deleted records put back, each with its own id. Returns how many came back; the
+        // table and any that could not come back (a record with the same id added since, say) are given out.
+        public int undoDelete(out string sTable, out int iFailed)
+        {
+            sTable = ""; iFailed = 0;
+            if (lUndoBatches.Count == 0) return 0;
+            if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
+            List<DeletedRecord> lBatch = lUndoBatches[lUndoBatches.Count - 1];
+            lUndoBatches.RemoveAt(lUndoBatches.Count - 1);
+            bNewDeleteBatch = true;
+            int iRestored = 0;
+            foreach (DeletedRecord oRecord in lBatch)
+            {
+                sTable = oRecord.sTable;
+                List<string> lsQuoted = new List<string>();
+                foreach (string sColumn in oRecord.lsColumns) lsQuoted.Add("\"" + sColumn.Replace("\"", "\"\"") + "\"");
+                string sSql = "INSERT INTO \"" + oRecord.sTable.Replace("\"", "\"\"") + "\" (" + string.Join(", ", lsQuoted.ToArray()) + ") VALUES (" + string.Join(", ", oRecord.lsValues.ToArray()) + ")";
+                try { invokeSql(sSql, TextWriter.Null); iRestored++; DbDoLog.write("Undo Delete: " + sSql); }
+                catch (Exception ex) { iFailed++; DbDoLog.write("Undo Delete failed: " + sSql + " -- " + ex.Message); }
+            }
+            if (iRestored > 0) bDataModified = true;
+            return iRestored;
+        }
+
         public void deleteCurrent()
         {
             if (!hasRecordset()) throw new InvalidOperationException("No recordset open.");
             if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
             if (eof || bof) throw new InvalidOperationException("No current record.");
+            keepForUndo();
             try
             {
                 oRecordset.Delete();
@@ -14025,6 +14148,7 @@ namespace DbDo
         private ToolStripMenuItem miRecUnmarkAll;     // Ctrl+Shift+A: Unmark every row in current filtered view
         private ToolStripMenuItem miRecInvertMarked;  // Alt+Shift+I: Invert mark state on every row
         private ToolStripMenuItem miRecRemoveForce;   // Ctrl+Shift+D: Delete without confirmation
+        private ToolStripMenuItem miRecUndoDelete;    // Control+Z: Undo Delete, the last delete command's records put back
         private ToolStripMenuItem miRecOpenUrl;       // Ctrl+Shift+U: Open the 'url' column value
         // miSortRecords retired in v1.0.99 (Sort Records became Order Records).
         private ToolStripMenuItem miOrderRecords;     // Alt+O: Order Records (Names/Picks dialog, asc/desc per column)
@@ -15279,6 +15403,10 @@ namespace DbDo
             miRecSetCell     = addItem(miEdit, "Edit Cell...",    "Edit Cell",            Keys.F2,                            recSetCellClicked);
             miRecRemove      = addItem(miEdit, "&Delete Record",      "Delete Record",       Keys.Control | Keys.D,              recRemoveClicked);
             miRecRemoveForce = addItem(miEdit, "Delete without Confirmation",            "Delete without Confirmation",  Keys.Control | Keys.Shift | Keys.D, recRemoveForceClicked);
+            // UNDO DELETE ON CONTROL+Z (29 November 2026): Control+Z is undo in nearly every Windows program, the kind of
+            // strong association the Homer key rules allow in place of a letter from the name, as X is for Export. It
+            // has no trigger letter: Z is in neither word, and U belongs to Edit url on this menu.
+            miRecUndoDelete  = addItem(miEdit, "Undo Delete",            "Undo Delete",  Keys.Control | Keys.Z, recUndoDeleteClicked);
             miRecCopy        = addItem(miEdit, "&Copy Record", "Copy Record",         Keys.Control | Keys.Shift | Keys.C, recCopyClicked);
             // Copy Append Record: like Copy Record but adds to the
             // existing clipboard contents rather than replacing.
@@ -16179,6 +16307,8 @@ namespace DbDo
                 "Opens a single-field dialog for the cell under the Alt+Control+arrow cursor. Same regex validation as the full-row editor but faster when only one value needs to change.");
             add("Delete Record",      "Delete the current record (or marked records, when marks exist)",
                 "Ctrl+D, or the dbDot-style alias 'delete', 'remove', or 'd'. When no records are marked, prompts to delete the current record. When at least one record is marked in the current filtered set, first prompts to choose the scope: current record (default), all N marked records, or cancel.");
+            add("Undo Delete",        "Put back the records the last delete command took",
+                "Control+Z. Each delete command's records are kept while the window is open, the last 20 commands' worth, and come back with their own ids, so their links hold again. A view, a query or a database other than DbDo or SQLite keeps nothing to put back.");
             add("Copy Record",        "Duplicate the current row as a new row", "");
             add("Mark Record",           "Set the 'marked' flag on the current row", "");
             add("Unmark Record",         "Clear the 'marked' flag on the current row", "");
@@ -27021,6 +27151,7 @@ namespace DbDo
 
             ScopeChoice scope = promptScope("Delete Record");
             if (scope == ScopeChoice.Cancel) return;
+            db.startDeleteBatch();
 
             if (scope == ScopeChoice.Current)
             {
@@ -27044,7 +27175,7 @@ namespace DbDo
             int iMarked = countMarkedInFilter();
             DialogResult res2 = LbcMessage.show(this,
                 "Delete " + iMarked + " marked record" + (iMarked == 1 ? "" : "s") + "?\n\n"
-                + "This cannot be undone.",
+                + "Undo Delete, Control+Z, puts them back while this window is open.",
                 "Delete Marked Records",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (res2 != DialogResult.Yes) return;
@@ -29456,6 +29587,11 @@ namespace DbDo
             // list is Facet Column's list of the field's values, most common first, with their counts: V.
             const string sPatternMatch = "&Pattern match";
             const string sValueList = "&Value list";
+            // DUPLICATES (29 November 2026, from SQLite Studio's "select duplicated rows" and sqlite-utils, in the study of
+            // other database tools): the records whose field under the cursor holds a value another record holds too,
+            // ignoring case and spaces at either end; blanks are not counted as copies. The grid is then ordered by that
+            // field, so each set of copies is heard together. D, for Duplicates. A choice here, by the one-filter rule.
+            const string sDuplicates = "&Duplicates";
             const string sMainCols = "Main columns", sStandardCols = "Standard columns", sAllCols = "All columns";
             // MARKED AND UNMARKED (19 October 2026, from DbDialog's Tagged and Untagged):
             // the records you have marked, or the rest, as a condition like any other, so
@@ -29478,7 +29614,7 @@ namespace DbDo
                 if (bFullText) lsHow.Add(sFullText);
                 if (bJumpable) lsHow.Add(sJumpMatch);
                 bool bColumnChoices = bJumpable && !db.currentIsCustomQuery;
-                if (bColumnChoices) { lsHow.Add(sPatternMatch); lsHow.Add(sValueList); }
+                if (bColumnChoices) { lsHow.Add(sPatternMatch); lsHow.Add(sValueList); lsHow.Add(sDuplicates); }
                 lsHow.AddRange(new string[] { sMainCols, sStandardCols, sAllCols });
                 if (bMarks) { lsHow.Add(sMarked); lsHow.Add(sUnmarked); }
                 if (sBookmarkWhere.Length > 0) lsHow.Add(sBookmarked);
@@ -29486,7 +29622,7 @@ namespace DbDo
                     new List<string> { "Keywords match keeps the records Keywords finds, in any field, whatever its case."
                         + (bFullText ? " Full-text match keeps the records whose words match a search of the table's full-text index: whole words, phrases in quotes, OR, NOT and NEAR." : "")
                         + (bJumpable ? " Jump match keeps the records whose " + virtCurrentColumnName() + " Jump finds." : "")
-                        + (bColumnChoices ? " Pattern match keeps the records whose " + virtCurrentColumnName() + " matches a regular expression. Value list lists its values, most common first, and keeps the records with the one you pick." : "")
+                        + (bColumnChoices ? " Pattern match keeps the records whose " + virtCurrentColumnName() + " matches a regular expression. Value list lists its values, most common first, and keeps the records with the one you pick. Duplicates keeps the records whose " + virtCurrentColumnName() + " another record shares, ordered so the copies are together." : "")
                         + " Main columns, Standard columns and All columns each give a box for those columns, whose value may begin with an operator: = is, != is not, > more than, >= at least, < less than, <= at most, % contains; = alone is blank and != alone is not blank."
                         + (bMarks ? " Marked records takes the records you have marked, and Unmarked records the rest." : "")
                         + (sBookmarkWhere.Length > 0 ? " Bookmarked records takes the records saved with Control+B." : "") },
@@ -29499,6 +29635,7 @@ namespace DbDo
                 else if (sHow == sJumpMatch) bGiven = askJumpCondition(out sNewWhere, out sNewSpoken);
                 else if (sHow == sPatternMatch) bGiven = askPatternCondition(out sNewWhere, out sNewSpoken);
                 else if (sHow == sValueList) bGiven = askValueListCondition(sTable, out sNewWhere, out sNewSpoken);
+                else if (sHow == sDuplicates) bGiven = duplicatesCondition(sTable, out sNewWhere, out sNewSpoken);
                 else if (sHow == sFullText) bGiven = askFullTextCondition(sTable, sFtsIndex, sFtsKey, out sNewWhere, out sNewSpoken);
                 else if (sHow == sUnmarked) { sNewWhere = "(marked IS NULL OR NOT " + sMarkedSql + ")"; sNewSpoken = "unmarked"; bGiven = true; }
                 else bGiven = (sHow == sAny) ? askAnyFieldCondition(out sNewWhere, out sNewSpoken)
@@ -29526,7 +29663,12 @@ namespace DbDo
                 db.filter = "";
                 invokeRefresh();
                 persistCurrentTableState();
-                Say.sayForced(iMatches == 1 ? "1 record matches." : iMatches + " records match.");
+                // Duplicates orders by its field, so each set of copies is heard together; the order says the count.
+                string sDuplicateColumn = sHow == sDuplicates ? sLastDuplicateColumn : "";
+                if (!string.IsNullOrEmpty(sDuplicateColumn))
+                    applyOrder(new List<string> { sDuplicateColumn + " asc" }, "Duplicates of " + sDuplicateColumn + ", ordered by " + sDuplicateColumn + " so each set is together.");
+                else
+                    Say.sayForced(iMatches == 1 ? "1 record matches." : iMatches + " records match.");
             }
             catch (Exception ex) { ErrorDialog.show(this, "Filter Records", ex.Message); }
         }
@@ -29700,6 +29842,23 @@ namespace DbDo
             { sWhere = "(" + sQCol + " IS NULL OR CAST(" + sQCol + " AS TEXT) = '')"; sSpoken = sCol + " is blank"; }
             else
             { sWhere = "CAST(" + sQCol + " AS TEXT) = '" + sPicked.Replace("'", "''") + "'"; sSpoken = sCol + " is " + sPicked; }
+            return true;
+        }
+
+        // duplicatesCondition: Filter Records' Duplicates. The records whose field under the cursor holds a value at least
+        // one other record of the table holds too, compared as text without case or spaces at either end; a blank
+        // field is never a copy. Nothing is asked: the field under the cursor is the question.
+        private string sLastDuplicateColumn = "";
+        private bool duplicatesCondition(string sTable, out string sWhere, out string sSpoken)
+        {
+            sWhere = ""; sSpoken = "";
+            string sCol = virtCurrentColumnName();
+            if (string.IsNullOrEmpty(sCol) || string.IsNullOrEmpty(sTable)) return false;
+            string sKey = "lower(trim(CAST(\"" + sCol.Replace("\"", "\"\"") + "\" AS TEXT)))";
+            sWhere = sKey + " IN (SELECT " + sKey + " FROM \"" + sTable.Replace("\"", "\"\"") + "\" WHERE " + sKey + " <> '' GROUP BY 1 HAVING count(*) > 1)";
+            sSpoken = "duplicate " + sCol;
+            sLastDuplicateColumn = sCol;
+            DbDoLog.write("Filter, Duplicates: " + sWhere);
             return true;
         }
 
@@ -30171,6 +30330,111 @@ namespace DbDo
             selectFromList(db == null ? null : tableFamilyNames(), "Choose Table", "table");
         }
 
+        // searchIndexClicked: SEARCH INDEX, a Design Database button (29 November 2026, from the study of other database
+        // tools: sqlite-utils' enable-fts). The knowledge bases DbDo ships have full-text indexes, built by the kit's
+        // homerFts in Python; a table of your own had no way to get one, so Full-text match was never offered on it.
+        // This makes the same index -- the kit's Homer.Fts writes the same statements as homerFts, so either finds and
+        // keeps the other's -- over the text columns you check, with the triggers that keep it current as records
+        // change. A table that has one is offered Change columns or Remove index. Two words with their own first
+        // letter, as every Design Database button has: S, after Maps table and before Table properties.
+        private void searchIndexClicked()
+        {
+            const string sTitle = "Search Index";
+            if (db == null || !db.hasRecordset()) return;
+            string sTable = db.currentTable;
+            if (string.IsNullOrEmpty(sTable) || db.currentIsView || db.currentIsCustomQuery || DbDoManager.isHiddenTable(sTable))
+            {
+                LbcMessage.show(this, "A search index is made for a table of your own. Open one with Open Table (Control+T), then choose Search index again.",
+                    sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!isSqliteFile(db.filePath ?? ""))
+            {
+                LbcMessage.show(this, "A search index can be made only in a DbDo or SQLite database.", sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string sKey = db.actualPrimaryKey(sTable);
+            if (string.IsNullOrEmpty(sKey))
+            {
+                LbcMessage.show(this, sTable + " has no primary key, which a search index needs to find each record.", sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string sFts, sFtsKey;
+            bool bHas = db.fullTextIndexFor(sTable, out sFts, out sFtsKey);
+            if (bHas)
+            {
+                string sChoice;
+                using (LbcDialog dlg = new LbcDialog(sTitle, this))
+                {
+                    dlg.addLabel(sTable + " has a search index, " + sFts + ".");
+                    dlg.helpNote = "Change columns makes the index again over the columns you check. Remove index takes it away, with the triggers that keep it current; the records are not touched.";
+                    sChoice = dlg.runWithButtons(new string[] { "&Change columns...", "&Remove index", "Cancel" });
+                }
+                if (string.IsNullOrEmpty(sChoice) || sChoice == "Cancel") return;
+                if (sChoice == "Remove index")
+                {
+                    if (!runSearchIndexStatements(Homer.Fts.dropStatements(sFts), sTitle)) return;
+                    Say.sayForced("The search index on " + sTable + " is removed. The records are as they were.");
+                    return;
+                }
+            }
+            // The columns offered: the table's own text columns, then notes and tags; times, dates and addresses are
+            // not words to search. All are checked but tags, which a filter on tags already reaches.
+            List<string> lsNames = new List<string>();
+            foreach (string[] aColumn in db.userColumns(sTable))
+            {
+                string sType = (aColumn[1] ?? "").ToUpperInvariant();
+                if (sType.StartsWith("TEXT") && sType != "TEXTTIME" && sType != "TEXTDATE" && sType != "TEXTURL") lsNames.Add(aColumn[0]);
+            }
+            foreach (string sStandard in new string[] { "notes", "tags" }) if (db.hasField(sStandard)) lsNames.Add(sStandard);
+            if (lsNames.Count == 0)
+            {
+                LbcMessage.show(this, sTable + " has no text columns to search.", sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            List<int> liChecked = new List<int>();
+            for (int i = 0; i < lsNames.Count; i++) if (lsNames[i] != "tags") liChecked.Add(i);
+            List<string> lsChosen = new List<string>();
+            using (LbcDialog dlg = new LbcDialog(sTitle, this))
+            {
+                CheckedListBox clb = dlg.addCheckListBox("&Text columns to search", lsNames, liChecked,
+                    "Space checks or unchecks a column. Whole words in the checked columns are found by Full-text match in Filter Records.");
+                dlg.helpNote = "The index finds whole words, phrases in quotes, OR, NOT and NEAR, and a word's start with an asterisk, such as blind*. "
+                    + "It reads the words from the table itself, so the database does not grow by a copy, and it keeps itself current as records are added, edited and deleted.";
+                if (!dlg.runOkCancel()) return;
+                foreach (object oItem in clb.CheckedItems) lsChosen.Add(Convert.ToString(oItem));
+            }
+            if (lsChosen.Count == 0) { Say.sayForced("No column was checked, so no index was made."); return; }
+            if (!runSearchIndexStatements(Homer.Fts.createStatements(sTable, sKey, lsChosen), sTitle)) return;
+            Say.sayForced("Search index made on " + (lsChosen.Count == 1 ? "1 column" : lsChosen.Count + " columns") + " of " + sTable
+                + ". Filter Records now offers Full-text match here.");
+        }
+
+        // runSearchIndexStatements: each statement of a search index, in order, each logged; the first failure is said and
+        // stops the rest. Returns whether every one ran.
+        private bool runSearchIndexStatements(List<string> lsStatements, string sTitle)
+        {
+            foreach (string sStatement in lsStatements)
+            {
+                try
+                {
+                    db.invokeSql(sStatement, TextWriter.Null);
+                    DbDoLog.write("Search index: " + sStatement);
+                }
+                catch (Exception ex)
+                {
+                    DbDoLog.write("Search index failed: " + sStatement + " -- " + ex.Message);
+                    bool bNoModule = (ex.Message ?? "").IndexOf("no such module", StringComparison.OrdinalIgnoreCase) >= 0;
+                    LbcMessage.show(this, bNoModule
+                        ? "The SQLite that DbDo opens databases with has no full-text search (FTS5), so no search index can be made here."
+                        : "The search index was not made: " + (ex.Message ?? "").Trim(),
+                        sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
+            }
+            return true;
+        }
+
         // tableFamilyNames: the tables Control+F6 and Choose Table move among in this window. A window on one of
         // DbDo's own tables (defs, files, maps) is a design window, and moves among those; any other window moves
         // among the database's own tables and views, as always (23 November 2026, DbDo_Keys.md).
@@ -30208,12 +30472,14 @@ namespace DbDo
                 dlg.addLabel("Build or change " + System.IO.Path.GetFileName(db.filePath ?? "") + ".");
                 dlg.helpNote = "Add table makes a new table with DbDo's standard fields. Defs table holds each field's choices, descriptions and patterns. "
                     + "Files table holds the scripts, reports and settings the database carries. Maps table holds the links between records. "
+                    + "Search index gives the current table a full-text index over the columns you choose, so Filter Records offers Full-text match on it, or changes or removes the one it has. "
                     + "Table properties shows the current table's fields, types, indexes and links, as Alt+Enter does. "
                     + "DbDo's own tables open in a new window, where Open Table (Control+T) lists those three, and Control+F4 closes it.";
-                sButton = dlg.runWithButtons(new string[] { "&Add table...", "&Defs table", "&Files table", "&Maps table", "Table &properties", "Cancel" });
+                sButton = dlg.runWithButtons(new string[] { "&Add table...", "&Defs table", "&Files table", "&Maps table", "&Search index...", "Table &properties", "Cancel" });
             }
             if (string.IsNullOrEmpty(sButton) || sButton == "Cancel") return;
             if (sButton == "Add table...") { fileAddTableClicked(sender, evArgs); return; }
+            if (sButton == "Search index...") { searchIndexClicked(); return; }
             if (sButton == "Table properties") { schemaPropertiesClicked(sender, evArgs); return; }
             string sTable = sButton.Replace(" table", "").ToLowerInvariant();
             string sReal = null;
@@ -30739,6 +31005,27 @@ namespace DbDo
         // there was no preceding dialog to do that work). Safety net:
         // still respects readOnly and currentIsView, still requires a
         // current row.
+        // recUndoDeleteClicked: UNDO DELETE, Control+Z. The records the last delete command took from this window's database
+        // are put back with their own ids; the grid is read again and the count said.
+        private void recUndoDeleteClicked(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.isOpen()) return;
+            if (!db.canUndoDelete) { Say.sayForced("Nothing to undo: no record has been deleted in this window."); return; }
+            if (blockIfReadOnly("Undo Delete")) return;
+            try
+            {
+                string sTable;
+                int iFailed;
+                int iRestored = db.undoDelete(out sTable, out iFailed);
+                try { if (db.hasRecordset()) db.requery(); } catch (Exception exRequery) { DbDoLog.write("Undo Delete: requery: " + exRequery.Message); }
+                invokeRefresh();
+                string sSaid = "Restored " + iRestored + (iRestored == 1 ? " record" : " records") + " to " + sTable + ".";
+                if (iFailed > 0) sSaid += " " + iFailed + (iFailed == 1 ? " record" : " records") + " could not be restored; the log says why.";
+                Say.sayForced(sSaid);
+            }
+            catch (Exception ex) { ErrorDialog.show(this, "Undo Delete", ex, db); }
+        }
+
         private void recRemoveForceClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset() || db.readOnly)
@@ -30754,6 +31041,7 @@ namespace DbDo
             // after the choice, not no choice. Marked records are deleted from the last up, so positions hold.
             List<int> lDelete = scopePositions("Delete without Confirmation");
             if (lDelete == null) return;
+            db.startDeleteBatch();
             if (lDelete.Count > 1 || (lDelete.Count == 1 && lDelete[0] != db.absolutePosition))
             {
                 lDelete.Sort();
@@ -40330,12 +40618,17 @@ namespace DbDo
             string sName = unquote(sArg ?? "");
             if (sName.Length == 0) { Console.WriteLine("Select-Table requires a table or view name."); return; }
             List<string> lT = db.getTableAndViewNames();
-            if (!lT.Contains(sName))
+            // FORGIVING NAMES (29 November 2026, kit 1.325.0's Homer.Names, after Simple.Data): case, spaces, hyphens,
+            // underscores and a singular or plural are forgiven when exactly one table or view is meant.
+            List<string> lsCandidates;
+            string sFound = Homer.Names.find(sName, lT, out lsCandidates);
+            if (sFound == null)
             {
-                Console.WriteLine("No such table or view: " + sName);
+                Console.WriteLine(lsCandidates.Count > 1 ? sName + " could mean " + string.Join(" or ", lsCandidates.ToArray()) + "." : "No such table or view: " + sName);
                 Console.WriteLine("Available: " + string.Join(", ", lT));
                 return;
             }
+            sName = sFound;
             try {
                 db.selectTable(sName);
                 refresh();
@@ -40362,14 +40655,14 @@ namespace DbDo
             string sName = unquote(sArg ?? "");
             if (sName.Length == 0) { Console.WriteLine("Table requires a table or view name."); return; }
 
-            // Resolve the name to its canonical form, case-insensitively.
+            // Resolve the name to its canonical form, forgivingly (kit 1.325.0's Homer.Names): case, spaces, hyphens,
+            // underscores and a singular or plural, when exactly one table or view is meant.
             List<string> lT = db.getTableAndViewNames();
-            string sCanonical = null;
-            foreach (string sT in lT)
-                if (string.Equals(sT, sName, StringComparison.OrdinalIgnoreCase)) { sCanonical = sT; break; }
+            List<string> lsCandidates;
+            string sCanonical = Homer.Names.find(sName, lT, out lsCandidates);
             if (sCanonical == null)
             {
-                Console.WriteLine("No such table or view: " + sName);
+                Console.WriteLine(lsCandidates.Count > 1 ? sName + " could mean " + string.Join(" or ", lsCandidates.ToArray()) + "." : "No such table or view: " + sName);
                 Console.WriteLine("Available: " + string.Join(", ", lT.ToArray()));
                 return;
             }

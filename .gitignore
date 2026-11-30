@@ -37,6 +37,7 @@
 !/build.cmd
 !/configs/DbDo.inix
 !/configs/Hints.inix
+!/configs/Library.inix
 !/data/air_quality_long.csv
 !/data/air_quality_no2.csv
 !/data/air_quality_no2_long.csv
@@ -123,6 +124,7 @@
 !/scripts/makeTutorials.py
 !/scripts/makeWCAG.cmd
 !/scripts/makeWCAG.py
+!/scripts/makeWCAGBook.py
 !/scripts/measureSqlite.cmd
 !/scripts/measureSqlite.py
 !/scripts/nvda/appModules/dbdo.py
@@ -131,6 +133,8 @@
 !/scripts/nvda/readme.html
 !/scripts/probeOdbcFts.cmd
 !/scripts/probeOdbcFts.ps1
+!/scripts/publishLibrary.cmd
+!/scripts/publishLibrary.py
 !/scripts/push.cmd
 !/scripts/recordWalk.cmd
 !/scripts/recordWalk.py

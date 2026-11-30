@@ -19,6 +19,7 @@ accept.inix
 build.cmd
 configs/DbDo.inix
 configs/Hints.inix
+configs/Library.inix
 data/air_quality_long.csv
 data/air_quality_no2.csv
 data/air_quality_no2_long.csv
@@ -70,9 +71,11 @@ scripts/makeDisabilityEmployment.cmd
 scripts/makeDisabilityEmployment.py
 scripts/makeTalkingBookTopics.cmd
 scripts/makeTalkingBookTopics.py
-# WCAG (29 November 2026): makeWCAG builds the WCAG template from WCAG in a Book; the database, 2 MB, is pushed with it.
+# WCAG (29 November 2026): makeWCAG builds the WCAG template from the W3C's WCAG repository; the database, about 7 MB, is
+# pushed with it. makeWCAGBook, the builder from WCAG in a Book, is retired and kept for rollback.
 scripts/makeWCAG.cmd
 scripts/makeWCAG.py
+scripts/makeWCAGBook.py
 # AccessICT (29 November 2026): makeAccessICT builds the template from a clone of the Access ICT repository, with
 # docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
 scripts/makeAccessICT.cmd
@@ -155,6 +158,8 @@ scripts/uiCheck.cmd
 scripts/uiCheck.py
 scripts/unpushed.cmd
 scripts/unpushed.py
+scripts/publishLibrary.cmd
+scripts/publishLibrary.py
 scripts/verifyTutorials.cmd
 scripts/verifyTutorials.py
 templates/

@@ -171,7 +171,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Enter. Each row is one success criterion, in the guidelines' own order: its number, its name and its level.
 Key=Enter
-Hear=1.1.1, Non-text Content, A, Row 1 of 87
+Hear=1.1.1, Non-text Content, A, Row 1 of 86
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
