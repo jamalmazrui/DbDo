@@ -1186,6 +1186,12 @@ techniques and test rules still come from the repository, since the W3C
 publishes them from it. A glossary term’s pop-up definition is left out
 of a criterion’s words, so the words read exactly as the standard’s
 do.</li>
+<li><strong>WCAG is published as the library’s first database.</strong>
+The dry run found all 16 databases ready, each zip matching what Setup
+ships, so the library step now publishes WCAG in a database for real: it
+creates the public DbDoLibrary repository, releases WCAG there, checks
+the download signed out, and commits the registry listing it. The other
+15 follow once the pilot has been checked.</li>
 <li><strong>The library’s first publishing run is a dry run.</strong>
 After DbDo’s own release, build_release now runs a library step. For now
 it only reads GitHub and logs what it would do – create the DbDoLibrary
