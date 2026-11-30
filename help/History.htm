@@ -1158,6 +1158,17 @@ copy to keep: a link to WCAG 2.2, the W3C’s copyright and the document’s
 status. These travel inside the file, so a copy shared on its own keeps
 them. They are the first of the facts a database needs before DbDo’s
 library can offer it.</li>
+<li><strong>Every public database is approved for the library.</strong>
+Each of the 16 public databases now carries its approval, terms and
+scope in configs.inix, and the build writes each one’s license and
+source into the database itself. The build then gives each its first
+version before the installer is built. Nothing is published yet.</li>
+<li><strong>A changed builder always rebuilds its database.</strong> The
+build decided whether to rebuild a knowledge base by comparing file
+dates, so a builder that arrived in a zip with an older date was taken
+as unchanged, and WCAG was not rebuilt with its new license facts. The
+build now compares each builder by its contents, and rebuilds a database
+whose builder writes facts it lacks.</li>
 <li><strong>An approved database gets its version before the installer
 is built.</strong> Once its owner approves a database for the library,
 the build gives it a version, writes it into the database, and records

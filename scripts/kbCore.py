@@ -17,7 +17,7 @@ does the parts of it that never differ.
 PUBLIC FROM 28 November 2026, when DisabilityEmployment, a shipped template, came to be built with it.
 """
 
-import datetime, os, platform, sqlite3, string, sys, time, urllib.parse
+import datetime, hashlib, io, os, platform, re, sqlite3, string, sys, time, urllib.parse
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -96,6 +96,7 @@ class Builder:
         self.sLogPath = ""
         self.nStart = time.time()
         self.nBeat = time.time()
+        self.sCode = ""
 
     def log(self, sText):
         if self.fLog is None: return False
@@ -141,13 +142,81 @@ class Builder:
                     return os.path.abspath(sPlace)
         return ""
 
+    def codeFingerprint(self, lsExtra=None):
+        """A SHA-256 over the builder, this core and the kit modules named in lsExtra, by their contents."""
+        oHash = hashlib.sha256()
+        for sPath in [self.sScript, os.path.abspath(__file__)] + list(lsExtra or []):
+            if os.path.isfile(sPath):
+                oHash.update(os.path.basename(sPath).lower().encode("utf-8") + b"\0")
+                with open(sPath, "rb") as oFile: oHash.update(hashlib.sha256(oFile.read()).digest())
+        return oHash.hexdigest()
+
+    def stampPath(self):
+        """data\\kbBuilds.inix: the code fingerprint each database was last built with, kept on this disk only."""
+        return os.path.join(sProject, "data", "kbBuilds.inix")
+
+    def readStamps(self):
+        """Every database's recorded build, from data\\kbBuilds.inix: {name: {key: value}}."""
+        dStamps, sCurrent = {}, ""
+        sPath = self.stampPath()
+        if not os.path.isfile(sPath): return dStamps
+        for sLine in io.open(sPath, "rb").read().decode("utf-8-sig", "replace").splitlines():
+            oSection = re.match(r"^\[(.+)\]$", sLine.strip())
+            if oSection:
+                sCurrent = oSection.group(1)
+                dStamps.setdefault(sCurrent, {})
+            elif sCurrent and "=" in sLine:
+                sKey, sValue = sLine.split("=", 1)
+                dStamps[sCurrent][sKey.strip()] = sValue.strip()
+        return dStamps
+
+    def recordBuild(self):
+        """Records the code fingerprint this database was just built with, keeping the other databases' lines."""
+        dStamps = self.readStamps()
+        dStamps[self.sName] = {"built": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "code": self.sCode or self.codeFingerprint()}
+        lsLines = ["; The code each knowledge base was last built with, by content, so a builder delivered with an older file",
+                   "; date still rebuilds its database. Kept by scripts\\kbCore.py, on this disk only."]
+        for sName in sorted(dStamps, key=str.lower):
+            lsLines += ["", "[%s]" % sName] + ["%s=%s" % t for t in sorted(dStamps[sName].items())]
+        sPath = self.stampPath()
+        os.makedirs(os.path.dirname(sPath), exist_ok=True)
+        io.open(sPath + ".writing", "wb").write(b"\xef\xbb\xbf" + ("\r\n".join(lsLines) + "\r\n").encode("utf-8"))
+        os.replace(sPath + ".writing", sPath)
+        self.log("BUILT WITH code %s, recorded in %s" % (dStamps[self.sName]["code"], sPath))
+        return True
+
+    def hasFact(self, sFact):
+        """True when the built database's defs carry the database-level fact named, such as license."""
+        try:
+            oDb = sqlite3.connect("file:%s?mode=ro" % self.sTarget.replace("\\", "/"), uri=True)
+            try: return oDb.execute("SELECT count(*) FROM defs WHERE fld = ? AND coalesce(tbl, '') IN ('', '*') AND coalesce(val, '') <> ''", (sFact,)).fetchone()[0] > 0
+            finally: oDb.close()
+        except sqlite3.Error:
+            return False
+
     def isDue(self, lsExtra=None):
-        """True when the database is missing, or older than its builder, this core, any source file, or a kit module
-        named in lsExtra (the kit's bestMarkdown, whose choices make the bodies)."""
+        r"""True when the database is missing; when its builder, this core or a kit module named in lsExtra (the kit's
+        bestMarkdown, whose choices make the bodies) differs in content from what it was last built with; when its
+        builder writes the database's facts and the database has none; or when a source file is newer than it.
+
+        BY CONTENT, NOT DATE (30 November 2026). makeWCAG gained WCAG's license and notice facts, and the build did not
+        rebuild WCAG: the script came out of a zip carrying the date it was packed, older than the database the build
+        before had rewritten, so comparing dates said nothing had changed. The code is now compared by its SHA-256 with
+        what data\kbBuilds.inix recorded at the last build. A database with no record yet is not rebuilt for that alone,
+        since a knowledge base can take many minutes: the date rule decides, as before, and the record starts now. A
+        builder that writes facts (it calls facts()) rebuilds a database that lacks them. The source files, which can be
+        thousands, are still compared by date."""
+        self.sCode = self.codeFingerprint(lsExtra)
         if not os.path.isfile(self.sTarget): return True
         nBuilt = os.path.getmtime(self.sTarget)
-        lsWatched = [self.sScript, os.path.abspath(__file__)] + list(self.lsSources) + list(lsExtra or [])
-        return any(os.path.isfile(s) and os.path.getmtime(s) > nBuilt for s in lsWatched)
+        bByDate = any(os.path.isfile(s) and os.path.getmtime(s) > nBuilt for s in [self.sScript, os.path.abspath(__file__)] + list(lsExtra or []) + list(self.lsSources))
+        sRecorded = self.readStamps().get(self.sName, {}).get("code", "")
+        try: bWritesFacts = "oKb.facts(" in io.open(self.sScript, encoding="utf-8-sig", errors="replace").read()
+        except OSError: bWritesFacts = False
+        if bWritesFacts and not self.hasFact("license"): return True
+        if sRecorded: return sRecorded != self.sCode or any(os.path.isfile(s) and os.path.getmtime(s) > nBuilt for s in self.lsSources)
+        if not bByDate: self.recordBuild()
+        return bByDate
 
     def newDatabase(self):
         """A new file beside the old one, with defs and maps as every template has them."""
@@ -231,6 +300,7 @@ class Builder:
         if os.path.exists(self.sTarget): os.remove(self.sTarget)
         os.replace(self.sNew, self.sTarget)
         packFiles(self.sTarget, self.log)
+        self.recordBuild()
         iBytes = os.path.getsize(self.sTarget)
         iSourceBytes = sum(os.path.getsize(s) for s in self.lsSources if os.path.isfile(s))
         self.log("SIZE file: %s KB; %d seconds; the source files hold %s KB, so the database is %.1f times their size" % (

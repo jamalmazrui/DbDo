@@ -98,3 +98,6 @@ data/RadioTrail.inix
 data/library.inix
 # The library's prepared versions and their frozen hashes, from which the release step will publish (30 November 2026).
 data/libraryRelease.inix
+# The code each knowledge base was last built with, by content, so a builder whose file date is older still rebuilds
+# its database (30 November 2026).
+data/kbBuilds.inix

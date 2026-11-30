@@ -8,12 +8,24 @@
 ; after checking its rights -- approved (the day, yyyy-mm-dd), approvedBy (who approved it), terms (the url of the
 ; governing terms, or a reference to written permission kept in notes) and scope (what content is approved, any
 ; notice it must carry, and any exception). The section name is the database's permanent identity.
+; JAMAL'S STANDING AUTHORIZATION (29 November 2026): every public database here is approved for sharing -- material
+; from government agencies and charitable nonprofits, whose sharing is encouraged, and his own work. A database whose
+; source turns out to carry a copyright statement that raises a concern gets sidelined=<the reason>, which keeps it
+; from being published until the concern is settled. license, licenseUrl, notice, source and sourceUrl, when given
+; here, are written into the database by publishLibrary if its builder did not write them itself.
 
 [AccessICT]
 title=Access ICT
 kind=knowledge base
 offer=extra
 summary=Free guidance on accessible information and communication technology, searchable by full text
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The Access ICT collection's guidance documents, as the build converts them
+license=Public guidance from government agencies and nonprofits, shared for their educational purposes
+source=Jamal Mazrui's Access ICT collection
+sourceUrl=https://github.com/JamalMazrui/AccessICT
 
 [BlindCreations]
 title=Blind Creations
@@ -21,6 +33,13 @@ kind=knowledge base
 offer=recommended
 ship=yes
 summary=Apps, books, creators and presenters from the blind community
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
+scope=The entries of Jamal Mazrui's Blind Apps, Blind Books, Blind Creators and Blind Presenters directories
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Jamal Mazrui's Blind Apps, Blind Books, Blind Creators and Blind Presenters directories
 
 [BlindSkills]
 title=Blind Skills
@@ -28,6 +47,13 @@ kind=knowledge base
 offer=recommended
 ship=yes
 summary=Accessibility skills for AI agents, gathered from public GitHub repositories
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
+scope=The entries of Jamal Mazrui's Blind Skills directory
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Jamal Mazrui's Blind Skills directory
 
 [BookTrail]
 title=Book Trail
@@ -35,6 +61,12 @@ kind=trail
 offer=recommended
 ship=yes
 summary=A starting point for cataloging your own books
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under DbDo's MIT License
+scope=The template and its sample records
+license=MIT License (DbDo)
+source=DbDo, by Jamal Mazrui
 
 [chinook]
 title=Chinook
@@ -42,6 +74,12 @@ kind=sample
 offer=extra
 ship=yes
 summary=A well-known sample database of a music store, for learning SQL
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The Chinook sample database, unchanged in its records
+license=A widely shared sample database, included under Jamal Mazrui's standing authorization
+source=The Chinook sample database
 
 [ContactTrail]
 title=Contact Trail
@@ -49,18 +87,37 @@ kind=trail
 offer=recommended
 ship=yes
 summary=A starting point for keeping your contacts
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under DbDo's MIT License
+scope=The template and its sample records
+license=MIT License (DbDo)
+source=DbDo, by Jamal Mazrui
 
 [DescribedFilms]
 title=Described Films
 kind=knowledge base
 offer=extra
 summary=Films with audio description
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The titles listed by the American Council of the Blind's Audio Description Project
+license=Public listing by the American Council of the Blind's Audio Description Project, a charitable nonprofit's educational resource
+source=The Audio Description Project of the American Council of the Blind
+sourceUrl=https://adp.acb.org
 
 [DisabilityEmployment]
 title=Disability Employment
 kind=knowledge base
 offer=extra
 summary=Publications on disability and employment, searchable by full text
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The publications of the Disability Employment collection, as the build converts them
+license=Public documents from government agencies and nonprofits, shared for their educational purposes
+source=Jamal Mazrui's Disability Employment collection
 
 [JobTrail]
 title=Job Trail
@@ -68,6 +125,12 @@ kind=trail
 offer=recommended
 ship=yes
 summary=A starting point for tracking a job search
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under DbDo's MIT License
+scope=The template and its sample records
+license=MIT License (DbDo)
+source=DbDo, by Jamal Mazrui
 
 [MusicTrail]
 title=Music Trail
@@ -75,6 +138,12 @@ kind=trail
 offer=recommended
 ship=yes
 summary=A starting point for exploring and keeping music
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under DbDo's MIT License
+scope=The template and its sample records
+license=MIT License (DbDo)
+source=DbDo, by Jamal Mazrui
 
 [northwind]
 title=Northwind
@@ -82,6 +151,12 @@ kind=sample
 offer=extra
 ship=yes
 summary=A well-known sample database of a trading company, for learning SQL
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The Northwind sample database, unchanged in its records
+license=A widely shared sample database, included under Jamal Mazrui's standing authorization
+source=Microsoft's Northwind sample database
 
 [RadioTrail]
 title=Radio Trail
@@ -89,6 +164,13 @@ kind=trail
 offer=recommended
 ship=yes
 summary=Radio stations to find and tune in
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Radio Browser releases its station data to the public domain
+scope=Station names, tags, stream and home page addresses and the other station data Radio Browser publishes
+license=Public domain (Radio Browser station data)
+source=Radio Browser
+sourceUrl=https://www.radio-browser.info/
 
 [RecipeTrail]
 title=Recipe Trail
@@ -96,6 +178,12 @@ kind=trail
 offer=recommended
 ship=yes
 summary=A starting point for keeping recipes
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under DbDo's MIT License
+scope=The template and its sample records
+license=MIT License (DbDo)
+source=DbDo, by Jamal Mazrui
 
 [TalkingBookTopics]
 title=Talking Book Topics
@@ -103,6 +191,12 @@ kind=knowledge base
 offer=recommended
 ship=yes
 summary=Talking books the National Library Service announced since 1997, searchable by full text
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=Talking Book Topics' announcements of talking books and its articles
+license=Public domain (a U.S. government work of the National Library Service)
+source=Talking Book Topics, National Library Service for the Blind and Print Disabled
 
 [TechTraining]
 title=Tech Training
@@ -110,6 +204,13 @@ kind=knowledge base
 offer=recommended
 ship=yes
 summary=Free audio and video tech and accessibility presentations
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
+scope=The entries of Jamal Mazrui's Tech Training directory
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Jamal Mazrui's Tech Training directory
 
 [WCAG]
 title=WCAG in a database
@@ -117,3 +218,7 @@ kind=knowledge base
 offer=recommended
 ship=yes
 summary=The latest WCAG standard with its W3C supporting documents, searchable by full text
+approved=2026-11-29
+approvedBy=Jamal Mazrui
+terms=https://www.w3.org/copyright/document-license-2023/
+scope=WCAG 2.2, W3C Recommendation 12 December 2024, with its Understanding, Techniques and ACT documents from the W3C's wcag repository, redistributed with the W3C's notice inside the database
