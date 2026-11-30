@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 29 November 2026, late afternoon -- Tutorials proved, and WCAG as a knowledge base
+
+- **The spoken walks are checked on every build.** The build now speaks any walk whose words or voices changed, judged by a fingerprint rather than a file date, and then proves that each recording, the written transcript, the playlist and the podcast feed all match the walks. If they do not, the build stops rather than shipping a walk that says other words than its transcript.
+- **The transcript holds only the current walks.** Tutorials.md had kept fifteen retired walks ahead of the ten current ones. They are gone, and its opening now says how long the walks run, which voices speak, and how Play Tutorials (Alt+F12) plays them.
+- **The guide describes the walks as they are.** DbDo.md no longer speaks of a single recording or fourteen walks, and its credits name the voices the walks now use.
+- **WCAG is a knowledge base, not a book.** WCAG.db describes itself as WCAG 2.2 in a database. Its sections are how WCAG is organized and the W3C work around it, without the book's preface and project page. A build on a computer without WCAG's source no longer reports it as a problem; the database ships built.
+
 ## 29 November 2026, afternoon -- One filter, one import, and databases as packages
 
 - **One filter command.** Filter Records (Control+F) now offers Pattern match, a regular expression on the field under the cursor, and Value list, the field's values with their counts, most common first. They replace Filter with Regex and Facet Column, so every way to filter is in one place and can be narrowed, expanded or inverted.
@@ -24,7 +31,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 29 November 2026, late morning -- WCAG, the accessibility guidelines
 
-- **A new template, WCAG.** It holds WCAG 2.2 from WCAG in a Book: the 87 success criteria in WCAG's order, each with its In brief goal, what to do and why, and its whole W3C Understanding document, viewable as a web page.
+- **A new template, WCAG.** It holds WCAG 2.2 in a database: the 87 success criteria in WCAG's order, each with its In brief goal, what to do and why, and its whole W3C Understanding document, viewable as a web page.
 - **Level and version.** Each criterion's level (A, AA or AAA) and the WCAG version that added it (2.0, 2.1 or 2.2) have pick lists that say what each value means.
 - **Guidelines, glossary and sections.** The 13 guidelines, the 101 glossary terms and the book's other 17 sections are tables of their own.
 - **Links.** A criterion is linked to its guideline, to the glossary terms in its own words, and to the other criteria its Understanding document names.

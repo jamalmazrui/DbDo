@@ -155,6 +155,8 @@ scripts/uiCheck.cmd
 scripts/uiCheck.py
 scripts/unpushed.cmd
 scripts/unpushed.py
+scripts/verifyTutorials.cmd
+scripts/verifyTutorials.py
 templates/
 templates/DescribedFilms/DescribedFilms.db
 templates/RadioTrail/RadioTrail.db

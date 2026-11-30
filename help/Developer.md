@@ -25,10 +25,11 @@ From `C:\DbDo`:
     build
 
 It compiles `DbDo.cs` into `exec\DbDo.exe`, writes `Hotkeys.md` from the menus,
-converts every document to .htm, builds the spoken tutorials if they are
-missing (delete help\\Tutorials.mkv and the Tutorial*.mp3 files to re-record), and compiles `DbDo_setup.exe`. The installer will not compile without
-the tutorials: a release without them is refused at build time rather than
-shipped.
+converts every document to .htm, speaks any tutorial whose walk or voices
+changed (each recording's fingerprint, in its .sha256 file, says what it was
+spoken from), checks them with the kit's verifyTutorials, and compiles
+`DbDo_setup.exe`. A walk whose recording, transcript or feed does not match it
+stops the build rather than being shipped.
 
 ## The four scripts, and the order they run in
 
@@ -100,12 +101,12 @@ document at the next build.
 
 ## Tutorials
 
-Each tutorial is a demo script, `help\Tutorial_NN_Topic.inix`: a `[global]`
+Each tutorial is a demo script, `help\Tutorial_N_Topic.inix`: a `[global]`
 section for the voices and timing, then one `[step]` per exchange --
 `Say=` for the narrator, `Key=` for the keystroke, `Hear=` for the screen reader,
-`Note=` for the written transcript only. `scripts\buildTutorials` speaks them
-into `help\Tutorials.mkv`; `scripts\makeTutorial` writes `help\Tutorials.md`.
-The scripts are not published; the recording and the transcript are.
+`Note=` for the written transcript only. `scripts\buildTutorials` speaks each
+into `help\tutorials\N_Topic.mp3` and writes the playlist; `scripts\makeTutorials`
+writes `help\Tutorials.md` and the feed; `scripts\verifyTutorials` proves they match.
 
 ## Releasing
 

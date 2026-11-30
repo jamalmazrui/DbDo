@@ -203,6 +203,7 @@ def build(oKb, sFolder):
     with open(sPath, encoding="utf-8-sig") as fBook: sText = fBook.read()
     oKb.log("BOOK %s, %s characters" % (sPath, "{:,}".format(len(sText))))
     dPrinciples, lGuidelines, lCriteria, lChapters, lTerms = parseBook(sText, oKb)
+    lChapters = asKnowledgeBase(lChapters, oKb)
     if len(lCriteria) != 87 or len(lGuidelines) != 13:
         raise RuntimeError("expected 87 criteria and 13 guidelines, found %d and %d; the book's headings may have changed" % (len(lCriteria), len(lGuidelines)))
     lsMissing = [d["number"] for d in lCriteria if not (d.get("goal") and d.get("url"))]
@@ -259,8 +260,8 @@ def build(oKb, sFolder):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'criteria', 'level', ?, ?, ?)", (sSource, sLevel, iOrdinal, sWords))
     for iOrdinal, (sVersion, sWords) in enumerate(sorted(dVersions.items()), 1):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'criteria', 'version', ?, ?, ?)", (sSource, sVersion, iOrdinal, sWords))
-    for iOrdinal, (sPart, sWords) in enumerate([("front matter", "The book's opening: its license, preface and how WCAG 2.2 is organized."),
-                                                ("Part Two", "The W3C accessibility ecosystem beyond WCAG: ARIA, ATAG, UAAG, ACT, WCAG2ICT, laws and conformance.")], 1):
+    for iOrdinal, (sPart, sWords) in enumerate([("beyond WCAG", "The W3C accessibility work around WCAG: ARIA, ATAG, UAAG, ACT, the contrast formulas, WCAG2ICT, laws and conformance."),
+                                                ("overview", "How WCAG 2.2 is organized: principles, guidelines and success criteria.")], 1):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'sections', 'part', ?, ?, ?)", (sSource, sPart, iOrdinal, sWords))
     for iOrdinal, (sKind, sWords) in enumerate([("part_of", "The criterion (subject) belongs to the guideline (object)."),
                                                 ("refers_to", "The criterion's Understanding document (subject) names the other criterion (object)."),
@@ -268,7 +269,7 @@ def build(oKb, sFolder):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES (?, 'maps', 'kind', ?, ?, ?)", (sSource, sKind, iOrdinal, sWords))
 
     oKb.describe(oDb, {
-        ("*", ""): "WCAG 2.2 from WCAG in a Book, compiled by Jamal Mazrui: each success criterion with its W3C Understanding document, the guidelines, the glossary and the book's other sections, searched by full text. W3C text Copyright 2023-2026 World Wide Web Consortium, reproduced under the W3C Document License.",
+        ("*", ""): "WCAG 2.2 in a database: each success criterion with its W3C Understanding document, the guidelines, the glossary and sections on the W3C accessibility work around WCAG, searched by full text. Compiled by Jamal Mazrui. W3C text Copyright 2023-2026 World Wide Web Consortium, reproduced under the W3C Document License.",
         ("criteria", ""): "The 87 WCAG 2.2 success criteria, one a row, in WCAG's order; maps links each to its guideline, the glossary terms in its words, and the criteria its Understanding document names.",
         ("criteria", "seq"): "The criterion's place in WCAG's own order, so 1.4.10 comes after 1.4.9.",
         ("criteria", "number"): "The criterion's number: principle, guideline and criterion, such as 2.4.7.",
@@ -297,10 +298,10 @@ def build(oKb, sFolder):
         ("terms", "term"): "The term WCAG defines.",
         ("terms", "definition"): "WCAG's definition, with its notes and examples.",
         ("terms", "criteria"): "How many criteria use the term in their own words.",
-        ("sections", ""): "The book's front matter and Part Two, one section a row: the W3C accessibility ecosystem beyond WCAG.",
-        ("sections", "seq"): "The section's place in the book.",
+        ("sections", ""): "How WCAG is organized, and the W3C accessibility work around it, one section a row.",
+        ("sections", "seq"): "The section's place in the knowledge base.",
         ("sections", "title"): "The section's title.",
-        ("sections", "part"): "Where it is in the book: front matter or Part Two.",
+        ("sections", "part"): "What the section covers: overview, or beyond WCAG.",
         ("sections", "body"): "The section, as Markdown. Control+Shift+H shows it as a web page.",
         ("sections", "words"): "How many words the section holds.",
         ("sections", "plain_text"): "The section as words alone, which the full-text index reads."})
@@ -313,11 +314,35 @@ def build(oKb, sFolder):
                       kbCore.plural(len(lTerms), "glossary term"), kbCore.plural(len(lChapters), "section"), "{:,}".format(iWords)))
 
 
+# WCAG IN A DATABASE, NOT A BOOK (29 November 2026, Jamal: "Although that was the name of the book version and the repo, in
+# DbDo, I just want to refer to WCAG.db -- WCAG in a database or knowledgebase"). The source is still the book's Markdown,
+# but what DbDo shows names no book: the sections about the book itself (its attribution, preface and project page) are
+# left out, since the database's own description carries the W3C license; the parts are named for what they hold; and a
+# sentence that says "this book" says "this knowledge base".
+lsBookOnlySections = ["About", "Attribution and License", "Preface"]
+dPartNames = {"front matter": "overview", "Part Two": "beyond WCAG"}
+
+
+def asKnowledgeBase(lChapters, oKb):
+    lKept = []
+    for dChapter in lChapters:
+        if dChapter["title"] in lsBookOnlySections:
+            oKb.log("SECTION left out, it is about the book: %s" % dChapter["title"])
+            continue
+        dChapter["part"] = dPartNames.get(dChapter["part"], dChapter["part"])
+        dChapter["body"] = re.sub(r"\bThis book\b", "This knowledge base", re.sub(r"\bthis book\b", "this knowledge base", dChapter["body"]))
+        lKept.append(dChapter)
+    oKb.log("SECTIONS kept: %d of %d" % (len(lKept), len(lChapters)))
+    return lKept
+
+
 def main(lsArgs):
     oKb = kbCore.Builder("WCAG", "wcag_in_a_book", __file__)
     sFolder = oKb.sourceFolder(lsArgs, sourceFiles)
     if not sFolder:
-        print("WCAG: no wcag_in_a_book folder with %s was found (named on the command line, in the wcag_in_a_book environment variable, or at a drive's root), so WCAG.db was kept as it is." % sBook)
+        # NOT AN ERROR (29 November 2026). WCAG.db ships built, so a computer without its source simply keeps it; the old
+        # line named the source folder as though something were wrong. The log of the build says which folders were tried.
+        print("WCAG.db is kept as it ships; its source is not on this computer.")
         return 0
     if "--due" in lsArgs and not oKb.isDue():
         print("WCAG.db is current.")

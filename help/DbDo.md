@@ -1264,7 +1264,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
-- **WCAG** -- WCAG 2.2, the Web Content Accessibility Guidelines, from WCAG in a Book: all 87 success criteria with their W3C Understanding documents, the guidelines and the glossary, linked together and searched by full text
+- **WCAG** -- WCAG 2.2, the Web Content Accessibility Guidelines, in a database: all 87 success criteria with their W3C Understanding documents, the guidelines and the glossary, linked together and searched by full text
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 
@@ -1500,8 +1500,8 @@ screen reader, best matches first with the passage that matched.
 
 #### WCAG, the accessibility guidelines
 
-**WCAG** holds WCAG 2.2, the Web Content Accessibility Guidelines, from WCAG in a
-Book, DbDo's author's compendium of the W3C's guidance. It opens on **criteria**,
+**WCAG** holds WCAG 2.2, the Web Content Accessibility Guidelines, as a knowledge
+base you can search, filter and follow from rule to rule. It opens on **criteria**,
 the 87 success criteria in WCAG's own order, and each row says the number, the
 name and the level, such as 2.4.7, Focus Visible, AA. Control+Shift+H shows a
 criterion's W3C Understanding document as a web page: its intent, benefits,
@@ -1514,8 +1514,8 @@ version of WCAG added it: 2.0, 2.1 or 2.2. F4 on either says what each value
 means, and a filter on version 2.2 finds what is new.
 
 The other tables are **guidelines**, the 13 guidelines; **terms**, the WCAG
-glossary; and **sections**, the book's preface and its Part Two on ARIA, ATAG,
-UAAG, ACT, contrast formulas, WCAG2ICT, laws and conformance statements. Links
+glossary; and **sections**, how WCAG is organized and the W3C work around it:
+ARIA, ATAG, UAAG, ACT, contrast formulas, WCAG2ICT, laws and conformance statements. Links
 tie them together:
 
 - **part_of** links a criterion to its guideline, so Shift+W on a guideline lists
@@ -1614,17 +1614,11 @@ one country; `--catalog-only` skips the asking; `--enrich-only` does only that.
 
 ##### The spoken walks
 
-Every Homer program has twelve spoken walks, Help menu, Play Tutorials, in the
-same order: 00 overview and table of contents; 01 install and launch; 02 what
-the screen is made of; 03 the rules every key follows; 04 to 08 up to five
-tasks; 09 a glossary, where one voice says the term and the other says what it
-means; 10 a conclusion; 11 where the rest is. DbDo's five tasks are opening and moving
-through a database; adding, inspecting and editing records; finding, ordering
-and choosing columns; related and marked records, reports and a work search
-record; and RadioTrail, walk 08, worked through three wants -- the station
-carrying the Seattle Seahawks, found by a word it says of itself; jazz from
-anywhere, by filtering on genre; jazz near home, by adding the state -- then
-playing what was found, recording it, and keeping it as a favorite. The walks' scripts live in `help`; a database's own files --
+RadioTrail is the database of the first spoken walks. Walk 1 shows how DbDo is
+laid out, using RadioTrail's stations. Walk 2 installs DbDo and plays a station
+found by name. Walk 3 finds the stations that carry the Seattle Seahawks by a
+word they use about themselves, narrows them to Washington, plays one, and marks
+stations to keep. The walks' scripts live in `help`; a database's own files --
 its settings, its scripts -- live in its template folder.
 
 ##### Where RadioTrail's data and design come from
@@ -1658,13 +1652,16 @@ dates added and read, why you chose it, a summary and your notes.
 
 ### The spoken walkthroughs
 
-**Help, Play Tutorials** opens `Tutorials.mkv` -- fourteen walkthroughs, about
-three minutes each, as one recording with a chapter at the start of every one.
-DbDo hands the file to Windows, so whatever plays that kind of file plays it. If Windows asks which app to use, pick a media player such as VLC, and choose Always so it does not ask again. In
-a player that reads chapters, Control+Page Down and Control+Page Up move from
-one walkthrough to the next.
+**Help, Play Tutorials** (Alt+F12) opens ten spoken walks in the Homer Player,
+paused on walk 0: Enter plays, and Down Arrow moves to the next walk. Most run
+about four minutes; the one on analyzing a dataset runs about eight. In order,
+they are the overview; the user interface; installing and tuning in a station;
+finding a station; tracking job leads; cataloging books; exploring music;
+searching a library, and WCAG; analyzing a dataset; and the conclusion.
 
-The same walkthroughs are written out in `Tutorials.md`, in the help folder, for
+The walks are mp3 files in the `tutorials` folder of DbDo's help folder, with a
+playlist, `Tutorials.m3u`, so they can also be copied to a phone or a player.
+The same walks are written out in `Tutorials.md`, in the help folder, for
 reading rather than listening.
 
 ### Asking the model on your computer
@@ -1865,22 +1862,14 @@ Control+J.
 
 ### Credits for the tutorial voices
 
-The spoken tutorials in `Tutorials.mkv` were produced with
-[piper](https://github.com/rhasspy/piper), which is MIT licensed, using two
-voices trained by Bryce Beattie and published in the
-[piper-voices](https://huggingface.co/rhasspy/piper-voices) collection:
+The spoken walks use two voices, both made on the build computer, offline:
 
-- **kristin (medium)** -- the narrator. A US English female voice trained from
-  scratch on the [LJ Speech dataset](https://keithito.com/LJ-Speech-Dataset/),
-  which is in the public domain.
-- **john (medium)** -- the screen reader. A US English male voice built from
-  [LibriVox](https://librivox.org) recordings, which are in the public domain.
+- **The narrator** is Sarah, a US English voice of **Kokoro**, an open speech
+  model released under the Apache 2.0 license.
+- **The screen reader** is Russell, a voice of **Phonon**, spoken through
+  [ptts](https://github.com/gradium-ai/xn-ptts). Phonon's 31m models and ptts
+  are released under the Apache 2.0 license.
 
-Both were chosen because their training data carries no restriction on reuse.
-Several better-known piper voices do: the lessac voice comes from the Blizzard
-2013 corpus, which permits research use only, and the ryan and hfc voices are
-licensed CC BY-NC-SA, which bars commercial use and requires share-alike terms
-that would conflict with the MIT licence on this repository.
-
-No acknowledgement is legally required for public domain material. These credits
-are here because the people who recorded and trained these voices deserve them.
+Both licenses allow the recordings to be published beside DbDo's MIT-licensed
+code. These credits are here because the people who made and trained these
+voices deserve them.

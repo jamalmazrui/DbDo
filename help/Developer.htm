@@ -260,11 +260,11 @@ a new file for every build.</p>
 <pre><code>build</code></pre>
 <p>It compiles <code>DbDo.cs</code> into <code>exec\DbDo.exe</code>,
 writes <code>Hotkeys.md</code> from the menus, converts every document
-to .htm, builds the spoken tutorials if they are missing (delete
-help\Tutorials.mkv and the Tutorial*.mp3 files to re-record), and
-compiles <code>DbDo_setup.exe</code>. The installer will not compile
-without the tutorials: a release without them is refused at build time
-rather than shipped.</p>
+to .htm, speaks any tutorial whose walk or voices changed (each
+recording’s fingerprint, in its .sha256 file, says what it was spoken
+from), checks them with the kit’s verifyTutorials, and compiles
+<code>DbDo_setup.exe</code>. A walk whose recording, transcript or feed
+does not match it stops the build rather than being shipped.</p>
 <h2 id="the-four-scripts-and-the-order-they-run-in">The four scripts,
 and the order they run in</h2>
 <ol type="1">
@@ -345,14 +345,15 @@ generated from the <code>addItem</code> calls, so a key changed in the
 code is changed in the document at the next build.</p>
 <h2 id="tutorials">Tutorials</h2>
 <p>Each tutorial is a demo script,
-<code>help\Tutorial_NN_Topic.inix</code>: a <code>[global]</code>
-section for the voices and timing, then one <code>[step]</code> per
-exchange – <code>Say=</code> for the narrator, <code>Key=</code> for the
-keystroke, <code>Hear=</code> for the screen reader, <code>Note=</code>
-for the written transcript only. <code>scripts\buildTutorials</code>
-speaks them into <code>help\Tutorials.mkv</code>;
-<code>scripts\makeTutorial</code> writes <code>help\Tutorials.md</code>.
-The scripts are not published; the recording and the transcript are.</p>
+<code>help\Tutorial_N_Topic.inix</code>: a <code>[global]</code> section
+for the voices and timing, then one <code>[step]</code> per exchange –
+<code>Say=</code> for the narrator, <code>Key=</code> for the keystroke,
+<code>Hear=</code> for the screen reader, <code>Note=</code> for the
+written transcript only. <code>scripts\buildTutorials</code> speaks each
+into <code>help\tutorials\N_Topic.mp3</code> and writes the playlist;
+<code>scripts\makeTutorials</code> writes <code>help\Tutorials.md</code>
+and the feed; <code>scripts\verifyTutorials</code> proves they
+match.</p>
 <h2 id="releasing">Releasing</h2>
 <p>After a build, <code>scripts\release</code> tags the version stamped
 in <code>DbDo_setup.exe</code>, creates the GitHub release, and checks

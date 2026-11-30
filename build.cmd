@@ -169,7 +169,7 @@ rem 1.278.0: Show Columns and Order Records list each group's columns with Lbc's
 rem 1.297.0: Homer.Log.watchUi logs any freeze of the window with its call stack.
 rem 1.298.0: InixCodec.writeValues saves Recent Files in one write instead of about 2,000.
 rem 1.299.0: KeyMap.answer says the say-word first, and answerPrecise spells the precise value on a second press.
-set "kitNeeded=1.322.0"
+set "kitNeeded=1.323.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -287,7 +287,7 @@ rem on 21 November 2026: Generate Graphics offers it when Python or its chart pa
 rem joined on 25 November 2026: makeBrailleForum fetches with the first and builds its full-text index with the second.
 rem recordWalk was back out of the list by 28 November 2026, so the push gate's walk ran an old copy and none of kit
 rem 1.313.0's recordWalk fixes reached it; it is in the list again, and the kit's runMacro now prefers the kit's copy.
-for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py) do (
+for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
   if exist "!homerDev!\scripts\%%F" (
     copy /y "!homerDev!\scripts\%%F" scripts\ >nul
     echo Kit script copied: %%F, exit code !ERRORLEVEL! >> "!log!"
@@ -753,6 +753,43 @@ for %%R in (templates data) do if exist "%%R" (
 )
 echo Installer inputs: !lsSetupInputs!>> "!log!"
 for %%f in (License.md License.htm ReadMe.md ReadMe.htm DbDo.ico) do if exist "%%f" set "lsSetupInputs=!lsSetupInputs! %%f"
+rem ---- the spoken tutorials, decided by fingerprint, before deciding what changed ----
+rem THE TUTORIALS FIRST, AND BY FINGERPRINT (29 November 2026, Jamal: "Give me DbDo.zip with whatever you need in the
+rem build_release process to complete and verify tutorials"). The step further down decided by file dates whether a walk
+rem needed speaking, and an unzip sets those dates, so after walks 0, 7 and 9 changed nobody could tell from the logs
+rem whether they were spoken again; the build said only "Tutorials already built and current". Now buildTutorials runs on
+rem every ordinary build: it compares each walk's fingerprint (its text and the voices) with the one its recording was
+rem spoken from, speaks only what differs, and writes Tutorials.md, the feed and the playlist; with nothing to speak it
+rem takes seconds. It runs here, before the check of what changed, so that new audio counts as a change and gets a new
+rem version and installer, rather than sitting beside an installer that ships the old recording. Then the kit's
+rem verifyTutorials (1.323.0) proves each recording was spoken from its walk as it stands and that the transcript, feed
+rem and playlist match, and the build stops if not: a tutorial that says other words than its transcript is a defect.
+rem An acceptance build speaks nothing, as before, and verifies nothing, since it ships nothing.
+set "bTutorialsChecked="
+if not defined HomerAcceptance if exist "help\Tutorial_*.inix" if exist "!sHere!scripts\buildTutorials.cmd" (
+  echo Checking the spoken tutorials; a walk that changed is spoken again, which can take a while...
+  echo Tutorials: running buildTutorials -build; fingerprints decide what is spoken >> "!log!"
+  call "!sHere!scripts\buildTutorials.cmd" -build
+  set "iTut=!errorlevel!"
+  echo Tutorials: buildTutorials exit code !iTut! >> "!log!"
+  if not "!iTut!"=="0" (
+    echo ERROR: the tutorials were not built; see logs\DbDo-tutorials-*.log >> "!log!"
+    echo The tutorials were not built, so the build stops. The tutorial log in logs names why.
+    popd
+    exit /b 1
+  )
+  echo Tutorials: python scripts\verifyTutorials.py >> "!log!"
+  python "!sHere!scripts\verifyTutorials.py" "%CD%"
+  set "iVerify=!errorlevel!"
+  echo Tutorials: verifyTutorials exit code !iVerify! >> "!log!"
+  if not "!iVerify!"=="0" (
+    echo ERROR: the tutorials did not pass verifyTutorials; see logs\DbDo-verifyTutorials-*.log >> "!log!"
+    echo The tutorials did not pass their check, so the build stops. Its log in logs names each problem.
+    popd
+    exit /b 1
+  )
+  set "bTutorialsChecked=1"
+)
 if /i "%~1"=="fresh" goto :changesChecked
 if not exist "!sFingerprint!" goto :changesChecked
 if not exist DbDo_setup.exe goto :changesChecked
@@ -1460,6 +1497,12 @@ rem ran out its fifteen-minute clock on 7 October 2026. The audio the ordinary
 rem build left is what ships; this build only proves the program compiles.
 if defined HomerAcceptance (
   echo Tutorials: acceptance build, speaking left to the ordinary build >> "!log!"
+  goto :tutorialsDone
+)
+rem Spoken and verified already, before the check of what changed (29 November 2026); what follows is for a project whose
+rem walks or tools are missing, where that step could not run.
+if defined bTutorialsChecked (
+  echo Tutorials: spoken and verified earlier in this build >> "!log!"
   goto :tutorialsDone
 )
 rem THE WALK AND ITS MP3 HAVE DIFFERENT NAMES (12 October 2026, from an audit).

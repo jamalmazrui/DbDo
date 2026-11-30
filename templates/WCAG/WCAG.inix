@@ -1,8 +1,8 @@
 ﻿; WCAG.inix -- how this database opens, and how its tables are heard.
 ;
-; WCAG 2.2, FROM WCAG IN A BOOK. Jamal Mazrui's compendium of the W3C's Web Content Accessibility Guidelines: all 87
-; success criteria in WCAG's own order, each with its W3C Understanding document, one a row in criteria; the 13
-; guidelines; the glossary, in terms; and the book's front matter and Part Two, in sections. W3C text is reproduced
+; WCAG 2.2 IN A DATABASE. The W3C's Web Content Accessibility Guidelines as a knowledge base: all 87 success criteria
+; in WCAG's own order, each with its W3C Understanding document, one a row in criteria; the 13 guidelines; the glossary,
+; in terms; and how WCAG is organized, with the W3C accessibility work around it, in sections. W3C text is reproduced
 ; under the W3C Document License.
 ;
 ; READ ONE. Say Row speaks a criterion's number, name and level. Control+Shift+H, Preview Markdown in Web Browser,
@@ -17,10 +17,10 @@
 ; to each other criterion its Understanding document names (refers_to). Shift+W on a criterion says them; on a term,
 ; the criteria that use it; on a guideline, its criteria.
 ;
-; IN ORDER. criteria and sections open in the book's order, by seq, so 1.4.10 comes after 1.4.9 rather than after 1.4.1.
+; IN ORDER. criteria and sections open in WCAG's order, by seq, so 1.4.10 comes after 1.4.9 rather than after 1.4.1.
 ;
-; scripts\makeWCAG in DbDo's development folder builds this file from wcag_in_a_book.md in Jamal's wcag_in_a_book
-; project; the build runs it when the database is missing or older than the script or the book.
+; scripts\makeWCAG in DbDo's development folder builds this file from its source when the source is on the computer;
+; the build runs it when the database is missing or older than the script or the source.
 
 [Database]
 FollowTemplate = yes

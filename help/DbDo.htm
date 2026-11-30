@@ -3355,7 +3355,7 @@ accessible information and communication technology: guides, checklists,
 toolkits and standards, each readable as a web page, searched by full
 text and sorted into 30 topics</li>
 <li><strong>WCAG</strong> – WCAG 2.2, the Web Content Accessibility
-Guidelines, from WCAG in a Book: all 87 success criteria with their W3C
+Guidelines, in a database: all 87 success criteria with their W3C
 Understanding documents, the guidelines and the glossary, linked
 together and searched by full text</li>
 <li><strong>TalkingBookTopics</strong> – some sixty thousand talking
@@ -3627,10 +3627,10 @@ best matches first with the passage that matched.</p>
 <h4 id="wcag-the-accessibility-guidelines">WCAG, the accessibility
 guidelines</h4>
 <p><strong>WCAG</strong> holds WCAG 2.2, the Web Content Accessibility
-Guidelines, from WCAG in a Book, DbDo’s author’s compendium of the W3C’s
-guidance. It opens on <strong>criteria</strong>, the 87 success criteria
-in WCAG’s own order, and each row says the number, the name and the
-level, such as 2.4.7, Focus Visible, AA. Control+Shift+H shows a
+Guidelines, as a knowledge base you can search, filter and follow from
+rule to rule. It opens on <strong>criteria</strong>, the 87 success
+criteria in WCAG’s own order, and each row says the number, the name and
+the level, such as 2.4.7, Focus Visible, AA. Control+Shift+H shows a
 criterion’s W3C Understanding document as a web page: its intent,
 benefits, examples and resources. Shift+Enter on its
 <strong>url</strong> opens it at W3C.</p>
@@ -3643,9 +3643,9 @@ AAA, and <strong>version</strong> says which version of WCAG added it:
 on version 2.2 finds what is new.</p>
 <p>The other tables are <strong>guidelines</strong>, the 13 guidelines;
 <strong>terms</strong>, the WCAG glossary; and
-<strong>sections</strong>, the book’s preface and its Part Two on ARIA,
-ATAG, UAAG, ACT, contrast formulas, WCAG2ICT, laws and conformance
-statements. Links tie them together:</p>
+<strong>sections</strong>, how WCAG is organized and the W3C work around
+it: ARIA, ATAG, UAAG, ACT, contrast formulas, WCAG2ICT, laws and
+conformance statements. Links tie them together:</p>
 <ul>
 <li><strong>part_of</strong> links a criterion to its guideline, so
 Shift+W on a guideline lists its criteria.</li>
@@ -3755,21 +3755,13 @@ are only added to. <code>fetchStations --country "United States"</code>
 keeps a run to one country; <code>--catalog-only</code> skips the
 asking; <code>--enrich-only</code> does only that.</p>
 <h5 id="the-spoken-walks">The spoken walks</h5>
-<p>Every Homer program has twelve spoken walks, Help menu, Play
-Tutorials, in the same order: 00 overview and table of contents; 01
-install and launch; 02 what the screen is made of; 03 the rules every
-key follows; 04 to 08 up to five tasks; 09 a glossary, where one voice
-says the term and the other says what it means; 10 a conclusion; 11
-where the rest is. DbDo’s five tasks are opening and moving through a
-database; adding, inspecting and editing records; finding, ordering and
-choosing columns; related and marked records, reports and a work search
-record; and RadioTrail, walk 08, worked through three wants – the
-station carrying the Seattle Seahawks, found by a word it says of
-itself; jazz from anywhere, by filtering on genre; jazz near home, by
-adding the state – then playing what was found, recording it, and
-keeping it as a favorite. The walks’ scripts live in <code>help</code>;
-a database’s own files – its settings, its scripts – live in its
-template folder.</p>
+<p>RadioTrail is the database of the first spoken walks. Walk 1 shows
+how DbDo is laid out, using RadioTrail’s stations. Walk 2 installs DbDo
+and plays a station found by name. Walk 3 finds the stations that carry
+the Seattle Seahawks by a word they use about themselves, narrows them
+to Washington, plays one, and marks stations to keep. The walks’ scripts
+live in <code>help</code>; a database’s own files – its settings, its
+scripts – live in its template folder.</p>
 <h5 id="where-radiotrails-data-and-design-come-from">Where RadioTrail’s
 data and design come from</h5>
 <p>The stations are from <strong>Radio Browser</strong>, a public
@@ -3802,16 +3794,19 @@ between 6 and 7 sorts between them, and 10 comes after 9.</li>
 audio, braille, Bookshare text, large print, eBook and print.</li>
 </ul>
 <h3 id="the-spoken-walkthroughs">The spoken walkthroughs</h3>
-<p><strong>Help, Play Tutorials</strong> opens
-<code>Tutorials.mkv</code> – fourteen walkthroughs, about three minutes
-each, as one recording with a chapter at the start of every one. DbDo
-hands the file to Windows, so whatever plays that kind of file plays it.
-If Windows asks which app to use, pick a media player such as VLC, and
-choose Always so it does not ask again. In a player that reads chapters,
-Control+Page Down and Control+Page Up move from one walkthrough to the
-next.</p>
-<p>The same walkthroughs are written out in <code>Tutorials.md</code>,
-in the help folder, for reading rather than listening.</p>
+<p><strong>Help, Play Tutorials</strong> (Alt+F12) opens ten spoken
+walks in the Homer Player, paused on walk 0: Enter plays, and Down Arrow
+moves to the next walk. Most run about four minutes; the one on
+analyzing a dataset runs about eight. In order, they are the overview;
+the user interface; installing and tuning in a station; finding a
+station; tracking job leads; cataloging books; exploring music;
+searching a library, and WCAG; analyzing a dataset; and the
+conclusion.</p>
+<p>The walks are mp3 files in the <code>tutorials</code> folder of
+DbDo’s help folder, with a playlist, <code>Tutorials.m3u</code>, so they
+can also be copied to a phone or a player. The same walks are written
+out in <code>Tutorials.md</code>, in the help folder, for reading rather
+than listening.</p>
 <h3 id="asking-the-model-on-your-computer">Asking the model on your
 computer</h3>
 <p><strong>F12, Chat with AI</strong>, asks a plain question.
@@ -4005,29 +4000,20 @@ instead, which is what Say Jump on that key was always meant to do. Jump
 keeps Control+J.</p>
 <h3 id="credits-for-the-tutorial-voices">Credits for the tutorial
 voices</h3>
-<p>The spoken tutorials in <code>Tutorials.mkv</code> were produced with
-<a href="https://github.com/rhasspy/piper">piper</a>, which is MIT
-licensed, using two voices trained by Bryce Beattie and published in the
-<a href="https://huggingface.co/rhasspy/piper-voices">piper-voices</a>
-collection:</p>
+<p>The spoken walks use two voices, both made on the build computer,
+offline:</p>
 <ul>
-<li><strong>kristin (medium)</strong> – the narrator. A US English
-female voice trained from scratch on the <a
-href="https://keithito.com/LJ-Speech-Dataset/">LJ Speech dataset</a>,
-which is in the public domain.</li>
-<li><strong>john (medium)</strong> – the screen reader. A US English
-male voice built from <a href="https://librivox.org">LibriVox</a>
-recordings, which are in the public domain.</li>
+<li><strong>The narrator</strong> is Sarah, a US English voice of
+<strong>Kokoro</strong>, an open speech model released under the Apache
+2.0 license.</li>
+<li><strong>The screen reader</strong> is Russell, a voice of
+<strong>Phonon</strong>, spoken through <a
+href="https://github.com/gradium-ai/xn-ptts">ptts</a>. Phonon’s 31m
+models and ptts are released under the Apache 2.0 license.</li>
 </ul>
-<p>Both were chosen because their training data carries no restriction
-on reuse. Several better-known piper voices do: the lessac voice comes
-from the Blizzard 2013 corpus, which permits research use only, and the
-ryan and hfc voices are licensed CC BY-NC-SA, which bars commercial use
-and requires share-alike terms that would conflict with the MIT licence
-on this repository.</p>
-<p>No acknowledgement is legally required for public domain material.
-These credits are here because the people who recorded and trained these
-voices deserve them.</p>
+<p>Both licenses allow the recordings to be published beside DbDo’s
+MIT-licensed code. These credits are here because the people who made
+and trained these voices deserve them.</p>
 </main>
 </body>
 </html>

@@ -154,6 +154,8 @@
 !/scripts/unpushed.py
 !/scripts/upgradeJobTrail.cmd
 !/scripts/upgradeJobTrail.py
+!/scripts/verifyTutorials.cmd
+!/scripts/verifyTutorials.py
 !/scripts/walks/pilot.inix
 !/templates/
 !/templates/DescribedFilms/DescribedFilms.db
