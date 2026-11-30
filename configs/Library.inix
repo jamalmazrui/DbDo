@@ -17,8 +17,9 @@
 ; PUBLISHING (30 November 2026, cycle 4). build_release's last step, library, publishes after DbDo's own release.
 ; publishing=dry reads GitHub and logs each change it would make, and makes none; pilot publishes only the databases
 ; pilot= names; all publishes every ready one. The dry run of 30 November 2026 read right -- all 16 databases ready, each
-; zip matching the hashes frozen before Setup -- so the WCAG pilot goes live next. After it, publishing=all.
-publishing=pilot
+; zip matching the hashes frozen before Setup -- and the WCAG pilot went live the same morning: released, its asset
+; checked by GitHub's digest and again signed out, and library.inix committed. So every ready database is published.
+publishing=all
 pilot=WCAG
 repository=JamalMazrui/DbDoLibrary
 
