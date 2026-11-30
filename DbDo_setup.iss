@@ -210,6 +210,11 @@ Type: filesandordirs; Name: "{app}\templates\ConventionTrail"
 Type: filesandordirs; Name: "{app}\templates\FilmTrail"
 Type: filesandordirs; Name: "{app}\templates\HowToTrail"
 Type: filesandordirs; Name: "{app}\templates\SchoolTrail"
+; Setup no longer ships these three (30 November 2026, library only): an older install's copies go, so no stale
+; shipped copy competes with the library's. A person's own copies, in their data folder, are not touched.
+Type: filesandordirs; Name: "{app}\templates\AccessICT"
+Type: filesandordirs; Name: "{app}\templates\DescribedFilms"
+Type: filesandordirs; Name: "{app}\templates\DisabilityEmployment"
 ; STALE SIDE FILES BESIDE THE TEMPLATES (24 November 2026). A template opened read-write in this folder could be left
 ; with a -wal or -shm beside it, and Update Copies from Templates copied RadioTrail's beside a person's fresh copy. The
 ; build never ships them (the Excludes on the templates line), and DbDo now reads a template read-only; these lines
@@ -452,7 +457,10 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; W3C Document License, built by makeWCAG, so it is not in the Excludes below either.
 ; ACCESSICT SHIPS (29 November 2026, Jamal: "also create public AccessICT.db with fts"): free guidance on accessible ICT,
 ; built by makeAccessICT from the collection's clone. Over 100 MB, mostly text, which lzma2 packs tightly.
-Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides"
+; LIBRARY ONLY (30 November 2026): Access ICT, Described Films and Disability Employment are published in the DbDo
+; Library on GitHub and installed from Help > Database Library, so Setup no longer carries them (about 50 MB less).
+; Their ship= in configs\Library.inix is empty for this reason; the two must agree.
+Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\DescribedFilms,\DisabilityEmployment"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being
 ; described. A person's settings live in %LOCALAPPDATA%\DbDo\DbDo.inix, which this line never touches.

@@ -1,0 +1,355 @@
+﻿// DbDoLibrary.cs: DbDo's side of the database library (30 November 2026), on the kit's client in exec\CSharp\Library.cs
+// (kit 1.337.0). Part of DbDoForm.
+//
+// THE DATABASE LIBRARY DIALOG (Help menu). DbDo's public databases are releases in the DbDoLibrary repository on GitHub,
+// listed in its library.inix (all 16 published on 30 November 2026). The dialog lists them the way a Homer installer
+// lists its components, each with its verb -- Install, Update, Reinstall, or Adopt for a copy DbDo shipped whose version
+// it cannot prove -- and only Update marked, so pressing Enter does the usual thing. Remove download takes away a copy
+// the library put here. Get database and Update from template are buttons too, so every way of bringing a database
+// into DbDo meets in one dialog (Jamal, 26 November 2026: similar choices combined rather than several menu items).
+//
+// WHERE LIBRARY DATABASES LIVE. A downloaded database is a template: it goes to %LOCALAPPDATA%\DbDo\templates\<Name>\,
+// one of the two folders DbDo already looks in for templates (the other is the one beside the program). When the person
+// has no copy of their own yet, one is made in DbDo's data folder, where Open Template Database lists it; a copy they
+// already have is never changed -- Update from Template brings the new records into it, by their choice. Which template
+// a copy updates from -- the shipped one or the library's -- is the client's resolver: the higher version, the library's
+// winning a tie.
+//
+// THE AUDIT. Get Database checks a shared database before copying it (Jamal, 30 November 2026: "after auditing it for
+// conformance with DbDo specs, ensuring it is a valid db file"): this file reads it with DbDo's own driver -- its
+// integrity check, its schema, each table's fields, whether each view opens -- and the kit's Library.auditSchema judges
+// what was read. Damage, or no table of its own, refuses it before anything is copied; anything else is told as advice.
+// The library's own downloads pass the same audit, where a view or virtual table needing an extension also refuses,
+// since a published database must open in any SQLite reader.
+using Homer;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace DbDo
+{
+    public partial class DbDoForm
+    {
+        private const string sLibraryRegistryUrl = "https://raw.githubusercontent.com/JamalMazrui/DbDoLibrary/main/library.inix";
+        private const string sLibraryReleasePrefix = "https://github.com/JamalMazrui/DbDoLibrary/releases/download/";
+        private static Homer.Library libraryClientShared;
+        private static bool bLibraryRecovered;
+        private static readonly Dictionary<string, string> dDatabaseVersions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // libraryClient: the one client, its delegates set to DbDo's ways; recovery after a crash runs once a session.
+        internal static Homer.Library libraryClient()
+        {
+            if (libraryClientShared == null)
+            {
+                Homer.Library library = new Homer.Library(Homer.Paths.userTemplates(), "DbDo");
+                library.fShippedPath = delegate(string sId)
+                {
+                    string sPath = Path.Combine(Path.Combine(Homer.Paths.shippedTemplates(), sId), sId + ".db");
+                    return File.Exists(sPath) ? sPath : "";
+                };
+                library.fShippedVersion = delegate(string sId)
+                {
+                    string sPath = Path.Combine(Path.Combine(Homer.Paths.shippedTemplates(), sId), sId + ".db");
+                    return File.Exists(sPath) ? databaseVersion(sPath) : "";
+                };
+                library.fIsOpen = delegate(string sPath) { return isDatabaseOpen(sPath); };
+                library.fCheckDatabase = delegate(string sPath, string sExpectedId) { return auditDatabaseFile(sPath, true); };
+                library.fLog = delegate(string sText) { try { DbDoLog.write(sText); } catch { } };
+                libraryClientShared = library;
+            }
+            if (!bLibraryRecovered)
+            {
+                bLibraryRecovered = true;
+                try { libraryClientShared.recover(); } catch (Exception oError) { try { DbDoLog.write("library: recover: " + oError.Message); } catch { } }
+            }
+            return libraryClientShared;
+        }
+
+        // libraryTemplateFor: the template a copy named sName updates from, by the client's resolver, or null when neither
+        // the shipped folder nor the library holds one. ScriptHelper.installedTemplateFor asks this.
+        internal static string libraryTemplateFor(string sName)
+        {
+            try
+            {
+                string sPath = libraryClient().resolvePath(sName);
+                return string.IsNullOrEmpty(sPath) ? null : sPath;
+            }
+            catch (Exception oError)
+            {
+                try { DbDoLog.write("library: resolving " + sName + ": " + oError.Message); } catch { }
+                return null;
+            }
+        }
+
+        // isDatabaseOpen: whether any DbDo window has the file open.
+        private static bool isDatabaseOpen(string sPath)
+        {
+            try
+            {
+                string sFull = Path.GetFullPath(sPath);
+                foreach (Form form in Application.OpenForms)
+                {
+                    DbDoForm dbDoForm = form as DbDoForm;
+                    if (dbDoForm == null || dbDoForm.db == null || !dbDoForm.db.isOpen() || string.IsNullOrEmpty(dbDoForm.db.filePath)) continue;
+                    if (string.Equals(Path.GetFullPath(dbDoForm.db.filePath), sFull, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        // openSideConnection: a connection of its own to a database file, apart from any window's, with no extension
+        // loaded, so what it reads is what any SQLite reader would.
+        private static dynamic openSideConnection(string sPath)
+        {
+            dynamic oConn = Activator.CreateInstance(Type.GetTypeFromProgID("ADODB.Connection"));
+            oConn.Open(string.Format("DRIVER=SQLite3 ODBC Driver;Database={0};", sPath));
+            return oConn;
+        }
+
+        private static void closeQuietly(dynamic oComObject)
+        {
+            try { if (oComObject != null) oComObject.Close(); } catch { }
+        }
+
+        // databaseVersion: the version fact in a database's defs table, or "" -- read once per file and time.
+        internal static string databaseVersion(string sPath)
+        {
+            string sKey = sPath + "|" + File.GetLastWriteTimeUtc(sPath).Ticks;
+            string sKnown;
+            lock (dDatabaseVersions) { if (dDatabaseVersions.TryGetValue(sKey, out sKnown)) return sKnown; }
+            string sVersion = "";
+            dynamic oConn = null, oRs = null;
+            try
+            {
+                oConn = openSideConnection(sPath);
+                oRs = oConn.Execute("SELECT val FROM defs WHERE coalesce(tbl, '') IN ('', '*') AND fld = 'version' AND coalesce(val, '') <> '' LIMIT 1");
+                if (!(bool)oRs.EOF)
+                {
+                    object oValue = oRs.Fields[0].Value;
+                    sVersion = oValue == null || oValue is DBNull ? "" : Convert.ToString(oValue, CultureInfo.InvariantCulture);
+                }
+            }
+            catch (Exception oError) { try { DbDoLog.write("library: no version read from " + sPath + ": " + oError.Message); } catch { } }
+            finally { closeQuietly(oRs); closeQuietly(oConn); }
+            lock (dDatabaseVersions) { dDatabaseVersions[sKey] = sVersion; }
+            return sVersion;
+        }
+
+        // auditDatabaseFile: what DbDo's driver reads of a database, judged by the kit's Library.auditSchema. bStrict is
+        // the library's rule: a view or virtual table that only an extension makes work refuses it. Without bStrict, as
+        // for Get Database, those become advice, since the database may still work in DbDo.
+        internal static LibraryAudit auditDatabaseFile(string sPath, bool bStrict)
+        {
+            string sQuickCheck = "ok";
+            List<string> lsCheckNotes = new List<string>();
+            List<string[]> lsMaster = new List<string[]>();
+            Dictionary<string, List<string>> dColumns = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> dViewErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            dynamic oConn = null;
+            try
+            {
+                oConn = openSideConnection(sPath);
+                dynamic oRs = null;
+                try
+                {
+                    oRs = oConn.Execute("PRAGMA quick_check");
+                    List<string> lsLines = new List<string>();
+                    while (!(bool)oRs.EOF && lsLines.Count < 5) { lsLines.Add(Convert.ToString(oRs.Fields[0].Value, CultureInfo.InvariantCulture)); oRs.MoveNext(); }
+                    sQuickCheck = string.Join("; ", lsLines.ToArray());
+                }
+                catch (Exception oError)
+                {
+                    // A virtual table whose module is missing can stop the check itself; that is reported by the schema
+                    // rules, so the check is noted rather than counted as damage.
+                    lsCheckNotes.Add("its integrity could not be fully checked: " + oError.Message);
+                }
+                finally { closeQuietly(oRs); }
+                oRs = oConn.Execute("SELECT type, name, coalesce(sql, '') FROM sqlite_master WHERE type IN ('table', 'view')");
+                while (!(bool)oRs.EOF)
+                {
+                    lsMaster.Add(new string[] { Convert.ToString(oRs.Fields[0].Value), Convert.ToString(oRs.Fields[1].Value), Convert.ToString(oRs.Fields[2].Value) });
+                    oRs.MoveNext();
+                }
+                closeQuietly(oRs);
+                foreach (string[] aRow in lsMaster)
+                {
+                    if (aRow[1].StartsWith("sqlite_", StringComparison.OrdinalIgnoreCase)) continue;
+                    dynamic oProbe = null;
+                    try
+                    {
+                        oProbe = oConn.Execute("SELECT * FROM \"" + aRow[1].Replace("\"", "\"\"") + "\" LIMIT 0");
+                        List<string> lsFields = new List<string>();
+                        int iCount = (int)oProbe.Fields.Count;
+                        for (int i = 0; i < iCount; i++) lsFields.Add((string)oProbe.Fields[i].Name);
+                        if (aRow[0] == "table") dColumns[aRow[1]] = lsFields;
+                    }
+                    catch (Exception oError)
+                    {
+                        if (aRow[0] == "view") dViewErrors[aRow[1]] = oError.Message;
+                    }
+                    finally { closeQuietly(oProbe); }
+                }
+            }
+            catch (Exception oError)
+            {
+                LibraryAudit failed = new LibraryAudit();
+                failed.lsProblems.Add("DbDo could not read it as an SQLite database: " + oError.Message);
+                return failed;
+            }
+            finally { closeQuietly(oConn); }
+            LibraryAudit audit = Homer.Library.auditSchema(sQuickCheck, lsMaster, dColumns, dViewErrors);
+            audit.lsAdvice.InsertRange(0, lsCheckNotes);
+            if (!bStrict)
+            {
+                List<string> lsKept = new List<string>();
+                foreach (string sProblem in audit.lsProblems)
+                {
+                    if (sProblem.StartsWith("it is damaged") || sProblem.StartsWith("it holds no table")) lsKept.Add(sProblem);
+                    else audit.lsAdvice.Insert(0, sProblem + "; DbDo may still open it, but other programs may not");
+                }
+                audit.lsProblems = lsKept;
+            }
+            try { DbDoLog.write("Audit of " + sPath + ": problems " + (audit.lsProblems.Count == 0 ? "none" : string.Join("; ", audit.lsProblems.ToArray()))
+                + "; advice " + (audit.lsAdvice.Count == 0 ? "none" : string.Join("; ", audit.lsAdvice.ToArray()))); } catch { }
+            return audit;
+        }
+
+        // libraryVerbWords: what the list says for each verb.
+        private static string libraryVerbWords(string sVerb)
+        {
+            switch (sVerb)
+            {
+                case "Newer": return "newer here than the library's";
+                case "Withdrawn": return "withdrawn";
+                case "Needs": return "needs a newer DbDo";
+                default: return sVerb;
+            }
+        }
+
+        private static string libraryLabel(LibraryEntry entry, string sVerb)
+        {
+            return entry.sTitle + ", " + libraryVerbWords(sVerb)
+                + (sVerb == "Install" || sVerb == "Update" || sVerb == "Reinstall" || sVerb == "Adopt"
+                    ? string.Format(CultureInfo.InvariantCulture, ", {0:0.0} MB", entry.iSize / 1e6) : "")
+                + ", " + entry.sKind + (entry.sOffer == "extra" ? ", extra" : "");
+        }
+
+        // helpDatabaseLibraryClicked: Help > Database Library.
+        private void helpDatabaseLibraryClicked(object sender, EventArgs evArgs)
+        {
+            const string sTitle = "Database Library";
+            Homer.Library library = libraryClient();
+            string sProblem;
+            LibraryRegistry registry;
+            Say.say("Reading the library");
+            Cursor = Cursors.WaitCursor;
+            try { registry = library.readRegistry(new LibraryWebTransport(), sLibraryRegistryUrl, sLibraryReleasePrefix, out sProblem); }
+            finally { Cursor = Cursors.Default; }
+            if (registry == null)
+            {
+                ErrorDialog.show(this, sTitle, "The library's list could not be read" + (string.IsNullOrEmpty(sProblem) ? "." : ": " + sProblem + "."));
+                return;
+            }
+            List<LibraryEntry> lEntries = registry.lEntries;
+            List<string> lsLabels = new List<string>();
+            List<int> lsChecked = new List<int>();
+            for (int i = 0; i < lEntries.Count; i++)
+            {
+                string sVerb = library.verbFor(lEntries[i]);
+                lsLabels.Add(libraryLabel(lEntries[i], sVerb));
+                if (registry.bFresh && sVerb == "Update") lsChecked.Add(i);
+            }
+            string sAfter = "";
+            List<int> lsChosen = new List<int>();
+            using (LbcDialog dlg = new LbcDialog(sTitle, this))
+            {
+                dlg.addLabel(registry.bFresh
+                    ? "The library has " + lEntries.Count + (lEntries.Count == 1 ? " database" : " databases") + ". Mark the ones to install, update or reinstall; only updates are marked to begin with."
+                    : "The library's list could not be read just now (" + sProblem + "), so this is the list from " + registry.sReadAt + ", and nothing can be downloaded until it can be read.");
+                CheckedListBox clbDatabases = dlg.addCheckListBox("&Library databases:", lsLabels, lsChecked,
+                    "Each database with what OK would do: Install, Update, Reinstall, or Adopt a copy DbDo shipped. Space marks or unmarks one.");
+                dlg.addBand();
+                Button btnRemove = dlg.addButton("&Remove download", "Take away the copy of the focused database that the library put here; your own copy of it is kept.");
+                Button btnGet = dlg.addButton("&Get database", "Add a database someone has shared, from a path or a web address, as Get Database does.");
+                Button btnUpdate = dlg.addButton("&Update from template", "Bring your copy of a template up to date from the newest template, as Update from Template does.");
+                dlg.endBand();
+                btnRemove.Click += delegate(object o, EventArgs e)
+                {
+                    int iAt = clbDatabases.SelectedIndex;
+                    if (iAt < 0) { Say.sayForced("No database is focused."); return; }
+                    LibraryResult result = library.remove(lEntries[iAt].sId);
+                    if (result.bDone)
+                    {
+                        clbDatabases.Items[iAt] = libraryLabel(lEntries[iAt], library.verbFor(lEntries[iAt]));
+                        Say.sayForced(lEntries[iAt].sTitle + " removed; " + (result.lsLog.Count > 0 ? result.lsLog[0] : ""));
+                    }
+                    else Say.sayForced(lEntries[iAt].sTitle + ": " + result.sProblem);
+                    clbDatabases.Focus();
+                };
+                btnGet.Click += delegate(object o, EventArgs e) { sAfter = "get"; dlg.form.DialogResult = DialogResult.Cancel; dlg.form.Close(); };
+                btnUpdate.Click += delegate(object o, EventArgs e) { sAfter = "update"; dlg.form.DialogResult = DialogResult.Cancel; dlg.form.Close(); };
+                bool bOk = dlg.runOkCancel();
+                if (bOk) foreach (int i in clbDatabases.CheckedIndices) lsChosen.Add(i);
+            }
+            if (sAfter == "get") { fileGetDatabaseClicked(sender, evArgs); return; }
+            if (sAfter == "update") { helpUpdateFromTemplateClicked(sender, evArgs); return; }
+            if (lsChosen.Count == 0) return;
+            if (!registry.bFresh) { ErrorDialog.show(this, sTitle, "Nothing was downloaded, since the library's list could not be read just now."); return; }
+
+            List<string> lsReport = new List<string>();
+            int iDone = 0;
+            foreach (int i in lsChosen)
+            {
+                LibraryEntry entry = lEntries[i];
+                string sVerb = library.verbFor(entry);
+                DateTime dtLastSaid = DateTime.Now;
+                DateTime dtStart = DateTime.Now;
+                Say.say(sVerb + " " + entry.sTitle);
+                LibraryResult result;
+                Cursor = Cursors.WaitCursor;
+                try
+                {
+                    result = library.install(registry, entry, new LibraryWebTransport(), delegate(long iGot, long iTotal)
+                    {
+                        // Progress every ten seconds or so, as percent and time left, without stealing focus.
+                        if ((DateTime.Now - dtLastSaid).TotalSeconds >= 10 && iTotal > 0 && iGot > 0)
+                        {
+                            dtLastSaid = DateTime.Now;
+                            double nShare = (double)iGot / iTotal;
+                            double nLeft = (DateTime.Now - dtStart).TotalSeconds * (1 - nShare) / nShare;
+                            Say.say(entry.sTitle + ", " + (int)(nShare * 100) + "%" + (nLeft >= 60 ? ", " + (int)Math.Round(nLeft / 60) + " min left" : ""));
+                        }
+                        Application.DoEvents();
+                    }, CancellationToken.None);
+                }
+                finally { Cursor = Cursors.Default; }
+                if (!result.bDone) { lsReport.Add(entry.sTitle + ": " + result.sOutcome + ", " + result.sProblem); continue; }
+                iDone++;
+                // A COPY OF ITS OWN for a person who has none, where Open Template Database lists it; one they have is theirs.
+                string sCopy = Path.Combine(Path.Combine(ScriptHelper.getTemplateDir(), entry.sId), entry.sId + ".db");
+                string sNote;
+                if (!File.Exists(sCopy))
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(sCopy));
+                        File.Copy(library.databasePath(entry.sId), sCopy, false);
+                        File.SetAttributes(sCopy, FileAttributes.Normal);
+                        sNote = "Open Template Database lists it";
+                    }
+                    catch (Exception oError) { sNote = "but a copy of your own could not be made: " + oError.Message; }
+                }
+                else sNote = "your own copy is unchanged; Update from Template brings the new records into it";
+                lsReport.Add(entry.sTitle + " " + result.sOutcome + ", version " + result.sVersion + "; " + sNote + "."
+                    + (result.lsAdvice.Count > 0 ? " Advice: " + string.Join("; ", result.lsAdvice.ToArray()) + "." : ""));
+            }
+            DbDoLog.write(sTitle + ": " + string.Join(" | ", lsReport.ToArray()));
+            LbcMessage.show(this, (iDone == lsChosen.Count ? "Done. " : iDone + " of " + lsChosen.Count + " done. ") + string.Join("\n\n", lsReport.ToArray()),
+                sTitle, MessageBoxButtons.OK, iDone == lsChosen.Count ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+    }
+}

@@ -88,12 +88,13 @@ echo. >> "!log!"
 rem ---- check source files ----
 if not exist "DbDo.cs"  goto :no_dbdo_cs
 if not exist "DbDoMacros.cs"  goto :no_dbdo_cs
+if not exist "DbDoLibrary.cs" goto :no_dbdo_cs
 if not exist "DbDo.js"  goto :no_dbdo_js
 goto :have_sources
 
 :no_dbdo_cs
-echo ERROR: DbDo.cs or DbDoMacros.cs not found. >> "!log!"
-echo ERROR: DbDo.cs or DbDoMacros.cs not found in script directory.
+echo ERROR: DbDo.cs, DbDoMacros.cs or DbDoLibrary.cs not found. >> "!log!"
+echo ERROR: DbDo.cs, DbDoMacros.cs or DbDoLibrary.cs not found in script directory.
 popd
 exit /b 1
 
@@ -104,7 +105,7 @@ popd
 exit /b 1
 
 :have_sources
-echo Found: DbDo.cs, DbDoMacros.cs, DbDo.js >> "!log!"
+echo Found: DbDo.cs, DbDoMacros.cs, DbDoLibrary.cs, DbDo.js >> "!log!"
 rem THE MACRO FILES' STRAY COPIES GO (15 November 2026). The first macro build did not name DbDoMacros.cs and
 rem scripts\auditMacros in RepoFiles.txt, so tidy moved them to notes\other as strays and the next check could not
 rem build. RepoFiles.txt names them now; a copy left in notes\other beside the real file is removed here.
@@ -173,7 +174,8 @@ rem 1.333.0 (30 November 2026): the registry states its format and each database
 rem 1.334.0 (30 November 2026): the library measure names changed tables and checks a database opens in any SQLite reader.
 rem 1.335.0 (30 November 2026): build_release's library step publishes, as Library.inix's publishing= allows.
 rem 1.336.0 (30 November 2026): the registry commit travels as a file, for the WCAG pilot.
-set "kitNeeded=1.336.0"
+rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database and the Database Library dialog.
+set "kitNeeded=1.337.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -253,6 +255,9 @@ rem ELEVATE GOES WHEREVER LBC GOES (kit 1.31 and later): Lbc's Help box carries
 rem the version section and the F11 update offer, which are Elevate's.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Elevate.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Inix.cs""
+rem Library.cs too (kit 1.337.0, 30 November 2026): the Database Library dialog installs, updates and removes library
+rem databases through the kit's client, and Get Database audits a shared database by the same rules.
+set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Library.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\KeyMap.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\KeyName.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Lbc.cs""
@@ -769,7 +774,7 @@ rem The kit's one fingerprint store decides (scripts\fingerprint.py in the kit,
 rem exec\fingerprints.json here). "build fresh" builds regardless.
 set "bNothingChanged="
 set "sFingerprint=!homerDev!\scripts\fingerprint.py"
-set "lsProgramInputs=DbDo.cs DbDoMacros.cs DbDo.js DbDo.ico DbDo.manifest 2db.cs build.cmd version.txt !homerSources!"
+set "lsProgramInputs=DbDo.cs DbDoMacros.cs DbDoLibrary.cs DbDo.js DbDo.ico DbDo.manifest 2db.cs build.cmd version.txt !homerSources!"
 rem WHAT THE INSTALLER LEAVES OUT IS NOT ITS INPUT (27 November 2026, the first build of the personal databases): the
 rem whole templates and data folders were inputs, so rebuilding AppHelpGuides.db (555 MB) or PodcastDirectories.db, which
 rem the installer excludes, made a new installer for nothing, and push and release, which read every input again under
@@ -1273,10 +1278,10 @@ rem The icon is looked for where the sources are. After the build moved into
 rem exec\ this check still said "if exist DbDo.ico", found nothing there, and
 rem 1.0.173 was compiled without its icon.
 if exist "!sHere!DbDo.ico" (
-    "!csc!" /target:winexe /platform:x64 /optimize+ /nologo /win32icon:"!sHere!DbDo.ico" /win32manifest:"!sHere!DbDo.manifest" /reference:"!uiaProv!" /reference:"!uiaTypes!" /reference:"Newtonsoft.Json.dll" /reference:"Microsoft.VisualBasic.dll" /reference:"Microsoft.JScript.dll" /reference:"NPOI.dll" /reference:"NPOI.OOXML.dll" /reference:"NPOI.OpenXml4Net.dll" /reference:"NPOI.OpenXmlFormats.dll" /reference:"ICSharpCode.SharpZipLib.dll" /reference:"BouncyCastle.Crypto.dll" !homerRefs! /out:DbDo.exe "!sHere!Version.cs" "!sHere!DbDo.cs" "!sHere!DbDoMacros.cs" !homerSources! >> "!log!" 2>&1
+    "!csc!" /target:winexe /platform:x64 /optimize+ /nologo /win32icon:"!sHere!DbDo.ico" /win32manifest:"!sHere!DbDo.manifest" /reference:"!uiaProv!" /reference:"!uiaTypes!" /reference:"Newtonsoft.Json.dll" /reference:"Microsoft.VisualBasic.dll" /reference:"Microsoft.JScript.dll" /reference:"NPOI.dll" /reference:"NPOI.OOXML.dll" /reference:"NPOI.OpenXml4Net.dll" /reference:"NPOI.OpenXmlFormats.dll" /reference:"ICSharpCode.SharpZipLib.dll" /reference:"BouncyCastle.Crypto.dll" !homerRefs! /out:DbDo.exe "!sHere!Version.cs" "!sHere!DbDo.cs" "!sHere!DbDoMacros.cs" "!sHere!DbDoLibrary.cs" !homerSources! >> "!log!" 2>&1
 ) else (
     echo NOTE: DbDo.ico not found; building without embedded icon. >> "!log!"
-    "!csc!" /target:winexe /platform:x64 /optimize+ /nologo /win32manifest:"!sHere!DbDo.manifest" /reference:"!uiaProv!" /reference:"!uiaTypes!" /reference:"Newtonsoft.Json.dll" /reference:"Microsoft.VisualBasic.dll" /reference:"Microsoft.JScript.dll" /reference:"NPOI.dll" /reference:"NPOI.OOXML.dll" /reference:"NPOI.OpenXml4Net.dll" /reference:"NPOI.OpenXmlFormats.dll" /reference:"ICSharpCode.SharpZipLib.dll" /reference:"BouncyCastle.Crypto.dll" !homerRefs! /out:DbDo.exe "!sHere!Version.cs" "!sHere!DbDo.cs" "!sHere!DbDoMacros.cs" !homerSources! >> "!log!" 2>&1
+    "!csc!" /target:winexe /platform:x64 /optimize+ /nologo /win32manifest:"!sHere!DbDo.manifest" /reference:"!uiaProv!" /reference:"!uiaTypes!" /reference:"Newtonsoft.Json.dll" /reference:"Microsoft.VisualBasic.dll" /reference:"Microsoft.JScript.dll" /reference:"NPOI.dll" /reference:"NPOI.OOXML.dll" /reference:"NPOI.OpenXml4Net.dll" /reference:"NPOI.OpenXmlFormats.dll" /reference:"ICSharpCode.SharpZipLib.dll" /reference:"BouncyCastle.Crypto.dll" !homerRefs! /out:DbDo.exe "!sHere!Version.cs" "!sHere!DbDo.cs" "!sHere!DbDoMacros.cs" "!sHere!DbDoLibrary.cs" !homerSources! >> "!log!" 2>&1
 )
 if errorlevel 1 goto :build_failed
 echo DbDo.exe built.

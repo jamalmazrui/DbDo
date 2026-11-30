@@ -791,9 +791,28 @@ came with it, and opens it, and from then on Open Template Database
 lists it with the others. If you already have a database by that name,
 <strong>Replace database</strong> puts the new one in its place and
 keeps yours beside it as a dated backup, and <strong>Keep both</strong>
-gives the new one a numbered name. A file that is not an SQLite database
-is refused before anything is copied; Open Database opens other kinds of
-file.</p></li>
+gives the new one a numbered name. Before anything is copied, DbDo
+checks the database. A file that is not an SQLite database, a damaged
+database, or one with no table of its own is refused, and Open Database
+opens other kinds of file. Anything else that does not follow DbDo’s
+conventions, such as a table without a url field, is told once the
+database is in, since it may limit what DbDo can do with it.</p></li>
+<li><p><strong>Database Library</strong> (on the Help menu) lists the
+public databases DbDo offers from its library on GitHub, such as WCAG in
+a database, Talking Book Topics and Radio Trail. Each one says what OK
+would do: <strong>Install</strong> a database you do not have,
+<strong>Update</strong> one with a newer version,
+<strong>Reinstall</strong> the version you have, or
+<strong>Adopt</strong> a copy DbDo shipped whose version cannot be told.
+Only updates are marked to begin with, so pressing Enter does the usual
+thing; Space marks or unmarks one. A database you install for the first
+time also gets a copy of your own, which Open Template Database lists. A
+copy you already have is never changed: Update from Template brings the
+new records into it when you choose. <strong>Remove download</strong>
+takes away the copy the library put here and keeps your own. <strong>Get
+database</strong> and <strong>Update from template</strong> are buttons
+here too. Access ICT, Described Films and Disability Employment come
+only from the library, which keeps DbDo’s installer smaller.</p></li>
 <li><p><strong>Open Database</strong> (Control+O) opens a database file,
 choosing the right driver from the extension. <strong>New
 Database</strong> creates a fresh SQLite database; <strong>Add

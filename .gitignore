@@ -55,6 +55,7 @@
 !/DbDo.js
 !/DbDo.manifest
 !/DbDo_setup.iss
+!/DbDoLibrary.cs
 !/DbDoMacros.cs
 !/getDbDoDeps.cmd
 !/getDbDoDeps.ps1

@@ -465,6 +465,13 @@ namespace DbDo
             {
                 string sName = System.IO.Path.GetFileNameWithoutExtension(sDbPath ?? "");
                 if (sName.Length == 0) return null;
+                // THE LIBRARY'S RESOLVER CHOOSES (30 November 2026): when the library has put a newer copy of a template in
+                // the user templates folder, that copy is the one a copy updates from; otherwise the shipped one, as before.
+                if (Homer.Library.isSafeId(sName) && System.IO.File.Exists(System.IO.Path.Combine(System.IO.Path.Combine(Homer.Paths.userTemplates(), sName), sName + ".db")))
+                {
+                    string sResolved = DbDoForm.libraryTemplateFor(sName);
+                    if (!string.IsNullOrEmpty(sResolved)) return sResolved;
+                }
                 foreach (string sFolder in templateSourceFolders())
                 {
                     string sTemplate = System.IO.Path.Combine(sFolder, sName, sName + ".db");
@@ -16097,6 +16104,10 @@ namespace DbDo
             // DbDo, by merging the template into it or replacing it. U for Update; no shortcut key, like Play Tutorials:
             // something done after an update, not a command reached for daily.
             addItem(miHelp, "&Update from Template...", "Update from Template", Keys.None, helpUpdateFromTemplateClicked);
+            // DATABASE LIBRARY (30 November 2026, DbDoLibrary.cs): DbDo's public databases from GitHub, each with its verb,
+            // and Get database and Update from template as buttons, so the ways of bringing a database in meet in one
+            // dialog. D for Database, free on this menu. No key until the keymap review Jamal asked for comes first.
+            addItem(miHelp, "&Database Library...", "Database Library", Keys.None, helpDatabaseLibraryClicked);
             // ONE UPDATE ITEM (26 November 2026, Jamal: "can they be combined so as not to take multiple menu items for a similar
             // idea"). Update Copies from Templates is now the All copies button of Update from Template, which goes straight
             // to it when the open database is not a copy of a template.
@@ -16266,6 +16277,8 @@ namespace DbDo
                 "Databases open as themselves; a workbook or CSV opens as a working copy that Control+S writes back; an .xls or .dbf opens as a converted copy that Control+S keeps as a DbDo database.");
             add("Open Template Database", "Open one of the template databases that come with DbDo, such as RadioTrail or JobTrail",
                 "Control+Shift+O. Your own copy of the template is opened, so changes are yours to keep. Databases added with Get Database are listed too.");
+            add("Database Library", "Install, update or remove the public databases DbDo offers from its library on GitHub",
+                "On the Help menu. Each database shows what OK would do -- Install, Update, Reinstall or Adopt -- and only updates are marked. Get database and Update from template are buttons in it too.");
             add("Get Database", "Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it",
                 "Control+Shift+G. A .db, or a .zip holding one with its saved searches and scripts. A database of the same name is replaced only when you say so, and kept beside it as a dated backup.");
             add("Play Media",        "Play the current record's stream address in the Homer Player; with records marked, play all of them",
@@ -25259,6 +25272,13 @@ namespace DbDo
                     if (string.Equals(Path.GetFileName(sFolder), Path.GetFileNameWithoutExtension(sLocal), StringComparison.OrdinalIgnoreCase)) sCompanions = sFolder;
                 }
 
+                // THE AUDIT (30 November 2026, Jamal: "after auditing it for conformance with DbDo specs, ensuring it is a
+                // valid db file"): DbDo's driver reads it and the kit's rules judge it. Damage, or no table of its own,
+                // refuses it before anything is copied; anything else is told once it is in, as advice.
+                Say.say("Checking");
+                LibraryAudit audit = auditDatabaseFile(sDb, false);
+                if (audit.lsProblems.Count > 0)
+                { ErrorDialog.show(this, sTitle, Path.GetFileName(sDb) + " was not copied: " + string.Join("; ", audit.lsProblems.ToArray()) + "."); return; }
                 string sName = Path.GetFileNameWithoutExtension(sDb);
                 string sRoot = ScriptHelper.getTemplateDir();
                 string sDestDir = Path.Combine(sRoot, sName);
@@ -25329,8 +25349,11 @@ namespace DbDo
                 }
                 DbDoLog.write(sTitle + ": copied " + sDb + " to " + sDest + " with " + iFiles + " companion file" + (iFiles == 1 ? "" : "s"));
                 openDatabaseAndApplyState(sDest, null);
-                Say.say(sName + " is in your databases" + (iFiles == 0 ? "" : ", with " + iFiles + (iFiles == 1 ? " file" : " files") + " beside it")
-                    + ". Open Template Database lists it.");
+                string sGot = sName + " is in your databases" + (iFiles == 0 ? "" : ", with " + iFiles + (iFiles == 1 ? " file" : " files") + " beside it")
+                    + ". Open Template Database lists it.";
+                if (audit.lsAdvice.Count == 0) Say.say(sGot);
+                else LbcMessage.show(this, sGot + "\n\nIt does not follow every DbDo convention, which may limit what DbDo can do with it:\n\n- "
+                    + string.Join("\n- ", audit.lsAdvice.ToArray()), sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {

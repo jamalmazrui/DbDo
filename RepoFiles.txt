@@ -33,6 +33,7 @@ data/titanic.csv
 DbDo.cmd
 DbDo.cs
 DbDoMacros.cs
+DbDoLibrary.cs
 DbDo.exe.config
 DbDo.ico
 DbDo.js
