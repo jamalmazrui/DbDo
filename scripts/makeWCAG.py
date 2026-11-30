@@ -602,6 +602,11 @@ def build(oKb, sFolder):
         dCriterion.update(dBrief)
         sOfficialHtml = dOfficialHtml.get(dCriterion["number"], "")
         if sOfficialHtml: sOfficialHtml = re.sub(r'(?i)(<a\b[^>]*\bhref=")#', r"\1" + sOfficialUrl + "#", sOfficialHtml)
+        # NO HOVER TEXT (30 November 2026): the published page gives each glossary link a title holding the term's
+        # definition, which Pandoc keeps as the link's title, so "images of text" read on with "in order to achieve a
+        # particular visual effect" -- 16 criteria differed from the official words for that alone. The titles go;
+        # the definitions are in the definitions table.
+        if sOfficialHtml: sOfficialHtml = re.sub(r"(?is)\s+title\s*=\s*(\"[^\"]*\"|'[^']*')", "", sOfficialHtml)
         dCriterion["criterion"] = toMarkdown(sOfficialHtml or dCriterion["ownHtml"], sOfficialUrl)
         dCriterion["understanding"] = sUnderstanding
         dCriterion["techniques"] = len(set(dIds["sufficient"] + dIds["advisory"] + dIds["failure"]))
