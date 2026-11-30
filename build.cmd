@@ -1314,6 +1314,22 @@ if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
 ) else (
   echo Search self-test: skipped, no RadioTrail catalog in templates\RadioTrail>> "!log!"
 )
+rem ---- the library self-test (30 November 2026) ----
+rem The Database Library dialog's work, without a person: DbDo.exe --selftest-library reads the library's registry
+rem from GitHub through the dialog's own client, says each database's verb, and audits each published database in
+rem templates by the strict rules a download passes. A database failing its audit stops the build; no network is a
+rem warning in the report. The report is logs\DbDo-library-<time>.log.
+echo Checking the library: its registry, and an audit of each published database ...
+"DbDo.exe" --selftest-library "!sHere!logs\DbDo-library-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
+set "iLibraryTest=!errorlevel!"
+if exist "!sHere!logs\DbDo-library-%sStamp%.log" type "!sHere!logs\DbDo-library-%sStamp%.log" >> "!log!"
+echo Library self-test: exit code !iLibraryTest!>> "!log!"
+if not "!iLibraryTest!"=="0" (
+  echo The library self-test failed: a published database failed its audit, or the test could not run.
+  echo Its report is logs\DbDo-library-%sStamp%.log.
+  popd & popd & exit /b 1
+)
+echo The library's databases passed their audit.
 dir DbDo.exe | findstr DbDo.exe
 
 rem ---- build the 2db importer in BOTH bitnesses ----

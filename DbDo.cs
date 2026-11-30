@@ -42923,6 +42923,51 @@ namespace DbDo
         // same DbDoManager and connection the window uses, and runs the very code each command runs: countAnyField
         // for Any Field, scanForSubstring for Keywords. One line per term goes to the report; the exit code is 0 when
         // every term is found both ways, 1 when one is not, and 2 when the test could not run.
+        // runLibrarySelfTest (30 November 2026): the Database Library dialog's work, proved in every build without a person
+        // pressing anything -- Jamal's rule of test-and-learn cycles. It reads the library's registry from GitHub through
+        // the same client the dialog uses, says each database's verb, and audits each published database in the project's
+        // templates by the same strict rules a download passes. An unreadable registry (no network) is a warning; a
+        // database that fails its audit fails the test, since the library would refuse it.
+        //   DbDo --selftest-library <report> <templates folder>
+        private static int runLibrarySelfTest(string[] aArgs)
+        {
+            int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase));
+            List<string> lsOut = new List<string>();
+            if (aArgs.Length < iAt + 3) { Console.WriteLine("Usage: DbDo --selftest-library <report> <templates folder>"); return 2; }
+            string sReport = aArgs[iAt + 1], sTemplates = aArgs[iAt + 2];
+            int iResult = 0;
+            try
+            {
+                Homer.Library library = DbDoForm.libraryClient();
+                string sProblem;
+                Homer.LibraryRegistry registry = library.readRegistry(new Homer.LibraryWebTransport(), "https://raw.githubusercontent.com/JamalMazrui/DbDoLibrary/main/library.inix",
+                    "https://github.com/JamalMazrui/DbDoLibrary/releases/download/", out sProblem);
+                if (registry == null || !registry.bFresh) lsOut.Add("WARN the registry was not read fresh: " + sProblem);
+                if (registry != null)
+                {
+                    lsOut.Add((registry.bFresh ? "PASS" : "WARN") + " registry: " + registry.lEntries.Count + " databases, read " + registry.sReadAt);
+                    foreach (Homer.LibraryEntry entry in registry.lEntries)
+                    {
+                        string sVerb = library.verbFor(entry);
+                        string sDb = System.IO.Path.Combine(System.IO.Path.Combine(sTemplates, entry.sId), entry.sId + ".db");
+                        if (!System.IO.File.Exists(sDb)) { lsOut.Add("INFO " + entry.sId + " " + entry.sVersion + ": verb " + sVerb + "; not in this templates folder, so not audited"); continue; }
+                        DateTime dtStart = DateTime.Now;
+                        Homer.LibraryAudit audit = DbDoForm.auditDatabaseFile(sDb, true);
+                        bool bGood = audit.lsProblems.Count == 0;
+                        if (!bGood) iResult = 1;
+                        lsOut.Add((bGood ? "PASS " : "FAIL ") + entry.sId + " " + entry.sVersion + ": verb " + sVerb + "; audit "
+                            + (bGood ? "sound" : string.Join("; ", audit.lsProblems.ToArray()))
+                            + (audit.lsAdvice.Count > 0 ? "; advice: " + string.Join("; ", audit.lsAdvice.ToArray()) : "")
+                            + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {0:0.0} seconds", (DateTime.Now - dtStart).TotalSeconds));
+                    }
+                }
+            }
+            catch (Exception oError) { lsOut.Add("ERROR the test could not run: " + oError); iResult = 2; }
+            try { System.IO.File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
+            foreach (string s in lsOut) Console.WriteLine(s);
+            return iResult;
+        }
+
         private static int runSearchSelfTest(string[] aArgs)
         {
             int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase));
@@ -43080,6 +43125,7 @@ namespace DbDo
                 foreach (string sArg in aArgs)
                 {
                     if (sArg.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase)) return runSearchSelfTest(aArgs);
+                    if (sArg.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase)) return runLibrarySelfTest(aArgs);
                     if (sArg.Equals("--measure-sqlite", StringComparison.OrdinalIgnoreCase)) return runMeasureSqlite(aArgs);
                     if (sArg.Equals("--install-jaws-settings", StringComparison.OrdinalIgnoreCase)
                      || sArg.Equals("-install-jaws-settings", StringComparison.OrdinalIgnoreCase)
