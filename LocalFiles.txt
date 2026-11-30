@@ -93,3 +93,6 @@ scripts/release.ps1
 
 # What fetchStations keeps between builds: the date dead twins were last checked (26 November 2026).
 data/RadioTrail.inix
+# What publishLibrary measured, so the next build can tell whether each database's fingerprint held still (29 November
+# 2026). Tidy had moved it to notes as a stray, so every build measured every database as new.
+data/library.inix

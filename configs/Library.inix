@@ -2,8 +2,12 @@
 ; Read by the kit's publishLibrary in DbDo's build (cycle 1 of the library plan, 29 November 2026: it measures each
 ; database and writes the registry it would publish to results\DbDoLibrary-preview.inix; nothing is sent to GitHub).
 ; Only a database named here can ever be published. Keys: title (what the library's list says), kind (knowledge base,
-; trail or sample), offer (recommended: Install is marked by default; extra: unmarked), ship (yes when DbDo's installer
+; trail or sample), offer (recommended or extra; in the library only Update is marked by default), ship (yes when DbDo's installer
 ; also ships it), summary (one line about it).
+; APPROVAL (29 November 2026, agreed by Claude and ChatGPT): before a database can be published, Jamal adds four keys
+; after checking its rights -- approved (the day, yyyy-mm-dd), approvedBy (who approved it), terms (the url of the
+; governing terms, or a reference to written permission kept in notes) and scope (what content is approved, any
+; notice it must carry, and any exception). The section name is the database's permanent identity.
 
 [AccessICT]
 title=Access ICT
