@@ -104,16 +104,22 @@ namespace DbDo
 
         // openSideConnection: a connection of its own to a database file, apart from any window's, with no extension
         // loaded, so what it reads is what any SQLite reader would.
+        // NO POOLING (30 November 2026). Jamal's first library install failed: the audit closed its connection, but OLE
+        // DB's resource pooling kept the ODBC connection -- and the database file -- open for reuse, so the library could
+        // not hash or swap the file just audited. OLE DB Services=-2 is every service but pooling, so Close truly closes.
         private static dynamic openSideConnection(string sPath)
         {
             dynamic oConn = Activator.CreateInstance(Type.GetTypeFromProgID("ADODB.Connection"));
-            oConn.Open(string.Format("DRIVER=SQLite3 ODBC Driver;Database={0};", sPath));
+            oConn.Open(string.Format("Provider=MSDASQL;OLE DB Services=-2;DRIVER=SQLite3 ODBC Driver;Database={0};", sPath));
             return oConn;
         }
 
+        // closeQuietly: Close, then let go of the COM object at once rather than when .NET next collects it.
         private static void closeQuietly(dynamic oComObject)
         {
-            try { if (oComObject != null) oComObject.Close(); } catch { }
+            if (oComObject == null) return;
+            try { oComObject.Close(); } catch { }
+            try { System.Runtime.InteropServices.Marshal.FinalReleaseComObject((object)oComObject); } catch { }
         }
 
         // databaseVersion: the version fact in a database's defs table, or "" -- read once per file and time.

@@ -3031,8 +3031,11 @@ namespace DbDo
                 string sExt = currentExtensionForSql();
                 if (sExt != "db" && sExt != "sqlite" && sExt != "sqlite3") return;
                 DateTime dtStart = DateTime.Now;
-                invokeSql("PRAGMA analysis_limit=400", null);
-                invokeSql("PRAGMA optimize", null);
+                // TextWriter.Null, not null (30 November 2026): PRAGMA analysis_limit returns a row, which invokeSql renders
+                // into the writer it is given, so null failed with "Object reference not set", seen as Update from Template
+                // closed a copy, and the optimize never ran.
+                invokeSql("PRAGMA analysis_limit=400", TextWriter.Null);
+                invokeSql("PRAGMA optimize", TextWriter.Null);
                 DbDoLog.write("Close: PRAGMA optimize on " + sFilePath + ", ms=" + (int)(DateTime.Now - dtStart).TotalMilliseconds);
             }
             catch (Exception ex) { try { DbDoLog.write("Close: PRAGMA optimize not run on " + sFilePath + ": " + ex.Message); } catch { } }
