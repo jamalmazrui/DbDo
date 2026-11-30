@@ -174,7 +174,7 @@ rem 1.333.0 (30 November 2026): the registry states its format and each database
 rem 1.334.0 (30 November 2026): the library measure names changed tables and checks a database opens in any SQLite reader.
 rem 1.335.0 (30 November 2026): build_release's library step publishes, as Library.inix's publishing= allows.
 rem 1.336.0 (30 November 2026): the registry commit travels as a file, for the WCAG pilot.
-rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database and the Database Library dialog.
+rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database, which also manages the library.
 set "kitNeeded=1.337.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
@@ -255,7 +255,7 @@ rem ELEVATE GOES WHEREVER LBC GOES (kit 1.31 and later): Lbc's Help box carries
 rem the version section and the F11 update offer, which are Elevate's.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Elevate.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Inix.cs""
-rem Library.cs too (kit 1.337.0, 30 November 2026): the Database Library dialog installs, updates and removes library
+rem Library.cs too (kit 1.337.0, 30 November 2026): Get Database installs, updates and removes library
 rem databases through the kit's client, and Get Database audits a shared database by the same rules.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Library.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\KeyMap.cs""
@@ -1315,7 +1315,7 @@ if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
   echo Search self-test: skipped, no RadioTrail catalog in templates\RadioTrail>> "!log!"
 )
 rem ---- the library self-test (30 November 2026) ----
-rem The Database Library dialog's work, without a person: DbDo.exe --selftest-library reads the library's registry
+rem Get Database's library work, without a person: DbDo.exe --selftest-library reads the library's registry
 rem from GitHub through the dialog's own client, says each database's verb, and audits each published database in
 rem templates by the strict rules a download passes. A database failing its audit stops the build; no network is a
 rem warning in the report. The report is logs\DbDo-library-<time>.log.

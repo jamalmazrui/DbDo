@@ -16104,10 +16104,8 @@ namespace DbDo
             // DbDo, by merging the template into it or replacing it. U for Update; no shortcut key, like Play Tutorials:
             // something done after an update, not a command reached for daily.
             addItem(miHelp, "&Update from Template...", "Update from Template", Keys.None, helpUpdateFromTemplateClicked);
-            // DATABASE LIBRARY (30 November 2026, DbDoLibrary.cs): DbDo's public databases from GitHub, each with its verb,
-            // and Get database and Update from template as buttons, so the ways of bringing a database in meet in one
-            // dialog. D for Database, free on this menu. No key until the keymap review Jamal asked for comes first.
-            addItem(miHelp, "&Database Library...", "Database Library", Keys.None, helpDatabaseLibraryClicked);
+            // THE LIBRARY IS IN GET DATABASE (30 November 2026, Jamal: "a single dialog for managing template databases, so
+            // another hotkey is not needed besides Control+Shift+G"). A Database Library item stood here for one cycle.
             // ONE UPDATE ITEM (26 November 2026, Jamal: "can they be combined so as not to take multiple menu items for a similar
             // idea"). Update Copies from Templates is now the All copies button of Update from Template, which goes straight
             // to it when the open database is not a copy of a template.
@@ -16277,10 +16275,8 @@ namespace DbDo
                 "Databases open as themselves; a workbook or CSV opens as a working copy that Control+S writes back; an .xls or .dbf opens as a converted copy that Control+S keeps as a DbDo database.");
             add("Open Template Database", "Open one of the template databases that come with DbDo, such as RadioTrail or JobTrail",
                 "Control+Shift+O. Your own copy of the template is opened, so changes are yours to keep. Databases added with Get Database are listed too.");
-            add("Database Library", "Install, update or remove the public databases DbDo offers from its library on GitHub",
-                "On the Help menu. Each database shows what OK would do -- Install, Update, Reinstall or Adopt -- and only updates are marked. Get database and Update from template are buttons in it too.");
-            add("Get Database", "Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it",
-                "Control+Shift+G. A .db, or a .zip holding one with its saved searches and scripts. A database of the same name is replaced only when you say so, and kept beside it as a dated backup.");
+            add("Get Database", "Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it",
+                "Control+Shift+G. One dialog manages template databases: a path or url to a .db, or a .zip holding one with its saved searches and scripts; the library's databases, each with what OK would do -- Install, Update, Reinstall or Adopt -- with only updates marked; Remove download; and Update from template.");
             add("Play Media",        "Play the current record's stream address in the Homer Player; with records marked, play all of them",
                 "Control+P. Takes the first of stream_url, url, stream, link or address that begins with http, or the current cell. Marked records make a play list, current one first. The player is mpv; if it is not installed, DbDo offers to fetch it.");
             add("Close Database",     "Close the currently open database", "");
@@ -25191,38 +25187,12 @@ namespace DbDo
         // Companion files -- its .inix, saved searches, scripts, report -- come with it from a zip, or from beside a
         // .db that sits in a folder of its own name, DbDo's layout; a .db lying loose in Downloads comes alone, with
         // its .inix if one is beside it, so nothing unrelated is swept in. No key: getting a database is occasional.
-        private void fileGetDatabaseClicked(object sender, EventArgs evArgs)
+        // getDatabaseFromSource: Get Database's work for a path or url, once its dialog (DbDoLibrary.cs, 30 November 2026,
+        // where the library's databases share the dialog) has been answered.
+        private void getDatabaseFromSource(string sSource)
         {
             const string sTitle = "Get Database";
-            string sStart = "";
-            try
-            {
-                string sClip = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
-                if (sClip.IndexOf('\n') < 0 && (System.Text.RegularExpressions.Regex.IsMatch(sClip, @"^https?://\S+\.(db|zip)(\?\S*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                    || (System.Text.RegularExpressions.Regex.IsMatch(sClip, @"\.(db|zip)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase) && File.Exists(sClip)))) sStart = sClip;
-            }
-            catch { }
-            string sSource;
-            using (LbcDialog dlg = new LbcDialog(sTitle, this))
-            {
-                dlg.addBand();
-                TextBox txtSource = dlg.addInputBox("&Source path or url:", sStart, "A DbDo database to copy into DbDo's own folder: a .db file, or a .zip holding one, on this computer or at a web address.");
-                Button btnBrowse = dlg.addButton("&Browse local file", "Pick the .db or .zip file on this computer.");
-                dlg.endBand();
-                btnBrowse.Click += delegate(object o, EventArgs e)
-                {
-                    using (OpenFileDialog dlgFile = new OpenFileDialog())
-                    {
-                        dlgFile.Title = sTitle;
-                        prepareFileDialog(dlgFile);
-                        dlgFile.Filter = "DbDo database or zip (*.db;*.zip)|*.db;*.zip|All Files (*.*)|*.*";
-                        dlgFile.InitialDirectory = IniFolders.bestDirectory(IniFolders.openFolder, null);
-                        if (dlgFile.ShowDialog(dlg.form) == DialogResult.OK) { txtSource.Text = dlgFile.FileName; txtSource.Focus(); txtSource.SelectAll(); }
-                    }
-                };
-                if (!dlg.runOkCancel()) return;
-                sSource = txtSource.Text.Trim().Trim('"');
-            }
+            sSource = (sSource ?? "").Trim().Trim('"');
             if (sSource.Length == 0) return;
             DbDoLog.write(sTitle + ": source " + sSource);
             string sWork = Path.Combine(Homer.Paths.work(), "GetDatabase-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
@@ -42923,7 +42893,7 @@ namespace DbDo
         // same DbDoManager and connection the window uses, and runs the very code each command runs: countAnyField
         // for Any Field, scanForSubstring for Keywords. One line per term goes to the report; the exit code is 0 when
         // every term is found both ways, 1 when one is not, and 2 when the test could not run.
-        // runLibrarySelfTest (30 November 2026): the Database Library dialog's work, proved in every build without a person
+        // runLibrarySelfTest (30 November 2026): Get Database's library work, proved in every build without a person
         // pressing anything -- Jamal's rule of test-and-learn cycles. It reads the library's registry from GitHub through
         // the same client the dialog uses, says each database's verb, and audits each published database in the project's
         // templates by the same strict rules a download passes. An unreadable registry (no network) is a warning; a

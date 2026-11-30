@@ -97,17 +97,14 @@ New table = Makes the chosen table of the file a new table of this database, in 
 Merge records = Adds the file's records to the table in this window, matching existing ones by the table's prime.
 Transfer map = Adds the file's records to the table in this window through a map (.inix) that renames and reshapes fields.
 
-[Database Library]
-Library databases = Lists each public database with what OK would do: Install, Update, Reinstall, or Adopt a copy DbDo shipped.
-Remove download = Takes away the copy of the focused database the library put here, and keeps your own copy of it.
-Get database = Adds a database someone has shared, from a path or a web address, as Get Database does.
-Update from template = Brings your copy of a template up to date from the newest template, as Update from Template does.
-
 [Get Database]
 Source path or url = A .db file, or a .zip holding one, on this computer or at a web address.
 Browse local file = Picks the .db or .zip file on this computer.
 Replace database = Puts the new database in place of yours, keeping yours beside it as a dated backup.
 Keep both = Gives the new database a numbered name, so both are kept.
+Library databases = Lists each of DbDo's public databases with what OK would do: Install, Update, Reinstall, or Adopt a copy DbDo shipped.
+Remove download = Takes away the copy of the focused library database the library put here, and keeps your own copy of it.
+Update from template = Brings your copy of a template up to date from the newest template, as Update from Template does.
 
 [Merge Database]
 Add new only = Adds records this database lacks, and leaves every record already here as it is.

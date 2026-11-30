@@ -1,12 +1,13 @@
 ﻿// DbDoLibrary.cs: DbDo's side of the database library (30 November 2026), on the kit's client in exec\CSharp\Library.cs
 // (kit 1.337.0). Part of DbDoForm.
 //
-// THE DATABASE LIBRARY DIALOG (Help menu). DbDo's public databases are releases in the DbDoLibrary repository on GitHub,
-// listed in its library.inix (all 16 published on 30 November 2026). The dialog lists them the way a Homer installer
-// lists its components, each with its verb -- Install, Update, Reinstall, or Adopt for a copy DbDo shipped whose version
-// it cannot prove -- and only Update marked, so pressing Enter does the usual thing. Remove download takes away a copy
-// the library put here. Get database and Update from template are buttons too, so every way of bringing a database
-// into DbDo meets in one dialog (Jamal, 26 November 2026: similar choices combined rather than several menu items).
+// ONE DIALOG FOR TEMPLATE DATABASES: GET DATABASE, CONTROL+SHIFT+G. DbDo's public databases are releases in the
+// DbDoLibrary repository on GitHub, listed in its library.inix (all 16 published on 30 November 2026). Get Database's
+// dialog lists them the way a Homer installer lists its components, each with its verb -- Install, Update, Reinstall,
+// or Adopt for a copy DbDo shipped whose version it cannot prove -- with only Update marked, so pressing Enter does the
+// usual thing, beside the path or url box Get Database always had. Remove download takes away a copy the library put
+// here; Update from template is a button too. For one cycle the library had a dialog of its own on the Help menu;
+// Jamal asked for one dialog, so no other key is needed (30 November 2026; and 26 November: similar choices combined).
 //
 // WHERE LIBRARY DATABASES LIVE. A downloaded database is a template: it goes to %LOCALAPPDATA%\DbDo\templates\<Name>\,
 // one of the two folders DbDo already looks in for templates (the other is the one beside the program). When the person
@@ -238,23 +239,35 @@ namespace DbDo
                 + ", " + entry.sKind + (entry.sOffer == "extra" ? ", extra" : "");
         }
 
-        // helpDatabaseLibraryClicked: Help > Database Library.
-        private void helpDatabaseLibraryClicked(object sender, EventArgs evArgs)
+        // fileGetDatabaseClicked: File > Get Database, Control+Shift+G -- the one dialog that manages template databases
+        // (Jamal, 30 November 2026: "a single dialog for managing template databases, so another hotkey is not needed
+        // besides Control+Shift+G"). From top to bottom, in focus order:
+        //   Source path or url, and Browse local file: a database someone shared, as Get Database always took.
+        //   Library databases: DbDo's public databases from GitHub, each with what OK would do -- Install, Update,
+        //     Reinstall or Adopt -- with only updates marked, so Enter does the usual thing.
+        //   Remove download, and Update from template.
+        // OK gets what was typed and installs what was marked; either may be empty. If the library's list cannot be read,
+        // the last list read is shown and nothing downloads from it; if there is none, the dialog still takes a path.
+        private void fileGetDatabaseClicked(object sender, EventArgs evArgs)
         {
-            const string sTitle = "Database Library";
+            const string sTitle = "Get Database";
+            string sStart = "";
+            try
+            {
+                string sClip = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : "";
+                if (sClip.IndexOf('\n') < 0 && (System.Text.RegularExpressions.Regex.IsMatch(sClip, @"^https?://\S+\.(db|zip)(\?\S*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                    || (System.Text.RegularExpressions.Regex.IsMatch(sClip, @"\.(db|zip)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase) && File.Exists(sClip)))) sStart = sClip;
+            }
+            catch { }
             Homer.Library library = libraryClient();
-            string sProblem;
-            LibraryRegistry registry;
+            string sProblem = "";
+            LibraryRegistry registry = null;
             Say.say("Reading the library");
             Cursor = Cursors.WaitCursor;
             try { registry = library.readRegistry(new LibraryWebTransport(), sLibraryRegistryUrl, sLibraryReleasePrefix, out sProblem); }
+            catch (Exception oError) { sProblem = oError.Message; }
             finally { Cursor = Cursors.Default; }
-            if (registry == null)
-            {
-                ErrorDialog.show(this, sTitle, "The library's list could not be read" + (string.IsNullOrEmpty(sProblem) ? "." : ": " + sProblem + "."));
-                return;
-            }
-            List<LibraryEntry> lEntries = registry.lEntries;
+            List<LibraryEntry> lEntries = registry != null ? registry.lEntries : new List<LibraryEntry>();
             List<string> lsLabels = new List<string>();
             List<int> lsChecked = new List<int>();
             for (int i = 0; i < lEntries.Count; i++)
@@ -263,24 +276,43 @@ namespace DbDo
                 lsLabels.Add(libraryLabel(lEntries[i], sVerb));
                 if (registry.bFresh && sVerb == "Update") lsChecked.Add(i);
             }
-            string sAfter = "";
+            string sSource = "", sAfter = "";
+            bool bOk;
             List<int> lsChosen = new List<int>();
             using (LbcDialog dlg = new LbcDialog(sTitle, this))
             {
-                dlg.addLabel(registry.bFresh
-                    ? "The library has " + lEntries.Count + (lEntries.Count == 1 ? " database" : " databases") + ". Mark the ones to install, update or reinstall; only updates are marked to begin with."
-                    : "The library's list could not be read just now (" + sProblem + "), so this is the list from " + registry.sReadAt + ", and nothing can be downloaded until it can be read.");
-                CheckedListBox clbDatabases = dlg.addCheckListBox("&Library databases:", lsLabels, lsChecked,
-                    "Each database with what OK would do: Install, Update, Reinstall, or Adopt a copy DbDo shipped. Space marks or unmarks one.");
+                string sAbout = "Type or paste the path or web address of a database someone shared";
+                if (registry == null) sAbout += ". The library's list could not be read (" + sProblem + "), so its databases are not shown.";
+                else if (!registry.bFresh) sAbout += ", or look over the library's databases. The library's list could not be read just now, so this is the list from " + registry.sReadAt + ", and nothing can be downloaded from it.";
+                else sAbout += ", or mark the library's databases to install, update or reinstall. Only updates are marked to begin with.";
+                dlg.addLabel(sAbout);
                 dlg.addBand();
-                Button btnRemove = dlg.addButton("&Remove download", "Take away the copy of the focused database that the library put here; your own copy of it is kept.");
-                Button btnGet = dlg.addButton("&Get database", "Add a database someone has shared, from a path or a web address, as Get Database does.");
+                TextBox txtSource = dlg.addInputBox("&Source path or url:", sStart, "A database to copy into DbDo's own folder: a .db file, or a .zip holding one, on this computer or at a web address.");
+                Button btnBrowse = dlg.addButton("&Browse local file", "Pick the .db or .zip file on this computer.");
+                dlg.endBand();
+                CheckedListBox clbDatabases = null;
+                if (lEntries.Count > 0)
+                    clbDatabases = dlg.addCheckListBox("&Library databases:", lsLabels, lsChecked,
+                        "Each of DbDo's public databases with what OK would do: Install, Update, Reinstall, or Adopt a copy DbDo shipped. Space marks or unmarks one.");
+                dlg.addBand();
+                Button btnRemove = clbDatabases == null ? null : dlg.addButton("&Remove download", "Take away the copy of the focused library database that the library put here; your own copy of it is kept.");
                 Button btnUpdate = dlg.addButton("&Update from template", "Bring your copy of a template up to date from the newest template, as Update from Template does.");
                 dlg.endBand();
-                btnRemove.Click += delegate(object o, EventArgs e)
+                btnBrowse.Click += delegate(object o, EventArgs e)
+                {
+                    using (OpenFileDialog dlgFile = new OpenFileDialog())
+                    {
+                        dlgFile.Title = sTitle;
+                        prepareFileDialog(dlgFile);
+                        dlgFile.Filter = "DbDo database or zip (*.db;*.zip)|*.db;*.zip|All Files (*.*)|*.*";
+                        dlgFile.InitialDirectory = IniFolders.bestDirectory(IniFolders.openFolder, null);
+                        if (dlgFile.ShowDialog(dlg.form) == DialogResult.OK) { txtSource.Text = dlgFile.FileName; txtSource.Focus(); txtSource.SelectAll(); }
+                    }
+                };
+                if (btnRemove != null) btnRemove.Click += delegate(object o, EventArgs e)
                 {
                     int iAt = clbDatabases.SelectedIndex;
-                    if (iAt < 0) { Say.sayForced("No database is focused."); return; }
+                    if (iAt < 0) { Say.sayForced("No library database is focused."); return; }
                     LibraryResult result = library.remove(lEntries[iAt].sId);
                     if (result.bDone)
                     {
@@ -290,16 +322,26 @@ namespace DbDo
                     else Say.sayForced(lEntries[iAt].sTitle + ": " + result.sProblem);
                     clbDatabases.Focus();
                 };
-                btnGet.Click += delegate(object o, EventArgs e) { sAfter = "get"; dlg.form.DialogResult = DialogResult.Cancel; dlg.form.Close(); };
                 btnUpdate.Click += delegate(object o, EventArgs e) { sAfter = "update"; dlg.form.DialogResult = DialogResult.Cancel; dlg.form.Close(); };
-                bool bOk = dlg.runOkCancel();
-                if (bOk) foreach (int i in clbDatabases.CheckedIndices) lsChosen.Add(i);
+                bOk = dlg.runOkCancel();
+                if (bOk)
+                {
+                    sSource = txtSource.Text.Trim().Trim('"');
+                    if (clbDatabases != null) foreach (int i in clbDatabases.CheckedIndices) lsChosen.Add(i);
+                }
             }
-            if (sAfter == "get") { fileGetDatabaseClicked(sender, evArgs); return; }
             if (sAfter == "update") { helpUpdateFromTemplateClicked(sender, evArgs); return; }
+            if (!bOk) return;
+            DbDoLog.write(sTitle + ": source \"" + sSource + "\"; library databases marked: " + lsChosen.Count);
+            if (sSource.Length > 0) getDatabaseFromSource(sSource);
             if (lsChosen.Count == 0) return;
-            if (!registry.bFresh) { ErrorDialog.show(this, sTitle, "Nothing was downloaded, since the library's list could not be read just now."); return; }
+            if (registry == null || !registry.bFresh) { ErrorDialog.show(this, sTitle, "No library database was downloaded, since the library's list could not be read just now."); return; }
+            installLibraryDatabases(sTitle, library, registry, lEntries, lsChosen);
+        }
 
+        // installLibraryDatabases: each marked library database by its verb, with progress, then one results message.
+        private void installLibraryDatabases(string sTitle, Homer.Library library, LibraryRegistry registry, List<LibraryEntry> lEntries, List<int> lsChosen)
+        {
             List<string> lsReport = new List<string>();
             int iDone = 0;
             foreach (int i in lsChosen)

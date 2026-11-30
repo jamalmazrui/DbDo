@@ -149,7 +149,7 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Export the records in view, with the shown columns, to a file or to a table of a DbDo database. X for the sound of "ex".\
   Control+Shift+X
 - Get Database\
-  Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it. G for Get.\
+  Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it. G for Get.\
   Control+Shift+G
 - Import Data\
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window. I for Import.\
@@ -740,7 +740,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Clear the active filter.\
   Clear Filter
 - Control+Shift+G\
-  Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it.\
+  Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it.\
   Get Database
 - Control+Shift+GraveAccent\
   Open the bundled sqlean.exe shell in its own console window on the current database.\
@@ -1058,7 +1058,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Read statistics of the records and columns you choose: profile, summary, frequency, group, relation or cross-tab.\
   Alt+Shift+S
 - Get Database\
-  Copy a DbDo database from a path or url into DbDo's own folder, where Open Template Database lists it.\
+  Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it.\
   Control+Shift+G
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text.\
