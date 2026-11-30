@@ -174,6 +174,17 @@ class Builder:
         oDb.commit()
         return len(dDescriptions)
 
+    def facts(self, oDb, dFacts):
+        """The database's standard facts (29 November 2026, the library plan): one defs row each, naming no table, whose
+        field is the fact's name and whose value is the fact -- license, licenseUrl, notice, source, sourceUrl. The kit's
+        publishLibrary reads them, and a database without license and source cannot be published. The version fact is
+        not written here: the build stamps it on the prepared copy, so a rebuild alone never changes it."""
+        for sName, sValue in sorted(dFacts.items()):
+            if sValue: oDb.execute("INSERT INTO defs (src, tbl, fld, val) VALUES (?, NULL, ?, ?)", ("facts", sName, sValue))
+        oDb.commit()
+        self.log("FACTS " + "; ".join("%s=%s" % t for t in sorted(dFacts.items())))
+        return len(dFacts)
+
     def index(self, oDb, sTable, sId, lsColumns, sRank, lsSamples, lsShown):
         """The full-text index, its rank, and each sample search's count and first hits in the log."""
         if not homerFts.available(oDb):

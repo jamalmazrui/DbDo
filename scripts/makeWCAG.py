@@ -711,6 +711,19 @@ def build(oKb, sFolder):
         ("publications", "words"): "How many words the document holds.",
         ("publications", "plain_text"): "The document as words alone, which the full-text index reads.",
         ("publications", "url"): "The document at W3C."})
+    # THE DATABASE'S FACTS (29 November 2026, the library plan). The W3C Document License (2023) lets the documents be
+    # copied in any medium, without fee, provided each copy carries a link to the original, the W3C's copyright notice
+    # and the document's status; the notice fact carries all three, inside the database, so it travels with the file.
+    oKb.facts(oDb, {
+        "license": "W3C Document License (2023)",
+        "licenseUrl": "https://www.w3.org/copyright/document-license-2023/",
+        "notice": ("Includes material copied from Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation 12 December 2024 "
+                   "(https://www.w3.org/TR/WCAG22/), and from its Understanding, Techniques and ACT rule documents. "
+                   "Copyright 2020-2024 World Wide Web Consortium (W3C). Used under the W3C Document License: "
+                   "https://www.w3.org/copyright/document-license-2023/"),
+        "source": "W3C, Web Content Accessibility Guidelines (WCAG) 2.2 and its supporting documents, from the W3C's wcag repository",
+        "sourceUrl": "https://github.com/w3c/wcag",
+    })
     oKb.index(oDb, "criteria", "criterion_id", ["number", "name", "criterion", "goal", "what_to_do", "why", "plain_text", "tags"],
               "bm25(5.0, 10.0, 5.0, 3.0, 3.0, 3.0, 1.0, 1.0)", lsSamples, ["number", "name"])
     oKb.index(oDb, "definitions", "definition_id", ["term", "also_called", "definition"], "bm25(10.0, 5.0, 1.0)", ["focus", "\"keyboard interface\""], ["term"])

@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, early morning -- WCAG carries its license and notice
+
+- **WCAG in a database says where it came from.** Its own records now name its license, the W3C Document License, and its source, the W3C's WCAG repository, and carry the notice the license asks every copy to keep: a link to WCAG 2.2, the W3C's copyright and the document's status. These travel inside the file, so a copy shared on its own keeps them. They are the first of the facts a database needs before DbDo's library can offer it.
+- **An approved database gets its version before the installer is built.** Once its owner approves a database for the library, the build gives it a version, writes it into the database, and records exactly what the installer then packs, so the copy you install with DbDo and the copy the library will offer are the same file.
+- **The build says what each database still needs before the library can offer it.** Besides its size and fingerprint, the build's library measure now names what is missing: the license, source and version facts, and the approval its owner gives after checking the rights.
+
 ## 29 November 2026, late night -- the first step toward a database library
 
 - **The build measures the databases DbDo would offer from GitHub.** DbDo is getting a library: a place to install, update and reinstall public databases published on GitHub, in the way the installer offers its components. Nothing is published yet. Each build now measures every database the library would offer: its size, the size of the file that would be downloaded, and a fingerprint of its records, so a database is offered again only when its records change. The list of databases is configs\Library.inix.

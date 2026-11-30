@@ -96,3 +96,5 @@ data/RadioTrail.inix
 # What publishLibrary measured, so the next build can tell whether each database's fingerprint held still (29 November
 # 2026). Tidy had moved it to notes as a stray, so every build measured every database as new.
 data/library.inix
+# The library's prepared versions and their frozen hashes, from which the release step will publish (30 November 2026).
+data/libraryRelease.inix

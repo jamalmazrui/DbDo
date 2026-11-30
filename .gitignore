@@ -222,6 +222,7 @@ scripts/release.cmd
 scripts/release.ps1
 data/RadioTrail.inix
 data/library.inix
+data/libraryRelease.inix
 
 # Never pushed, whatever RepoFiles.txt says: private notes, maintainer
 # scripts, logs, and anything a build makes.
