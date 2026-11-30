@@ -161,7 +161,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Escape. The same search works in every knowledge base DbDo ships, among them WCAG, AccessICT and DisabilityEmployment. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Say=Escape. The same search works in every knowledge base, WCAG among them, and in AccessICT and DisabilityEmployment once Get Database installs them from the library. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
 Key=Control+Shift+O
 Hear=Open Template Database dialog
 Hear=WCAG

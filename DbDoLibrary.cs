@@ -237,12 +237,26 @@ namespace DbDo
             }
         }
 
+        // libraryLabel: one line per database -- its name, what OK would do, the download's size, then the one sentence
+        // that says what it is (30 November 2026, Jamal: "a phrase or single sentence description to help a user decide
+        // whether to install it based on more than the name"). The name is the database's own, as Open Template Database
+        // lists it, not a longer title, so the two lists never seem to hold two databases where there is one. The
+        // deciding words come first, so arrowing through the list and stopping early still tells enough.
+        // librarySize: a download's size in words a listener can use. A small zip said as "0.0 MB" sounded empty (BlindSkills'
+        // zip is 36 KB), so under a megabyte the size is said in kilobytes, never less than 1.
+        private static string librarySize(long iBytes)
+        {
+            if (iBytes >= 1000000) return string.Format(CultureInfo.InvariantCulture, "{0:0.0} MB", iBytes / 1e6);
+            return string.Format(CultureInfo.InvariantCulture, "{0:0} KB", Math.Max(1.0, Math.Round(iBytes / 1e3)));
+        }
+
         private static string libraryLabel(LibraryEntry entry, string sVerb)
         {
-            return entry.sTitle + ", " + libraryVerbWords(sVerb)
+            string sSummary = (entry.sSummary ?? "").Trim();
+            return entry.sId + ", " + libraryVerbWords(sVerb)
                 + (sVerb == "Install" || sVerb == "Update" || sVerb == "Reinstall" || sVerb == "Adopt"
-                    ? string.Format(CultureInfo.InvariantCulture, ", {0:0.0} MB", entry.iSize / 1e6) : "")
-                + ", " + entry.sKind + (entry.sOffer == "extra" ? ", extra" : "");
+                    ? ", " + librarySize(entry.iSize) : "")
+                + (sSummary.Length > 0 ? ": " + sSummary : "");
         }
 
         // fileGetDatabaseClicked: File > Get Database, Control+Shift+G -- the one dialog that manages template databases
@@ -323,9 +337,9 @@ namespace DbDo
                     if (result.bDone)
                     {
                         clbDatabases.Items[iAt] = libraryLabel(lEntries[iAt], library.verbFor(lEntries[iAt]));
-                        Say.sayForced(lEntries[iAt].sTitle + " removed; " + (result.lsLog.Count > 0 ? result.lsLog[0] : ""));
+                        Say.sayForced(lEntries[iAt].sId + " removed; " + (result.lsLog.Count > 0 ? result.lsLog[0] : ""));
                     }
-                    else Say.sayForced(lEntries[iAt].sTitle + ": " + result.sProblem);
+                    else Say.sayForced(lEntries[iAt].sId + ": " + result.sProblem);
                     clbDatabases.Focus();
                 };
                 btnUpdate.Click += delegate(object o, EventArgs e) { sAfter = "update"; dlg.form.DialogResult = DialogResult.Cancel; dlg.form.Close(); };
@@ -356,7 +370,7 @@ namespace DbDo
                 string sVerb = library.verbFor(entry);
                 DateTime dtLastSaid = DateTime.Now;
                 DateTime dtStart = DateTime.Now;
-                Say.say(sVerb + " " + entry.sTitle);
+                Say.say(sVerb + " " + entry.sId);
                 LibraryResult result;
                 Cursor = Cursors.WaitCursor;
                 try
@@ -369,13 +383,13 @@ namespace DbDo
                             dtLastSaid = DateTime.Now;
                             double nShare = (double)iGot / iTotal;
                             double nLeft = (DateTime.Now - dtStart).TotalSeconds * (1 - nShare) / nShare;
-                            Say.say(entry.sTitle + ", " + (int)(nShare * 100) + "%" + (nLeft >= 60 ? ", " + (int)Math.Round(nLeft / 60) + " min left" : ""));
+                            Say.say(entry.sId + ", " + (int)(nShare * 100) + "%" + (nLeft >= 60 ? ", " + (int)Math.Round(nLeft / 60) + " min left" : ""));
                         }
                         Application.DoEvents();
                     }, CancellationToken.None);
                 }
                 finally { Cursor = Cursors.Default; }
-                if (!result.bDone) { lsReport.Add(entry.sTitle + ": " + result.sOutcome + ", " + result.sProblem); continue; }
+                if (!result.bDone) { lsReport.Add(entry.sId + ": " + result.sOutcome + ", " + result.sProblem); continue; }
                 iDone++;
                 // A COPY OF ITS OWN for a person who has none, where Open Template Database lists it; one they have is theirs.
                 string sCopy = Path.Combine(Path.Combine(ScriptHelper.getTemplateDir(), entry.sId), entry.sId + ".db");
@@ -392,7 +406,7 @@ namespace DbDo
                     catch (Exception oError) { sNote = "but a copy of your own could not be made: " + oError.Message; }
                 }
                 else sNote = "your own copy is unchanged; Update from Template brings the new records into it";
-                lsReport.Add(entry.sTitle + " " + result.sOutcome + ", version " + result.sVersion + "; " + sNote + "."
+                lsReport.Add(entry.sId + " " + result.sOutcome + ", version " + result.sVersion + "; " + sNote + "."
                     + (result.lsAdvice.Count > 0 ? " Advice: " + string.Join("; ", result.lsAdvice.ToArray()) + "." : ""));
             }
             DbDoLog.write(sTitle + ": " + string.Join(" | ", lsReport.ToArray()));

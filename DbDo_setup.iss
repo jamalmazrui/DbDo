@@ -215,6 +215,13 @@ Type: filesandordirs; Name: "{app}\templates\SchoolTrail"
 Type: filesandordirs; Name: "{app}\templates\AccessICT"
 Type: filesandordirs; Name: "{app}\templates\DescribedFilms"
 Type: filesandordirs; Name: "{app}\templates\DisabilityEmployment"
+Type: filesandordirs; Name: "{app}\templates\BlindCreations"
+Type: filesandordirs; Name: "{app}\templates\BlindSkills"
+Type: filesandordirs; Name: "{app}\templates\chinook"
+Type: filesandordirs; Name: "{app}\templates\ContactTrail"
+Type: filesandordirs; Name: "{app}\templates\northwind"
+Type: filesandordirs; Name: "{app}\templates\RecipeTrail"
+Type: filesandordirs; Name: "{app}\templates\TechTraining"
 ; STALE SIDE FILES BESIDE THE TEMPLATES (24 November 2026). A template opened read-write in this folder could be left
 ; with a -wal or -shm beside it, and Update Copies from Templates copied RadioTrail's beside a person's fresh copy. The
 ; build never ships them (the Excludes on the templates line), and DbDo now reads a template read-only; these lines
@@ -460,7 +467,11 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; LIBRARY ONLY (30 November 2026): Access ICT, Described Films and Disability Employment are published in the DbDo
 ; Library on GitHub and installed from Help > Database Library, so Setup no longer carries them (about 50 MB less).
 ; Their ship= in configs\Library.inix is empty for this reason; the two must agree.
-Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\DescribedFilms,\DisabilityEmployment"
+; THE SHIPPED SET (30 November 2026, Jamal: "the number of dbs shipped seems a bit overwhelming"): Setup now carries
+; only the six the tutorials walk -- BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG. BlindCreations,
+; BlindSkills, chinook, ContactTrail, northwind, RecipeTrail and TechTraining joined the library-only list. The build's
+; library measure checks that this line and Library.inix agree.
+Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\DescribedFilms,\DisabilityEmployment,\BlindCreations,\BlindSkills,\chinook,\ContactTrail,\northwind,\RecipeTrail,\TechTraining"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being
 ; described. A person's settings live in %LOCALAPPDATA%\DbDo\DbDo.inix, which this line never touches.

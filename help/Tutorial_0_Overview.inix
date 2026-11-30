@@ -69,13 +69,13 @@ Hear=100 albums and 270 performers, each album linked to who recorded it.
 
 [step]
 
-Say=Knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service; WCAG, the web accessibility guidelines; AccessICT, three hundred free guides on accessible technology; and DisabilityEmployment, on work and disability. Walk seven searches two.
+Say=Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service, and WCAG, the web accessibility guidelines. Walk seven searches both.
 Key=
 Hear=
 
 [step]
 
-Say=More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+Say=Ten more wait in DbDo's library, each with a sentence on what it holds: Control plus Shift plus G, Get Database, installs any of them, such as AccessICT, DescribedFilms and TechTraining.
 Key=
 Hear=
 

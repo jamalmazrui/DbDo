@@ -778,8 +778,9 @@ commands to search and run, in menu, name or key order.</p>
 recordsets</h3>
 <ul>
 <li><p><strong>Open Template Database</strong> (Control+Shift+O) starts
-from one of the databases DbDo ships – BookTrail, JobTrail and the rest
-– opening your own copy of it.</p></li>
+from one of the databases DbDo ships, or one installed from its library
+– BookTrail, JobTrail and the rest – opening your own copy of
+it.</p></li>
 <li><p><strong>Get Database</strong> (Control+Shift+G) adds a DbDo
 database that someone has shared. A DbDo database is an SQLite file that
 keeps DbDo’s conventions, so it opens with its fields described, its
@@ -799,8 +800,11 @@ conventions, such as a table without a url field, is told once the
 database is in, since it may limit what DbDo can do with it.</p></li>
 <li><p><strong>DbDo’s library</strong> is in the same dialog. Below the
 path box, <strong>Library databases</strong> lists the public databases
-DbDo offers from its library on GitHub, such as WCAG in a database,
-Talking Book Topics and Radio Trail. Each one says what OK would do:
+DbDo offers from its library on GitHub, such as AccessICT,
+DescribedFilms and TechTraining. Each line names the database, says what
+OK would do, gives the download’s size for an install or update, and
+ends with a sentence on what the database holds, so you can choose by
+more than the name. What OK would do is one of these:
 <strong>Install</strong> a database you do not have,
 <strong>Update</strong> one with a newer version,
 <strong>Reinstall</strong> the version you have, or
@@ -812,9 +816,11 @@ time also gets a copy of your own, which Open Template Database lists. A
 copy you already have is never changed: Update from Template brings the
 new records into it when you choose. <strong>Remove download</strong>
 takes away the copy the library put here and keeps your own, and
-<strong>Update from template</strong> is a button here too. Access ICT,
-Described Films and Disability Employment come only from the library,
-which keeps DbDo’s installer smaller.</p></li>
+<strong>Update from template</strong> is a button here too. Ten
+databases come only from the library, which keeps DbDo’s installer
+smaller: AccessICT, BlindCreations, BlindSkills, chinook, ContactTrail,
+DescribedFilms, DisabilityEmployment, northwind, RecipeTrail and
+TechTraining.</p></li>
 <li><p><strong>Open Database</strong> (Control+O) opens a database file,
 choosing the right driver from the extension. <strong>New
 Database</strong> creates a fresh SQLite database; <strong>Add
@@ -2904,7 +2910,8 @@ reachable through the <strong>Sqlean Console</strong>
 (Control+Shift+GraveAccent). They extend what your <code>Query</code>
 and report expressions can compute without leaving SQL.</p>
 <h3 id="template-databases">Template databases</h3>
-<p>DbDo ships with template databases that follow the same column
+<p>DbDo ships with six template databases, and ten more install from its
+library with Get Database (Control+Shift+G). They follow the same column
 conventions as your own data, reachable with File, <strong>Open Template
 Database</strong>, or Control+Shift+O from anywhere. They are the
 fastest way to see the standard fields, defs, relationships, and reports
@@ -3336,8 +3343,8 @@ past, and HowToTrail because how-to material reads better as documents.
 If you already have one, it stays in your own folder and opens as it
 always did; it just is no longer offered as a new template. For the next
 convention or conference, HomerDev’s convention-database skill builds
-one afresh from its agenda. The ones written for DbDo share the Trail
-name:</p>
+one afresh from its agenda. Six come with DbDo, the ones the tutorials
+walk through:</p>
 <ul>
 <li><strong>BookTrail</strong> – books read, reading, and meant to be
 read. It comes with six sample books; bookFido fills your copy from your
@@ -3345,11 +3352,6 @@ Audible, Kindle, Goodreads, Bookshare and BARD libraries, and removes
 the samples you have not touched once your own books are in.
 Reading-List shows what is next, series in order, and the reading_log
 report writes up what you have finished.</li>
-<li><strong>ContactTrail</strong> – people, and the groups you sort them
-into. Emergency-Contacts gives the people to call with every number,
-Phone-List the short list to call from, Group-Roster each group’s
-members, and the address_book report an address book to read through or
-print.</li>
 <li><strong>JobTrail</strong> – a job search: applications, contacts,
 and what you did, with the work search record an unemployment office
 asks for. Built for a job seeker who is blind or has low vision, it
@@ -3364,17 +3366,28 @@ listening_list report writes up the albums you mark.</li>
 stations, with a script that refreshes the catalog. Most-Voted gives the
 100 stations listeners like best, and News-and-Talk the news and talk
 stations of the United States.</li>
-<li><strong>TechTraining</strong> – about 1,170 free presentations on
-technology and accessibility, from the Tech Training directory, each
-with its year, length, description and source. Play Media (Control+P)
-plays the presentation itself, and marked ones play as a list;
-Quick-Lessons finds the ones of fifteen minutes or less.</li>
-<li><strong>DescribedFilms</strong> – about 10,000 English movies with
-audio description in the United States, documentaries included, from the
-Audio Description Project of the American Council of the Blind. Each
-film has its year, rating, genres and the services that carry it, and
-Alt+Right lists each service’s terms and link. Free-To-Watch finds the
-ones free with a subscription or ads.</li>
+<li><strong>TalkingBookTopics</strong> – some sixty thousand talking
+books the National Library Service announced since 1997, searched by
+full text, with the magazine’s own news articles</li>
+<li><strong>WCAG</strong> – WCAG 2.2, the latest official Web Content
+Accessibility Guidelines, in a database: the 86 success criteria with
+their W3C Understanding documents and techniques, the guidelines, the
+glossary, the W3C’s techniques and failures, its ACT rules and its other
+WCAG 2.2 publications, linked together and searched by full text</li>
+</ul>
+<p>Ten more are in <strong>DbDo’s library</strong>. Get Database
+(Control+Shift+G) lists each one with its size and a sentence on what it
+holds, and installs the ones you mark. Leaving them out keeps DbDo’s
+installer smaller and its list of templates short. Six are recommended,
+since they hold real data worth exploring:</p>
+<ul>
+<li><strong>AccessICT</strong> – over 300 free publications on
+accessible information and communication technology: guides, checklists,
+toolkits and standards, each readable as a web page, searched by full
+text and sorted into 30 topics</li>
+<li><strong>BlindCreations</strong> – the apps, books, presentations and
+creators of the Blind directories on GitHub Pages, linked to the people
+who made them; its own section below says more.</li>
 <li><strong>BlindSkills</strong> – 84 free videos and podcast episodes
 that teach blindness skills, from the Blind Skills directory: cane
 travel, guiding, braille, cooking, dressing, labeling, money, crafts and
@@ -3386,23 +3399,32 @@ and the skills_handbook report writes up the whole set by group.
 scripts, in DbDo’s development folder, asks every lesson for the start
 of its stream, with no sign-in, as an anonymous player would, and writes
 a play list of those that answer with audio or video.</li>
+<li><strong>DescribedFilms</strong> – about 10,000 English movies with
+audio description in the United States, documentaries included, from the
+Audio Description Project of the American Council of the Blind. Each
+film has its year, rating, genres and the services that carry it, and
+Alt+Right lists each service’s terms and link. Free-To-Watch finds the
+ones free with a subscription or ads.</li>
 <li><strong>DisabilityEmployment</strong> – over 450 publications on the
 employment of people with disabilities, from the Departments of Labor,
 Justice and Education, the EEOC, the Job Accommodation Network and
 others: hiring, accommodations, rights and careers, each readable as a
 web page, searched by full text and linked to about 100 conditions</li>
-<li><strong>AccessICT</strong> – over 300 free publications on
-accessible information and communication technology: guides, checklists,
-toolkits and standards, each readable as a web page, searched by full
-text and sorted into 30 topics</li>
-<li><strong>WCAG</strong> – WCAG 2.2, the latest official Web Content
-Accessibility Guidelines, in a database: the 86 success criteria with
-their W3C Understanding documents and techniques, the guidelines, the
-glossary, the W3C’s techniques and failures, its ACT rules and its other
-WCAG 2.2 publications, linked together and searched by full text</li>
-<li><strong>TalkingBookTopics</strong> – some sixty thousand talking
-books the National Library Service announced since 1997, searched by
-full text, with the magazine’s own news articles</li>
+<li><strong>TechTraining</strong> – about 1,170 free presentations on
+technology and accessibility, from the Tech Training directory, each
+with its year, length, description and source. Play Media (Control+P)
+plays the presentation itself, and marked ones play as a list;
+Quick-Lessons finds the ones of fifteen minutes or less.</li>
+</ul>
+<p>Four are extras. ContactTrail overlaps with JobTrail, which keeps the
+contacts of a job search; RecipeTrail is a small sample to fill in; and
+chinook and northwind are teaching databases:</p>
+<ul>
+<li><strong>ContactTrail</strong> – people, and the groups you sort them
+into. Emergency-Contacts gives the people to call with every number,
+Phone-List the short list to call from, Group-Roster each group’s
+members, and the address_book report an address book to read through or
+print.</li>
 <li><strong>RecipeTrail</strong> – recipes, their ingredients and the
 amounts each needs. Mark the recipes you mean to cook, and Shopping-List
 gives what to buy, aisle by aisle, with the amount each recipe needs;

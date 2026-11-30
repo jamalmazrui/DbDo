@@ -119,11 +119,11 @@ Screen reader:
 
 ### Step 10
 
-Knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service; WCAG, the web accessibility guidelines; AccessICT, three hundred free guides on accessible technology; and DisabilityEmployment, on work and disability. Walk seven searches two.
+Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service, and WCAG, the web accessibility guidelines. Walk seven searches both.
 
 ### Step 11
 
-More wait in Open Template Database: TechTraining, BlindCreations, DescribedFilms, ContactTrail and RecipeTrail.
+Ten more wait in DbDo's library, each with a sentence on what it holds: Control plus Shift plus G, Get Database, installs any of them, such as AccessICT, DescribedFilms and TechTraining.
 
 ### Step 12: Control+Shift+G
 
@@ -1864,7 +1864,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 21: Control+Shift+O
 
-Escape. The same search works in every knowledge base DbDo ships, among them WCAG, AccessICT and DisabilityEmployment. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Escape. The same search works in every knowledge base, WCAG among them, and in AccessICT and DisabilityEmployment once Get Database installs them from the library. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
 
 Screen reader:
 
