@@ -446,12 +446,15 @@ rem builds templates\WCAG\WCAG.db from the W3C's WCAG repository (the wcag envir
 rem drive's root, or DbDo's sources folder, where makeWCAG --fetch puts it): WCAG 2.2's 86 success criteria with their
 rem Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its approved
 rem ACT rules and WCAG 2.2's other publications. It ships with DbDo. --due returns at once when the database is newer than
-rem the script and the repository; with no repository, the database is kept as it is. Then makeWCAG --check compares
+rem the script and the repository. --fetch gets the repository into DbDo's sources folder when no copy is found, as the
+rem build's rule that it fetches what it needs asks (30 November 2026: on Jamal's computer there was no copy, so the
+rem database was kept as it shipped and never gained its license facts); if the fetch fails, the database is kept as it
+rem is; the fetch and any build write their own log in logs. Then makeWCAG --check compares
 rem each criterion's words with the official WCAG 2.2 page at W3C, once per change of the database, and says any that
 rem differ. A failure of either is reported and logged but does not stop the build.
 if exist "!sHere!scripts\makeWCAG.py" (
-  echo WCAG: python scripts\makeWCAG.py --due>> "!log!"
-  python "!sHere!scripts\makeWCAG.py" --due
+  echo WCAG: python scripts\makeWCAG.py --due --fetch>> "!log!"
+  python "!sHere!scripts\makeWCAG.py" --due --fetch
   set "iWcag=!errorlevel!"
   echo WCAG: exit code !iWcag!>> "!log!"
   if not "!iWcag!"=="0" echo WCAG.db was not built; its log in logs names why. The build goes on.

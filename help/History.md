@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, morning -- WCAG gets its source by itself
+
+- **The build fetches the W3C's WCAG repository when it is not on the computer.** The last build kept WCAG in a database as it shipped, because the W3C's source was not there to build from, so WCAG never gained its license and notice. The build now downloads the source, about 30 MB, into DbDo's own sources folder the first time, and rebuilds WCAG from it. Later builds use that copy.
+- **WCAG's license and notice are also written in when it can't be rebuilt.** If the download fails, the build still writes WCAG's license, source and notice into the database from configs\Library.inix, as it already does for the other public databases. Either way, all 16 public databases are ready for the library.
+- **WCAG ships rebuilt.** This release's WCAG in a database was rebuilt from the W3C's current source, with its license, source and notice inside it.
+
 ## 30 November 2026, early morning -- WCAG carries its license and notice
 
 - **WCAG in a database says where it came from.** Its own records now name its license, the W3C Document License, and its source, the W3C's WCAG repository, and carry the notice the license asks every copy to keep: a link to WCAG 2.2, the W3C's copyright and the document's status. These travel inside the file, so a copy shared on its own keeps them. They are the first of the facts a database needs before DbDo's library can offer it.

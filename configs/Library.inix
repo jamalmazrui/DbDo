@@ -222,3 +222,10 @@ approved=2026-11-29
 approvedBy=Jamal Mazrui
 terms=https://www.w3.org/copyright/document-license-2023/
 scope=WCAG 2.2, W3C Recommendation 12 December 2024, with its Understanding, Techniques and ACT documents from the W3C's wcag repository, redistributed with the W3C's notice inside the database
+; makeWCAG writes these same facts when it builds. They are here too (30 November 2026) so the build can write
+; them in when the database was not rebuilt, as on a computer that could not fetch the W3C's repository.
+license=W3C Document License (2023)
+licenseUrl=https://www.w3.org/copyright/document-license-2023/
+notice=Includes material copied from Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation 12 December 2024 (https://www.w3.org/TR/WCAG22/), and from its Understanding, Techniques and ACT rule documents. Copyright 2020-2024 World Wide Web Consortium (W3C). Used under the W3C Document License: https://www.w3.org/copyright/document-license-2023/
+source=W3C, Web Content Accessibility Guidelines (WCAG) 2.2 and its supporting documents, from the W3C's wcag repository
+sourceUrl=https://github.com/w3c/wcag
