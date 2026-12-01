@@ -257,6 +257,9 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-adding-a-job-from-its-posting"
+id="toc-december-2026-adding-a-job-from-its-posting">1 December 2026 –
+adding a job from its posting</a></li>
 <li><a href="#december-2026-groundwork-for-reading-job-postings"
 id="toc-december-2026-groundwork-for-reading-job-postings">1 December
 2026 – groundwork for reading job postings</a></li>
@@ -1180,6 +1183,54 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-adding-a-job-from-its-posting">1 December 2026 –
+adding a job from its posting</h2>
+<ul>
+<li><strong>Add a job from its posting.</strong> JobTrail has a new
+script, Add-Job-from-Posting, on Invoke Script (Alt+V). It reads a job
+page from a web address or a saved page you copied, or one you choose,
+and adds the job as a lead from the page’s schema.org data: employer,
+title, place, pay, closing date, reference, hiring system, source and
+the description as Markdown. Edit Record then opens on it for you to
+check. A job already there is updated, and your status and notes are
+kept. Pages saved as one MHTML file work too.</li>
+<li><strong>Every build proves it.</strong> The build runs the script on
+a copy of JobTrail with a made-up job page and checks each field, then
+runs it again to be sure it updates rather than adds a second job. A
+failure stops the build.</li>
+<li><strong>Markdown only where it earns it.</strong> Browse HTML and
+Hear Text act at once on a record’s one Markdown field with text and ask
+when there are several, so short, plain multiline fields are now plain
+text: summaries in BlindCreations, BlindSkills, ContactTrail,
+MusicTrail, RecipeTrail and TechTraining, MusicTrail’s awards,
+JobTrail’s action details and story parts, RadioTrail’s station
+descriptions, TalkingBookTopics’ book descriptions, WCAG’s guideline
+text, and every field description. Long or structured text stays
+Markdown, and so does notes, which is skipped when empty. Every value is
+kept; the build changes only the declared type, and warns of any new
+Markdown field that is short and plain.</li>
+<li><strong>Add-Job-from-Posting compiles.</strong> JScript .NET chooses
+among a method’s overloads while compiling, and two calls in the script
+matched more than one; each now names exactly one.</li>
+<li><strong>Scripts with functions run again.</strong> A JScript script
+that declares a function – Add-Job-from-Posting and both
+Import-Outlook-Contacts scripts – failed before its first line, because
+DbDo ran it inside an error handler where JScript cannot add the
+script’s functions (“Unable to cast object of type BlockScope to type
+StackFrame”). DbDo now runs the script outside that handler and still
+catches its errors.</li>
+<li><strong>Every script’s error names its cause.</strong> When a script
+fails inside a .NET call, Invoke Script now says the real error, such as
+a missing file or a SQL mistake, instead of “Exception has been thrown
+by the target of an invocation”. The posting self-test logs the error in
+full.</li>
+<li><strong>Add Job from Posting says what went wrong.</strong> The
+first build’s test failed with a message that named nothing; the script
+now says which step failed and the real error, and the test’s own query
+is fixed.</li>
+<li><strong>Say Percent is in the spoken test.</strong> The live test of
+the Say commands now presses Shift+5 and listens for the answer.</li>
+</ul>
 <h2 id="december-2026-groundwork-for-reading-job-postings">1 December
 2026 – groundwork for reading job postings</h2>
 <ul>

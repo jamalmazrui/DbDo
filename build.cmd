@@ -176,7 +176,8 @@ rem 1.335.0 (30 November 2026): build_release's library step publishes, as Libra
 rem 1.336.0 (30 November 2026): the registry commit travels as a file, for the WCAG pilot.
 rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database, which also manages the library.
 rem 1.339.0 (30 November 2026): the library client hashes before the audit and retries a refused swap.
-set "kitNeeded=1.345.0"
+rem 1.346.0 (1 December 2026): JobPostingReader.fromHtml and StructuredData.pageText, for Add-Job-from-Posting.js.
+set "kitNeeded=1.346.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -556,6 +557,17 @@ if exist "!sHere!scripts\upgradeJobTrail.py" (
     popd & exit /b 1
   )
 )
+rem ---- text field types (1 December 2026) ----
+rem Browse HTML and Hear Text act at once on a record's one Markdown field with text and ask when there are several, so
+rem by Jamal's guideline a short, plain multiline field is TEXTMEMO and Markdown is kept for long or structured text
+rem (notes stays Markdown by his choice; empty, it is skipped). scripts\retypeText changes the listed fields' declared
+rem type in every template after all the makers have run and before the templates are installed, keeping every value,
+rem and warns of any other Markdown field that is short and plain. A failure is reported but does not stop the build.
+echo Text field types: python scripts\retypeText.py>> "!log!"
+python "!sHere!scripts\retypeText.py"
+set "iRetype=!errorlevel!"
+echo Text field types: exit code !iRetype!>> "!log!"
+if not "!iRetype!"=="0" echo Some template text fields could not be retyped; the log named DbDo-retypeText says which. The build goes on.
 rem RETIRED BRAILLEFORUM FILES (26 November 2026). Searches.md and Coverage.md sat beside the template, outside the
 rem Homer doc set: the search guide is now the BrailleForum part of help\DbDo.md, and the coverage notes are
 rem notes\BrailleForum_Coverage.md, beside the new notes\BrailleForum_Statistics.md. Authors.sql became Writers.sql with
@@ -658,6 +670,10 @@ if not "!iTemplates!"=="0" (
   echo The template check failed. Its log is in logs, named DbDo-checkTemplates with the date and time.
   popd & exit /b 1
 )
+rem Text field types again (1 December 2026): BlindSkills and BlindCreations are made after the first pass above, so
+rem retypeText runs once more; it changes nothing that is already right.
+python "!sHere!scripts\retypeText.py" >nul
+echo Text field types, second pass: exit code !errorlevel!>> "!log!"
 rem A directory template rebuilt above is recorded now that the check has passed.
 if "!bSkillsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
 if "!bCreationsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
@@ -1334,6 +1350,31 @@ if not "!iLibraryTest!"=="0" (
   popd & popd & exit /b 1
 )
 echo The library's databases passed their audit.
+rem ---- the posting self-test (1 December 2026) ----
+rem JobTrail's Add-Job-from-Posting.js, proved without a person, by Jamal's rule of test-and-learn cycles. DbDo.exe
+rem --selftest-posting runs the script on a copy of the JobTrail template with scripts\tests\jobPosting.htm, a made-up
+rem job page, named in DBDO_POSTING so it asks nothing and opens no window. The first run must add the job with every
+rem field the page carries, the second must update it and keep a status set by hand. A failure stops the build, since
+rem a script that fills a job in wrongly is worse than none. The report is logs\DbDo-posting-<time>.log.
+if exist "!sHere!templates\JobTrail\JobTrail.db" if exist "!sHere!scripts\tests\jobPosting.htm" (
+  echo Testing Add Job from Posting on a sample page ...
+  set "sPostingCopy=%TEMP%\DbDo-selftest-JobTrail.db"
+  copy /y "!sHere!templates\JobTrail\JobTrail.db" "!sPostingCopy!" >nul
+  echo Posting self-test: DbDo.exe --selftest-posting on a copy of templates\JobTrail\JobTrail.db, !sPostingCopy! >> "!log!"
+  "DbDo.exe" --selftest-posting "!sHere!logs\DbDo-posting-%sStamp%.log" "!sPostingCopy!" "!sHere!templates\JobTrail\Add-Job-from-Posting.js" "!sHere!scripts\tests\jobPosting.htm" >> "!log!" 2>&1
+  set "iPosting=!errorlevel!"
+  del /q "!sPostingCopy!" "!sPostingCopy!-journal" "!sPostingCopy!-wal" "!sPostingCopy!-shm" 2>nul
+  if exist "!sHere!logs\DbDo-posting-%sStamp%.log" type "!sHere!logs\DbDo-posting-%sStamp%.log" >> "!log!"
+  echo Posting self-test: exit code !iPosting!>> "!log!"
+  if not "!iPosting!"=="0" (
+    echo The posting self-test failed: Add Job from Posting did not fill in the sample job as expected, or could not run.
+    echo Its report is logs\DbDo-posting-%sStamp%.log.
+    popd & popd & exit /b 1
+  )
+  echo Add Job from Posting filled in the sample job correctly.
+) else (
+  echo Posting self-test: skipped, no JobTrail template or sample page>> "!log!"
+)
 rem ---- the long-text probe (30 November 2026) ----
 rem A table of whole documents loads slowly however few its records: 45 records in 44 MB took 27 seconds. DbDo.exe
 rem --probe-long-text times each template table with a text of 32,000 characters or more four ways -- every column, the

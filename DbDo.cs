@@ -904,6 +904,10 @@ namespace DbDo
         // with the full path rather than Assembly.Load("DbDo")
         // because the running EXE is also named DbDo and a
         // simple-name load would resolve to it instead.
+        // lastScriptFailure: the whole .NET exception behind the last JScript error, with its stack, for a log such as the
+        // posting self-test's (1 December 2026). Empty when the last script ran cleanly.
+        public static string lastScriptFailure = "";
+
         private static string runJScript(string sBody, object frm, object db)
         {
             try
@@ -919,9 +923,22 @@ namespace DbDo
                     new Type[] { typeof(string), typeof(object), typeof(object) });
                 if (methodInfo == null) return "ERROR: DbDo.JS.runScript(string, object, object) not found";
                 object result = methodInfo.Invoke(null, new object[] { sBody, frm, db });
+                try
+                {
+                    System.Reflection.FieldInfo oLast = jsType.GetField("lastFailure");
+                    lastScriptFailure = oLast == null ? "" : (oLast.GetValue(null) as string ?? "");
+                }
+                catch { }
                 return result != null ? result.ToString() : "";
             }
-            catch (Exception ex) { return "ERROR: " + ex.Message; }
+            catch (Exception ex)
+            {
+                // The innermost exception names the cause; "the target of an invocation" names nothing (1 December 2026).
+                lastScriptFailure = ex.ToString();
+                Exception oInner = ex;
+                while (oInner.InnerException != null) oInner = oInner.InnerException;
+                return "ERROR: " + (oInner == ex ? ex.Message : oInner.GetType().Name + ": " + oInner.Message);
+            }
         }
 
         // runSqlBatch: split the body on semicolons that end a
@@ -15223,6 +15240,32 @@ namespace DbDo
             if (this.IsDisposed) return;
             try { toolsEditConfigClicked(null, EventArgs.Empty); }
             catch (Exception ex) { Console.WriteLine("(error: " + ex.Message + ")"); }
+        }
+
+        // invokeEditRecordAt (1 December 2026): for a script that has just written a record, such as JobTrail's
+        // Add-Job-from-Posting.js. It opens sTable with no filter, lands on the record whose sField is sValue, and opens
+        // Edit Record on it, so what the script filled in is checked by ear before anything else happens. False when the
+        // table or the record is not found, and the window is left as it was.
+        public bool invokeEditRecordAt(string sTable, string sField, string sValue)
+        {
+            if (this.IsDisposed || db == null || !db.isOpen()) return false;
+            try
+            {
+                if (!string.Equals(sTable, db.currentTable, StringComparison.OrdinalIgnoreCase)) db.selectTable(sTable);
+                db.clearAllFilters();
+                invokeRefresh();
+                persistCurrentTableState();
+                int iAt = db.findPosition(sField, sValue);
+                if (iAt <= 0) return false;
+                finalizeSearchLanding(iAt);
+                runRecordViews(1, true);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                try { DbDoLog.write("invokeEditRecordAt " + sTable + " " + sField + "=" + sValue + ": " + ex.Message); } catch { }
+                return false;
+            }
         }
 
         // buildColumnReportPublic: public wrapper around the private
@@ -43215,6 +43258,78 @@ namespace DbDo
             return iResult;
         }
 
+        // runPostingSelfTest (1 December 2026): JobTrail's Add-Job-from-Posting.js, proved in every build on a copy of the
+        // template, by Jamal's rule of test-and-learn cycles. The script reads a sample page in scripts\tests, named in the
+        // DBDO_POSTING environment variable so it asks nothing and opens no window. The first run must add one job with the
+        // fields the page carries; the second must update that job rather than add another.
+        //   DbDo --selftest-posting <report> <database copy> <script> <page>
+        private static int runPostingSelfTest(string[] aArgs)
+        {
+            int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-posting", StringComparison.OrdinalIgnoreCase));
+            List<string> lsOut = new List<string>();
+            if (aArgs.Length < iAt + 5) { Console.WriteLine("Usage: DbDo --selftest-posting <report> <database copy> <script> <page>"); return 2; }
+            string sReport = aArgs[iAt + 1], sDb = aArgs[iAt + 2], sScript = aArgs[iAt + 3], sPage = aArgs[iAt + 4];
+            int iResult = 0;
+            Func<string, bool, string, string, bool> fCheck = (sName, bOk, sExpected, sActual) =>
+            {
+                if (!bOk) iResult = 1;
+                lsOut.Add((bOk ? "PASS " : "FAIL ") + sName + (bOk ? "" : " -- expected " + sExpected + "; got " + sActual));
+                return bOk;
+            };
+            try
+            {
+                Environment.SetEnvironmentVariable("DBDO_POSTING", sPage);
+                using (DbDoManager oDb = new DbDoManager())
+                {
+                    oDb.openDatabase(sDb, "jobs", false);
+                    Func<string, string> fScalar = sSql =>
+                    {
+                        System.IO.StringWriter oWriter = new System.IO.StringWriter();
+                        oDb.invokeSql("SELECT '|' || coalesce((" + sSql + "), '') || '|' AS col", oWriter);
+                        System.Text.RegularExpressions.Match oMatch = System.Text.RegularExpressions.Regex.Match(oWriter.ToString(), @"\|([^|]*)\|");
+                        return oMatch.Success ? oMatch.Groups[1].Value : "";
+                    };
+                    string sBefore = fScalar("SELECT count(*) FROM jobs");
+                    lsOut.Add("database " + sDb + ", " + sBefore + " jobs before; page " + sPage);
+                    string sFirst = ScriptHelper.runScript(sScript, null, oDb) ?? "";
+                    lsOut.Add("first run said: " + sFirst.Replace("\r", " ").Replace("\n", " "));
+                    fCheck("the first run adds the job", sFirst.StartsWith("Added"), "Added ...", sFirst);
+                    int iBefore = int.Parse(sBefore);
+                    fCheck("one job more", fScalar("SELECT count(*) FROM jobs") == (iBefore + 1).ToString(), (iBefore + 1).ToString(), fScalar("SELECT count(*) FROM jobs"));
+                    // The first run failing leaves nothing to check field by field, so the report says so once.
+                    if (!sFirst.StartsWith("Added") && ScriptHelper.lastScriptFailure != "") lsOut.Add("the error in full: " + ScriptHelper.lastScriptFailure);
+                    if (!sFirst.StartsWith("Added")) throw new Exception("the first run added no job, so its fields were not checked");
+                    string sWhere = " FROM jobs WHERE title = 'Accessible Technology Specialist'";
+                    string[,] aExpected = {
+                        { "employer", "Fictional Transit Authority (test page)" }, { "status", "lead" }, { "source", "employer site" },
+                        { "location", "Remote, or Tacoma, WA, US" }, { "pay", "$38 to $45 an hour" }, { "reference", "FTA-2026-118" },
+                        { "closing_date", "2026-12-31" }, { "ats", "Greenhouse" }, { "tags", "remote" },
+                        { "url", "https://boards.greenhouse.io/fictionaltransit/jobs/118" } };
+                    for (int i = 0; i < aExpected.GetLength(0); i++)
+                    {
+                        string sGot = fScalar("SELECT " + aExpected[i, 0] + sWhere);
+                        fCheck(aExpected[i, 0] + " is " + aExpected[i, 1], sGot == aExpected[i, 1], aExpected[i, 1], sGot);
+                    }
+                    string sPosting = fScalar("SELECT posting" + sWhere);
+                    fCheck("the posting is kept, with its description", sPosting.Contains("WCAG") && sPosting.Contains("Posted 2026-11-25"), "the description and its date", sPosting);
+                    fCheck("the posting has no HTML tags left", !System.Text.RegularExpressions.Regex.IsMatch(sPosting, @"</?(p|ul|li|strong)\b"), "Markdown or text", sPosting);
+                    // The first build's test wrote "UPDATE jobs SET ... FROM jobs WHERE", a join of jobs with itself whose
+                    // title was ambiguous (1 December 2026); the update names its row without the FROM.
+                    oDb.invokeSql("UPDATE jobs SET status = 'applied' WHERE title = 'Accessible Technology Specialist'", null);
+                    string sSecond = ScriptHelper.runScript(sScript, null, oDb) ?? "";
+                    lsOut.Add("second run said: " + sSecond.Replace("\r", " ").Replace("\n", " "));
+                    fCheck("the second run updates the job", sSecond.StartsWith("Updated"), "Updated ...", sSecond);
+                    fCheck("still one job more, not two", fScalar("SELECT count(*) FROM jobs") == (iBefore + 1).ToString(), (iBefore + 1).ToString(), fScalar("SELECT count(*) FROM jobs"));
+                    fCheck("the status set by hand is kept", fScalar("SELECT status" + sWhere) == "applied", "applied", fScalar("SELECT status" + sWhere));
+                }
+            }
+            catch (Exception oError) { lsOut.Add("ERROR the test could not run: " + oError); iResult = 2; }
+            finally { Environment.SetEnvironmentVariable("DBDO_POSTING", null); }
+            try { System.IO.File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
+            foreach (string s in lsOut) Console.WriteLine(s);
+            return iResult;
+        }
+
         private static int runSearchSelfTest(string[] aArgs)
         {
             int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase));
@@ -43373,6 +43488,7 @@ namespace DbDo
                 {
                     if (sArg.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase)) return runSearchSelfTest(aArgs);
                     if (sArg.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase)) return runLibrarySelfTest(aArgs);
+                    if (sArg.Equals("--selftest-posting", StringComparison.OrdinalIgnoreCase)) return runPostingSelfTest(aArgs);
                     if (sArg.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase))
                     {
                         int iProbeAt = Array.FindIndex(aArgs, x => x.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase));

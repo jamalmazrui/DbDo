@@ -5,6 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 1 December 2026 -- adding a job from its posting
+
+- **Add a job from its posting.** JobTrail has a new script, Add-Job-from-Posting, on Invoke Script (Alt+V). It reads a job page from a web address or a saved page you copied, or one you choose, and adds the job as a lead from the page's schema.org data: employer, title, place, pay, closing date, reference, hiring system, source and the description as Markdown. Edit Record then opens on it for you to check. A job already there is updated, and your status and notes are kept. Pages saved as one MHTML file work too.
+- **Every build proves it.** The build runs the script on a copy of JobTrail with a made-up job page and checks each field, then runs it again to be sure it updates rather than adds a second job. A failure stops the build.
+- **Markdown only where it earns it.** Browse HTML and Hear Text act at once on a record's one Markdown field with text and ask when there are several, so short, plain multiline fields are now plain text: summaries in BlindCreations, BlindSkills, ContactTrail, MusicTrail, RecipeTrail and TechTraining, MusicTrail's awards, JobTrail's action details and story parts, RadioTrail's station descriptions, TalkingBookTopics' book descriptions, WCAG's guideline text, and every field description. Long or structured text stays Markdown, and so does notes, which is skipped when empty. Every value is kept; the build changes only the declared type, and warns of any new Markdown field that is short and plain.
+- **Add-Job-from-Posting compiles.** JScript .NET chooses among a method's overloads while compiling, and two calls in the script matched more than one; each now names exactly one.
+- **Scripts with functions run again.** A JScript script that declares a function -- Add-Job-from-Posting and both Import-Outlook-Contacts scripts -- failed before its first line, because DbDo ran it inside an error handler where JScript cannot add the script's functions ("Unable to cast object of type BlockScope to type StackFrame"). DbDo now runs the script outside that handler and still catches its errors.
+- **Every script's error names its cause.** When a script fails inside a .NET call, Invoke Script now says the real error, such as a missing file or a SQL mistake, instead of "Exception has been thrown by the target of an invocation". The posting self-test logs the error in full.
+- **Add Job from Posting says what went wrong.** The first build's test failed with a message that named nothing; the script now says which step failed and the real error, and the test's own query is fixed.
+- **Say Percent is in the spoken test.** The live test of the Say commands now presses Shift+5 and listens for the answer.
+
 ## 1 December 2026 -- groundwork for reading job postings
 
 - **DbDo's build compiles the kit's schema.org reader,** which reads the job posting data that LinkedIn, Indeed and most employers' pages carry for search engines. The next step is a JobTrail script that fills a job record from a saved page or copied text, and opens it in Edit Record for you to check.

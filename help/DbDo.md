@@ -1513,6 +1513,23 @@ every posting that names it. The other saved searches (Invoke Script, Alt+V) are
 Ats-Experience, how far applications got through each hiring system, and
 Neglected-Contacts, the people you have not been in touch with lately.
 
+**Add a job from its posting.** Rather than typing a job in, press Alt+V, Invoke Script,
+and choose Add-Job-from-Posting. It reads the job from one of three places:
+
+- **A web address you copied,** such as the job's page on the employer's site.
+- **A saved page whose path you copied.**
+- **A page you choose** in an Open dialog, which starts in your Downloads folder. Save a
+  job page in your browser with Control+S, as a web page or as a single file.
+
+Most job pages carry their facts for search engines in a standard form, schema.org's
+JobPosting, and the script reads that: the employer, title, place, pay, closing date,
+reference and description. It adds the job as a lead, with the source, the hiring system
+(such as Greenhouse or Workday) and a remote tag when it can tell. Then Edit Record opens
+on the new job, so you can check it and add what no page knows, such as your commute. If
+the job is already there, with the same employer and title, the script updates its posting
+fields and leaves your status and notes alone. LinkedIn and Indeed usually refuse a
+program, so for them, save the page and choose the saved file.
+
 DbDo's build brings an older JobTrail up to date: it adds the new fields, choices
 and indexes to your own copy, keeps the old one as JobTrail.db.before-upgrade.bak,
 and never removes anything. A copy open in DbDo is left for the next build.

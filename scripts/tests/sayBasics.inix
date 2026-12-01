@@ -17,6 +17,9 @@ Say Filter and Order
 Expect speech filter
 Say Position
 Expect speech percent
+; SAY PERCENT (1 December 2026): Shift+5 says how far through the records the current one is, "7% of 15 records".
+Say Percent
+Expect speech records
 Alternate Menu
 Expect window Alternate Menu
 Press Escape

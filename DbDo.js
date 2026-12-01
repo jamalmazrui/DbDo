@@ -70,20 +70,54 @@ public class JS {
   // user scripts can read and call. The method is named runScript
   // rather than eval because eval is a JScript built-in we use
   // inside the body.
+  // lastFailure: the whole .NET exception behind the last script error, for a log (1 December 2026).
+  public static var lastFailure : String = "";
+
   public static function runScript(sCode : String, frmArg : Object, dbArg : Object) : String {
-    // Surface frm and db as in-scope variables to the eval body.
-    // JScript .NET's var is untyped so all three variables are
-    // declared on one line in alphabetical order per Camel Type.
-    var db = dbArg, frm = frmArg, result = null;
+    lastFailure = "";
     try {
-      result = eval(sCode, "unsafe");
-      if (result == null) return "";
-      if (result == undefined) return "";
-      return result.ToString();
+      return evalScript(sCode, frmArg, dbArg);
     }
     catch (ex) {
-      return "ERROR: " + ex.message;
+      // THE REAL ERROR (1 December 2026). A .NET method the script calls by reflection or late binding fails as
+      // "Exception has been thrown by the target of an invocation", which names nothing; Add-Job-from-Posting.js failed
+      // that way in two builds. The JScript error wraps the .NET exception, whose innermost InnerException is the cause.
+      var sMessage = ex.message;
+      try {
+        // Found by reflection, so this file compiles whatever the JScript runtime's version: ErrorObject.ToException
+        // gives the .NET exception a JScript error wraps.
+        var oError = null;
+        var tError = ex.GetType();
+        while (tError != null && tError.Name != "ErrorObject") tError = tError.BaseType;
+        if (tError != null) {
+          var oConvert = tError.GetMethod("ToException", BindingFlags.Public | BindingFlags.Static);
+          var aConvertArgs : Object[] = new Object[1];
+          aConvertArgs[0] = ex;
+          if (oConvert != null) oError = oConvert.Invoke(null, aConvertArgs);
+        }
+        if (oError != null) {
+          lastFailure = oError.ToString();
+          while (oError.InnerException != null) oError = oError.InnerException;
+          sMessage = oError.GetType().Name + ": " + oError.Message;
+        }
+      }
+      catch (exInner) { }
+      return "ERROR: " + sMessage;
     }
+  }
+
+  // evalScript: the eval itself, OUTSIDE any try block (1 December 2026). JScript .NET adds a script's function
+  // declarations to the scope that calls eval, which must be the function's own StackFrame; inside a try block that
+  // scope is a BlockScope instead, and eval fails with "Unable to cast object of type 'Microsoft.JScript.BlockScope' to
+  // type 'Microsoft.JScript.StackFrame'" before the script's first line runs. Any script that declares a function --
+  // Add-Job-from-Posting.js and the Import-Outlook-Contacts scripts among them -- failed that way while eval sat in
+  // runScript's try. runScript keeps the try and calls this. frm and db are the in-scope variables a script uses.
+  private static function evalScript(sCode : String, frmArg : Object, dbArg : Object) : String {
+    var db = dbArg, frm = frmArg, result = null;
+    result = eval(sCode, "unsafe");
+    if (result == null) return "";
+    if (result == undefined) return "";
+    return result.ToString();
   }
 
 } // class JS

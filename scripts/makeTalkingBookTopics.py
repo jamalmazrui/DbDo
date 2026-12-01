@@ -512,6 +512,8 @@ def buildDatabase(lIssues, sOut):
     dBookTypes = {"title": "TEXTLINE", "author": "TEXTLINE", "narrator": "TEXTLINE", "number": "TEXTLINE", "audience": "TEXTLINE",
                   "fiction": "TEXTLINE", "category": "TEXTLINE", "length": "TEXTLINE", "year": "TEXTLINE", "issue": "TEXTLINE",
                   "issue_id": "INTEGER", "annotation": "TEXTMEMO", "annotation_source": "TEXTLINE"}
+    # ANNOTATION IS PLAIN TEXT (1 December 2026): a description of a sentence or two, with no structure, is TEXTMEMO by
+    # Jamal's guideline, so Browse HTML and Hear Text are kept for long or structured text such as updates' body.
     for sStatement in trail.tableDdl("issues", "issue_id", ["title", "published", "books", "kind"], ["title"], ["published", "title"], dIssueTypes): oDb.execute(sStatement)
     for sStatement in trail.tableDdl("books", "book_id", ["title", "author", "narrator", "number", "audience", "fiction", "category", "length", "year",
                                                          "issue", "issue_id", "annotation", "annotation_source"], ["title", "author"], ["title", "author", "number"], dBookTypes):

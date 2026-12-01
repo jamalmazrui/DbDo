@@ -238,7 +238,7 @@ def systemDdl():
     lsLookups = ["src", "tbl", "fld", "val"]
     lsMaps = ["tbl1", "prime1", "kind", "tbl2", "prime2"]
     lsDdl = []
-    for sTable, sId, lsData, lsPrime in (("defs", "def_id", ["src TEXTLINE", "tbl TEXTLINE", "fld TEXTLINE", "val TEXTLINE", "ordinal INTEGER", "descrip TEXTMARKDOWN"], lsLookups),
+    for sTable, sId, lsData, lsPrime in (("defs", "def_id", ["src TEXTLINE", "tbl TEXTLINE", "fld TEXTLINE", "val TEXTLINE", "ordinal INTEGER", "descrip TEXTMEMO"], lsLookups),
                                          ("maps", "map_id", ["tbl1 TEXTLINE", "prime1 TEXTLINE", "kind TEXTLINE", "tbl2 TEXTLINE", "prime2 TEXTLINE"], lsMaps)):
         lsColumns = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"] + lsData
         # defs has a url after notes and tags (24 November 2026); maps, a link, has none.
