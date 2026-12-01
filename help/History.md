@@ -12,6 +12,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **Garbled text mended.** About 1,200 stations whose Russian or other descriptions arrived as strings like "Ð¾Ð½Ð»Ð°Ð¹Ð½" now read correctly, and fetchStations reads stream headers in the right character set from now on.
 - **notes are yours again.** In about 24,700 stations, notes repeated the station's own description word for word; those copies are gone, and the catalog writes only to description. With the index added, the file is 74 MB instead of 69.
 - **A history for each station.** RadioTrail gains a history field: the History section of a station's Wikipedia article, after its founding year and owner from Wikidata, with a link to the article. Stations in Britain, Australia and other countries without call signs are matched to articles through their home pages. Browse HTML and Hear Text work on it. Each build fetches about five minutes of articles, one a second, and keeps them, so the histories fill in over a few builds.
+- **Histories keep their place between builds.** Tidy had been moving the fetched articles out of data\RadioTrail as stray files, so each build fetched the same 300 again. data\RadioTrail is now named as local, the moved copies are cleared away, and each build moves on to new articles.
 - **English Around the World.** A new saved search lists the stations that say they broadcast in English, country by country.
 
 ## 1 December 2026 -- adding a job from its posting

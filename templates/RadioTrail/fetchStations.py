@@ -685,6 +685,20 @@ def histories(sDb, nBudget, bAgain, logLine, say):
     oCache = oFetch.Cache(os.path.join(sProject, "data", "RadioTrail", "wiki"), fLog=logLine, nDelay=1.0, iTimeout=60, iRetries=2,
                           sUserAgent=oWiki.userAgent("DbDo"))
     oCache.bTrustKept = not bAgain
+    # TIDY'S LEFTOVERS (1 December 2026): before data\RadioTrail was named in LocalFiles.txt, tidy moved the cache to
+    # notes\other as strays -- bodies named by their hash, sixteen hex digits and .php, and the manifest. Without the
+    # manifest they cannot be matched to their articles again, so they are removed; the articles are asked for anew.
+    sOther = os.path.join(sProject, "notes", "other")
+    if os.path.isdir(sOther):
+        iGone = 0
+        for sName in os.listdir(sOther):
+            sPath = os.path.join(sOther, sName)
+            bBody = re.match(r"^[0-9a-f]{16}\.php$", sName) is not None
+            bManifest = re.match(r"^manifest.*\.inix$", sName, re.I) is not None and "homerFetch" in open(sPath, encoding="utf-8-sig", errors="replace").read(400)
+            if bBody or bManifest:
+                try: os.remove(sPath); iGone += 1
+                except Exception as oError: logLine("history: could not remove %s: %s" % (sPath, oError))
+        if iGone: logLine("history: removed %d cache files tidy had moved to notes\\other" % iGone)
     c = sqlite3.connect(sDb)
     try:
         textConventions(c, logLine)

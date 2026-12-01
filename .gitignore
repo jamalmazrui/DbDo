@@ -199,6 +199,7 @@ data/BrailleMonitor/
 templates/BrailleMonitor/BrailleMonitor.db
 templates/BrailleMonitor/BrailleMonitor.db.building
 data/TalkingBookTopics/
+data/RadioTrail/
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building
 templates/DisabilityEmployment/DisabilityEmployment.db
