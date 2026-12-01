@@ -176,7 +176,7 @@ rem 1.335.0 (30 November 2026): build_release's library step publishes, as Libra
 rem 1.336.0 (30 November 2026): the registry commit travels as a file, for the WCAG pilot.
 rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database, which also manages the library.
 rem 1.339.0 (30 November 2026): the library client hashes before the audit and retries a refused swap.
-set "kitNeeded=1.340.0"
+set "kitNeeded=1.341.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

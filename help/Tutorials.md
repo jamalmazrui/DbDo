@@ -123,11 +123,11 @@ Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty 
 
 ### Step 11
 
-Ten more wait in DbDo's library, each with a sentence on what it holds: Control plus Shift plus G, Get Database, installs any of them, such as AccessICT, DescribedFilms and TechTraining.
+Ten more wait in DbDo's library, such as AccessICT, DescribedFilms and TechTraining. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
 
 ### Step 12: Control+Shift+G
 
-A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so a knowledge base you build can be shared. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours.
+A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
 
 Screen reader:
 
@@ -1864,7 +1864,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 21: Control+Shift+O
 
-Escape. The same search works in every knowledge base, WCAG among them, and in AccessICT and DisabilityEmployment once Get Database installs them from the library. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Escape. The same search works in every knowledge base: WCAG, and AccessICT and DisabilityEmployment from the library, which Open Template Database installs when chosen. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
 
 Screen reader:
 

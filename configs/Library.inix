@@ -27,6 +27,7 @@
 publishing=all
 pilot=WCAG
 repository=JamalMazrui/DbDoLibrary
+readmeIntro=The public databases [DbDo](https://github.com/JamalMazrui/DbDo) can install, each with a sentence on what it holds. In DbDo, Control+Shift+O, Open Template Database, lists every one, marked not installed until you have it; choose one, and DbDo downloads it and opens it. Control+Shift+G, Get Database, also installs, updates and removes them, and brings in a database anyone shares by its path or web address. Each database is one SQLite file in a zip, published as a release of this repository and listed in library.inix, which DbDo reads.
 
 [AccessICT]
 title=AccessICT

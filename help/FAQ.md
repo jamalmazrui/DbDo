@@ -81,11 +81,27 @@ every field at once: a phrase, either word, a word left out, a word's start. The
 template's saved searches, Alt+V, put the best matches first. Walk 7 of the
 tutorials shows how.
 
+## Which databases come with DbDo, and where are the others?
+
+Six come with it: BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics
+and WCAG. Ten more wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary), such as AccessICT, DescribedFilms
+and TechTraining. Control+Shift+O, Open Template Database, lists all sixteen,
+each with a sentence on what it holds. The ones still in the library say not
+installed, recommended or extra, with the size of the download. Choose one, and
+DbDo downloads it and opens it.
+
+## How do I share a database I made?
+
+A DbDo database is one file, so sharing it is sending that file. First, Pack
+Files into Database (Tools menu, P) puts its saved searches, reports and
+scripts inside it. Then send the .db file, or put it on the web and send the
+address. The person you share it with presses Control+Shift+G.
+
 ## How do I use a database someone shared with me?
 
-Get Database, on the File menu (Alt+F, then G), copies it into your own DbDo
-folder from its path or web address, and opens it. A zip holding a database
-works too.
+Control+Shift+G, Get Database, copies it into your own DbDo folder from its
+path or web address, and opens it. A zip holding a database works too. From
+then on, Control+Shift+O lists it with the others.
 
 ## Can DbDo use AI?
 

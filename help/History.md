@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, late night -- ready to share, and the library has a front page
+
+- **The library's site lists its databases.** The DbDoLibrary repository on GitHub now has a page naming all sixteen databases in three groups, those that come with DbDo, the recommended ones and the extras, each with its sentence, its download's size, its license and its source, and how to get it with Control+Shift+O. The build writes it from the same list DbDo reads, so the two always agree.
+- **Sharing is explained where people look.** The announcement, the ReadMe, the FAQ, the overview tutorial and the guide now say how to share a database you made: Pack Files into Database, then send the one file or put it on the web; the person you share it with presses Control+Shift+G. The ReadMe and the FAQ no longer say AccessICT and DisabilityEmployment come with DbDo; they say which six do and that Control+Shift+O lists and installs the other ten.
+- **Why tables of documents load slowly is measured.** The build's probe found that leaving the long text columns out of a table's load takes AccessICT from 10.6 seconds to a tenth of a second, and a personal database of 45 documents from 22.5 seconds to 35 milliseconds. The longest single document, 11 million characters, takes 10.8 seconds alone, so the time grows with the square of a text's length. The next change loads such columns only when they are read.
+
 ## 30 November 2026, night -- Open Template Database lists the library
 
 - **Open Template Database shows what is installed.** Control+Shift+O now lists every template database: those you have, each with its sentence, and those still in the library, marked not installed, recommended or extra, with the download's size. Choosing one not installed downloads it and opens it in one step. Get Database stays the place for a database someone shared and for the library's updates, reinstalls and removals. So Control+Shift+O opens, and Control+Shift+G brings in and keeps up to date.

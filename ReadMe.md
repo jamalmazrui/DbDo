@@ -58,16 +58,21 @@ Seven things to try:
   Space switches the mark either way. A command that can act on several
   records, such as Play Media, then asks whether you mean the marked ones or
   the current one.
-- **Open another database.** Control+Shift+O, Open Template Database, offers the
-  others that come with DbDo: JobTrail for a job search, BookTrail for books,
-  and four knowledge bases searched by whole words -- AccessICT, free guides on
-  accessible technology; DisabilityEmployment, on work and disability;
-  TalkingBookTopics, sixty thousand talking books; and WCAG, the web
-  accessibility guidelines. Control+O, Open Database, opens your own files,
-  spreadsheets and text files included.
-- **Get a shared database.** Control+Shift+G, Get Database, adds a DbDo
-  database someone shares with you, from a path or a web address, to your own
-  collection, with every file it carries.
+- **Open another database.** Control+Shift+O, Open Template Database, lists
+  every template database, each with a sentence on what it holds. Six come with
+  DbDo: JobTrail for a job search, BookTrail for books, MusicTrail, RadioTrail,
+  and two knowledge bases searched by whole words -- TalkingBookTopics, sixty
+  thousand talking books, and WCAG, the web accessibility guidelines. Ten more,
+  marked not installed, wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary) -- among them AccessICT,
+  free guides on accessible technology; DisabilityEmployment, on work and
+  disability; and DescribedFilms, ten thousand movies with audio description.
+  Choose one, and DbDo downloads it and opens it. Control+O, Open Database,
+  opens your own files, spreadsheets and text files included.
+- **Share a database.** A DbDo database is one file that can carry its saved
+  searches, reports, scripts and audio, so sharing it is sending that file, or
+  putting it on the web. Control+Shift+G, Get Database, adds a database someone
+  shares with you, from a path or a web address, to your own collection, with
+  every file it carries.
 
 ## Learning more
 

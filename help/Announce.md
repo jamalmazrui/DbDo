@@ -6,9 +6,9 @@ For more than thirty years I have written software that makes nonvisual work mor
 
 The design is simple to state. Every table is a list you arrow through, and every command has a key named for a word in its name, so it can be remembered rather than looked up. Commands that did the same job were merged: one key filters records, in every way DbDo knows, from a phrase to a pattern to a value picked from a list. DbDo opens the files people already have, from SQLite and Access to Excel, dBASE and delimited text, and brings any of them in as a table.
 
-The new idea is that a database can be a small app. One DbDo database file can carry its saved searches, reports, settings and even its own audio, so it is the whole package. A knowledge base you build can be shared like any file, and one key adds a database someone shares with you to your own collection.
+The new idea is that a database can be a small app. One DbDo database file can carry its saved searches, reports, settings and even its own audio, so it is the whole package. Sharing a knowledge base you build is sending that one file, or putting it on the web, and one key, Control+Shift+G, adds a database someone shares with you to your own collection.
 
-DbDo comes with six databases, and one key installs ten more from its library, each listed with a sentence on what it holds. Two are knowledge bases, searched by whole words with the best matches first, each document readable as a web page:
+DbDo comes with six databases, and ten more wait in its online library. One key, Control+Shift+O, lists all sixteen with a sentence on what each holds, and downloads one you choose. Two are knowledge bases, searched by whole words with the best matches first, each document readable as a web page:
 
 - TalkingBookTopics, 60,000 talking books announced by the National Library Service.
 - WCAG 2.2, the web accessibility guidelines, every success criterion with the World Wide Web Consortium's explanation, techniques and known failures.

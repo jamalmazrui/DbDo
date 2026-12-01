@@ -1103,11 +1103,25 @@ changed.
 
 ### Sharing a database with somebody else
 
-A DbDo database is one file, so sharing it is sending that file. What the person
-receiving it does depends on whether they already keep one of their own.
+A DbDo database is one file, so sharing it is sending that file. A knowledge base
+you build -- your recipes, a collection of documents, a club's records -- can go to
+anyone with DbDo, and it arrives with its saved searches, reports and scripts.
 
-**If they do not**, they save the file wherever they like -- their documents,
-their desktop, anywhere -- and open it with Control+O. Nothing has to be copied
+1. **Pack it.** Pack Files into Database (Tools menu, P) puts the files beside the
+   database, its saved searches, scripts, report definitions and audio, inside it.
+2. **Send it, or post it.** Attach the .db file to an email, put it on a shared
+   drive, or put it on the web, such as a GitHub release, and send the address.
+   A zip holding it works too.
+3. **They get it.** The person you share it with presses **Control+Shift+G, Get
+   Database**, and types or pastes the path or the web address. DbDo checks the
+   database, copies it into a folder of its own name with every file it carries,
+   and opens it. From then on, Open Template Database lists it with the others.
+
+DbDo's own library works the same way: each of its databases is one file on the
+web, listed in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary), which Open Template Database and Get Database read.
+
+**If they would rather keep it where they saved it**, they open it with
+Control+O from their documents, their desktop, anywhere. Nothing has to be copied
 into a folder belonging to DbDo.
 
 **If they want it in a database of their own**, they start one from a template:

@@ -258,6 +258,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#november-2026-late-night-ready-to-share-and-the-library-has-a-front-page"
+id="toc-november-2026-late-night-ready-to-share-and-the-library-has-a-front-page">30
+November 2026, late night – ready to share, and the library has a front
+page</a></li>
+<li><a
 href="#november-2026-night-open-template-database-lists-the-library"
 id="toc-november-2026-night-open-template-database-lists-the-library">30
 November 2026, night – Open Template Database lists the library</a></li>
@@ -1159,6 +1164,33 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="november-2026-late-night-ready-to-share-and-the-library-has-a-front-page">30
+November 2026, late night – ready to share, and the library has a front
+page</h2>
+<ul>
+<li><strong>The library’s site lists its databases.</strong> The
+DbDoLibrary repository on GitHub now has a page naming all sixteen
+databases in three groups, those that come with DbDo, the recommended
+ones and the extras, each with its sentence, its download’s size, its
+license and its source, and how to get it with Control+Shift+O. The
+build writes it from the same list DbDo reads, so the two always
+agree.</li>
+<li><strong>Sharing is explained where people look.</strong> The
+announcement, the ReadMe, the FAQ, the overview tutorial and the guide
+now say how to share a database you made: Pack Files into Database, then
+send the one file or put it on the web; the person you share it with
+presses Control+Shift+G. The ReadMe and the FAQ no longer say AccessICT
+and DisabilityEmployment come with DbDo; they say which six do and that
+Control+Shift+O lists and installs the other ten.</li>
+<li><strong>Why tables of documents load slowly is measured.</strong>
+The build’s probe found that leaving the long text columns out of a
+table’s load takes AccessICT from 10.6 seconds to a tenth of a second,
+and a personal database of 45 documents from 22.5 seconds to 35
+milliseconds. The longest single document, 11 million characters, takes
+10.8 seconds alone, so the time grows with the square of a text’s
+length. The next change loads such columns only when they are read.</li>
+</ul>
 <h2 id="november-2026-night-open-template-database-lists-the-library">30
 November 2026, night – Open Template Database lists the library</h2>
 <ul>

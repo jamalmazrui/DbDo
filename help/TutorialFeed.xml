@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through DbDo, the database program built for working by ear, and the ready-made databases that come with it. Ten walks, most about four minutes and the longest about eight, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 30 Nov 2026 21:28:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 01:06:27 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -15,8 +15,8 @@
       <description>Nothing is needed; this walk is listened to. Full transcript: Tutorials.htm#0-0-overview</description>
       <link>Tutorials.htm#0-0-overview</link>
       <guid isPermaLink="false">homer-tutorial_0_overview</guid>
-      <enclosure url="tutorials/0_Overview.mp3" length="2090542" type="audio/mpeg"/>
-      <itunes:duration>00:04:50</itunes:duration>
+      <enclosure url="tutorials/0_Overview.mp3" length="2139026" type="audio/mpeg"/>
+      <itunes:duration>00:04:57</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -78,7 +78,7 @@
       <description>DbDo is open. Full transcript: Tutorials.htm#0g-7-search-a-library</description>
       <link>Tutorials.htm#0g-7-search-a-library</link>
       <guid isPermaLink="false">homer-tutorial_7_search_a_library</guid>
-      <enclosure url="tutorials/7_Search_a_Library.mp3" length="2117589" type="audio/mpeg"/>
+      <enclosure url="tutorials/7_Search_a_Library.mp3" length="2121649" type="audio/mpeg"/>
       <itunes:duration>00:05:17</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
