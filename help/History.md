@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, late night -- Browse HTML, Hear Plain Text, and Loading
+
+- **Browse HTML.** Control+Shift+H, which shows a record's Markdown field as a web page, was named Preview Markdown in Web Browser, after EdSharp's command for the same act. No word of that name starts with H, against the rule that a key's letter starts a word of its command, and the letter check had been given an exception for it. The command is now Browse HTML, and the exception is gone. The old name still finds it in the Alternate Menu.
+- **Hear Plain Text.** Alt+Shift+H says the same Markdown field as plain text without leaving DbDo, a paragraph at a time, as FileDir's Say What Content reads a file: the markup is cleared, Control stops it, and Control+Shift+H is there for the structured page. Read Headed Marked, which had Alt+Shift+H, keeps its place on the Say menu without a key, as Read Headed does.
+- **"Loading", then the time so far.** A table whose records hold large documents no longer opens with "This can take a minute." DbDo says "Loading", then the seconds so far every 5 seconds until the records are in. The driver's load cannot report how far it has got, so no percent or time left can be honest; the time so far is.
+
 ## 30 November 2026, after the release -- Say answers say less
 
 - **Say Shown.** Shift+S, Say Shown Columns, is now Say Shown, and it says "shown" before the columns, as Shift+O says "order". A Shift+Letter answer names its kind in one word. The old name still finds the command in the Alternate Menu.

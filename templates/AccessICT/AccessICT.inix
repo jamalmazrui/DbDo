@@ -5,7 +5,7 @@
 ; accessibility, assistive technology, captions and audio description, laws and procurement, education and meetings,
 ; one a row in pubs.
 ;
-; READ ONE. Control+Shift+H, Preview Markdown in Web Browser, shows the publication as a web page with its headings,
+; READ ONE. Control+Shift+H, Browse HTML, shows the publication as a web page with its headings,
 ; lists and tables, made from whichever of its files kept them best. Control+Shift+U opens it as published.
 ;
 ; FIND ONE. The row speaks title, kind and words. kind comes from the title -- checklist, compendium, guide, handbook,

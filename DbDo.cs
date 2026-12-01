@@ -3504,7 +3504,10 @@ namespace DbDo
 
         private const bool bNaturalSortOnFirstOpen = true;
 
-        // SAY BEFORE A SLOW OPEN (30 November 2026). The ODBC driver hands over a long text in pieces and converts the
+        // SAY BEFORE A SLOW OPEN (30 November 2026). SAID AS PROGRESS, NOT A WARNING (30 November 2026, evening, Jamal:
+        // "instead of may take up to a minute, which is verbose, simply indicate that a process is occurring like
+        // Loading", then the time so far). The kit's SpokenWait says "Loading" and then the seconds, every 5, from a
+        // thread of its own while the driver loads; it ends as soon as the records are in. The ODBC driver hands over a long text in pieces and converts the
         // whole text again for each piece, so a table whose records hold whole documents loads slowly however few they
         // are, while RadioTrail's 52,000 short records take 2 seconds. Before such a table loads, DbDo says that it is
         // opening a table of large records, so a long silence is not taken for a hang. The test is cheap: only a table
@@ -3512,32 +3515,31 @@ namespace DbDo
         // than a count. Measured: a value of 256,000 characters or more is large.
         private const long iLargeValueChars = 256000, iLargeBytesPerRecord = 65536;
 
-        private void sayIfSlowOpen(string sTable)
+        private bool isSlowOpen(string sTable)
         {
             try
             {
-                if (string.IsNullOrEmpty(sFilePath) || !System.IO.File.Exists(sFilePath)) return;
+                if (string.IsNullOrEmpty(sFilePath) || !System.IO.File.Exists(sFilePath)) return false;
                 string sExt = System.IO.Path.GetExtension(sFilePath).ToLowerInvariant();
-                if (sExt != ".db" && sExt != ".sqlite" && sExt != ".sqlite3" && sExt != ".db3") return;
+                if (sExt != ".db" && sExt != ".sqlite" && sExt != ".sqlite3" && sExt != ".db3") return false;
                 long iFileBytes = new System.IO.FileInfo(sFilePath).Length;
                 int iFound;
                 string sQuoted = "\"" + sTable.Replace("\"", "\"\"") + "\"";
                 List<string[]> lCount = queryRowsSql("SELECT count(*) FROM " + sQuoted, 1, out iFound);
                 long iRecords = 0;
                 if (lCount.Count > 0) long.TryParse(lCount[0][0], out iRecords);
-                if (iRecords <= 0 || iFileBytes / iRecords < iLargeBytesPerRecord) return;
+                if (iRecords <= 0 || iFileBytes / iRecords < iLargeBytesPerRecord) return false;
                 List<string> lCols = new List<string>();
                 foreach (string[] a in queryRowsSql("SELECT name, type FROM pragma_table_info('" + sTable.Replace("'", "''") + "')", 500, out iFound))
                     if ((a[1] ?? "").ToUpperInvariant().Contains("TEXT") || (a[1] ?? "").Length == 0) lCols.Add("coalesce(max(length(\"" + a[0].Replace("\"", "\"\"") + "\")), 0)");
-                if (lCols.Count == 0) return;
+                if (lCols.Count == 0) return false;
                 List<string[]> lMax = queryRowsSql("SELECT max(" + (lCols.Count == 1 ? lCols[0] + ", 0" : string.Join(", ", lCols.ToArray())) + ") FROM " + sQuoted, 1, out iFound);
                 long iLongest = 0;
                 if (lMax.Count > 0) long.TryParse(lMax[0][0], out iLongest);
                 DbDoLog.write("Open: " + sTable + " has " + iRecords + " records in a file of " + iFileBytes + " bytes; its longest text is " + iLongest + " characters");
-                if (iLongest < iLargeValueChars) return;
-                Say.say("Opening " + sTable + ", whose records hold large documents. This can take a minute.");
+                return iLongest >= iLargeValueChars;
             }
-            catch (Exception oError) { DbDoLog.write("Open: the size check of " + sTable + " was skipped: " + oError.Message); }
+            catch (Exception oError) { DbDoLog.write("Open: the size check of " + sTable + " was skipped: " + oError.Message); return false; }
         }
 
         private void applyTableSettings(string sTable)
@@ -3804,7 +3806,7 @@ namespace DbDo
             {
                 try { sSortFirst = (savedSortFor(sTable) ?? "").Trim(); } catch { sSortFirst = ""; }
             }
-            sayIfSlowOpen(sTable);
+            Homer.SpokenWait oLoading = isSlowOpen(sTable) ? new Homer.SpokenWait("Loading") : null;
             DateTime dtOpenStarted = DateTime.Now;
             bool bOpenedSorted = false;
             if (sSortFirst.Length > 0)
@@ -3847,10 +3849,12 @@ namespace DbDo
             }
             catch (COMException ex)
             {
+                if (oLoading != null) oLoading.Dispose();
                 releaseCom(oRecordset); oRecordset = null;
                 throw new Exception("Cannot open " + (bIsView ? "view" : "table")
                     + " '" + sTable + "': " + ex.Message, ex);
             }
+            if (oLoading != null) oLoading.Dispose();
 
             sCurrentTable = sTable;
             sSourceSql = null;
@@ -14453,6 +14457,7 @@ namespace DbDo
             // SHIFT+LETTER ANSWERS NAME THEIR KIND IN A WORD (30 November 2026, Jamal: "just say Shown for Shift+S rather
             // than Shown Columns"), as Say Order says "Order" and Say Filter "Filter".
             Homer.KeyMap.addFormerName("Say Shown", "Say Shown Columns");
+            Homer.KeyMap.addFormerName("Browse HTML", "Browse HTML");
             Homer.KeyMap.addFormerName("Say Shown", "Say Select Columns");
             buildGrid();
             buildStatusBar();
@@ -15577,7 +15582,13 @@ namespace DbDo
             // record's Markdown field itself, shown or not, and takes Control+Shift+H: H as in EdSharp's Control+H for HTML,
             // since the page it makes is HTML.
             miRecOpenCell    = addItem(miEdit, "Open Cell Value...",       "Open Cell Value",           Keys.Shift | Keys.Enter, recOpenCellClicked);
-            miRecPreviewMarkdown = addItem(miEdit, "Preview Markdown in Web Browser", "Preview Markdown in Web Browser", Keys.Control | Keys.Shift | Keys.H, previewMarkdownClicked);
+            // BROWSE HTML (30 November 2026, Jamal: "Control+Shift+H should have a command name where the letter H is the
+            // initial letter of one of its words"). The name taken from EdSharp, Preview Markdown in Web Browser, had no
+            // word starting with H, and the letter audit was given an exemption for it rather than the command a name that
+            // fits the rule; both are undone. Browse HTML says what it does -- the record's Markdown, made HTML, in the
+            // browser -- and H starts a word. Its partner, Hear Plain Text on Alt+Shift+H, says the same field without
+            // leaving DbDo.
+            miRecPreviewMarkdown = addItem(miEdit, "Browse &HTML", "Browse HTML", Keys.Control | Keys.Shift | Keys.H, previewMarkdownClicked);
             // PLAY STREAM: the current record's stream address, in the Homer
             // Player. P for Play; Alt+Shift because the command has no control
             // of its own. No trigger letter, because Pick Value took P first.
@@ -15781,8 +15792,13 @@ namespace DbDo
             addItem(miSay, "Read Bookmarked Records",          "Read Bookmarked Records",       Keys.Alt | Keys.B,                  readBookmarkedRecords);
             // READ HEADED (23 November 2026): H for headed, Read Wide with the row's number and each column's name.
             // Alt+Shift+H and Control+H, as Alt+Shift+W and Control+W; Alt+H is the Help menu. See readHeadedAll.
-            addItem(miSay, "Read &Headed",                     "Read Headed",                   Keys.None,                          readHeadedAll);
-            addItem(miSay, "Read Headed Marked",               "Read Headed Marked",            Keys.Alt | Keys.Shift | Keys.H,     readHeadedAllMarked);
+            // HEAR PLAIN TEXT (30 November 2026, Jamal): Alt+Shift+H says the record's Markdown field as plain text, read
+            // aloud in DbDo as FileDir's Say What Content reads a file, so Control stops it, and Browse HTML (Control+Shift+H)
+            // is there for the structured page. Alt+Shift+H was Read Headed Marked's, which keeps its place on this menu
+            // without a key, as Read Headed does; Alt for a command that only speaks. It comes first here so it keeps H.
+            addItem(miSay, "&Hear Plain Text",                 "Hear Plain Text",               Keys.Alt | Keys.Shift | Keys.H,     hearPlainTextClicked);
+            addItem(miSay, "Read Headed",                      "Read Headed",                   Keys.None,                          readHeadedAll);
+            addItem(miSay, "Read Headed Marked",               "Read Headed Marked",            Keys.None,                          readHeadedAllMarked);
             addItem(miSay, "Read Headed from Current",         "Read Headed from Current",      Keys.Control | Keys.H,              readHeadedCurrent);
             addItem(miSay, "Read Headed Marked from Current",  "Read Headed Marked from Current", Keys.None,                        readHeadedCurrentMarked);
             // Say Records Rest gave up Alt+L to the Say Column All command
@@ -16470,10 +16486,12 @@ namespace DbDo
                 "Control+L. Read Lean, starting at the current record.");
             add("Read Lean Marked from Current", "Read the current column's values in the marked records, from the current one on",
                 "No key. Read Lean from Current, for the marked records only.");
+            add("Hear Plain Text", "Hear the record's Markdown field as plain text, without leaving DbDo",
+                "Alt+Shift+H. H for Hear, the partner of Browse HTML on Control+Shift+H. Read a paragraph at a time; any key stops it.");
             add("Read Headed", "Read the records in view from the first, each value after its column's name",
                 "No key, since Alt+H opens the Help menu; Control+Home then Control+H does the same. H for headed: Read Wide with \"row\" and the record's number before each record, and each column's name before its value. Empty values are skipped with their names. Twice shows the records in a window.");
             add("Read Headed Marked", "Read the marked records in view from the first, each value after its column's name",
-                "Alt+Shift+H. Read Headed, for the marked records only.");
+                "No key; Alt+Shift+H is Hear Plain Text. Read Headed, for the marked records only.");
             add("Read Headed from Current", "Read the records in view from the current one on, each value after its column's name",
                 "Control+H. Read Headed, starting at the current record.");
             add("Read Headed Marked from Current", "Read the marked records in view from the current one on, each value after its column's name",
@@ -28007,14 +28025,14 @@ namespace DbDo
                 string sError;
                 if (!Homer.Conversion.convertAny(sMd, sHtm, out sError) || !File.Exists(sHtm))
                 {
-                    DbDoLog.write("Preview Markdown in Web Browser: " + sMd + " could not become a web page: " + sError);
-                    LbcMessage.show(this, "The field could not be shown as a web page: " + sError, "Preview Markdown in Web Browser", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    DbDoLog.write("Browse HTML: " + sMd + " could not become a web page: " + sError);
+                    LbcMessage.show(this, "The field could not be shown as a web page: " + sError, "Browse HTML", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                DbDoLog.write("Preview Markdown in Web Browser: " + sColName + " shown as a web page, " + sHtm);
+                DbDoLog.write("Browse HTML: " + sColName + " shown as a web page, " + sHtm);
                 ComAutomation.shellOpen(sHtm);
             }
-            catch (Exception ex) { ErrorDialog.show(this, "Preview Markdown in Web Browser", ex.Message); }
+            catch (Exception ex) { ErrorDialog.show(this, "Browse HTML", ex.Message); }
         }
 
         // previewMarkdownClicked: the current record's Markdown field as a web page in the browser. The field is found by its
@@ -28022,8 +28040,43 @@ namespace DbDo
         // column heard on every DownArrow. With two or more such fields, a pick list chooses, opening on the last one chosen.
         private void previewMarkdownClicked(object sender, EventArgs evArgs)
         {
-            const string sTitle = "Preview Markdown in Web Browser";
-            if (db == null || !db.hasRecordset()) return;
+            string sValue;
+            string sField = chooseMarkdownField("Browse HTML", out sValue);
+            if (sField != null) openMarkdownAsWebPage(sField, sValue);
+        }
+
+        // hearPlainTextClicked: the current record's Markdown field said as plain text, without leaving DbDo. The kit's
+        // Conversion.toSpeech clears the markup, as for FileDir's Say What Content; ReadAloud says it a paragraph at a time,
+        // so the first words come at once however long the document, and any key stops it.
+        private void hearPlainTextClicked(object sender, EventArgs evArgs)
+        {
+            string sValue;
+            string sField = chooseMarkdownField("Hear Plain Text", out sValue);
+            if (sField == null) return;
+            string sFolder = Path.Combine(Homer.Paths.work(), "pages");
+            string sMd = Path.Combine(sFolder, "hear.md");
+            try
+            {
+                Directory.CreateDirectory(sFolder);
+                File.WriteAllText(sMd, sValue, new UTF8Encoding(true));
+                string sError;
+                string sText = Homer.Conversion.toSpeech(sMd, out sError);
+                if (string.IsNullOrEmpty(sText)) { DbDoLog.write("Hear Plain Text: " + sField + " gave no text: " + sError); sText = sValue; }
+                List<string> lsParts = new List<string>();
+                foreach (string sLine in sText.Replace("\r\n", "\n").Split('\n'))
+                    if (sLine.Trim().Length > 0) lsParts.Add(sLine.Trim());
+                DbDoLog.write("Hear Plain Text: " + sField + ", " + lsParts.Count + " paragraphs, " + sText.Length + " characters");
+                Homer.ReadAloud.start("Hear Plain Text", lsParts, null);
+            }
+            catch (Exception ex) { ErrorDialog.show(this, "Hear Plain Text", ex.Message); }
+        }
+
+        // chooseMarkdownField: the current record's Markdown field for Browse HTML and Hear Plain Text, or null when there
+        // is none with words in it (said) or the pick list is cancelled. sValue is its text.
+        private string chooseMarkdownField(string sTitle, out string sValue)
+        {
+            sValue = "";
+            if (db == null || !db.hasRecordset()) return null;
             List<string> lMarkdown = new List<string>();
             foreach (string sOne in db.getFieldNames())
             {
@@ -28031,7 +28084,7 @@ namespace DbDo
                 try { sType = db.getColumnDeclaredType(db.currentTable, sOne) ?? ""; } catch { }
                 if (string.Equals(sType, "TEXTMARKDOWN", StringComparison.OrdinalIgnoreCase)) lMarkdown.Add(sOne);
             }
-            if (lMarkdown.Count == 0) { Say.say("This table has no Markdown field."); return; }
+            if (lMarkdown.Count == 0) { Say.say("This table has no Markdown field."); return null; }
             // ONLY FIELDS WITH WORDS IN THEM (27 November 2026, Jamal: "if notes is empty, then just open the article
             // directly"). The record's empty Markdown fields are left out before anything is asked: one left opens at once,
             // two or more are offered in the list, and none left is said, with nothing opened.
@@ -28048,15 +28101,16 @@ namespace DbDo
             if (lFilled.Count == 0)
             {
                 Say.say(lMarkdown.Count == 1 ? "The " + lMarkdown[0] + " field is empty." : "Every Markdown field of this record is empty.");
-                return;
+                return null;
             }
             string sField = lFilled[0];
             if (lFilled.Count > 1)
             {
-                sField = promptListChoice(sTitle, "Markdown field to preview:", lFilled, null);
-                if (string.IsNullOrEmpty(sField)) return;
+                sField = promptListChoice(sTitle, "Markdown field:", lFilled, null);
+                if (string.IsNullOrEmpty(sField)) return null;
             }
-            openMarkdownAsWebPage(sField, dValues[sField]);
+            sValue = dValues[sField];
+            return sField;
         }
 
         private void recOpenCellClicked(object sender, EventArgs evArgs)
@@ -28079,7 +28133,7 @@ namespace DbDo
                 ListBox lb = dlg.addPickBox(
                     "&Column whose cell value to open:",
                     lFields, sDefault,
-                    "The command opens the url, file path, or folder path stored in this column of the current record. Preview Markdown in Web Browser, Control+Shift+H, shows an article's body as a web page.");
+                    "The command opens the url, file path, or folder path stored in this column of the current record. Browse HTML, Control+Shift+H, shows an article's body as a web page.");
                 if (!dlg.runOkCancel()) return;
                 if (lb.SelectedItem == null) return;
                 sColName = lb.SelectedItem.ToString();

@@ -551,11 +551,10 @@ def checkAccessLetters():
         # Alt+V, as in EdSharp; Shift added to the family's V edits the script that V invokes, so V stands for Script
         # here as it does for Invoke.
         bSoundV = sHot == "V" and re.search(r"voke|\bScript\b", sPlain, re.I)
-        # H FOR HTML (26 November 2026, Jamal's ruling; moved 27 November 2026): Control+Shift+H -- H as in EdSharp's
-        # Control+H for HTML -- shows a record's Markdown field as an HTML page. The command keeps EdSharp's name for the
-        # same act, Preview Markdown in Web Browser, so H starts none of its words: a standing association he chose, like X
-        # for Export, scoped to that one command.
-        bHtmlH = sHot == "H" and sPlain.rstrip(". ") == "Preview Markdown in Web Browser"
+        # NO EXEMPTION FOR H (30 November 2026, Jamal: "Control+Shift+H should have a command name where the letter H is
+        # the initial letter of one of its words"). An exemption here let Preview Markdown in Web Browser keep a name with
+        # no H word; the command is now Browse HTML, so the rule holds without one. bHtmlH stays False, for the record.
+        bHtmlH = False
         # Z FOR UNDO (29 November 2026): Control+Z is Windows' own undo key in every program, the kind of mainstream
         # convention the suite keeps (Control+P plays media, Control+Slash lists keys). Undo Delete takes it, so Z starts
         # none of its words; scoped to Control+Z on a command whose name begins with Undo.

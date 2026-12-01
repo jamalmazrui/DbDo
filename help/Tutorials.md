@@ -1823,7 +1823,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 17: Control+Shift+H
 
-An article is written in Markdown, with headings, lists and links. Control plus Shift plus H, Preview Markdown in Web Browser, shows it as a web page.
+An article is written in Markdown, with headings, lists and links. Control plus Shift plus H, Browse HTML, shows it as a web page.
 
 Screen reader:
 

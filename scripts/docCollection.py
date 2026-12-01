@@ -2,7 +2,7 @@
 
 WHY (28 November 2026). Jamal keeps several collections of free publications, each a GitHub repository where a
 publication is kept as published -- a PDF, a Word document, an EPUB -- and as an .htm made from it by Word or Pandoc,
-all named by its title. DbDo makes each one a database: Preview Markdown in Web Browser (Control+Shift+H) reads a
+all named by its title. DbDo makes each one a database: Browse HTML (Control+Shift+H) reads a
 publication with its headings and lists, Control+Shift+U opens it as published, and one full-text search reaches every
 word of the collection. DisabilityEmployment is built with this module and ships with DbDo; a builder names its
 collection, its folder and its sample searches, and this does the rest.
@@ -289,7 +289,7 @@ def build(oKb, dSpec, sDescriptor="publications"):
         ("*", ""): dSpec["about"],
         ("pubs", ""): "The %s, one a row; Control+Shift+H shows one as a web page, Control+Shift+U opens it as published." % sDescriptor,
         ("pubs", "author"): "Who wrote or spoke it, when its title names them after \"by\".",
-        ("pubs", "body"): "The publication as Markdown, from whichever of its files gave the best: its headings, lists and tables, without the look of the page. Preview Markdown in Web Browser shows it.",
+        ("pubs", "body"): "The publication as Markdown, from whichever of its files gave the best: its headings, lists and tables, without the look of the page. Browse HTML shows it.",
         ("pubs", "headings"): "How many headings the publication has, a measure of how much structure it kept.",
         ("pubs", "plain_text"): "The publication's words alone, without Markdown, which the full-text index reads.",
         ("pubs", "tags"): "The federal agencies the publication's text names, by their short names, one a line.",

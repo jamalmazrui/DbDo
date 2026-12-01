@@ -23,6 +23,9 @@ section says why each key is the one it is.
 - Append Clipboard\
   Add the clipboard text to the end of a file you name.\
   Control+Shift+Apostrophe
+- Browse HTML\
+  H for HTML: the record's Markdown field opens as a web page, as EdSharp's Control+H makes HTML.\
+  Control+Shift+H
 - Clear Bookmark\
   Forget the saved bookmark. B for Bookmark. Shift reverses Save Bookmark.\
   Control+Shift+B
@@ -80,9 +83,6 @@ section says why each key is the one it is.
 - Play Media\
   Play the current record's stream address in the Homer Player; with records marked, play all of them. P for Play.\
   Control+P
-- Preview Markdown in Web Browser\
-  H for HTML: the record's Markdown field opens as a web page, as EdSharp's Control+H makes HTML.\
-  Control+Shift+H
 - Record Playback\
   P for Playback.\
   Control+Shift+P
@@ -370,15 +370,15 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 
 Shift and a letter asks. Nothing here changes anything; each answers a question about where you are, in one short line.
 
+- Hear Plain Text\
+  Hear the record's Markdown field as plain text, without leaving DbDo. H for Hear.\
+  Alt+Shift+H
 - Read Bookmarked Records\
   Read the bookmarked records in view, from the first, every shown column. B for Bookmarked.\
   Alt+B
 - Read Headed from Current\
   Read the records in view from the current one on, each value after its column's name. H for Headed.\
   Control+H
-- Read Headed Marked\
-  Read the marked records in view from the first, each value after its column's name. H for Headed.\
-  Alt+Shift+H
 - Read Jump Matches\
   Read the records in view that Jump finds, from the first, every shown column. J for Jump.\
   Alt+J
@@ -594,8 +594,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook.\
   Generate Graphics
 - Alt+Shift+H\
-  Read the marked records in view from the first, each value after its column's name.\
-  Read Headed Marked
+  Hear the record's Markdown field as plain text, without leaving DbDo.\
+  Hear Plain Text
 - Alt+Shift+J\
   Read the marked records in view that Jump finds, from the first, every shown column.\
   Read Jump Matches Marked
@@ -746,7 +746,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Open the bundled sqlean.exe shell in its own console window on the current database.\
   Sqlean Console
 - Control+Shift+H\
-  Preview Markdown in Web Browser
+  Browse HTML
 - Control+Shift+I\
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window.\
   Import Data
@@ -950,6 +950,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Append Clipboard\
   Add the clipboard text to the end of a file you name.\
   Control+Shift+Apostrophe
+- Browse HTML\
+  Control+Shift+H
 - Chat about Table\
   Shift+F12
 - Chat with AI\
@@ -1063,6 +1065,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text.\
   Control+G
+- Hear Plain Text\
+  Hear the record's Markdown field as plain text, without leaving DbDo.\
+  Alt+Shift+H
 - History of Changes\
   Open the history of changes in the default browser.\
   Control+Shift+F1
@@ -1134,8 +1139,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Control+P
 - Play Tutorials\
   Alt+F12
-- Preview Markdown in Web Browser\
-  Control+Shift+H
 - Previous Window\
   Activate the previous open window.\
   Control+Shift+Tab
@@ -1149,9 +1152,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Read Headed from Current\
   Read the records in view from the current one on, each value after its column's name.\
   Control+H
-- Read Headed Marked\
-  Read the marked records in view from the first, each value after its column's name.\
-  Alt+Shift+H
 - Read Jump Matches\
   Read the records in view that Jump finds, from the first, every shown column.\
   Alt+J
