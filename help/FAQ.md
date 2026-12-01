@@ -97,6 +97,15 @@ Files into Database (Tools menu, P) puts its saved searches, reports and
 scripts inside it. Then send the .db file, or put it on the web and send the
 address. The person you share it with presses Control+Shift+G.
 
+## Can I share a large database without a GitHub account?
+
+Yes. Put the .db file, or a zip holding it, in Google Drive, OneDrive, Dropbox or
+Box, share it so anyone with the link can view it, and send the link. The person
+you share it with pastes the link into Control+Shift+G, Get Database, just as the
+service gave it. If OneDrive or Box sends a web page instead of the file, Get
+Database says so; download the file in a web browser and give Get Database its
+path.
+
 ## How do I use a database someone shared with me?
 
 Control+Shift+G, Get Database, copies it into your own DbDo folder from its

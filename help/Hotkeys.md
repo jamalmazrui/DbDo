@@ -370,8 +370,8 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 
 Shift and a letter asks. Nothing here changes anything; each answers a question about where you are, in one short line.
 
-- Hear Plain Text\
-  Hear the record's Markdown field as plain text, without leaving DbDo. H for Hear.\
+- Hear Text\
+  Hear the record's Markdown field without leaving DbDo. H for Hear.\
   Alt+Shift+H
 - Read Bookmarked Records\
   Read the bookmarked records in view, from the first, every shown column. B for Bookmarked.\
@@ -468,6 +468,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Path\
   Speak the open database's full path; press twice to show it. P for Path.\
   Alt+P
+- Say Percent\
+  Say how far through the records in view the current one is, and their count.\
+  Shift+5
 - Say Position\
   Say the current position: the record's number, the count and the percent. Delete echoes JAWS, where Insert+Delete says where the cursor is.\
   Alt+Delete
@@ -594,8 +597,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook.\
   Generate Graphics
 - Alt+Shift+H\
-  Hear the record's Markdown field as plain text, without leaving DbDo.\
-  Hear Plain Text
+  Hear the record's Markdown field without leaving DbDo.\
+  Hear Text
 - Alt+Shift+J\
   Read the marked records in view that Jump finds, from the first, every shown column.\
   Read Jump Matches Marked
@@ -872,6 +875,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 
 ### Shift
 
+- Shift+5\
+  Say how far through the records in view the current one is, and their count.\
+  Say Percent
 - Shift+8\
   Speak the current filter and order, or none for each.\
   Say Filter and Order
@@ -1065,8 +1071,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text.\
   Control+G
-- Hear Plain Text\
-  Hear the record's Markdown field as plain text, without leaving DbDo.\
+- Hear Text\
+  Hear the record's Markdown field without leaving DbDo.\
   Alt+Shift+H
 - History of Changes\
   Open the history of changes in the default browser.\
@@ -1279,6 +1285,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Path\
   Speak the open database's full path; press twice to show it.\
   Alt+P
+- Say Percent\
+  Say how far through the records in view the current one is, and their count.\
+  Shift+5
 - Say Position\
   Say the current position: the record's number, the count and the percent.\
   Alt+Delete

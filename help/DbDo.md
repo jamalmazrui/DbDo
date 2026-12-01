@@ -178,7 +178,7 @@ W and L are the widest and narrowest letters of the alphabet, which helps them s
 
 So Control+L reads the current column from here down, and Alt+Shift+Y says how many records are marked. Readings go one value at a time, and any key stops them. Press a reading key twice to see the same values in a window instead. Shift+Space also reads the marked records wide.
 
-A fourth letter, **H, headed,** reads like W but names everything: "row 9", then each column's name before its value, such as "name", "Radio Nova", "country", "Germany". Use it on a table you do not know yet, or when values sound alike. H has one key, Control+H, Read Headed from Current: Alt+H opens the Help menu, and Alt+Shift+H is Hear Plain Text. To read headed from the first record, press Control+Home, then Control+H; the other headed readings are on the Say menu.
+A fourth letter, **H, headed,** reads like W but names everything: "row 9", then each column's name before its value, such as "name", "Radio Nova", "country", "Germany". Use it on a table you do not know yet, or when values sound alike. H has one key, Control+H, Read Headed from Current: Alt+H opens the Help menu, and Alt+Shift+H is Hear Text. To read headed from the first record, press Control+Home, then Control+H; the other headed readings are on the Say menu.
 
 **Say Header** (Shift+H) says the name of the column you are on, as Alt+Control+Shift+UpArrow does. Do not confuse it with **Say Look** (Shift+L), which says the record's look: the value in its look column, such as "Radio Nova | France", not the names of the columns that make it.
 
@@ -306,7 +306,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 ### Editing records
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
-- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which; when all are empty, it says so and opens nothing. **Hear Plain Text** (Alt+Shift+H) says the same field as plain text, without leaving DbDo, a paragraph at a time; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
+- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which; when all are empty, it says so and opens nothing. **Hear Text** (Alt+Shift+H) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
 - **Pick Value** (Control+F2) offers the legal values for a field whose choices are in defs.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old. One dialog asks what to find and what to put in its place, then where: **Columns** -- the current column, the shown columns, or all columns, hidden ones too -- and **Which records** -- all records in view, the marked records, or the current record. It starts on the current column, and on the marked records when some are marked, else all records in view; changing more than one record asks once, naming how many. Check **Use regex pattern** to find by regular expression, with $1 and $2 putting back the parts in parentheses; **Replace with Regex** (Control+Shift+R) opens the same dialog with it checked. **Dry run** counts what would change and changes nothing. Replace never writes the fields DbDo keeps itself: look, prime, added, edited, marked and the id.
@@ -681,7 +681,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Clear Bookmark | Control+Shift+B |
 | Open Cell Value | Shift+Enter |
 | Browse HTML | Control+Shift+H |
-| Hear Plain Text | Alt+Shift+H |
+| Hear Text | Alt+Shift+H |
 | Open url | Control+Shift+U |
 | Pick Value | Control+F2 |
 
@@ -745,6 +745,7 @@ The Query menu holds record inspection and the Say-X status family.
 | Read Headed Marked from Current | — |
 | Say Filter and Order | Shift+8 |
 | Say Position | Alt+Delete |
+| Say Percent | Shift+5 |
 | Say Clipboard | Alt+Apostrophe |
 | Say Added | Shift+A |
 | Say Cell | Shift+C |
@@ -1119,6 +1120,26 @@ anyone with DbDo, and it arrives with its saved searches, reports and scripts.
    Database**, and types or pastes the path or the web address. DbDo checks the
    database, copies it into a folder of its own name with every file it carries,
    and opens it. From then on, Open Template Database lists it with the others.
+
+**Sharing through a cloud drive.** You need no GitHub account to share a large
+database. If you have Google Drive, OneDrive, Dropbox or Box, put the .db file (or
+a zip holding it) there, share it so anyone with the link can view it, and send
+the link. The person you share it with pastes that link into Get Database as it
+is; DbDo turns it into the address that downloads the file. In short:
+
+- **Box:** select the file, choose Share, set the link to people with the link,
+  and copy it. Box gives a direct download only on some plans.
+- **Dropbox:** select the file, choose Share, then Copy link.
+- **Google Drive:** select the file, choose Share, change General access to
+  Anyone with the link, and copy the link.
+- **OneDrive:** select the file, choose Share, choose that anyone with the link
+  can view, and copy the link.
+
+If a service sends a web page rather than the file, which OneDrive and Box do
+for some links, Get Database says so. Open the link in your web browser,
+download the file there, and give Get Database the file's path instead. Each
+service's menus have a keyboard way in; its own help, in the
+[App Help Guides](https://github.com/JamalMazrui/AppHelpGuides) collection, says where.
 
 DbDo's own library works the same way: each of its databases is one file on the
 web, listed in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary), which Open Template Database and Get Database read.
@@ -1731,8 +1752,10 @@ once covers all three.
 
 **Shift+C, Say Cell**, says "Cell", then what is in the cell -- "Accessibility
 Analyst". **Shift+H, Say Header**, says "Header", then which column you are in --
-"title". **Alt+Delete, Say Position**, says which row of how many. Each key
-answers one question, and starts with its own word, so you know which one ran.
+"title". **Alt+Delete, Say Position**, says which row of how many. **Shift+5, Say
+Percent** (the key with the percent sign), says how far through you are, such as
+"12% of 74 records". Each key answers one question, and starts with its own word
+or sign, so you know which one ran.
 Press a Say key twice quickly to hear its value spelled exactly as stored.
 
 DbDo has no Say Status: your screen reader reads the status bar with its own

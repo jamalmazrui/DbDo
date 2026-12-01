@@ -15586,7 +15586,7 @@ namespace DbDo
             // initial letter of one of its words"). The name taken from EdSharp, Preview Markdown in Web Browser, had no
             // word starting with H, and the letter audit was given an exemption for it rather than the command a name that
             // fits the rule; both are undone. Browse HTML says what it does -- the record's Markdown, made HTML, in the
-            // browser -- and H starts a word. Its partner, Hear Plain Text on Alt+Shift+H, says the same field without
+            // browser -- and H starts a word. Its partner, Hear Text on Alt+Shift+H, says the same field without
             // leaving DbDo.
             miRecPreviewMarkdown = addItem(miEdit, "Browse &HTML", "Browse HTML", Keys.Control | Keys.Shift | Keys.H, previewMarkdownClicked);
             // PLAY STREAM: the current record's stream address, in the Homer
@@ -15792,11 +15792,13 @@ namespace DbDo
             addItem(miSay, "Read Bookmarked Records",          "Read Bookmarked Records",       Keys.Alt | Keys.B,                  readBookmarkedRecords);
             // READ HEADED (23 November 2026): H for headed, Read Wide with the row's number and each column's name.
             // Alt+Shift+H and Control+H, as Alt+Shift+W and Control+W; Alt+H is the Help menu. See readHeadedAll.
-            // HEAR PLAIN TEXT (30 November 2026, Jamal): Alt+Shift+H says the record's Markdown field as plain text, read
+            // HEAR TEXT (30 November 2026, Jamal; named "Hear Text", not "Hear Text", the same evening: a command
+            // that speaks always speaks plain text, so "Plain" was a word that told nothing, and Browse HTML and Hear Text
+            // read in parallel): Alt+Shift+H says the record's Markdown field as plain text, read
             // aloud in DbDo as FileDir's Say What Content reads a file, so Control stops it, and Browse HTML (Control+Shift+H)
             // is there for the structured page. Alt+Shift+H was Read Headed Marked's, which keeps its place on this menu
             // without a key, as Read Headed does; Alt for a command that only speaks. It comes first here so it keeps H.
-            addItem(miSay, "&Hear Plain Text",                 "Hear Plain Text",               Keys.Alt | Keys.Shift | Keys.H,     hearPlainTextClicked);
+            addItem(miSay, "&Hear Text",                 "Hear Text",               Keys.Alt | Keys.Shift | Keys.H,     hearTextClicked);
             addItem(miSay, "Read Headed",                      "Read Headed",                   Keys.None,                          readHeadedAll);
             addItem(miSay, "Read Headed Marked",               "Read Headed Marked",            Keys.None,                          readHeadedAllMarked);
             addItem(miSay, "Read Headed from Current",         "Read Headed from Current",      Keys.Control | Keys.H,              readHeadedCurrent);
@@ -15867,6 +15869,10 @@ namespace DbDo
             // I" probe when reading a wide grid; gives the user a
             // self-orientation anchor without moving focus.
             miSaySayPosition     = addItem(miSay, "Say Position", "Say Position", Keys.Alt | Keys.Delete,            saySayPosition);
+            // SAY PERCENT (30 November 2026, Jamal): Shift+5, the key with the percent sign, says how far through the
+            // records in view the current one is, "12% of 74 records", by the kit's shared SuiteCommands.sayPercent, as
+            // FileDir does. No trigger letter: its key is not a letter.
+            addItem(miSay, "Say Percent", "Say Percent", Keys.Shift | Keys.D5, saySayPercent);
             // Alt+Apostrophe (JAWS calls Keys.OemQuotes "Apostrophe"):
             // speak the current Windows clipboard contents. Mirrors
             // the Alt+' = "Clipboard" command in the Query
@@ -16486,18 +16492,20 @@ namespace DbDo
                 "Control+L. Read Lean, starting at the current record.");
             add("Read Lean Marked from Current", "Read the current column's values in the marked records, from the current one on",
                 "No key. Read Lean from Current, for the marked records only.");
-            add("Hear Plain Text", "Hear the record's Markdown field as plain text, without leaving DbDo",
+            add("Hear Text", "Hear the record's Markdown field without leaving DbDo",
                 "Alt+Shift+H. H for Hear, the partner of Browse HTML on Control+Shift+H. Read a paragraph at a time; any key stops it.");
             add("Read Headed", "Read the records in view from the first, each value after its column's name",
                 "No key, since Alt+H opens the Help menu; Control+Home then Control+H does the same. H for headed: Read Wide with \"row\" and the record's number before each record, and each column's name before its value. Empty values are skipped with their names. Twice shows the records in a window.");
             add("Read Headed Marked", "Read the marked records in view from the first, each value after its column's name",
-                "No key; Alt+Shift+H is Hear Plain Text. Read Headed, for the marked records only.");
+                "No key; Alt+Shift+H is Hear Text. Read Headed, for the marked records only.");
             add("Read Headed from Current", "Read the records in view from the current one on, each value after its column's name",
                 "Control+H. Read Headed, starting at the current record.");
             add("Read Headed Marked from Current", "Read the marked records in view from the current one on, each value after its column's name",
                 "No key. Read Headed from Current, for the marked records only.");
             add("Say Header", "Say the current column's name",
                 "Shift+H. The column's name, as Alt+Control+Shift+UpArrow says it. Say Look, Shift+L, says the record's look: the value of the look column, not the names of the columns it is made from.");
+            add("Say Percent",        "Say how far through the records in view the current one is, and their count",
+                "Shift+5, the key with the percent sign. \"12% of 74 records\". Say Position (Alt+Delete) also gives the record's number. Twice spells it.");
             add("Say Position",       "Say the current position: the record's number, the count and the percent",
                 "Alt+Delete, which is also JAWS's own key for where the cursor is, and NVDA+NumPadDelete in the grid.");
             add("Say Field Type",     "Say the current field's declared type, and what it holds",
@@ -19857,6 +19865,20 @@ namespace DbDo
             return Util.sExportText(sLook ?? "").Trim().TrimEnd(';').Trim();
         }
 
+        // looksLikeWebPage: true when a downloaded file begins as HTML does, so Get Database can say a service sent a page.
+        private static bool looksLikeWebPage(string sPath)
+        {
+            try
+            {
+                byte[] ab = new byte[512];
+                int iRead;
+                using (FileStream fs = File.OpenRead(sPath)) iRead = fs.Read(ab, 0, ab.Length);
+                string sHead = Encoding.UTF8.GetString(ab, 0, iRead).TrimStart('\uFEFF', ' ', '\r', '\n', '\t').ToLowerInvariant();
+                return sHead.StartsWith("<!doctype html") || sHead.StartsWith("<html") || sHead.Contains("<head");
+            }
+            catch { return false; }
+        }
+
         private string buildRelatedSummary()
         {
             const int iChildCap = 5;
@@ -20540,6 +20562,14 @@ namespace DbDo
         // speaks via the screen reader; double press shows the same
         // info in the multi-line LbcDialog used by other speech-only
         // commands, in case the column header is long.
+        // saySayPercent: Shift+5. The proportion and the count, "12% of 74 records"; Say Position (Alt+Delete) has the number.
+        private void saySayPercent(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.hasRecordset()) { Homer.SuiteCommands.sayPercent(0, 0, "record", "records"); return; }
+            int iRow = iVirtualRow >= 1 ? iVirtualRow : db.absolutePosition;
+            Homer.SuiteCommands.sayPercent(iRow, db.recordCount, "record", "records");
+        }
+
         private void saySayPosition(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0)
@@ -25349,11 +25379,29 @@ namespace DbDo
                 string sLocal = sSource;
                 if (System.Text.RegularExpressions.Regex.IsMatch(sSource, @"^https?://", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 {
-                    Say.say("Downloading");
+                    // A SHARE LINK FROM A CLOUD DRIVE (30 November 2026, Jamal: DbDo users without a GitHub account may share
+                    // through Google Drive, OneDrive, Dropbox or Box). The link the service gives opens a preview page, so
+                    // the kit turns it into the address that hands over the file itself; any other address is unchanged.
+                    // DOWNLOADING IS SPOKEN AS PROGRESS: a database of a hundred megabytes takes a while, so the kit's
+                    // SpokenWait says "Downloading", then the seconds so far, until it is in.
+                    string sService = Homer.Web.cloudServiceName(sSource);
+                    string sFetch = Homer.Web.directDownloadUrl(sSource);
+                    if (sFetch != sSource) DbDoLog.write(sTitle + ": " + sService + " share link " + sSource + " fetched as " + sFetch);
                     Cursor = Cursors.WaitCursor;
-                    try { sLocal = Homer.Web.download(sSource, sWork, ""); } finally { Cursor = Cursors.Default; }
-                    if (string.IsNullOrEmpty(sLocal) || !File.Exists(sLocal)) { ErrorDialog.show(this, sTitle, "Nothing could be downloaded from " + sSource + "."); return; }
+                    try { using (new Homer.SpokenWait("Downloading")) sLocal = Homer.Web.download(sFetch, sWork, ""); } finally { Cursor = Cursors.Default; }
+                    if (string.IsNullOrEmpty(sLocal) || !File.Exists(sLocal)) { ErrorDialog.show(this, sTitle, "Nothing could be downloaded from " + sSource + (sService.Length > 0 ? ". Check that its " + sService + " link is shared with anyone who has the link." : ".")); return; }
                     DbDoLog.write(sTitle + ": downloaded " + sLocal + ", " + new FileInfo(sLocal).Length + " bytes");
+                    // A PAGE, NOT THE FILE: a service that would not hand the file over sends a web page instead (OneDrive
+                    // and Box do for some links). That is said plainly, with the way around it, rather than reported later
+                    // as a file that is not a database.
+                    if (!isZipFile(sLocal) && !isSqliteFile(sLocal) && looksLikeWebPage(sLocal))
+                    {
+                        DbDoLog.write(sTitle + ": " + sFetch + " gave a web page, not a file");
+                        ErrorDialog.show(this, sTitle, (sService.Length > 0 ? sService : "That address") + " sent a web page rather than the file. "
+                            + "Open the link in your web browser, download the file there, and give Get Database the downloaded file's path."
+                            + (sService.Length > 0 ? " Also check that the link is shared with anyone who has it, not only with people you name." : ""));
+                        return;
+                    }
                 }
                 else if (sSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
                 {
@@ -28045,33 +28093,80 @@ namespace DbDo
             if (sField != null) openMarkdownAsWebPage(sField, sValue);
         }
 
-        // hearPlainTextClicked: the current record's Markdown field said as plain text, without leaving DbDo. The kit's
-        // Conversion.toSpeech clears the markup, as for FileDir's Say What Content; ReadAloud says it a paragraph at a time,
-        // so the first words come at once however long the document, and any key stops it.
-        private void hearPlainTextClicked(object sender, EventArgs evArgs)
+        // hearTextClicked: the current record's Markdown field said without leaving DbDo, a paragraph at a time through the
+        // kit's ReadAloud, so the first words come at once however long the document, and any key stops it.
+        private void hearTextClicked(object sender, EventArgs evArgs)
         {
             string sValue;
-            string sField = chooseMarkdownField("Hear Plain Text", out sValue);
+            string sField = chooseMarkdownField("Hear Text", out sValue);
             if (sField == null) return;
-            string sFolder = Path.Combine(Homer.Paths.work(), "pages");
-            string sMd = Path.Combine(sFolder, "hear.md");
             try
             {
-                Directory.CreateDirectory(sFolder);
-                File.WriteAllText(sMd, sValue, new UTF8Encoding(true));
-                string sError;
-                string sText = Homer.Conversion.toSpeech(sMd, out sError);
-                if (string.IsNullOrEmpty(sText)) { DbDoLog.write("Hear Plain Text: " + sField + " gave no text: " + sError); sText = sValue; }
-                List<string> lsParts = new List<string>();
-                foreach (string sLine in sText.Replace("\r\n", "\n").Split('\n'))
-                    if (sLine.Trim().Length > 0) lsParts.Add(sLine.Trim());
-                DbDoLog.write("Hear Plain Text: " + sField + ", " + lsParts.Count + " paragraphs, " + sText.Length + " characters");
-                Homer.ReadAloud.start("Hear Plain Text", lsParts, null);
+                List<string> lsParts = textForHearing(sValue);
+                DbDoLog.write("Hear Text: " + sField + ", " + lsParts.Count + " paragraphs from " + sValue.Length + " characters of Markdown");
+                Homer.ReadAloud.start("Hear Text", lsParts, null);
             }
-            catch (Exception ex) { ErrorDialog.show(this, "Hear Plain Text", ex.Message); }
+            catch (Exception ex) { ErrorDialog.show(this, "Hear Text", ex.Message); }
         }
 
-        // chooseMarkdownField: the current record's Markdown field for Browse HTML and Hear Plain Text, or null when there
+        // textForHearing: a Markdown field as paragraphs to say, one utterance each.
+        // WHY NOT THE STORED plain_text (30 November 2026, Jamal asked whether Hear Text could say the plain text kept for
+        // the full-text index). That column was made for searching, not listening: it is one line with no paragraph
+        // breaks, so the reading would have no pauses and could not be handed over a paragraph at a time; it sometimes
+        // joins other fields too (a WCAG criterion's plain_text is the criterion and its Understanding text together, a
+        // technique's begins with its title); and most Markdown fields have none (JobTrail's postings, WCAG's
+        // definitions). So the field chosen is converted when it is heard: by Pandoc, through the kit's toSpeech, as
+        // FileDir's Say What Content does, for a document of ordinary size; and for one of 200,000 characters or more,
+        // where Pandoc would keep the listener waiting seconds, by the kit's own markup cleaner alone, which takes
+        // milliseconds. Either way paragraphs stay paragraphs: soft-wrapped lines are joined first, while a heading, a
+        // list item or a table row stays its own line.
+        private const int iLargeMarkdownChars = 200000;
+
+        private static List<string> textForHearing(string sMarkdown)
+        {
+            List<string> lsParts = new List<string>();
+            string sSource = sMarkdown ?? "";
+            if (sSource.Length < iLargeMarkdownChars)
+            {
+                string sFolder = Path.Combine(Homer.Paths.work(), "pages");
+                string sMd = Path.Combine(sFolder, "hear.md");
+                Directory.CreateDirectory(sFolder);
+                File.WriteAllText(sMd, sSource, new UTF8Encoding(true));
+                string sError;
+                string sText = Homer.Conversion.toSpeech(sMd, out sError);
+                if (string.IsNullOrEmpty(sText)) DbDoLog.write("Hear Text: Pandoc gave no text (" + sError + "), so the markup is cleared without it");
+                else
+                {
+                    foreach (string sLine in sText.Replace("\r\n", "\n").Split('\n'))
+                        if (sLine.Trim().Length > 0) lsParts.Add(sLine.Trim());
+                    return lsParts;
+                }
+            }
+            System.Text.RegularExpressions.Regex reOwnLine = new System.Text.RegularExpressions.Regex(@"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||>)");
+            foreach (string sBlock in System.Text.RegularExpressions.Regex.Split(sSource.Replace("\r\n", "\n"), @"\n\s*\n"))
+            {
+                StringBuilder sb = new StringBuilder();
+                foreach (string sLine in sBlock.Split('\n'))
+                {
+                    if (sLine.Trim().Length == 0) continue;
+                    bool bOwnLine = reOwnLine.IsMatch(sLine);
+                    if (bOwnLine && sb.Length > 0) { addHeard(lsParts, sb.ToString()); sb.Length = 0; }
+                    if (sb.Length > 0) sb.Append(' ');
+                    sb.Append(sLine.Trim());
+                    if (bOwnLine) { addHeard(lsParts, sb.ToString()); sb.Length = 0; }
+                }
+                if (sb.Length > 0) addHeard(lsParts, sb.ToString());
+            }
+            return lsParts;
+        }
+
+        private static void addHeard(List<string> lsParts, string sMarkdownLine)
+        {
+            string sPlain = Homer.Conversion.plainForSpeech(sMarkdownLine).Trim();
+            if (sPlain.Length > 0) lsParts.Add(sPlain);
+        }
+
+        // chooseMarkdownField: the current record's Markdown field for Browse HTML and Hear Text, or null when there
         // is none with words in it (said) or the pick list is cancelled. sValue is its text.
         private string chooseMarkdownField(string sTitle, out string sValue)
         {
