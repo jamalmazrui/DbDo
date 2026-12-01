@@ -5,10 +5,27 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
-## 30 November 2026, late night -- Browse HTML, Hear Plain Text, and Loading
+## 1 December 2026 -- groundwork for reading job postings
+
+- **DbDo's build compiles the kit's schema.org reader,** which reads the job posting data that LinkedIn, Indeed and most employers' pages carry for search engines. The next step is a JobTrail script that fills a job record from a saved page or copied text, and opens it in Edit Record for you to check.
+
+## 30 November 2026, near midnight -- Say Percent on Shift+5
+
+- **Shift+5 is Say Percent.** It says how far through the records in view the current one is, and how many there are: "12% of 74 records". The percent sign is its word, so nothing comes before it. Say Position (Alt+Delete) still gives the record's number too. FileDir's Shift+5 says the same of its items, through the kit's one piece of code, so the two apps always agree.
+- **Hear Text uses Browse HTML's picker.** Both find the record's Markdown fields, skip the empty ones, open the only one with words at once, and ask which when there are two or more.
+
+## 30 November 2026, night -- sharing through a cloud drive
+
+- **Get Database takes a share link from Google Drive, OneDrive, Dropbox or Box.** Someone without a GitHub account can put a database on the cloud drive they already use, share it with anyone who has the link, and send the link. Get Database turns the link into the address that downloads the file: dl=1 for Dropbox, Google's download address for Google Drive, which also passes the warning Google shows for a file too large to scan, download=1 for OneDrive, and the direct-link form for Box. When a service sends a web page rather than the file, as OneDrive and Box do for some links, Get Database says so and how to get the file another way, instead of reporting a file that is not a database.
+- **Downloading is spoken as progress.** Get Database says "Downloading", then the seconds so far every 5 seconds, until the file is in, as opening a table of large documents does.
+- **The guide and the FAQ say how,** with a line for each service on making its share link.
+
+## 30 November 2026, late night -- Browse HTML, Hear Text, and Loading
 
 - **Browse HTML.** Control+Shift+H, which shows a record's Markdown field as a web page, was named Preview Markdown in Web Browser, after EdSharp's command for the same act. No word of that name starts with H, against the rule that a key's letter starts a word of its command, and the letter check had been given an exception for it. The command is now Browse HTML, and the exception is gone. The old name still finds it in the Alternate Menu.
-- **Hear Plain Text.** Alt+Shift+H says the same Markdown field as plain text without leaving DbDo, a paragraph at a time, as FileDir's Say What Content reads a file: the markup is cleared, Control stops it, and Control+Shift+H is there for the structured page. Read Headed Marked, which had Alt+Shift+H, keeps its place on the Say menu without a key, as Read Headed does.
+- **Hear Text.** Alt+Shift+H says the same Markdown field without leaving DbDo, a paragraph at a time, as FileDir's Say What Content reads a file: the markup is cleared, Control stops it, and Control+Shift+H is there for the structured page. Read Headed Marked, which had Alt+Shift+H, keeps its place on the Say menu without a key, as Read Headed does.
+- **Hear Text, not Hear Plain Text.** A command that speaks always speaks plain text, so "Plain" told nothing, and Browse HTML and Hear Text now read in parallel. The longer name, used for an hour, still finds the command in the Alternate Menu.
+- **Hear Text converts the field it says, rather than reading the search index's copy.** The plain_text kept for full-text search is one line with no paragraph breaks, sometimes joins other fields, and most Markdown fields have none, so the field you chose is converted when you hear it: by Pandoc for a document of ordinary size, and by DbDo's own markup cleaner, in milliseconds, for one of 200,000 characters or more. Paragraphs stay paragraphs, each its own utterance.
 - **"Loading", then the time so far.** A table whose records hold large documents no longer opens with "This can take a minute." DbDo says "Loading", then the seconds so far every 5 seconds until the records are in. The driver's load cannot report how far it has got, so no percent or time left can be honest; the time so far is.
 
 ## 30 November 2026, after the release -- Say answers say less
