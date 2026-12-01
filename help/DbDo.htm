@@ -1279,7 +1279,7 @@ again — the records were never removed.</p>
 the grid, and in what order. Showing only the columns you are working
 with keeps cell-by-cell navigation short. Its buttons are:</p>
 <p>The dialog goes straight to its buttons. To hear which columns are
-shown now, press Say Shown Columns (Shift+S) in the grid.</p>
+shown now, press Say Shown (Shift+S) in the grid.</p>
 <p>Each button is on its own line and names its columns in parentheses,
 so you hear what a choice holds before you make it: for example,
 <strong>Look columns (name, country)</strong>. A long list wraps inside
@@ -1354,8 +1354,15 @@ decision of 3 November 2026.</p>
 <p><strong>What the database is for.</strong> A defs row with tbl
 <code>*</code> – every table, which is to say the database – and fld and
 val empty describes the database itself; Say Database prints it as
-About. (A <code>*</code> row with a field named describes that field in
-every table.)</p>
+About.</p>
+<p><strong>Say Database</strong> (Shift+D) says the database’s file and
+folder, what it is for, how many tables it has, then each of your tables
+with its records, its sentence and the tables it relates to. DbDo’s own
+admin tables – defs, files and maps – come last, after a line that says
+so, so you can stop listening there. The versions of SQLite and its ODBC
+driver are not said; the guide for developers tells where to find them.
+(A <code>*</code> row with a field named describes that field in every
+table.)</p>
 <p><strong>How DbDo’s dialogs name things.</strong> Every control’s name
 has at least two words, OK, Cancel, Help and Close aside, and its letter
 begins one of them. Columns are what the grid shows and arranges; fields
@@ -1365,13 +1372,12 @@ Invert filter and Clear filter wherever they appear, with Clear filter
 last, as Reverse order is last in Order Records: each has a key of its
 own from the grid. Shift+F1 on any control says what it does in one
 sentence.</p>
-<p>The choice is remembered with the table. <strong>Say Shown
-Columns</strong> (Shift+S) speaks it. Show Columns, Order Records and
-Filter Records are the three questions that shape what you see – which
-columns, which order, which records – and Shift with the same letter
-says each answer: Shift+S, Shift+O and Shift+F. (Show Columns was called
-Select Columns until 23 November 2026; in Windows, to select is to
-highlight.)</p>
+<p>The choice is remembered with the table. <strong>Say Shown</strong>
+(Shift+S) speaks it. Show Columns, Order Records and Filter Records are
+the three questions that shape what you see – which columns, which
+order, which records – and Shift with the same letter says each answer:
+Shift+S, Shift+O and Shift+F. (Show Columns was called Select Columns
+until 23 November 2026; in Windows, to select is to highlight.)</p>
 <h3 id="kinds-of-fields">Kinds of fields</h3>
 <p>A table has two kinds of field, and every DbDo dialog lists them in
 the same order. Knowing the order tells you where to find a field in
@@ -1445,7 +1451,10 @@ for that one purpose.</li>
 <ul>
 <li><strong>Say Whole Record</strong> (Shift+W) ends with what the
 current record is related to, by foreign key and by map, each related
-record by its look.</li>
+record by its look. Records related through another record name the
+table they go through, such as books through authors for a book’s other
+books by the same author. When nothing is related, nothing more is
+said.</li>
 <li><strong>Related Records</strong> (Query menu) shows the same list in
 a window.</li>
 <li><strong>Enter Child Table</strong> (Alt+Right) follows a
@@ -2430,7 +2439,7 @@ family.</p>
 <td>Shift+K</td>
 </tr>
 <tr>
-<td>Say Shown Columns</td>
+<td>Say Shown</td>
 <td>Shift+S</td>
 </tr>
 <tr>

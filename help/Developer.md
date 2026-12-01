@@ -18,6 +18,15 @@ Nothing by hand. `build.cmd` finds or fetches everything it uses:
 Missing tools are fetched with winget. Everything the build does is written to
 `logs\\DbDo-build-<date>-<time>.log`, a new file for every build.
 
+## Versions of SQLite and its driver
+
+Say Database (Shift+D) no longer says them, since few people need them. Every time
+DbDo opens a SQLite database, its log, a new file for each run in `%LOCALAPPDATA%\DbDo\logs`, gets a line beginning `SQLite driver probe:`,
+with the version SQLite reports for itself, whether FTS5 works, and the compile
+options. The ODBC driver's own version is the file version of `sqlite3odbc.dll`.
+The two can differ from what ADO's DBMS Version property says (3.37.2 where the
+probe found 3.39.4, 30 November 2026), so trust the probe.
+
 ## Building
 
 From `C:\DbDo`:

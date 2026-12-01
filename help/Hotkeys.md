@@ -480,7 +480,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Replace Values\
   R for Replace.\
   Shift+R
-- Say Shown Columns\
+- Say Shown\
   Say the columns the grid shows. S for Shown.\
   Shift+S
 - Say Tags\
@@ -923,7 +923,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say Replace Values
 - Shift+S\
   Say the columns the grid shows.\
-  Say Shown Columns
+  Say Shown
 - Shift+T\
   Say the record's tags.\
   Say Tags
@@ -1289,7 +1289,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Shift+Q
 - Say Replace Values\
   Shift+R
-- Say Shown Columns\
+- Say Shown\
   Say the columns the grid shows.\
   Shift+S
 - Say Tags\

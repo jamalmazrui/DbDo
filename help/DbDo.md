@@ -358,7 +358,7 @@ Because these only change the view, you can slice a large table down to what you
 
 **Show Columns** (Alt+S) chooses which fields appear in the grid, and in what order. Showing only the columns you are working with keeps cell-by-cell navigation short. Its buttons are:
 
-The dialog goes straight to its buttons. To hear which columns are shown now, press Say Shown Columns (Shift+S) in the grid.
+The dialog goes straight to its buttons. To hear which columns are shown now, press Say Shown (Shift+S) in the grid.
 
 Each button is on its own line and names its columns in parentheses, so you hear what a choice holds before you make it: for example, **Look columns (name, country)**. A long list wraps inside its button. Alt and the button's letter still choose in one keystroke, and Shift+F1 says what the button does. Order Records lists its columns the same way.
 
@@ -380,11 +380,13 @@ Each button is on its own line and names its columns in parentheses, so you hear
 
 **Why descrip, not desc.** the defs table's column names are short so they cannot be mistaken for SQL words: tbl, fld, val. AccAudit, where this table began under the name lookups, called its description column desc, the commonest short form; but DESC is SQL's word for descending order, reserved in Access, SQL Server, MySQL and PostgreSQL, where a column of that name must be quoted in every query, and "ORDER BY desc DESC" reads as a riddle. So the column is descrip, by decision of 3 November 2026.
 
-**What the database is for.** A defs row with tbl `*` -- every table, which is to say the database -- and fld and val empty describes the database itself; Say Database prints it as About. (A `*` row with a field named describes that field in every table.)
+**What the database is for.** A defs row with tbl `*` -- every table, which is to say the database -- and fld and val empty describes the database itself; Say Database prints it as About.
+
+**Say Database** (Shift+D) says the database's file and folder, what it is for, how many tables it has, then each of your tables with its records, its sentence and the tables it relates to. DbDo's own admin tables -- defs, files and maps -- come last, after a line that says so, so you can stop listening there. The versions of SQLite and its ODBC driver are not said; the guide for developers tells where to find them. (A `*` row with a field named describes that field in every table.)
 
 **How DbDo's dialogs name things.** Every control's name has at least two words, OK, Cancel, Help and Close aside, and its letter begins one of them. Columns are what the grid shows and arranges; fields are what a record holds, which filters and sorts work on. A filter's actions are Start over, Revise filter, Narrow filter, Expand filter, Invert filter and Clear filter wherever they appear, with Clear filter last, as Reverse order is last in Order Records: each has a key of its own from the grid. Shift+F1 on any control says what it does in one sentence.
 
-The choice is remembered with the table. **Say Shown Columns** (Shift+S) speaks it. Show Columns, Order Records and Filter Records are the three questions that shape what you see -- which columns, which order, which records -- and Shift with the same letter says each answer: Shift+S, Shift+O and Shift+F. (Show Columns was called Select Columns until 23 November 2026; in Windows, to select is to highlight.)
+The choice is remembered with the table. **Say Shown** (Shift+S) speaks it. Show Columns, Order Records and Filter Records are the three questions that shape what you see -- which columns, which order, which records -- and Shift with the same letter says each answer: Shift+S, Shift+O and Shift+F. (Show Columns was called Select Columns until 23 November 2026; in Windows, to select is to highlight.)
 
 ### Kinds of fields
 
@@ -410,7 +412,7 @@ DbDo recognizes relationships recorded in either of two ways, or both in the sam
 
 The same commands follow both:
 
-- **Say Whole Record** (Shift+W) ends with what the current record is related to, by foreign key and by map, each related record by its look.
+- **Say Whole Record** (Shift+W) ends with what the current record is related to, by foreign key and by map, each related record by its look. Records related through another record name the table they go through, such as books through authors for a book's other books by the same author. When nothing is related, nothing more is said.
 - **Related Records** (Query menu) shows the same list in a window.
 - **Enter Child Table** (Alt+Right) follows a relationship into the related records in another table, opening them filtered to the record you came from.
 - **Exit Child Table** (Alt+Left) returns to the record you came from; **Exit to Root Table** (Alt+Home) returns all the way up a chain.
@@ -747,7 +749,7 @@ The Query menu holds record inspection and the Say-X status family.
 | Say Cell | Shift+C |
 | Say Filter | Shift+F |
 | Say Keywords | Shift+K |
-| Say Shown Columns | Shift+S |
+| Say Shown | Shift+S |
 | Say Query | Shift+Q |
 | Say id | Shift+I |
 | Say Look | Shift+L |

@@ -14450,7 +14450,10 @@ namespace DbDo
             Homer.KeyMap.addFormerName("Play Media", "Play Stream");
             // SHOW, NOT SELECT (23 November 2026): to select is to highlight in Windows.
             Homer.KeyMap.addFormerName("Show Columns", "Select Columns");
-            Homer.KeyMap.addFormerName("Say Shown Columns", "Say Select Columns");
+            // SHIFT+LETTER ANSWERS NAME THEIR KIND IN A WORD (30 November 2026, Jamal: "just say Shown for Shift+S rather
+            // than Shown Columns"), as Say Order says "Order" and Say Filter "Filter".
+            Homer.KeyMap.addFormerName("Say Shown", "Say Shown Columns");
+            Homer.KeyMap.addFormerName("Say Shown", "Say Select Columns");
             buildGrid();
             buildStatusBar();
             initializeMacros();
@@ -15877,7 +15880,7 @@ namespace DbDo
             miSaySayFind         = addItem(miSay, "Say &Keywords",      "Say Keywords", Keys.Shift | Keys.K,               saySayFind);
             // SAY SHOWN COLUMNS (23 November 2026), once Say Select Columns: it says the answer to Show Columns, as Say
             // Order and Say Filter answer Order Records and Filter Records.
-            miSaySaySelect       = addItem(miSay, "Say &Shown Columns", "Say Shown Columns",  Keys.Shift | Keys.S,                saySaySelect);
+            miSaySaySelect       = addItem(miSay, "Say &Shown", "Say Shown",  Keys.Shift | Keys.S,                saySaySelect);
             miSaySayQuery        = addItem(miSay, "Say &Query",          "Say Query",   Keys.Shift | Keys.Q,                saySayQuery);
             miSaySayId           = addItem(miSay, "Say &id",      "Say id",      Keys.Shift | Keys.I,                saySayId);
             miSaySayLook         = addItem(miSay, "Say Look",           "Say Look",    Keys.Shift | Keys.L,                saySayLook);
@@ -16511,7 +16514,7 @@ namespace DbDo
                 "Alt+Shift+B. Within the filter in force, over the columns the grid shows apart from the standard ones (the id, added, edited and marked), lists each combination of values with how many records have it, most common first, in a read-only window to review and copy. With State and City shown: how many contacts in each state and city.");
             add("Show Columns",        "Choose the columns the grid shows and their order",
                 "Alt+S. It offers Look columns (the default columns), Prime columns (the primary key), Main columns, Standard columns, All columns, Choose columns and Type columns. The choice is remembered with the table. Formerly Select Columns.");
-            add("Say Shown Columns",   "Say the columns the grid shows", "Shift+S. The answer to Show Columns, as Say Order answers Order Records.");
+            add("Say Shown",           "Say the columns the grid shows", "Shift+S. The answer to Show Columns, as Say Order answers Order Records.");
             add("Design Database",     "Build or change this database: add a table, table properties, or DbDo's own defs, files and maps tables",
                 "Alt+Shift+D. A button dialog: Add table, Defs table, Files table, Maps table and Table properties. DbDo's own tables open in a design window, where Open Table (Control+T) lists those three. With no database open, it offers New database and Open template database.");
             add("Generate Statistics",        "Read statistics of the records and columns you choose: profile, summary, frequency, group, relation or cross-tab", "Alt+Shift+S. The dataset dialog asks which columns, which records (all in view, the marked ones, or the current one), whether to arrange by column or by row, and the kind. The report opens in a window to read.");
@@ -19689,9 +19692,10 @@ namespace DbDo
             // "shown columns", not "select" (23 November 2026, testSay): the command became Show Columns and this one Say
             // Shown Columns, and the label is the command's own words, as "order:" and "filter:" are.
             List<string> lsParts = new List<string>();
-            lsParts.Add("shown columns:");
+            // "shown:", one word (30 November 2026, Jamal): a Shift+Letter answer names its kind as briefly as "order:".
+            lsParts.Add("shown:");
             lsParts.AddRange(lsCols);
-            speakOrShowParts("Columns", lsParts, 123);
+            speakOrShowParts("Shown", lsParts, 123);
         }
 
         private void saySayFilter(object sender, EventArgs evArgs)
@@ -19827,6 +19831,14 @@ namespace DbDo
         // one look line per related record, capped per table. Falls
         // back to PK value if no look column. Returns "" if nothing
         // found.
+        // lookSaid: a stored look or prime as it is said -- its parts, joined by char(31) in the database, separated by
+        // "; " as exports show them. Whole Record ran a book's title into its author ("...RevealedGavin Menzies",
+        // Jamal's log of 30 November 2026), since the separator has no sound.
+        private static string lookSaid(string sLook)
+        {
+            return Util.sExportText(sLook ?? "").Trim().TrimEnd(';').Trim();
+        }
+
         private string buildRelatedSummary()
         {
             const int iChildCap = 5;
@@ -19851,7 +19863,7 @@ namespace DbDo
                     List<string> lLook = db.queryColumnValues(
                         sParentTable, "look", sCol, sFkValue, 1, out iFound);
                     string sLookVal = (lLook.Count > 0 && !string.IsNullOrEmpty(lLook[0]))
-                                      ? lLook[0] : "(no look)";
+                                      ? lookSaid(lLook[0]) : sFkValue;
                     sb.AppendLine(sParentTable + ": " + sLookVal);
                 }
                 // Child records: any table carrying a column named the
@@ -19877,7 +19889,7 @@ namespace DbDo
                         if (iFound <= 0) continue;
                         sb.AppendLine(sChildTable + " (" + Str.plural("record", iFound) + "):");
                         foreach (string sLook in lLook)
-                            sb.AppendLine("  " + (string.IsNullOrEmpty(sLook) ? "(no look)" : sLook));
+                            if (!string.IsNullOrEmpty(sLook)) sb.AppendLine("  " + lookSaid(sLook));
                         if (iFound > lLook.Count)
                             sb.AppendLine("  ... and " + (iFound - lLook.Count) + " more");
                     }
@@ -19929,9 +19941,9 @@ namespace DbDo
                             int iLookFound;
                             List<string> lLookVals = db.queryColumnValues(
                                 sOther, "look", Metadata.PrimeColumn, aRel[2], 1, out iLookFound);
-                            string sLine = (lLookVals.Count > 0
+                            string sLine = lookSaid((lLookVals.Count > 0
                                 && !string.IsNullOrEmpty(lLookVals[0]))
-                                ? lLookVals[0] : aRel[2];
+                                ? lLookVals[0] : aRel[2]);
                             if (!string.IsNullOrEmpty(aRel[4]))
                                 sLine += " (" + aRel[4] + ")";
                             sb.AppendLine("  " + sLine);
@@ -19965,10 +19977,10 @@ namespace DbDo
                         string[] aParts = sKey.Split('\x01');
                         string sTarget = aParts[0], sVia = aParts[1];
                         List<string> lPrms = dHop[sKey];
-                        // Two-hop groups never share a table name with a
-                        // direct group (those are skipped above), so the
-                        // bare table name is unambiguous here.
-                        sb.AppendLine(sTarget + " (" + lPrms.Count + "):");
+                        // THROUGH WHICH TABLE (30 November 2026): a book's other books came as "books (2)" and "books (159)",
+                        // one group through its authors and one through its narrators, with nothing to tell them apart.
+                        // Each group now names the table it goes through: "books through authors (2)".
+                        sb.AppendLine(sTarget + " through " + sVia + " (" + lPrms.Count + "):");
                         int iShown = 0;
                         foreach (string sTu in lPrms)
                         {
@@ -19980,7 +19992,7 @@ namespace DbDo
                             int iLookFound;
                             List<string> lLookVals = db.queryColumnValues(
                                 sTarget, "look", Metadata.PrimeColumn, sTu, 1, out iLookFound);
-                            sb.AppendLine("  " + ((lLookVals.Count > 0
+                            sb.AppendLine("  " + lookSaid((lLookVals.Count > 0
                                 && !string.IsNullOrEmpty(lLookVals[0])) ? lLookVals[0] : sTu));
                             iShown++;
                         }
@@ -31597,15 +31609,23 @@ namespace DbDo
 
             // Order: current table first, then the rest alphabetically.
             string sCurrent = db.currentTable ?? "";
-            List<string> lOrdered = new List<string>();
-            if (!string.IsNullOrEmpty(sCurrent) && lAllTables.Contains(sCurrent))
+            // ADMIN TABLES LAST (30 November 2026, Jamal: "defer admin tables like defs, files, and maps to the bottom and
+            // clearly indicate that info as admin related so the average user can stop reading before then"). DbDo's own
+            // tables come after a line that names them as admin tables, so a listener can stop there.
+            List<string> lOrdered = new List<string>(), lAdmin = new List<string>();
+            if (!string.IsNullOrEmpty(sCurrent) && lAllTables.Contains(sCurrent) && !DbDoManager.isHiddenTable(sCurrent))
                 lOrdered.Add(sCurrent);
             List<string> lRest = new List<string>();
             foreach (string s in lAllTables)
-                if (!string.Equals(s, sCurrent, StringComparison.OrdinalIgnoreCase))
-                    lRest.Add(s);
+            {
+                if (string.Equals(s, sCurrent, StringComparison.OrdinalIgnoreCase) && lOrdered.Count > 0) continue;
+                if (DbDoManager.isHiddenTable(s)) lAdmin.Add(s); else lRest.Add(s);
+            }
             lRest.Sort(StringComparer.OrdinalIgnoreCase);
+            lAdmin.Sort(StringComparer.OrdinalIgnoreCase);
             lOrdered.AddRange(lRest);
+            int iUserTables = lOrdered.Count;
+            lOrdered.AddRange(lAdmin);
 
             // Database-level metadata, by DbDo convention the --!
             // doc block of the builtin defs table (every DbDo
@@ -31688,27 +31708,20 @@ namespace DbDo
                     sb.AppendLine("  (file not found at this path)");
             }
             catch { }
-            sb.AppendLine("Tables: " + lAllTables.Count);
-            // Engine and driver identity, from the live connection's
-            // dynamic ADO properties -- the SQLite version and the ODBC
-            // driver build, neither of which the per-table summaries
-            // carry. Only entries the provider actually fills are shown
-            // (the thin SQLite ODBC driver leaves most others blank), and
-            // read-only is noted only when the source really is read-only.
-            string sDbmsName = db.connectionProperty("DBMS Name");
-            string sDbmsVer  = db.connectionProperty("DBMS Version");
-            string sDrvName  = db.connectionProperty("Driver Name");
-            string sDrvVer   = db.connectionProperty("Driver Version");
-            if (sDbmsName.Length > 0 || sDbmsVer.Length > 0)
-                sb.AppendLine("Engine: " + (sDbmsName + " " + sDbmsVer).Trim());
-            if (sDrvName.Length > 0 || sDrvVer.Length > 0)
-                sb.AppendLine("Driver: " + (sDrvName + " " + sDrvVer).Trim());
+            sb.AppendLine("Tables: " + iUserTables + (lAdmin.Count > 0 ? ", and " + lAdmin.Count + " admin" : ""));
+            // NO ENGINE OR DRIVER VERSIONS (30 November 2026, Jamal: noise "like the version of SQLite, ODBC, SQLean";
+            // "This belongs in Developer.md, not every time someone wants a database summary"). They are in the log's
+            // "SQLite driver probe" line at every open, and Developer.md says where to find them. Read-only is still
+            // said, since it changes what a person can do.
             if (db.connectionProperty("Read-Only Data Source").Equals("True", StringComparison.OrdinalIgnoreCase))
                 sb.AppendLine("Access: read-only");
             sb.AppendLine();
             if (sDbDocPrefix.Length > 0) sb.Append(sDbDocPrefix);
+            int iTableAt = 0;
             foreach (string sT in lOrdered)
             {
+                if (iTableAt++ == iUserTables && lAdmin.Count > 0)
+                    sb.AppendLine("Admin tables, DbDo's own, which most people can skip:");
                 long nCount = dCounts.ContainsKey(sT) ? dCounts[sT] : -1;
                 string sCountStr = (nCount < 0) ? "?" : nCount.ToString();
                 sb.AppendLine(sT + " (" + sCountStr + " record" + (nCount == 1 ? "" : "s") + ")");
@@ -31783,11 +31796,9 @@ namespace DbDo
                 }
                 lMapsLines.Sort(StringComparer.OrdinalIgnoreCase);
 
-                if (lOutbound.Count == 0 && lInbound.Count == 0 && lMapsLines.Count == 0)
-                {
-                    sb.AppendLine("  (no related tables)");
-                }
-                else
+                // NOTHING SAID FOR NOTHING (30 November 2026, Jamal): a table with no related tables simply lists none; the
+                // absence speaks for itself, where "(no related tables)" took a line to say it.
+                if (lOutbound.Count > 0 || lInbound.Count > 0 || lMapsLines.Count > 0)
                 {
                     lOutbound.Sort(StringComparer.OrdinalIgnoreCase);
                     lInbound.Sort(StringComparer.OrdinalIgnoreCase);

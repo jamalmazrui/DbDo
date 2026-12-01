@@ -194,6 +194,9 @@ Developer Guide</a>
 <ul>
 <li><a href="#what-you-need" id="toc-what-you-need">What you
 need</a></li>
+<li><a href="#versions-of-sqlite-and-its-driver"
+id="toc-versions-of-sqlite-and-its-driver">Versions of SQLite and its
+driver</a></li>
 <li><a href="#building" id="toc-building">Building</a></li>
 <li><a href="#the-four-scripts-and-the-order-they-run-in"
 id="toc-the-four-scripts-and-the-order-they-run-in">The four scripts,
@@ -256,6 +259,16 @@ time only.</li>
 <p>Missing tools are fetched with winget. Everything the build does is
 written to <code>logs\\DbDo-build-&lt;date&gt;-&lt;time&gt;.log</code>,
 a new file for every build.</p>
+<h2 id="versions-of-sqlite-and-its-driver">Versions of SQLite and its
+driver</h2>
+<p>Say Database (Shift+D) no longer says them, since few people need
+them. Every time DbDo opens a SQLite database, its log, a new file for
+each run in <code>%LOCALAPPDATA%\DbDo\logs</code>, gets a line beginning
+<code>SQLite driver probe:</code>, with the version SQLite reports for
+itself, whether FTS5 works, and the compile options. The ODBC driver’s
+own version is the file version of <code>sqlite3odbc.dll</code>. The two
+can differ from what ADO’s DBMS Version property says (3.37.2 where the
+probe found 3.39.4, 30 November 2026), so trust the probe.</p>
 <h2 id="building">Building</h2>
 <p>From <code>C:\DbDo</code>:</p>
 <pre><code>build</code></pre>

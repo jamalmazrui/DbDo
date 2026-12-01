@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 November 2026, after the release -- Say answers say less
+
+- **Say Shown.** Shift+S, Say Shown Columns, is now Say Shown, and it says "shown" before the columns, as Shift+O says "order". A Shift+Letter answer names its kind in one word. The old name still finds the command in the Alternate Menu.
+- **Say Database leaves out what few people need.** Shift+D no longer says the versions of SQLite and its ODBC driver; the guide for developers tells where the log records them. It no longer says "no related tables" under a table with none: the absence speaks for itself. It counts your tables apart from DbDo's own, and it says DbDo's admin tables -- defs, files and maps -- last, after a line that names them as admin tables most people can skip.
+- **Related records read clearly.** In Say Whole Record and Related Records, a related record's look is said with its parts apart, so a book's title no longer runs into its author. Records related through another record name the table they go through: a book's other books are "books through authors" and "books through narrators", where both were just "books". A related record with no look is said by its key rather than "(no look)".
+
 ## 30 November 2026, late night -- ready to share, and the library has a front page
 
 - **The library's site lists its databases.** The DbDoLibrary repository on GitHub now has a page naming all sixteen databases in three groups, those that come with DbDo, the recommended ones and the extras, each with its sentence, its download's size, its license and its source, and how to get it with Control+Shift+O. The build writes it from the same list DbDo reads, so the two always agree.
