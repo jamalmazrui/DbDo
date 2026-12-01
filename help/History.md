@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 1 December 2026, afternoon -- the Markdown field list remembers
+
+- **Browse HTML and Hear Text remember your field.** When a record has more than one Markdown field with text, such as a station's history and your notes, the list opens on the field you chose last in that table, even after DbDo restarts, so Enter is enough.
+
 ## 1 December 2026 -- RadioTrail searched by full text
 
 - **Full-text match on stations.** Filter Records on RadioTrail's stations now offers Full-text match: whole words across name, call sign, slogan, genre, format, place, language, owner, description, notes and tags, with accents folded, so sao paulo finds São Paulo (245 stations, where a plain search found 103) and munchen finds München (91, where it found 1). A search takes about a thousandth of a second instead of a tenth.

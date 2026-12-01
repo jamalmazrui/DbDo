@@ -28244,8 +28244,16 @@ namespace DbDo
             string sField = lFilled[0];
             if (lFilled.Count > 1)
             {
-                sField = promptListChoice(sTitle, "Markdown field:", lFilled, null);
+                // THE LIST REMEMBERS (1 December 2026, by Jamal's rule that a pick list opens on the item last chosen
+                // there, even across sessions): it opens on the field picked last in this table of this database, so
+                // Enter is enough after the first time. Kept in DbDo.inix's [MarkdownField] section, one key a table,
+                // named by the database's file name and the table (RadioTrail.stations), so no path characters reach a key.
+                string sKey = System.Text.RegularExpressions.Regex.Replace(Path.GetFileNameWithoutExtension(db.filePath ?? "") + "." + (db.currentTable ?? ""), @"[^A-Za-z0-9_.-]", "_");
+                string sLast = "";
+                try { sLast = IniSession.read("MarkdownField", sKey) ?? ""; } catch { }
+                sField = promptListChoice(sTitle, "Markdown field:", lFilled, lFilled.Contains(sLast) ? sLast : null);
                 if (string.IsNullOrEmpty(sField)) return null;
+                try { IniSession.write("MarkdownField", sKey, sField); } catch { }
             }
             sValue = dValues[sField];
             return sField;
