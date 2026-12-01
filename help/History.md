@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 1 December 2026 -- RadioTrail searched by full text
+
+- **Full-text match on stations.** Filter Records on RadioTrail's stations now offers Full-text match: whole words across name, call sign, slogan, genre, format, place, language, owner, description, notes and tags, with accents folded, so sao paulo finds São Paulo (245 stations, where a plain search found 103) and munchen finds München (91, where it found 1). A search takes about a thousandth of a second instead of a tenth.
+- **description, a real word.** The field descrip is now description, in the template, your own copy, the saved searches and the field sentences. Your copy is renamed in place, with a backup, the next time fetchStations runs.
+- **Garbled text mended.** About 1,200 stations whose Russian or other descriptions arrived as strings like "Ð¾Ð½Ð»Ð°Ð¹Ð½" now read correctly, and fetchStations reads stream headers in the right character set from now on.
+- **notes are yours again.** In about 24,700 stations, notes repeated the station's own description word for word; those copies are gone, and the catalog writes only to description. With the index added, the file is 74 MB instead of 69.
+- **English Around the World.** A new saved search lists the stations that say they broadcast in English, country by country.
+
 ## 1 December 2026 -- adding a job from its posting
 
 - **Add a job from its posting.** JobTrail has a new script, Add-Job-from-Posting, on Invoke Script (Alt+V). It reads a job page from a web address or a saved page you copied, or one you choose, and adds the job as a lead from the page's schema.org data: employer, title, place, pay, closing date, reference, hiring system, source and the description as Markdown. Edit Record then opens on it for you to check. A job already there is updated, and your status and notes are kept. Pages saved as one MHTML file work too.

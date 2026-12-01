@@ -534,6 +534,12 @@ def saveSchema(sRoot, sFolder):
                 "-- fetchStations builds a new one from this file and then fetches the stations. Do not edit by hand: the",
                 "-- build rewrites it from the database whenever the design changes.", ""]
         lItems = oDb.execute("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid").fetchall()
+        # A FULL-TEXT INDEX IS ONE STATEMENT (1 December 2026, RadioTrail's stations_fts): its virtual table makes its own
+        # shadow tables (_config, _content, _data, _docsize, _idx), so writing them too would make a replay fail with
+        # "table already exists".
+        lsVirtual = [t[1] for t in lItems if t[0] == "table" and (t[3] or "").upper().startswith("CREATE VIRTUAL TABLE")]
+        lsShadow = set(v + s for v in lsVirtual for s in ("_config", "_content", "_data", "_docsize", "_idx"))
+        lItems = [t for t in lItems if t[1] not in lsShadow]
         lTables = [t for t in lItems if t[0] == "table"]
         for t in lTables: lOut.append(t[3].strip() + ";")
         for sTable in [t[1] for t in lTables if t[1] in lSchemaRows]:

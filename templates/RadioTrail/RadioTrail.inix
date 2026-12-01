@@ -15,7 +15,7 @@
 ; WHAT A STATION SAYS ABOUT ITSELF is not in the catalog: "Official home of
 ; the Seattle Seahawks" lives in the stream's own headers and on the station's
 ; home page. fetchStations --enrich asks each station once and files the
-; answer -- the slogan in slogan, the rest in descrip, new genre words in
+; answer -- the slogan in slogan, the rest in description, new genre words in
 ; genre -- so Keywords finds Seahawks. fetchStations does this as its third
 ; step; --country "United States" keeps the whole run to one country.
 ;
@@ -48,7 +48,9 @@ InitialTable = stations
 ; cell is a "blank" spoken on every row. Within one country, Show Columns
 ; adds it. Filter Records on genre, country, state or language is the way
 ; through fifty thousand rows; Keywords searches every field, on screen or
-; off -- slogan, descrip, homepage, codec, all of them.
+; off -- slogan, description, homepage, codec, all of them. Full-text match in Filter
+; Records searches whole words in name, call sign, slogan, genre, format, place, language,
+; owner, description, notes and tags at once, with accents folded, so sao paulo finds São Paulo.
 ;
 ; FILLING IT IS ONE COMMAND: fetchStations, in this folder. A clean copy, the
 ; whole catalog, then every station asked what it says about itself -- an
@@ -58,9 +60,10 @@ InitialTable = stations
 ;
 ; WHERE EACH THING GOES. A fact most stations have is a column. Words that
 ; vary -- the catalog's tags, a stream's genre words, a page's keywords, the
-; article's format -- are in tags, one per line. Prose is in notes: what the
-; station says of itself, and the article's opening paragraph. Both only ever
-; grow; a line you add stays. status and rating are yours alone.
+; article's format -- are in tags, one per line. Prose is in description: what the
+; station says of itself, then the article's opening paragraph. Both only ever
+; grow; a line you add stays. notes, status and rating are yours alone (1 December 2026:
+; notes no longer repeat the description).
 ; SelectFields, 13 October 2026: the long list of genres comes last, so Down Arrow can cut it off.
 ; OrderFields, 13 October 2026: the American Council of the Blind's streams and the NFB Radio Network first, then every other station by name.
 

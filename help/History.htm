@@ -257,6 +257,9 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-radiotrail-searched-by-full-text"
+id="toc-december-2026-radiotrail-searched-by-full-text">1 December 2026
+– RadioTrail searched by full text</a></li>
 <li><a href="#december-2026-adding-a-job-from-its-posting"
 id="toc-december-2026-adding-a-job-from-its-posting">1 December 2026 –
 adding a job from its posting</a></li>
@@ -1183,6 +1186,32 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-radiotrail-searched-by-full-text">1 December 2026
+– RadioTrail searched by full text</h2>
+<ul>
+<li><strong>Full-text match on stations.</strong> Filter Records on
+RadioTrail’s stations now offers Full-text match: whole words across
+name, call sign, slogan, genre, format, place, language, owner,
+description, notes and tags, with accents folded, so sao paulo finds São
+Paulo (245 stations, where a plain search found 103) and munchen finds
+München (91, where it found 1). A search takes about a thousandth of a
+second instead of a tenth.</li>
+<li><strong>description, a real word.</strong> The field descrip is now
+description, in the template, your own copy, the saved searches and the
+field sentences. Your copy is renamed in place, with a backup, the next
+time fetchStations runs.</li>
+<li><strong>Garbled text mended.</strong> About 1,200 stations whose
+Russian or other descriptions arrived as strings like “Ð¾Ð½Ð»Ð°Ð¹Ð½” now
+read correctly, and fetchStations reads stream headers in the right
+character set from now on.</li>
+<li><strong>notes are yours again.</strong> In about 24,700 stations,
+notes repeated the station’s own description word for word; those copies
+are gone, and the catalog writes only to description. With the index
+added, the file is 74 MB instead of 69.</li>
+<li><strong>English Around the World.</strong> A new saved search lists
+the stations that say they broadcast in English, country by
+country.</li>
+</ul>
 <h2 id="december-2026-adding-a-job-from-its-posting">1 December 2026 –
 adding a job from its posting</h2>
 <ul>

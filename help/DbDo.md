@@ -1641,8 +1641,17 @@ article's own call sign is in the station's name.
 That third step is what makes searching work. The catalog knows a station's
 name, tags and place, and no more. "Official home of the Seattle Seahawks" is in
 the station's own stream headers and on its home page, and that is where
-fetchStations reads it: the slogan into **slogan**, the rest into **descrip**,
+fetchStations reads it: the slogan into **slogan**, the rest into **description**,
 new genre words into **genre**. Then Keywords, Control+K, finds "Seahawks".
+
+**Full-text search.** Filter Records (Control+F) on stations offers **Full-text
+match**. It finds whole words in a station's name, call sign, slogan, genre,
+format, place, language, owner, description, notes and tags together, and it
+answers at once even across 52,000 stations. Accents are folded, so `sao paulo` finds São Paulo
+and `munchen` finds München. Put a phrase in quotes, use OR and NOT, or end a
+word with a star to match its start. The saved search English-Around-the-World
+lists the stations that say they broadcast in English, country by country.
+notes are yours: the catalog's text goes into description, never into notes.
 
 Most stations that carry a team's games never say so themselves. A small
 station in Medford, Oregon, may carry every Seahawks game while its stream and

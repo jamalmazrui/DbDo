@@ -99,7 +99,7 @@
 # station's slogan. And the station's home page has a title and a meta
 # description. --enrich reads both, twenty stations at a time, three seconds
 # each, and files what it finds: the slogan into slogan, the rest into
-# descrip, any new genre words into genre. Then Keywords finds "Seahawks".
+# description, any new genre words into genre. Then Keywords finds "Seahawks".
 # Each station is probed once; probed holds the date, and --enrich --again
 # repeats the ones already done.
 #
@@ -228,7 +228,7 @@ lsStandardTrail = ["notes", "tags", "url", "look", "prime", "marked"]
 # the listener's own judgment, then what the catalogs and probes keep up to date.
 lsStationOrder = ["name", "call_sign", "frequency", "slogan", "genre", "format", "country", "state", "city", "countrycode",
                   "language", "owner", "stream_url", "playlist_url", "homepage", "wikipedia", "codec", "bitrate", "hls",
-                  "status", "rating", "descrip", "source", "source_id", "votes", "clicks", "trend", "last_check",
+                  "status", "rating", "description", "source", "source_id", "votes", "clicks", "trend", "last_check",
                   "last_seen", "probed", "plays", "last_played"]
 
 
@@ -513,11 +513,111 @@ def normalizeUsStates(c):
     return iChanged
 
 
+# GARBLED TEXT (1 December 2026). A stream's ICY headers are usually UTF-8, but Python reads every HTTP header as
+# Latin-1, so a Russian description arrived as "Ð¾Ð½Ð»Ð°Ð¹Ð½" instead of "онлайн" -- 998 values in the catalog. A value is
+# turned back only when its Latin-1 bytes are valid UTF-8 and the result has fewer of the telltale characters, so text
+# that really is Latin-1, such as "Café", is left alone.
+reGarbled = re.compile("[\u00c2-\u00f4][\u0080-\u00bf]")
+
+def repairedRun(sRun):
+    """One stretch of characters with UTF-8 read as Latin-1 (or Windows-1252) turned back, or unchanged."""
+    if not reGarbled.search(sRun): return sRun
+    for sCodec in ("latin-1", "cp1252"):
+        try: sFixed = sRun.encode(sCodec).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError): continue
+        if len(reGarbled.findall(sFixed)) < len(reGarbled.findall(sRun)): return sFixed
+    return sRun
+
+def repairedText(sValue):
+    """sValue with its garbled stretches turned back. A value can hold a garbled paragraph from a stream's headers beside
+    a sound one from the station's page, so each stretch of Latin-1-range characters is mended on its own."""
+    if not sValue or not reGarbled.search(sValue): return sValue
+    return re.sub("[\\u0000-\\u00ff\\u0152\\u0153\\u0160\\u0161\\u0178\\u017d\\u017e\\u0192\\u02c6\\u02dc\\u2013-\\u203a\\u20ac\\u2122]+", lambda m: repairedRun(m.group(0)), sValue)
+
+lsRepairedFields = ["name", "slogan", "genre", "description", "notes", "tags", "city", "owner", "format"]
+# The full-text index on stations (1 December 2026): what a station is called, says, plays and where it is, plus the
+# listener's notes and tags; not addresses, codecs or counts.
+lsFtsFields = ["name", "call_sign", "slogan", "genre", "format", "country", "state", "city", "language", "owner", "description", "notes", "tags"]
+
+def textConventions(c, logLine=None):
+    """RadioTrail's text, put right once and kept right (1 December 2026). Returns how many changes were made.
+      description  the field descrip is renamed (Jamal: a real word, not an abbreviation)
+      garbled      text read in the wrong character set is turned back (repairedText)
+      notes        a paragraph of notes that description already holds word for word is taken out of notes, which
+                   are the listener's; the catalog put a station's page description in both
+      full text    stations_fts, the kit's homerFts index, made when missing or not sound
+    """
+    def note(s):
+        if logLine: logLine(s)
+    lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+    if not lsCols: return 0
+    iChanged = 0
+    if "descrip" in lsCols and "description" not in lsCols:
+        oFtsOld = homerFtsModule()
+        if oFtsOld: oFtsOld.dropIndex(c, "stations_fts")
+        c.execute('ALTER TABLE stations RENAME COLUMN descrip TO description')
+        lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+        note("text: stations.descrip renamed description"); iChanged += 1
+    lsFix = [s for s in lsRepairedFields if s in lsCols]
+    iRepaired = iNotes = 0
+    for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(s) for s in lsFix)).fetchall():
+        dSet = {}
+        for sField, sValue in zip(lsFix, oRow[1:]):
+            sNew = repairedText(sValue)
+            if sNew != sValue: dSet[sField] = sNew
+        sDescription = dSet.get("description", oRow[1 + lsFix.index("description")] if "description" in lsFix else "") or ""
+        sNotes = dSet.get("notes", oRow[1 + lsFix.index("notes")] if "notes" in lsFix else "") or ""
+        if sNotes and sDescription:
+            lsKept = [p for p in re.split(r"\n\s*\n", sNotes) if p.strip() and p.strip().lower() not in sDescription.lower()]
+            sNotesNew = "\n\n".join(p.strip() for p in lsKept)
+            if sNotesNew != sNotes.strip():
+                dSet["notes"] = sNotesNew or None; iNotes += 1
+        if [k for k in dSet if k != "notes"]: iRepaired += 1
+        if dSet:
+            c.execute("update stations set %s where station_id = ?" % ", ".join(quotedName(k) + " = ?" for k in dSet), list(dSet.values()) + [oRow[0]])
+    if iRepaired: note("text: %d stations had garbled text turned back" % iRepaired)
+    if iNotes: note("text: %d stations had notes that repeated description taken out" % iNotes)
+    iChanged += iRepaired + iNotes
+    oFts = homerFtsModule()
+    if oFts and oFts.available(c):
+        lsIndexed = [s for s in lsFtsFields if s in lsCols]
+        oSql = c.execute("select sql from sqlite_master where name = 'stations_fts'").fetchone()
+        # NO PREFIX INDEXES (measured 1 December 2026): the index adds 10 MB to the 60 MB file, prefix indexes 14 MB
+        # more; a search ending in * still works, only less fast, and at 52,000 stations it is still at once.
+        sWant = oFts.indexDdl("stations", "station_id", lsIndexed, "stations_fts", sPrefix="")[0]
+        if not oSql or oSql[0] != sWant or oFts.integrityProblem(c, "stations_fts"):
+            iPages = c.execute("pragma page_count").fetchone()[0]
+            oFts.createIndex(c, "stations", "station_id", lsIndexed, "stations_fts", sPrefix="")
+            oFts.optimize(c, "stations_fts")
+            note("text: full-text index stations_fts made on %s; %d pages before" % (", ".join(lsIndexed), iPages))
+            iChanged += 1
+    else:
+        note("text: no full-text index; the kit's homerFts or SQLite's FTS5 is not available")
+    c.commit()
+    if iChanged:
+        # The notes taken out and the index remade leave free pages; VACUUM gives them back, so the shipped file is small.
+        iBefore = c.execute("pragma page_count").fetchone()[0] * c.execute("pragma page_size").fetchone()[0]
+        c.execute("vacuum")
+        iAfter = c.execute("pragma page_count").fetchone()[0] * c.execute("pragma page_size").fetchone()[0]
+        note("text: vacuumed, %d MB to %d MB" % (iBefore // 1048576, iAfter // 1048576))
+    return iChanged
+
+def homerFtsModule():
+    """The kit's homerFts, which DbDo's build copies into its scripts folder, two levels up from this one."""
+    try:
+        import importlib
+        sScripts = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+        if sScripts not in sys.path: sys.path.insert(0, sScripts)
+        return importlib.import_module("homerFts")
+    except Exception:
+        return None
+
 def ensureConventions(c):
     """Adds the missing Trail indexes and triggers, after putting marked last; returns how many changes were made."""
     def quoted(s): return '"' + s.replace('"', '""') + '"'
-    # In the table's own order (24 November 2026), which also puts marked last, as markedLast did alone before.
-    iAdded = 0
+    # In the table's own order (24 November 2026), which also puts marked last, as markedLast did alone before. The
+    # text is put right first, so descrip is already description when the order is checked.
+    iAdded = textConventions(c, lambda s: print(s))
     for sOrdered in ("stations", "defs", "maps", "files"):
         if c.execute("select 1 from sqlite_master where type='table' and name=?", (sOrdered,)).fetchone():
             iAdded += putInOrder(c, sOrdered, dMainOrders.get(sOrdered))
@@ -1028,7 +1128,7 @@ def assess(sDb, logLine, say, bReadOnly=False):
     try: iDaysOld = (datetime.date.today() - datetime.date.fromisoformat(sLastSeen[:10])).days
     except Exception: pass
     iProbed = q("select count(*) from stations where coalesce(probed,'') <> ''") if "probed" in lsCols else 0
-    iAnswered = q("select count(*) from stations where coalesce(slogan,'') <> '' or coalesce(descrip,'') <> ''") if "slogan" in lsCols else 0
+    iAnswered = q("select count(*) from stations where coalesce(slogan,'') <> '' or coalesce(description,'') <> ''") if "slogan" in lsCols else 0
     iTags = q("select count(*) from stations where coalesce(tags,'') <> ''")
     iNotes = q("select count(*) from stations where coalesce(notes,'') <> ''")
     iLitterGenre = q("select count(*) from stations where genre like '%://%'")
@@ -1108,16 +1208,18 @@ def official(sDb, sCountry, iLimit, bAgain, logLine, say):
             # WHAT IS THERE NOW, NOT WHAT WAS READ AN HOUR AGO (12 October 2026, from an audit): notes and tags are read
             # again just before the write, so an edit made in DbDo while the defs ran is kept, not written over.
             iId = r[0]
-            sNotes, sTags = [v or "" for v in c.execute("select notes, tags from stations where station_id=?", (iId,)).fetchone()]
+            sDescription, sTags = [v or "" for v in c.execute("select description, tags from stations where station_id=?", (iId,)).fetchone()]
             if d:
                 iFilled[0] += 1
                 lsTagNew = [s.strip() for s in re.split(r"[,/;]", d.get("format", "")) if s.strip()] + affiliationItems(d.get("affiliations", ""))
-                sNotesNew = sNotes
-                if d.get("extract") and d["extract"][:60].lower() not in sNotes.lower():
-                    sNotesNew = (sNotes + "\n\n" if sNotes else "") + d["extract"]
-                c.execute("update stations set call_sign=?, frequency=?, city=?, owner=?, format=?, wikipedia=?, tags=?, notes=?, edited=CURRENT_TIMESTAMP where station_id=?",
+                # THE ARTICLE'S PARAGRAPH GOES IN description (1 December 2026), after what the station says of itself;
+                # it went into notes, which are the listener's.
+                sDescriptionNew = sDescription
+                if d.get("extract") and d["extract"][:60].lower() not in sDescription.lower():
+                    sDescriptionNew = (sDescription + "\n\n" if sDescription else "") + d["extract"]
+                c.execute("update stations set call_sign=?, frequency=?, city=?, owner=?, format=?, wikipedia=?, tags=?, description=?, edited=CURRENT_TIMESTAMP where station_id=?",
                           (d.get("call_sign",""), d.get("frequency",""), d.get("city",""), d.get("owner",""), d.get("format",""), d.get("wikipedia",""),
-                           addLines(sTags, lsTagNew), sNotesNew, iId))
+                           addLines(sTags, lsTagNew), sDescriptionNew, iId))
             elif d is not None:
                 c.execute("update stations set wikipedia='-' where station_id=?", (iId,))
             logLine("official %d %s: %s" % (iId, (r[1] or "")[:40], ("; ".join("%s=%s" % (k, str(v)[:60]) for k, v in d.items()) + " [" + sWhy + "]") if d else ("refused, left for next time" if d is None else "no safe match [" + sWhy + "]")))
@@ -1165,7 +1267,7 @@ def probeStation(sUrl, sHomepage):
             with urllib.request.urlopen(oReq, timeout=iProbeSeconds) as oResp:
                 h = oResp.headers
                 for sKey, sField in (("icy-name", "icy_name"), ("icy-description", "icy_description"), ("icy-genre", "icy_genre"), ("icy-url", "icy_url")):
-                    sVal = (h.get(sKey) or "").strip()
+                    sVal = repairedText((h.get(sKey) or "").strip())
                     if sVal: d[sField] = sVal
                 sType = (h.get("Content-Type") or "").strip()
                 if sType: d["content_type"] = sType
@@ -1201,7 +1303,7 @@ def enrich(sDb, sCountry, iLimit, bAgain, logLine, say):
     lsArgs = []
     if not bAgain: sWhere += " and (probed is null or probed = '')"
     if sCountry: sWhere += " and country = ?"; lsArgs.append(sCountry)
-    sSql = "select station_id, stream_url, homepage, genre, slogan, descrip, tags, notes from stations where " + sWhere + " order by cast(votes as integer) desc"
+    sSql = "select station_id, stream_url, homepage, genre, slogan, description, tags, notes from stations where " + sWhere + " order by cast(votes as integer) desc"
     if iLimit: sSql += " limit %d" % iLimit
     lsRows = c.execute(sSql, lsArgs).fetchall()
     if not lsRows:
@@ -1218,7 +1320,7 @@ def enrich(sDb, sCountry, iLimit, bAgain, logLine, say):
         for r, d in lsBatch:
             # The fields are read again just before the write, so an edit made while the probes ran is kept.
             iId = r[0]
-            sGenre, sSlogan, sDescrip, sTags, sNotes = [v or "" for v in c.execute("select genre, slogan, descrip, tags, notes from stations where station_id=?", (iId,)).fetchone()]
+            sGenre, sSlogan, sDescrip, sTags, sNotes = [v or "" for v in c.execute("select genre, slogan, description, tags, notes from stations where station_id=?", (iId,)).fetchone()]
             lsParts = []
             for k in ("icy_description", "page_title", "page_description"):
                 v = d.get(k, "")
@@ -1234,11 +1336,10 @@ def enrich(sDb, sCountry, iLimit, bAgain, logLine, say):
             logLine("probe %d: %s" % (iId, "; ".join("%s=%s" % (k, v[:80]) for k, v in d.items()) or "nothing"))
             lsTagNew = [w.strip().lower() for w in re.split(r"[,/;|]", d.get("icy_genre", "")) if w.strip()]
             lsTagNew += [w.strip() for w in re.split(r"[,;]", d.get("page_keywords", "")) if w.strip() and len(w.strip()) <= 40][:20]
-            sNotesNew = sNotes
-            sProse = d.get("page_description", "")
-            if sProse and sProse[:60].lower() not in sNotes.lower(): sNotesNew = (sNotes + "\n\n" if sNotes else "") + sProse
-            c.execute("update stations set slogan=?, descrip=?, genre=?, tags=?, notes=?, probed=?, edited=CURRENT_TIMESTAMP where station_id=?",
-                      (sSloganNew, sDescripNew, sGenreNew, addLines(sTags, lsTagNew), sNotesNew, sNow, iId))
+            # NOTES ARE THE LISTENER'S (1 December 2026): the page's description was also written into notes, repeating
+            # description word for word in most stations; it now goes into description alone (lsParts above).
+            c.execute("update stations set slogan=?, description=?, genre=?, tags=?, probed=?, edited=CURRENT_TIMESTAMP where station_id=?",
+                      (sSloganNew, sDescripNew, sGenreNew, addLines(sTags, lsTagNew), sNow, iId))
             iWritten[0] += 1
         if lsBatch: c.commit()
     def worker():
@@ -1328,7 +1429,7 @@ def fetchSomaFm(logLine, say):
             "country": "The United States Of America", "countrycode": "US", "state": "", "language": "english",
             "genre": ", ".join(s.strip() for s in str(d.get("genre", "")).split("|") if s.strip()),
             "codec": "MP3", "bitrate": "", "votes": "", "clicks": str(d.get("listeners") or ""),
-            "source": "SomaFM", "source_id": "somafm:" + sId, "descrip": (d.get("description") or "").strip(),
+            "source": "SomaFM", "source_id": "somafm:" + sId, "description": (d.get("description") or "").strip(),
         })
     say("SomaFM: %d channels" % len(lsRows))
     return lsRows
@@ -1344,7 +1445,7 @@ dPause = 0.5
 lNetworks = [
     {"name": "Westwood One Sports", "homepage": "https://www.westwoodonesports.com/", "genre": "Sports",
      "language": "English", "countrycode": "US",
-     "descrip": "Westwood One's national play-by-play network: the NFL, college football, the NCAA basketball tournaments and more. Its games stream at its web site, and on the stations that carry it, only while a game is on, so it has no stream address here.",
+     "description": "Westwood One's national play-by-play network: the NFL, college football, the NCAA basketball tournaments and more. Its games stream at its web site, and on the stations that carry it, only while a game is on, so it has no stream address here.",
      "tags": "Westwood One\nplay-by-play\nNFL\nNCAA\ngame-day streams"},
 ]
 
@@ -1573,6 +1674,10 @@ def migrateShape(sDb):
         shutil.copy2(sDb, sBackup)
         cD = sqlite3.connect(sDb)
         try:
+            # descrip became description (1 December 2026): renamed, so a copy keeps what its stations said.
+            if "descrip" in setHave and "description" not in setHave:
+                cD.execute('ALTER TABLE stations RENAME COLUMN descrip TO description')
+                lMissing = [r for r in lMissing if r[1] != "description"]
             for r in lMissing:
                 sAdd = 'ALTER TABLE stations ADD COLUMN "%s" %s' % (r[1].replace('"', '""'), r[2] or "TEXT")
                 if r[4] is not None: sAdd += " DEFAULT " + str(r[4])
@@ -2175,7 +2280,7 @@ def mergeRows(sDb, lsRows, logLine, say, sLog):
         # and its genre is merged into what the probe added rather than
         # replacing it.
         if sKey in dHave:
-            dRow.pop("slogan", None); dRow.pop("descrip", None); dRow.pop("probed", None)
+            dRow.pop("slogan", None); dRow.pop("description", None); dRow.pop("probed", None)
             try:
                 sOld = (c.execute("select genre from stations where station_id = ?", (dHave[sKey],)).fetchone() or [""])[0] or ""
                 for sWord in [w.strip() for w in sOld.split(",") if w.strip()]:
