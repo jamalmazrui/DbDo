@@ -1653,6 +1653,14 @@ word with a star to match its start. The saved search English-Around-the-World
 lists the stations that say they broadcast in English, country by country.
 notes are yours: the catalog's text goes into description, never into notes.
 
+**A station's history.** Many stations have a **history**: the History section
+of the station's Wikipedia article, after its founding year and owner from
+Wikidata, ending with a link to the article. On such a station, Browse HTML
+(Control+Shift+H) shows it as a web page and Hear Text (Alt+Shift+H) reads it
+aloud. Stations outside the United States and Canada, which seldom use call
+signs, are matched to their articles by their home pages. The text is Wikipedia's,
+shared under the Creative Commons Attribution-ShareAlike 4.0 license.
+
 Most stations that carry a team's games never say so themselves. A small
 station in Medford, Oregon, may carry every Seahawks game while its stream and
 home page talk only about local news. So the Wikipedia step also keeps each

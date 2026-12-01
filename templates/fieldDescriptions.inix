@@ -237,6 +237,7 @@ description = What the station says about itself, from its stream or home page, 
 format = The station's broadcast format, such as news, sports or classic rock.
 frequency = Where the station is on the dial, such as 94.9 FM.
 genre = The kinds of music or talk the station plays, as the directory lists them.
+history = The station's story from its Wikipedia article's History section, with its founding year and owner from Wikidata.
 hls = Whether the stream uses HLS, a streaming method some players need to handle differently.
 homepage = The station's own web site, starting with http:// or https://.
 language = The language the station broadcasts in.

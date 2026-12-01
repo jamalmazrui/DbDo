@@ -46,8 +46,9 @@
 # catalog's tags, a stream's genre words, a page's keywords, the article's
 # format -- go to tags, one per line, so Filter Records and Keywords find any
 # of them. Prose -- what the station or its article says in sentences -- goes
-# to notes. Neither tags nor notes is ever emptied: lines are added, and a
-# line you wrote stays. status and rating are yours alone.
+# to description, and the article's History section to history (1 December 2026;
+# it went to notes before). Neither tags nor description is ever emptied: lines
+# are added, and a line you wrote stays. notes, status and rating are yours alone.
 #
 #   fetchStations                       everything the check finds wanting, then the networks:
 #                                       the best catalog, the one DbDo's installer ships
@@ -64,6 +65,8 @@
 #   fetchStations --no-official         skip step 4
 #   fetchStations --twins               merge a dead stream into its live twin: same name, same home page
 #   fetchStations --twins-due           the same, when the last check is over thirty days old (the build runs this)
+#   fetchStations --history             each station's history from Wikipedia and Wikidata, until every article is kept
+#   fetchStations --history-due         the same, for at most five minutes of asking (the build runs this)
 #   fetchStations --report              the quality report alone, nothing fetched
 #   fetchStations --force               every step, whatever the check says
 #   fetchStations --import              add the stations in every playlist -- .m3u,
@@ -228,7 +231,7 @@ lsStandardTrail = ["notes", "tags", "url", "look", "prime", "marked"]
 # the listener's own judgment, then what the catalogs and probes keep up to date.
 lsStationOrder = ["name", "call_sign", "frequency", "slogan", "genre", "format", "country", "state", "city", "countrycode",
                   "language", "owner", "stream_url", "playlist_url", "homepage", "wikipedia", "codec", "bitrate", "hls",
-                  "status", "rating", "description", "source", "source_id", "votes", "clicks", "trend", "last_check",
+                  "status", "rating", "description", "history", "source", "source_id", "votes", "clicks", "trend", "last_check",
                   "last_seen", "probed", "plays", "last_played"]
 
 
@@ -537,7 +540,7 @@ def repairedText(sValue):
 lsRepairedFields = ["name", "slogan", "genre", "description", "notes", "tags", "city", "owner", "format"]
 # The full-text index on stations (1 December 2026): what a station is called, says, plays and where it is, plus the
 # listener's notes and tags; not addresses, codecs or counts.
-lsFtsFields = ["name", "call_sign", "slogan", "genre", "format", "country", "state", "city", "language", "owner", "description", "notes", "tags"]
+lsFtsFields = ["name", "call_sign", "slogan", "genre", "format", "country", "state", "city", "language", "owner", "description", "history", "notes", "tags"]
 
 def textConventions(c, logLine=None):
     """RadioTrail's text, put right once and kept right (1 December 2026). Returns how many changes were made.
@@ -558,6 +561,12 @@ def textConventions(c, logLine=None):
         c.execute('ALTER TABLE stations RENAME COLUMN descrip TO description')
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.descrip renamed description"); iChanged += 1
+    if "history" not in lsCols:
+        # HISTORY (1 December 2026): a station's story from its Wikipedia article's History section, with Wikidata's
+        # dated facts, as Markdown -- the long text Browse HTML and Hear Text are for. fetchStations --history fills it.
+        c.execute("ALTER TABLE stations ADD COLUMN history TEXTMARKDOWN")
+        lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+        note("text: stations.history added"); iChanged += 1
     lsFix = [s for s in lsRepairedFields if s in lsCols]
     iRepaired = iNotes = 0
     for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(s) for s in lsFix)).fetchall():
@@ -602,15 +611,156 @@ def textConventions(c, logLine=None):
         note("text: vacuumed, %d MB to %d MB" % (iBefore // 1048576, iAfter // 1048576))
     return iChanged
 
-def homerFtsModule():
-    """The kit's homerFts, which DbDo's build copies into its scripts folder, two levels up from this one."""
+# STATION HISTORIES (1 December 2026, Jamal: "Might one of the fields provide a history of the radio station? ... I am
+# willing to wait for a python script to populate such a field"). For each station whose Wikipedia article is known --
+# from the call-sign lookup, or found now through Wikidata by matching the station's home page to an article's official
+# website, which reaches stations in Britain, Australia and everywhere call signs are not used -- history gets the
+# article's History section as Markdown, cut at a paragraph near 6,000 characters, after Wikidata's founding year and
+# owner, and before a line naming the article and its license. Every request goes through the kit's homerFetch cache in
+# data\RadioTrail\wiki, one a second, so an article is asked for once: a run stops when its time is up and the next
+# carries on. The build gives it five minutes a build (--history-due); fetchStations --history runs until done.
+iHistoryMax = 6000
+iHistoryBuildSeconds = 300
+
+def sparqlKept(oCache, oWiki, sQuery, iDays=30):
+    """A Wikidata query's rows, asked again only when the kept answer is older than iDays."""
+    import urllib.parse as up
+    sUrl = oWiki.sWikidataSparql + "?" + up.urlencode({"query": sQuery, "format": "json"})
+    sFetched = oCache.known(sUrl).get("fetched", "")
+    bFresh = False
+    try: bFresh = bool(sFetched) and (datetime.datetime.now() - datetime.datetime.strptime(sFetched, "%Y-%m-%d %H:%M:%S")).days < iDays
+    except Exception: bFresh = False
+    bWas = oCache.bTrustKept
+    oCache.bTrustKept = bFresh
+    try: return oWiki.sparqlRows(oCache, sQuery)
+    finally: oCache.bTrustKept = bWas
+
+def wikidataStations(oCache, oWiki, logLine, say):
+    """Radio stations on Wikidata that have an English Wikipedia article: {article title: facts}, and
+    {hostKey of official website: set of titles}."""
+    lsClasses = [d.get("c", "").rsplit("/", 1)[-1] for d in sparqlKept(oCache, oWiki, "SELECT ?c WHERE { ?c wdt:P279* wd:Q14350 }")]
+    lsClasses = [s for s in lsClasses if re.match(r"^Q\d+$", s)] or ["Q14350"]
+    logLine("history: %d Wikidata classes of radio station" % len(lsClasses))
+    dFacts, dByHost = {}, {}
+    for iAt in range(0, len(lsClasses), 40):
+        sValues = " ".join("wd:" + s for s in lsClasses[iAt:iAt + 40])
+        sQuery = ("SELECT ?item ?article ?site ?inception ?ownerLabel WHERE { VALUES ?c { %s } ?item wdt:P31 ?c . "
+                  "?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . "
+                  "OPTIONAL { ?item wdt:P856 ?site } OPTIONAL { ?item wdt:P571 ?inception } OPTIONAL { ?item wdt:P127 ?owner } "
+                  "SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\" . } }" % sValues)
+        lRows = sparqlKept(oCache, oWiki, sQuery)
+        logLine("history: classes %d to %d gave %d rows" % (iAt + 1, min(iAt + 40, len(lsClasses)), len(lRows)))
+        for d in lRows:
+            sTitle = oWiki.titleFromUrl(d.get("article", ""))
+            if not sTitle: continue
+            dOne = dFacts.setdefault(sTitle, {"item": d.get("item", ""), "inception": "", "owners": []})
+            if d.get("inception") and not dOne["inception"]: dOne["inception"] = d["inception"][:4]
+            sOwner = d.get("ownerLabel", "")
+            if sOwner and not re.match(r"^Q\d+$", sOwner) and sOwner not in dOne["owners"]: dOne["owners"].append(sOwner)
+            sKey = oWiki.hostKey(d.get("site", ""))
+            if sKey: dByHost.setdefault(sKey, set()).add(sTitle)
+    say("Wikidata knows %d radio stations with an English Wikipedia article." % len(dFacts))
+    return dFacts, dByHost
+
+def historyText(oWiki, sTitle, sPlain, dFacts):
+    """A station's history as Markdown: Wikidata's facts, the article's History section, and where it came from; ""
+    when there is neither."""
+    lsFacts = []
+    if dFacts.get("inception"): lsFacts.append("Founded %s." % dFacts["inception"])
+    if dFacts.get("owners"): lsFacts.append("Owned by %s." % " and ".join(dFacts["owners"][:3]))
+    sSection = oWiki.trimmed(oWiki.sectionMarkdown(sPlain, "History"), iHistoryMax)
+    lsParts = []
+    if lsFacts: lsParts.append(" ".join(lsFacts))
+    if sSection:
+        lsParts.append(sSection)
+        lsParts.append("From the Wikipedia article [%s](%s), under the Creative Commons Attribution-ShareAlike 4.0 license." % (sTitle, oWiki.articleUrl(sTitle)))
+    return "\n\n".join(lsParts) if sSection or lsFacts else ""
+
+def histories(sDb, nBudget, bAgain, logLine, say):
+    """Fills stations.history, as the notes above describe. nBudget is seconds of fetching, 0 for no limit."""
+    oWiki, oFetch = kitModule("homerWiki"), kitModule("homerFetch")
+    if not oWiki or not oFetch:
+        say("Station histories need the kit's homerWiki and homerFetch in DbDo's scripts folder; DbDo's build copies them there."); return 0
+    sProject = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    oCache = oFetch.Cache(os.path.join(sProject, "data", "RadioTrail", "wiki"), fLog=logLine, nDelay=1.0, iTimeout=60, iRetries=2,
+                          sUserAgent=oWiki.userAgent("DbDo"))
+    oCache.bTrustKept = not bAgain
+    c = sqlite3.connect(sDb)
+    try:
+        textConventions(c, logLine)
+        dFacts, dByHost = wikidataStations(oCache, oWiki, logLine, say)
+        dHostCount = {}
+        for sKey in dByHost: dHostCount[sKey.split("/")[0]] = dHostCount.get(sKey.split("/")[0], 0) + 1
+        lRows = c.execute("select station_id, homepage, wikipedia, countrycode, history from stations order by cast(votes as integer) desc").fetchall()
+        # A NETWORK'S SITE IS NOT A STATION'S (1 December 2026). Hundreds of stations give iheart.com or tunein.com as
+        # their home page; had Wikidata an article for that site, every one of them would take its history. A match on a
+        # site's bare host counts only when at most three stations here use that host -- one station's feeds at several
+        # bitrates -- while a match on a host and path, such as bbc.co.uk/radio4, counts for any number.
+        dStationHosts = {}
+        for oRow in lRows:
+            sHost = oWiki.hostKey(oRow[1] or "").split("/")[0]
+            if sHost: dStationHosts[sHost] = dStationHosts.get(sHost, 0) + 1
+        dTitleOf, iMatched = {}, 0
+        for iId, sHome, sWiki, sCode, sHistory in lRows:
+            sTitle = oWiki.titleFromUrl(sWiki or "")
+            if not sTitle and sHome:
+                sKey = oWiki.hostKey(sHome)
+                sHost = sKey.split("/")[0]
+                bFewHere = dStationHosts.get(sHost, 0) <= 3
+                lsTitles = dByHost.get(sKey) if ("/" in sKey or bFewHere) else None
+                if not lsTitles and bFewHere and dHostCount.get(sHost) == 1: lsTitles = dByHost.get(sHost)
+                if lsTitles and len(lsTitles) == 1:
+                    sTitle = next(iter(lsTitles)); iMatched += 1
+            if sTitle: dTitleOf[iId] = (sTitle, sCode, sWiki, sHistory or "")
+        lsTitles = list(dict.fromkeys(t[0] for t in dTitleOf.values()))
+        say("%d stations have a Wikipedia article: %d linked already, %d matched by home page now; %d articles in all."
+            % (len(dTitleOf), len(dTitleOf) - iMatched, iMatched, len(lsTitles)))
+        dText, nStart, nSaid, iAsked = {}, time.time(), time.time(), 0
+        for iAt, sTitle in enumerate(lsTitles):
+            bKept = bool(oCache.known(oWiki.articleRequest(sTitle))) and not bAgain
+            if not bKept and nBudget and time.time() - nStart > nBudget: break
+            dText[sTitle] = oWiki.articleText(oCache, sTitle)
+            if not bKept: iAsked += 1
+            if time.time() - nSaid >= 10:
+                say("History: %d of %d articles, %d asked for this run, %d min." % (iAt + 1, len(lsTitles), iAsked, (time.time() - nStart) // 60)); nSaid = time.time()
+                oCache.save()
+        oCache.save()
+        iWritten = iWith = 0
+        for iId, (sTitle, sCode, sWiki, sHistory) in dTitleOf.items():
+            if sTitle not in dText: continue
+            sNew = historyText(oWiki, sTitle, dText[sTitle], dFacts.get(sTitle, {}))
+            if sNew: iWith += 1
+            dSet = {}
+            if sNew != sHistory: dSet["history"] = sNew or None
+            # The article found by home page is kept as the station's wikipedia link -- outside the United States and
+            # Canada only, where the call-sign lookup, which also reads the infobox, never goes.
+            if not oWiki.titleFromUrl(sWiki or "") and sCode not in ("US", "CA"): dSet["wikipedia"] = oWiki.articleUrl(sTitle)
+            if dSet:
+                c.execute("update stations set %s where station_id = ?" % ", ".join(quotedName(k) + " = ?" for k in dSet), list(dSet.values()) + [iId])
+                iWritten += 1
+        c.commit()
+        iLeft = len(lsTitles) - len(dText)
+        say("Station histories: %d stations have one, %d updated this run%s." % (iWith, iWritten,
+            "; %d articles are still to fetch, and the next run carries on" % iLeft if iLeft else ""))
+        logLine("history: %d titles, %d read, %d asked for, %d left" % (len(lsTitles), len(dText), iAsked, iLeft))
+    finally:
+        c.close()
+    return 0
+
+def kitModule(sName):
+    """A kit module -- homerFts, homerFetch, homerWiki -- which DbDo's build copies into its scripts folder, two levels
+    up from this one. None when it is not there."""
     try:
         import importlib
         sScripts = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
         if sScripts not in sys.path: sys.path.insert(0, sScripts)
-        return importlib.import_module("homerFts")
+        return importlib.import_module(sName)
     except Exception:
         return None
+
+def homerFtsModule():
+    """The kit's homerFts."""
+    return kitModule("homerFts")
 
 def ensureConventions(c):
     """Adds the missing Trail indexes and triggers, after putting marked last; returns how many changes were made."""
@@ -1762,6 +1912,8 @@ def mainCore(lsArgs):
     bSourcesOnly = False
     bTwins = False
     bTwinsDue = False
+    bHistory = False
+    bHistoryDue = False
     sImport = ""
     bAgain = False
     bFresh = False
@@ -1792,6 +1944,8 @@ def mainCore(lsArgs):
         if sArg == "--sources-only": bSourcesOnly = True; i += 1; continue
         if sArg == "--twins": bTwins = True; i += 1; continue
         if sArg == "--twins-due": bTwins = True; bTwinsDue = True; i += 1; continue
+        if sArg == "--history": bHistory = True; i += 1; continue
+        if sArg == "--history-due": bHistory = True; bHistoryDue = True; i += 1; continue
         if sArg.startswith("-"):
             print("Unknown option %s, so nothing was done. Read the top of fetchStations.py for the options." % sArg); return 2
         sDb = sArg; i += 1
@@ -1881,6 +2035,9 @@ def mainCore(lsArgs):
         for sList in lsLists:
             say("From " + sList + ":")
             iCode = max(iCode, importPlaylist(sDb, sList, logLine, say))
+        say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
+    if bHistory:
+        iCode = histories(sDb, iHistoryBuildSeconds if bHistoryDue else 0, bAgain, logLine, say)
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bTwins:
         cNetworks = sqlite3.connect(sDb)

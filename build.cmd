@@ -177,7 +177,8 @@ rem 1.336.0 (30 November 2026): the registry commit travels as a file, for the W
 rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database, which also manages the library.
 rem 1.339.0 (30 November 2026): the library client hashes before the audit and retries a refused swap.
 rem 1.346.0 (1 December 2026): JobPostingReader.fromHtml and StructuredData.pageText, for Add-Job-from-Posting.js.
-set "kitNeeded=1.346.0"
+rem 1.348.0 (1 December 2026): homerWiki, for RadioTrail's station histories.
+set "kitNeeded=1.348.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -307,7 +308,7 @@ rem on 21 November 2026: Generate Graphics offers it when Python or its chart pa
 rem joined on 25 November 2026: makeBrailleForum fetches with the first and builds its full-text index with the second.
 rem recordWalk was back out of the list by 28 November 2026, so the push gate's walk ran an old copy and none of kit
 rem 1.313.0's recordWalk fixes reached it; it is in the list again, and the kit's runMacro now prefers the kit's copy.
-for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py publishLibrary.cmd publishLibrary.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
+for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py homerWiki.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py publishLibrary.cmd publishLibrary.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
   if exist "!homerDev!\scripts\%%F" (
     copy /y "!homerDev!\scripts\%%F" scripts\ >nul
     echo Kit script copied: %%F, exit code !ERRORLEVEL! >> "!log!"
@@ -366,6 +367,17 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
   echo RadioTrail: fetchStations --twins-due >> "!log!"
   python "!sHere!templates\RadioTrail\fetchStations.py" --twins-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail twins: exit code !errorlevel!>> "!log!"
+)
+rem STATION HISTORIES, FIVE MINUTES A BUILD (1 December 2026). fetchStations --history-due fills RadioTrail's history
+rem field from each station's Wikipedia article and Wikidata's facts, asking for at most five minutes' worth of
+rem articles, one a second, with a line every ten seconds. Every answer is kept in data\RadioTrail\wiki, so the next
+rem build carries on where this one stopped, and once every article is kept a build takes seconds and asks nothing.
+rem fetchStations --history does it all in one run. A failure is reported and logged but does not stop the build.
+if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
+  echo RadioTrail: station histories, up to five minutes ...
+  echo RadioTrail: fetchStations --history-due >> "!log!"
+  python "!sHere!templates\RadioTrail\fetchStations.py" --history-due "!sHere!templates\RadioTrail\RadioTrail.db"
+  echo RadioTrail histories: exit code !errorlevel!>> "!log!"
 )
 rem DESCRIBEDFILMS IS FETCHED WHEN MISSING (19 November 2026). Its English movies come from the Audio
 rem Description Project's title directory at adp.acb.org, about two hundred pages fetched one a second, so the

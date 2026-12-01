@@ -94,6 +94,7 @@
 !/scripts/fixEncoding.py
 !/scripts/homerFetch.py
 !/scripts/homerFts.py
+!/scripts/homerWiki.py
 !/scripts/installCommon.cmd
 !/scripts/installModels.cmd
 !/scripts/installOllama.cmd
@@ -144,10 +145,13 @@
 !/scripts/refreshReferenceCopies.cmd
 !/scripts/refreshReferenceCopies.py
 !/scripts/renameToPrime.sql
+!/scripts/retypeText.cmd
+!/scripts/retypeText.py
 !/scripts/runMacro.cmd
 !/scripts/runMacro.py
 !/scripts/summarizeSetup.cmd
 !/scripts/summarizeSetup.ps1
+!/scripts/tests/jobPosting.htm
 !/scripts/tests/sayBasics.inix
 !/scripts/testSay.cmd
 !/scripts/testSay.py
