@@ -151,6 +151,7 @@
 !/scripts/runMacro.py
 !/scripts/summarizeSetup.cmd
 !/scripts/summarizeSetup.ps1
+!/scripts/tests/contactCard.vcf
 !/scripts/tests/jobPosting.htm
 !/scripts/tests/sayBasics.inix
 !/scripts/testSay.cmd

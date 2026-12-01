@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Ana Testcard
+N:Testcard;Ana;;;
+ORG:Fictional Test Company
+TITLE:Accessibility Tester
+EMAIL;TYPE=INTERNET:ana@example.org
+TEL;TYPE=WORK,VOICE:206-555-0101
+TEL;TYPE=CELL:206-555-0102
+ADR;TYPE=WORK:;;100 Example Way;Seattle;WA;98101;US
+URL:https://example.org/ana
+NOTE:A made-up person for DbDo's build; contactCard.vcf tests contact cards in and out of ContactTrail.
+END:VCARD

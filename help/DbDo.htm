@@ -1836,11 +1836,22 @@ TSV file holds your values exactly as they are. Since a spreadsheet may
 run a value beginning with =, +, - or @ as a formula, DbDo asks before
 opening such a file, and an .xlsx export is the safe way into a
 spreadsheet: it keeps every text value as text, and writes a column the
-database keeps as numbers as Excel numbers, ready to sum and chart.</li>
+database keeps as numbers as Excel numbers, ready to sum and chart. Four
+everyday formats are there too: <strong>contact cards</strong> (.vcf), a
+<strong>calendar</strong> (.ics), a <strong>playlist</strong> (.m3u) and
+a <strong>feed list</strong> (.opml). ContactTrail’s contacts become
+vCards that phones and email programs read, honorific, middle name,
+address and all, and RadioTrail’s stations become a playlist any media
+player opens. These use the columns shown, so show All columns (Alt+S)
+first for a full contact card.</li>
 <li><strong>Import Data</strong> (Control+Shift+I) brings one table of a
 file into the open database: a worksheet, a table of another database,
-or a CSV, Markdown, JSON or Inix file. If the file has more than one
-table, DbDo asks which. Then it asks <strong>New table</strong> or
+or a CSV, Markdown, JSON or Inix file, and contact cards (.vcf),
+calendars (.ics), playlists (.m3u, .pls, .xspf) and feed lists (.opml).
+A merge of cards fills ContactTrail’s own fields – first_name,
+last_name, business_email, wireless_phone – and a playlist fills
+RadioTrail’s name and stream_url. If the file has more than one table,
+DbDo asks which. Then it asks <strong>New table</strong> or
 <strong>Merge records</strong>. A new table is shaped the DbDo way. A
 merge adds the records to the table in this window; it is offered when
 that window shows a table, not a query. A database file also offers

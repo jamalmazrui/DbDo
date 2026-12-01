@@ -178,7 +178,9 @@ rem 1.337.0 (30 November 2026): Library.cs's auditSchema, for Get Database, whic
 rem 1.339.0 (30 November 2026): the library client hashes before the audit and retries a refused swap.
 rem 1.346.0 (1 December 2026): JobPostingReader.fromHtml and StructuredData.pageText, for Add-Job-from-Posting.js.
 rem 1.348.0 (1 December 2026): homerWiki, for RadioTrail's station histories.
-set "kitNeeded=1.348.0"
+rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as targets.
+rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
+set "kitNeeded=1.354.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -368,13 +370,13 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
   python "!sHere!templates\RadioTrail\fetchStations.py" --twins-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail twins: exit code !errorlevel!>> "!log!"
 )
-rem STATION HISTORIES, FIVE MINUTES A BUILD (1 December 2026). fetchStations --history-due fills RadioTrail's history
+rem STATION HISTORIES (1 December 2026; no time limit since that afternoon, so the rest are fetched in one build). fetchStations --history-due fills RadioTrail's history
 rem field from each station's Wikipedia article and Wikidata's facts, asking for at most five minutes' worth of
 rem articles, one a second, with a line every ten seconds. Every answer is kept in data\RadioTrail\wiki, so the next
 rem build carries on where this one stopped, and once every article is kept a build takes seconds and asks nothing.
 rem fetchStations --history does it all in one run. A failure is reported and logged but does not stop the build.
 if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
-  echo RadioTrail: station histories, up to five minutes ...
+  echo RadioTrail: station histories; the first build after the change fetches the rest, about half an hour ...
   echo RadioTrail: fetchStations --history-due >> "!log!"
   python "!sHere!templates\RadioTrail\fetchStations.py" --history-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail histories: exit code !errorlevel!>> "!log!"
@@ -1386,6 +1388,27 @@ if exist "!sHere!templates\JobTrail\JobTrail.db" if exist "!sHere!scripts\tests\
   echo Add Job from Posting filled in the sample job correctly.
 ) else (
   echo Posting self-test: skipped, no JobTrail template or sample page>> "!log!"
+)
+rem ---- the records self-test (1 December 2026) ----
+rem Contact cards in and out of ContactTrail: DbDo.exe --selftest-records reads scripts\tests\contactCard.vcf through the
+rem kit's records engine, renames its columns to the contacts table's fields, merges it into a copy of the template, and
+rem writes the table back out as vCards, which must name the same person. A failure stops the build. The report is
+rem logs\DbDo-records-<time>.log.
+if exist "!sHere!templates\ContactTrail\ContactTrail.db" if exist "!sHere!scripts\tests\contactCard.vcf" (
+  echo Testing contact cards in and out of ContactTrail ...
+  set "sRecordsCopy=%TEMP%\DbDo-selftest-ContactTrail.db"
+  copy /y "!sHere!templates\ContactTrail\ContactTrail.db" "!sRecordsCopy!" >nul
+  "DbDo.exe" --selftest-records "!sHere!logs\DbDo-records-%sStamp%.log" "!sRecordsCopy!" "!sHere!scripts\tests\contactCard.vcf" >> "!log!" 2>&1
+  set "iRecords=!errorlevel!"
+  del /q "!sRecordsCopy!" "!sRecordsCopy!-journal" "!sRecordsCopy!-wal" "!sRecordsCopy!-shm" 2>nul
+  if exist "!sHere!logs\DbDo-records-%sStamp%.log" type "!sHere!logs\DbDo-records-%sStamp%.log" >> "!log!"
+  echo Records self-test: exit code !iRecords!>> "!log!"
+  if not "!iRecords!"=="0" (
+    echo The records self-test failed: a contact card did not go in or come out of ContactTrail as expected.
+    echo Its report is logs\DbDo-records-%sStamp%.log.
+    popd & popd & exit /b 1
+  )
+  echo Contact cards went in and out of ContactTrail correctly.
 )
 rem ---- the long-text probe (30 November 2026) ----
 rem A table of whole documents loads slowly however few its records: 45 records in 44 MB took 27 seconds. DbDo.exe

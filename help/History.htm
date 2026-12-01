@@ -257,6 +257,15 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a
+href="#december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists"
+id="toc-december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists">1
+December 2026, late afternoon – contact cards, calendars, playlists and
+feed lists</a></li>
+<li><a
+href="#december-2026-afternoon-office-97-formats-read-not-offered"
+id="toc-december-2026-afternoon-office-97-formats-read-not-offered">1
+December 2026, afternoon – Office 97 formats read, not offered</a></li>
 <li><a href="#december-2026-afternoon-the-markdown-field-list-remembers"
 id="toc-december-2026-afternoon-the-markdown-field-list-remembers">1
 December 2026, afternoon – the Markdown field list remembers</a></li>
@@ -1189,6 +1198,37 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists">1
+December 2026, late afternoon – contact cards, calendars, playlists and
+feed lists</h2>
+<ul>
+<li><strong>Import and export the everyday formats.</strong> Import Data
+reads contact cards (.vcf), calendars (.ics), playlists (.m3u, .m3u8,
+.pls, .xspf) and feed lists (.opml), and Export Data writes .vcf, .ics,
+.m3u and .opml. A merge fills the table’s own fields: a card’s given and
+family names go to first_name and last_name, its email to
+business_email, its cell phone to wireless_phone, a playlist’s entries
+to a station’s name and stream_url. ContactTrail’s contacts export as
+vCards with honorific, middle name and address, and RadioTrail’s
+stations as a playlist.</li>
+<li><strong>Every build proves it.</strong> The build reads a made-up
+contact card into a copy of ContactTrail and writes the table back out
+as vCards, checking the person both ways. A failure stops the
+build.</li>
+<li><strong>Station histories finish.</strong> The build now fetches
+every remaining Wikipedia article in one go, about half an hour, saying
+how long at the start; after that a build reads them from its cache in
+seconds.</li>
+</ul>
+<h2 id="december-2026-afternoon-office-97-formats-read-not-offered">1
+December 2026, afternoon – Office 97 formats read, not offered</h2>
+<ul>
+<li><strong>doc, ppt and xls are no longer export targets</strong>
+anywhere in Homer Suite, though DbDo still opens and imports .xls files
+and any app reads .doc and .ppt. Export Data never offered them; the
+kit’s lists of formats now leave them out everywhere.</li>
+</ul>
 <h2 id="december-2026-afternoon-the-markdown-field-list-remembers">1
 December 2026, afternoon – the Markdown field list remembers</h2>
 <ul>

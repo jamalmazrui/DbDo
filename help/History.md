@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 1 December 2026, late afternoon -- contact cards, calendars, playlists and feed lists
+
+- **Import and export the everyday formats.** Import Data reads contact cards (.vcf), calendars (.ics), playlists (.m3u, .m3u8, .pls, .xspf) and feed lists (.opml), and Export Data writes .vcf, .ics, .m3u and .opml. A merge fills the table's own fields: a card's given and family names go to first_name and last_name, its email to business_email, its cell phone to wireless_phone, a playlist's entries to a station's name and stream_url. ContactTrail's contacts export as vCards with honorific, middle name and address, and RadioTrail's stations as a playlist.
+- **Every build proves it.** The build reads a made-up contact card into a copy of ContactTrail and writes the table back out as vCards, checking the person both ways. A failure stops the build.
+- **Station histories finish.** The build now fetches every remaining Wikipedia article in one go, about half an hour, saying how long at the start; after that a build reads them from its cache in seconds.
+
+## 1 December 2026, afternoon -- Office 97 formats read, not offered
+
+- **doc, ppt and xls are no longer export targets** anywhere in Homer Suite, though DbDo still opens and imports .xls files and any app reads .doc and .ppt. Export Data never offered them; the kit's lists of formats now leave them out everywhere.
+
 ## 1 December 2026, afternoon -- the Markdown field list remembers
 
 - **Browse HTML and Hear Text remember your field.** When a record has more than one Markdown field with text, such as a station's history and your notes, the list opens on the field you chose last in that table, even after DbDo restarts, so Enter is enough.

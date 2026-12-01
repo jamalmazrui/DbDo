@@ -8336,6 +8336,13 @@ namespace DbDo
                 case "doc":
                     exportWord(sDestPath, sExt, false);
                     break;
+                // Record formats (1 December 2026): the records in view written as a CSV, then made a contact card,
+                // calendar, playlist or feed list by the kit's records engine, which knows DbDo's field names --
+                // first_name, business_email, wireless_phone, stream_url -- so ContactTrail's contacts become vCards and
+                // RadioTrail's stations a playlist.
+                case "vcf": case "ics": case "m3u": case "m3u8": case "pls": case "xspf": case "opml":
+                    exportRecords(sDestPath);
+                    break;
                 // Database formats. Closes the "every input format
                 // is also an export format" loop: anything DbDo can
                 // open, it can also write.
@@ -10181,6 +10188,19 @@ namespace DbDo
             // splitting on pipe boundaries; here we leave \| alone
             // in case any leaked through.
             return s;
+        }
+
+        private void exportRecords(string sDestPath)
+        {
+            string sCsv = Path.Combine(Path.GetTempPath(), "DbDo_records_" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                exportDelimited(sCsv, ",");
+                string sError;
+                if (!Homer.Conversion.convert(sCsv, sDestPath, out sError))
+                    throw new InvalidOperationException("The records could not be written as " + Path.GetExtension(sDestPath) + ": " + sError);
+            }
+            finally { try { if (File.Exists(sCsv)) File.Delete(sCsv); } catch { } }
         }
 
         private void exportDelimited(string sDestPath, string sDelim)
@@ -26178,6 +26198,10 @@ namespace DbDo
                                + "|Markdown table (*.md;*.markdown)|*.md;*.markdown"
                                + "|JSON (*.json)|*.json"
                                + "|Inix file (*.inix)|*.inix"
+                               + "|Contact cards (*.vcf)|*.vcf"
+                               + "|Calendar (*.ics;*.vcs)|*.ics;*.vcs"
+                               + "|Playlist (*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.asx)|*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.asx"
+                               + "|Feed list (*.opml)|*.opml"
                                + "|dBASE (*.dbf)|*.dbf"
                                + "|All Files (*.*)|*.*";
                     string sCurDb = (db != null) ? db.filePath : null;
@@ -26249,6 +26273,7 @@ namespace DbDo
                 }
                 string sPolicy = askMergePolicy(sTitle, sSource, sTarget);
                 if (sPolicy == null) return;
+                if (Homer.Conversion.isRecordFile(sOrigin)) lGrid = recordHeadersFor(lGrid, db.getColumnsOfTable(sTarget));
                 string sReport = db.mergeGrid(sTarget, lGrid, sPolicy);
                 db.selectTable(sTarget);
                 invokeRefresh();
@@ -26260,7 +26285,9 @@ namespace DbDo
         }
 
         // The file types Import reads, one table at a time.
-        private const string sImportPatterns = "*.xlsx;*.xls;*.db;*.sqlite;*.sqlite3;*.mdb;*.accdb;*.csv;*.tsv;*.tab;*.txt;*.md;*.markdown;*.json;*.inix;*.dbf";
+        // RECORD FORMATS (1 December 2026, Jamal: "continue work on importing and exporting de facto file formats for trail
+        // dbs"): contact cards, calendars, playlists and feed lists, read by the kit's records engine.
+        private const string sImportPatterns = "*.xlsx;*.xls;*.db;*.sqlite;*.sqlite3;*.mdb;*.accdb;*.csv;*.tsv;*.tab;*.txt;*.md;*.markdown;*.json;*.inix;*.dbf;*.vcf;*.ics;*.vcs;*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.asx;*.opml";
 
         private static bool isDatabaseFile(string sPath)
         {
@@ -26339,7 +26366,7 @@ namespace DbDo
         {
             sScratch = null;
             string sExt = Path.GetExtension(sPath).TrimStart('.').ToLowerInvariant();
-            if (isTextSource(sExt)) return new List<string> { sNormalizeIdentifier(Path.GetFileNameWithoutExtension(sPath)) };
+            if (isTextSource(sExt) || Homer.Conversion.isRecordFile(sPath)) return new List<string> { sNormalizeIdentifier(Path.GetFileNameWithoutExtension(sPath)) };
             string sDb = sPath;
             if (sExt == "mdb" || sExt == "accdb")
             {
@@ -26379,6 +26406,7 @@ namespace DbDo
             if (sExt == "md" || sExt == "markdown") return gridFromMarkdown(sPath);
             if (sExt == "json") return gridFromJson(sPath);
             if (sExt == "inix") return gridFromInix(sPath);
+            if (Homer.Conversion.isRecordFile(sPath)) return gridFromRecords(sPath);
             using (DbDoManager mSource = new DbDoManager())
             {
                 mSource.openDatabase(string.IsNullOrEmpty(sScratch) ? sPath : sScratch, null, true);
@@ -26386,6 +26414,38 @@ namespace DbDo
                 mSource.close();
                 return lGrid;
             }
+        }
+
+        // gridFromRecords (1 December 2026): a contact card, calendar, playlist or feed list as a grid, by the kit's records
+        // engine, which writes it as a CSV of its own columns -- Given, Family, Email; Title, Location -- one row a record.
+        internal static List<string[]> gridFromRecords(string sPath)
+        {
+            string sCsv = Path.Combine(Path.GetTempPath(), "DbDo_records_" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                string sError;
+                if (!Homer.Conversion.convert(sPath, sCsv, out sError) || !File.Exists(sCsv))
+                    throw new InvalidOperationException(Path.GetFileName(sPath) + " could not be read: " + sError);
+                return lGridFromDelimitedFile(sCsv, ',');
+            }
+            finally { try { if (File.Exists(sCsv)) File.Delete(sCsv); } catch { } }
+        }
+
+        // recordHeadersFor: the records engine's columns renamed to the target table's fields -- Given to first_name,
+        // Email to business_email, Location to stream_url -- by the kit's recordFieldFor, so a merge fills the right
+        // fields. A column with no field keeps its own name, and the merge passes it by.
+        internal static List<string[]> recordHeadersFor(List<string[]> lGrid, List<string> lsFields)
+        {
+            if (lGrid == null || lGrid.Count == 0 || lsFields == null) return lGrid;
+            List<string> lsTaken = new List<string>();
+            string[] aHead = (string[])lGrid[0].Clone();
+            for (int i = 0; i < aHead.Length; i++)
+            {
+                string sField = Homer.Conversion.recordFieldFor(aHead[i], lsFields, lsTaken);
+                if (sField.Length > 0) { DbDoLog.write("Import Data: record column " + aHead[i] + " -> " + sField); aHead[i] = sField; lsTaken.Add(sField); }
+            }
+            lGrid[0] = aHead;
+            return lGrid;
         }
 
         // gridFromMarkdown: the first table in a Markdown file -- its header row, then its rows, the separator left out.
@@ -26546,6 +26606,10 @@ namespace DbDo
                            + "|Inix file (*.inix)|*.inix"
                            + "|CSV (*.csv)|*.csv"
                            + "|TSV (*.tsv)|*.tsv"
+                           + "|Contact cards (*.vcf)|*.vcf"
+                           + "|Calendar (*.ics)|*.ics"
+                           + "|Playlist (*.m3u)|*.m3u"
+                           + "|Feed list (*.opml)|*.opml"
                            + "|All Files (*.*)|*.*";
                 dlgFile.DefaultExt = "xlsx";
                 // Default folder: last export folder, else current
@@ -43271,6 +43335,56 @@ namespace DbDo
         // DBDO_POSTING environment variable so it asks nothing and opens no window. The first run must add one job with the
         // fields the page carries; the second must update that job rather than add another.
         //   DbDo --selftest-posting <report> <database copy> <script> <page>
+        // runRecordsSelfTest (1 December 2026): contact cards in and out of ContactTrail, proved in every build. A sample
+        // vCard in scripts\tests is read by the kit's records engine, its columns renamed to the contacts table's fields,
+        // and merged; then the table is written back out as a vCard, which must carry the same person.
+        //   DbDo --selftest-records <report> <database copy> <card>
+        private static int runRecordsSelfTest(string[] aArgs)
+        {
+            int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-records", StringComparison.OrdinalIgnoreCase));
+            List<string> lsOut = new List<string>();
+            if (aArgs.Length < iAt + 4) { Console.WriteLine("Usage: DbDo --selftest-records <report> <database copy> <card>"); return 2; }
+            string sReport = aArgs[iAt + 1], sDb = aArgs[iAt + 2], sCard = aArgs[iAt + 3];
+            int iResult = 0;
+            Func<string, bool, string, bool> fCheck = (sName, bOk, sGot) =>
+            {
+                if (!bOk) iResult = 1;
+                lsOut.Add((bOk ? "PASS " : "FAIL ") + sName + (bOk ? "" : " -- got " + sGot));
+                return bOk;
+            };
+            string sOutCard = Path.Combine(Path.GetTempPath(), "DbDo-selftest-" + Guid.NewGuid().ToString("N") + ".vcf");
+            try
+            {
+                using (DbDoManager oDb = new DbDoManager())
+                {
+                    oDb.openDatabase(sDb, "contacts", false);
+                    List<string[]> lGrid = DbDoForm.gridFromRecords(sCard);
+                    lsOut.Add("read " + (lGrid.Count - 1) + " card(s); columns " + string.Join(", ", lGrid[0]));
+                    lGrid = DbDoForm.recordHeadersFor(lGrid, oDb.getColumnsOfTable("contacts"));
+                    string sHeads = string.Join(", ", lGrid[0]);
+                    lsOut.Add("as fields: " + sHeads);
+                    fCheck("Given becomes first_name", sHeads.Contains("first_name"), sHeads);
+                    fCheck("Email becomes business_email", sHeads.Contains("business_email"), sHeads);
+                    fCheck("Mobile becomes wireless_phone", sHeads.Contains("wireless_phone"), sHeads);
+                    lsOut.Add("merge: " + oDb.mergeGrid("contacts", lGrid, "update").Replace("\r\n", " "));
+                    System.IO.StringWriter oWriter = new System.IO.StringWriter();
+                    oDb.invokeSql("SELECT '|' || coalesce(first_name,'') || '|' || coalesce(last_name,'') || '|' || coalesce(business_email,'') || '|' || coalesce(wireless_phone,'') || '|' || coalesce(enterprise,'') || '|' AS col FROM contacts WHERE last_name = 'Testcard'", oWriter);
+                    string sRow = oWriter.ToString();
+                    fCheck("the card's person is in contacts", sRow.Contains("|Ana|Testcard|ana@example.org|206-555-0102|Fictional Test Company|"), sRow.Trim());
+                    oDb.selectTable("contacts");
+                    oDb.exportData(sOutCard);
+                    string sText = File.Exists(sOutCard) ? File.ReadAllText(sOutCard) : "";
+                    fCheck("contacts export as vCards", sText.Contains("BEGIN:VCARD"), sText.Length + " characters");
+                    fCheck("the exported card names the person", sText.Contains("FN:Ana Testcard") && sText.Contains("EMAIL;TYPE=INTERNET:ana@example.org"), sText.Length > 400 ? sText.Substring(0, 400) : sText);
+                }
+            }
+            catch (Exception oError) { lsOut.Add("ERROR the test could not run: " + oError); iResult = 2; }
+            finally { try { if (File.Exists(sOutCard)) File.Delete(sOutCard); } catch { } }
+            try { System.IO.File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
+            foreach (string s in lsOut) Console.WriteLine(s);
+            return iResult;
+        }
+
         private static int runPostingSelfTest(string[] aArgs)
         {
             int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-posting", StringComparison.OrdinalIgnoreCase));
@@ -43497,6 +43611,7 @@ namespace DbDo
                     if (sArg.Equals("--selftest-search", StringComparison.OrdinalIgnoreCase)) return runSearchSelfTest(aArgs);
                     if (sArg.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase)) return runLibrarySelfTest(aArgs);
                     if (sArg.Equals("--selftest-posting", StringComparison.OrdinalIgnoreCase)) return runPostingSelfTest(aArgs);
+                    if (sArg.Equals("--selftest-records", StringComparison.OrdinalIgnoreCase)) return runRecordsSelfTest(aArgs);
                     if (sArg.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase))
                     {
                         int iProbeAt = Array.FindIndex(aArgs, x => x.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase));

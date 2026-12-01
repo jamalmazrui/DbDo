@@ -98,6 +98,7 @@ scripts/walks/pilot.inix
 # scripts\tests holds the live tests tidy plays with it.
 scripts/runMacro.cmd
 scripts/runMacro.py
+scripts/tests/contactCard.vcf
 scripts/tests/jobPosting.htm
 scripts/tests/sayBasics.inix
 # testSay (9 November 2026; the kit's since 17 November 2026): every Say command run once, twice and described.

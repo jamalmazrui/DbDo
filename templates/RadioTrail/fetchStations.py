@@ -620,7 +620,11 @@ def textConventions(c, logLine=None):
 # data\RadioTrail\wiki, one a second, so an article is asked for once: a run stops when its time is up and the next
 # carries on. The build gives it five minutes a build (--history-due); fetchStations --history runs until done.
 iHistoryMax = 6000
-iHistoryBuildSeconds = 300
+# NO TIME LIMIT (1 December 2026, afternoon, Jamal: "Try to finish populating radio station records in the next run").
+# Five minutes a build left about 1,900 articles for six more builds; the build now fetches what is left in one go, about
+# half an hour, saying how long at the start and how far every ten seconds. Once every article is kept, a build reads
+# them all from the cache in seconds and asks nothing. 0 means no limit.
+iHistoryBuildSeconds = 0
 
 def sparqlKept(oCache, oWiki, sQuery, iDays=30):
     """A Wikidata query's rows, asked again only when the kept answer is older than iDays."""
@@ -729,6 +733,8 @@ def histories(sDb, nBudget, bAgain, logLine, say):
         lsTitles = list(dict.fromkeys(t[0] for t in dTitleOf.values()))
         say("%d stations have a Wikipedia article: %d linked already, %d matched by home page now; %d articles in all."
             % (len(dTitleOf), len(dTitleOf) - iMatched, iMatched, len(lsTitles)))
+        iToAsk = len(lsTitles) if bAgain else sum(1 for t in lsTitles if not oCache.known(oWiki.articleRequest(t)))
+        if iToAsk: say("%d articles to fetch, one a second: about %d minutes." % (iToAsk, max(1, iToAsk * 11 // 600)))
         dText, nStart, nSaid, iAsked = {}, time.time(), time.time(), 0
         for iAt, sTitle in enumerate(lsTitles):
             bKept = bool(oCache.known(oWiki.articleRequest(sTitle))) and not bAgain
