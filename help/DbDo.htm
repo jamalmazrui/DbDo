@@ -581,12 +581,20 @@ fields.</li>
 <p>The remaining types are the ordinary storage classes:</p>
 <ul>
 <li><strong>INTEGER</strong> — whole numbers.</li>
-<li><strong>REAL</strong> — floating-point numbers.</li>
+<li><strong>INTEGERBOOL</strong> — yes or no, stored as 1 or 0, like
+marked.</li>
+<li><strong>REAL</strong> — numbers with a decimal point.</li>
 <li><strong>NUMERIC</strong> — numbers generally (integer or real).</li>
-<li><strong>BOOLEAN</strong> — true/false, presented and toggled as
-such.</li>
 <li><strong>BLOB</strong> — binary data.</li>
 </ul>
+<p>Two text types hold times. <strong>TEXTTIME</strong> is a date and
+time, such as 2026-12-01 17:30:00, like added and edited.
+<strong>TEXTDATE</strong> is a date alone, such as 2026-12-01, or just a
+year and month, or a year.</p>
+<p>A database from somewhere else may have a <strong>BOOLEAN</strong>
+field. DbDo still accepts 1 or 0 in it, but offers INTEGERBOOL for a new
+yes-or-no field, since the database driver DbDo uses reads BOOLEAN back
+as True or False rather than 1 or 0.</p>
 <p>Because the type controls the editing widget, choosing TEXTLINE
 versus TEXTMEMO versus TEXTMARKDOWN for a field is not cosmetic: it
 determines whether a screen-reader user gets a single-line box, a
@@ -604,9 +612,9 @@ Maintained automatically. Speak it with Say Added (Shift+A).</li>
 <li><strong>edited</strong> (TEXTTIME) — when the record was last
 changed. Maintained automatically on every update. Speak it with Say
 Edited (Shift+E).</li>
-<li><strong>marked</strong> (BOOLEAN) — whether the record is currently
-marked for a batch operation. This is what the marking commands set and
-clear.</li>
+<li><strong>marked</strong> (INTEGERBOOL) — whether the record is
+currently marked for a batch operation. This is what the marking
+commands set and clear.</li>
 <li><strong>notes</strong> (TEXTMARKDOWN) — a free-form Markdown note
 attached to the record. Edit it with Edit Notes (Alt+Shift+N); speak it
 with Say Notes (Shift+N).</li>
@@ -729,9 +737,10 @@ a window instead. Shift+Space also reads the marked records wide.</p>
 <p>A fourth letter, <strong>H, headed,</strong> reads like W but names
 everything: “row 9”, then each column’s name before its value, such as
 “name”, “Radio Nova”, “country”, “Germany”. Use it on a table you do not
-know yet, or when values sound alike. H has one key, Control+H, Read
-Headed from Current: Alt+H opens the Help menu, and Alt+Shift+H is Hear
-Text. To read headed from the first record, press Control+Home, then
+know yet, or when values sound alike. H has two keys, as W and L do:
+Control+H reads headed from the current record, and Alt+Shift+H reads
+the marked records headed from the first. Alt+H opens the Help menu, so
+to read headed from the first record, press Control+Home, then
 Control+H; the other headed readings are on the Say menu.</p>
 <p><strong>Say Header</strong> (Shift+H) says the name of the column you
 are on, as Alt+Control+Shift+UpArrow does. Do not confuse it with
@@ -1064,14 +1073,15 @@ lists and links to follow. It finds the field itself, so the field need
 not be a shown column. Empty Markdown fields are skipped: when only one
 has words, it opens at once; with two or more, a list asks which,
 starting on the field you chose last in that table; when all are empty,
-it says so and opens nothing. <strong>Hear Text</strong> (Alt+Shift+H)
-says the same field without leaving DbDo, with its markup cleared, a
-paragraph at a time; press Control to stop it, and Control+Shift+H when
-you want the structured page to move around in. When the file or folder
-that Open Cell Value opens suits another Homer program – a folder
-FileDir, Markdown or text EdSharp, a database or workbook DbDo – it asks
-where to go next, that program first, with the Windows default app
-beside it.</li>
+it says so and opens nothing. <strong>Say What Content</strong> (the
+question mark, Shift+Slash) says the same field without leaving DbDo,
+with its markup cleared, a paragraph at a time, as the question mark
+says a file’s content in FileDir; press Control to stop it, and
+Control+Shift+H when you want the structured page to move around in.
+When the file or folder that Open Cell Value opens suits another Homer
+program – a folder FileDir, Markdown or text EdSharp, a database or
+workbook DbDo – it asks where to go next, that program first, with the
+Windows default app beside it.</li>
 <li><strong>Pick Value</strong> (Control+F2) offers the legal values for
 a field whose choices are in defs.</li>
 <li><strong>Edit Notes</strong> (Alt+Shift+N), <strong>Edit
@@ -2205,8 +2215,8 @@ is reachable through its menu or through Alternate Menu (Alt+F10).</p>
 <td>Control+Shift+H</td>
 </tr>
 <tr>
-<td>Hear Text</td>
-<td>Alt+Shift+H</td>
+<td>Say What Content</td>
+<td>Shift+Slash</td>
 </tr>
 <tr>
 <td>Open url</td>
@@ -2418,7 +2428,7 @@ family.</p>
 </tr>
 <tr>
 <td>Read Headed Marked</td>
-<td>—</td>
+<td>Alt+Shift+H</td>
 </tr>
 <tr>
 <td>Read Headed from Current</td>
@@ -2763,7 +2773,7 @@ before Exit DbDo.</p>
 </tr>
 <tr>
 <td>marked</td>
-<td>BOOLEAN</td>
+<td>INTEGERBOOL</td>
 <td>batch-operation state you toggle</td>
 <td>Shift+M</td>
 </tr>
@@ -2835,9 +2845,19 @@ before Exit DbDo.</p>
 <td>sortable timestamp</td>
 </tr>
 <tr>
+<td>TEXTDATE</td>
+<td>text</td>
+<td>date alone</td>
+</tr>
+<tr>
 <td>INTEGER</td>
 <td>integer</td>
 <td>number</td>
+</tr>
+<tr>
+<td>INTEGERBOOL</td>
+<td>1 or 0</td>
+<td>yes or no</td>
 </tr>
 <tr>
 <td>REAL</td>
@@ -2848,11 +2868,6 @@ before Exit DbDo.</p>
 <td>NUMERIC</td>
 <td>number</td>
 <td>number</td>
-</tr>
-<tr>
-<td>BOOLEAN</td>
-<td>true/false</td>
-<td>toggle</td>
 </tr>
 <tr>
 <td>BLOB</td>
@@ -3891,10 +3906,10 @@ catalog’s text goes into description, never into notes.</p>
 <strong>history</strong>: the History section of the station’s Wikipedia
 article, after its founding year and owner from Wikidata, ending with a
 link to the article. On such a station, Browse HTML (Control+Shift+H)
-shows it as a web page and Hear Text (Alt+Shift+H) reads it aloud.
-Stations outside the United States and Canada, which seldom use call
-signs, are matched to their articles by their home pages. The text is
-Wikipedia’s, shared under the Creative Commons Attribution-ShareAlike
+shows it as a web page and Say What Content (the question mark) reads it
+aloud. Stations outside the United States and Canada, which seldom use
+call signs, are matched to their articles by their home pages. The text
+is Wikipedia’s, shared under the Creative Commons Attribution-ShareAlike
 4.0 license.</p>
 <p>Most stations that carry a team’s games never say so themselves. A
 small station in Medford, Oregon, may carry every Seahawks game while
@@ -4029,13 +4044,14 @@ EdSharp and FileDir, so installing it once covers all three.</p>
 <h3 id="two-keys-worth-knowing-early">Two keys worth knowing early</h3>
 <p><strong>Shift+C, Say Cell</strong>, says “Cell”, then what is in the
 cell – “Accessibility Analyst”. <strong>Shift+H, Say Header</strong>,
-says “Header”, then which column you are in – “title”.
-<strong>Alt+Delete, Say Position</strong>, says which row of how many.
-<strong>Shift+5, Say Percent</strong> (the key with the percent sign),
-says how far through you are, such as “12% of 74 records”. Each key
-answers one question, and starts with its own word or sign, so you know
-which one ran. Press a Say key twice quickly to hear its value spelled
-exactly as stored.</p>
+says “Header”, then which column you are in – “title”. <strong>Shift+5,
+Say Percent</strong> (the key with the percent sign), says which row of
+how many, then how far through you are, such as “9 of 74”, then “12%”.
+<strong>Alt+Delete, Say Position</strong>, says the same, on the key
+JAWS uses for where the cursor is. Each key starts with its own word, or
+with words that say what kind of answer it is, so you know which one
+ran. Press a Say key twice quickly to hear its value spelled exactly as
+stored.</p>
 <p>DbDo has no Say Status: your screen reader reads the status bar with
 its own key, and the window’s title names the table.</p>
 <h3 id="tables-dbdo-keeps-for-itself">Tables DbDo keeps for itself</h3>

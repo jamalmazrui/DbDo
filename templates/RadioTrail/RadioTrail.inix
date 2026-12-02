@@ -67,7 +67,7 @@ InitialTable = stations
 ;
 ; HISTORY. history is a station's story from its Wikipedia article's History section, after
 ; Wikidata's founding year and owner, as Markdown: Browse HTML (Control+Shift+H) shows it as a
-; web page and Hear Text (Alt+Shift+H) reads it aloud. The build fills a few hundred a time.
+; web page and Say What Content (?) reads it aloud. The build fills a few hundred a time.
 ; SelectFields, 13 October 2026: the long list of genres comes last, so Down Arrow can cut it off.
 ; OrderFields, 13 October 2026: the American Council of the Blind's streams and the NFB Radio Network first, then every other station by name.
 

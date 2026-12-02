@@ -163,7 +163,7 @@ def createTable(c, sTable, sId, lData, lsLook, lsPrime, bUrl=True):
     lCols += ["notes TEXTMARKDOWN", "tags TEXTMEMO",
               "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookSql(lsLook),
               "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeSql(lsPrime),
-              "marked INTEGER NOT NULL DEFAULT 0"]
+              "marked INTEGERBOOL NOT NULL DEFAULT 0"]
     c.execute('CREATE TABLE "%s" (\n  %s\n)' % (sTable, ",\n  ".join(lCols)))
     lWatch = [n for n, _ in lData] + (["url"] if bUrl else []) + ["notes", "tags"]
     c.execute('CREATE TRIGGER "trg_%s_edited" AFTER UPDATE OF %s ON "%s" FOR EACH ROW WHEN %s BEGIN UPDATE "%s" SET edited = CURRENT_TIMESTAMP WHERE "%s" = NEW."%s"; END'
@@ -269,6 +269,11 @@ def main():
     c.execute("COMMIT"); c.execute("VACUUM")
     dCount = {t: c.execute('SELECT count(*) FROM "%s"' % t).fetchone()[0] for t in ("apps", "books", "creators", "presentations", "maps")}
     c.close()
+    # IN DbDo'S CONVENTIONS FROM THE START (1 December 2026): the template check's own repairs, made here, so the check
+    # that follows the build finds nothing to mend. See checkTemplates.conform.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import checkTemplates
+    checkTemplates.conform("BlindCreations", sDb, logLine)
     for s in lUnmatched: logLine("NOT LINKED, no such creator: " + s)
     say("Built: %(apps)d apps, %(books)d books, %(creators)d creators and %(presentations)d presentations, with %(maps)d links." % dCount)
     if lUnmatched: say("%d names named no creator and were not linked; the log lists them." % len(lUnmatched))

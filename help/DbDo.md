@@ -105,10 +105,14 @@ DbDo recognizes these declared types. The first group is text refinements — al
 The remaining types are the ordinary storage classes:
 
 - **INTEGER** — whole numbers.
-- **REAL** — floating-point numbers.
+- **INTEGERBOOL** — yes or no, stored as 1 or 0, like marked.
+- **REAL** — numbers with a decimal point.
 - **NUMERIC** — numbers generally (integer or real).
-- **BOOLEAN** — true/false, presented and toggled as such.
 - **BLOB** — binary data.
+
+Two text types hold times. **TEXTTIME** is a date and time, such as 2026-12-01 17:30:00, like added and edited. **TEXTDATE** is a date alone, such as 2026-12-01, or just a year and month, or a year.
+
+A database from somewhere else may have a **BOOLEAN** field. DbDo still accepts 1 or 0 in it, but offers INTEGERBOOL for a new yes-or-no field, since the database driver DbDo uses reads BOOLEAN back as True or False rather than 1 or 0.
 
 Because the type controls the editing widget, choosing TEXTLINE versus TEXTMEMO versus TEXTMARKDOWN for a field is not cosmetic: it determines whether a screen-reader user gets a single-line box, a multi-line box, or a Markdown-aware box when they edit that field.
 
@@ -118,7 +122,7 @@ DbDo recognizes certain field **names** and maintains or exposes them for you. A
 
 - **added** (TEXTTIME) — when the record was created. Maintained automatically. Speak it with Say Added (Shift+A).
 - **edited** (TEXTTIME) — when the record was last changed. Maintained automatically on every update. Speak it with Say Edited (Shift+E).
-- **marked** (BOOLEAN) — whether the record is currently marked for a batch operation. This is what the marking commands set and clear.
+- **marked** (INTEGERBOOL) — whether the record is currently marked for a batch operation. This is what the marking commands set and clear.
 - **notes** (TEXTMARKDOWN) — a free-form Markdown note attached to the record. Edit it with Edit Notes (Alt+Shift+N); speak it with Say Notes (Shift+N).
 - **tags** (TEXTMEMO) — free-form tags or keywords. Edit with Edit Tags (Alt+Shift+T); speak with Say Tags (Shift+T).
 - **url** (TEXTLINE) — an associated link. Edit with Edit url (Alt+Shift+U); open it with Open url (Control+Shift+U); speak with Say url (Shift+U).
@@ -178,7 +182,7 @@ W and L are the widest and narrowest letters of the alphabet, which helps them s
 
 So Control+L reads the current column from here down, and Alt+Shift+Y says how many records are marked. Readings go one value at a time, and any key stops them. Press a reading key twice to see the same values in a window instead. Shift+Space also reads the marked records wide.
 
-A fourth letter, **H, headed,** reads like W but names everything: "row 9", then each column's name before its value, such as "name", "Radio Nova", "country", "Germany". Use it on a table you do not know yet, or when values sound alike. H has one key, Control+H, Read Headed from Current: Alt+H opens the Help menu, and Alt+Shift+H is Hear Text. To read headed from the first record, press Control+Home, then Control+H; the other headed readings are on the Say menu.
+A fourth letter, **H, headed,** reads like W but names everything: "row 9", then each column's name before its value, such as "name", "Radio Nova", "country", "Germany". Use it on a table you do not know yet, or when values sound alike. H has two keys, as W and L do: Control+H reads headed from the current record, and Alt+Shift+H reads the marked records headed from the first. Alt+H opens the Help menu, so to read headed from the first record, press Control+Home, then Control+H; the other headed readings are on the Say menu.
 
 **Say Header** (Shift+H) says the name of the column you are on, as Alt+Control+Shift+UpArrow does. Do not confuse it with **Say Look** (Shift+L), which says the record's look: the value in its look column, such as "Radio Nova | France", not the names of the columns that make it.
 
@@ -306,7 +310,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 ### Editing records
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
-- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Hear Text** (Alt+Shift+H) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
+- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
 - **Pick Value** (Control+F2) offers the legal values for a field whose choices are in defs.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old. One dialog asks what to find and what to put in its place, then where: **Columns** -- the current column, the shown columns, or all columns, hidden ones too -- and **Which records** -- all records in view, the marked records, or the current record. It starts on the current column, and on the marked records when some are marked, else all records in view; changing more than one record asks once, naming how many. Check **Use regex pattern** to find by regular expression, with $1 and $2 putting back the parts in parentheses; **Replace with Regex** (Control+Shift+R) opens the same dialog with it checked. **Dry run** counts what would change and changes nothing. Replace never writes the fields DbDo keeps itself: look, prime, added, edited, marked and the id.
@@ -681,7 +685,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Clear Bookmark | Control+Shift+B |
 | Open Cell Value | Shift+Enter |
 | Browse HTML | Control+Shift+H |
-| Hear Text | Alt+Shift+H |
+| Say What Content | Shift+Slash |
 | Open url | Control+Shift+U |
 | Pick Value | Control+F2 |
 
@@ -740,7 +744,7 @@ The Query menu holds record inspection and the Say-X status family.
 | Read Lean from Current | Control+L |
 | Read Lean Marked from Current | — |
 | Read Headed | — |
-| Read Headed Marked | — |
+| Read Headed Marked | Alt+Shift+H |
 | Read Headed from Current | Control+H |
 | Read Headed Marked from Current | — |
 | Say Filter and Order | Shift+8 |
@@ -835,7 +839,7 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 |-------|------|------|-----------|
 | added | TEXTTIME | creation time, automatic | Shift+A |
 | edited | TEXTTIME | last-change time, automatic | Shift+E |
-| marked | BOOLEAN | batch-operation state you toggle | Shift+M |
+| marked | INTEGERBOOL | batch-operation state you toggle | Shift+M |
 | notes | TEXTMARKDOWN | free-form Markdown note | Shift+N |
 | tags | TEXTMEMO | keywords | Shift+T |
 | url | TEXTLINE | associated link | Shift+U |
@@ -851,10 +855,11 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | TEXTMEMO | text | multi-line box |
 | TEXTMARKDOWN | text | multi-line, Markdown-aware |
 | TEXTTIME | text | sortable timestamp |
+| TEXTDATE | text | date alone |
 | INTEGER | integer | number |
+| INTEGERBOOL | 1 or 0 | yes or no |
 | REAL | real | number |
 | NUMERIC | number | number |
-| BOOLEAN | true/false | toggle |
 | BLOB | binary | — |
 
 ### The report-template language
@@ -1656,8 +1661,8 @@ notes are yours: the catalog's text goes into description, never into notes.
 **A station's history.** Many stations have a **history**: the History section
 of the station's Wikipedia article, after its founding year and owner from
 Wikidata, ending with a link to the article. On such a station, Browse HTML
-(Control+Shift+H) shows it as a web page and Hear Text (Alt+Shift+H) reads it
-aloud. Stations outside the United States and Canada, which seldom use call
+(Control+Shift+H) shows it as a web page and Say What Content (the question
+mark) reads it aloud. Stations outside the United States and Canada, which seldom use call
 signs, are matched to their articles by their home pages. The text is Wikipedia's,
 shared under the Creative Commons Attribution-ShareAlike 4.0 license.
 
@@ -1786,10 +1791,11 @@ once covers all three.
 
 **Shift+C, Say Cell**, says "Cell", then what is in the cell -- "Accessibility
 Analyst". **Shift+H, Say Header**, says "Header", then which column you are in --
-"title". **Alt+Delete, Say Position**, says which row of how many. **Shift+5, Say
-Percent** (the key with the percent sign), says how far through you are, such as
-"12% of 74 records". Each key answers one question, and starts with its own word
-or sign, so you know which one ran.
+"title". **Shift+5, Say Percent** (the key with the percent sign), says which row
+of how many, then how far through you are, such as "9 of 74", then "12%".
+**Alt+Delete, Say Position**, says the same, on the key JAWS uses for where the
+cursor is. Each key starts with its own word, or with words that say what kind of
+answer it is, so you know which one ran.
 Press a Say key twice quickly to hear its value spelled exactly as stored.
 
 DbDo has no Say Status: your screen reader reads the status bar with its own

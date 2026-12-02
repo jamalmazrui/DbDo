@@ -180,7 +180,7 @@ rem 1.346.0 (1 December 2026): JobPostingReader.fromHtml and StructuredData.page
 rem 1.348.0 (1 December 2026): homerWiki, for RadioTrail's station histories.
 rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as targets.
 rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
-set "kitNeeded=1.354.0"
+set "kitNeeded=1.359.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -572,11 +572,13 @@ if exist "!sHere!scripts\upgradeJobTrail.py" (
   )
 )
 rem ---- text field types (1 December 2026) ----
-rem Browse HTML and Hear Text act at once on a record's one Markdown field with text and ask when there are several, so
+rem Browse HTML and Say What Content act at once on a record's one Markdown field with text and ask when there are several, so
 rem by Jamal's guideline a short, plain multiline field is TEXTMEMO and Markdown is kept for long or structured text
 rem (notes stays Markdown by his choice; empty, it is skipped). scripts\retypeText changes the listed fields' declared
 rem type in every template after all the makers have run and before the templates are installed, keeping every value,
 rem and warns of any other Markdown field that is short and plain. A failure is reported but does not stop the build.
+rem Since 1 December 2026 (night) it also gives marked INTEGERBOOL, a date alone TEXTDATE, and RadioTrail's votes and
+rem clicks INTEGER, converting their values; see lRules in the script. The shared lists, data\defs.db, are included.
 echo Text field types: python scripts\retypeText.py>> "!log!"
 python "!sHere!scripts\retypeText.py"
 set "iRetype=!errorlevel!"

@@ -45,7 +45,7 @@ sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
 import makeBrailleForum as core
 
-sVersion = "2026-11-28 version 8: In Brief Markdown through the kit's bestMarkdown filter, without visual frills"
+sVersion = "2026-12-01 version 9: an issue with no books is read again, afresh, from its PDF, or from another copy"
 sSource = "TalkingBookTopics"
 sUserAgent = "DbDo makeTalkingBookTopics/1 (+https://github.com/JamalMazrui/DbDo; a searchable list of NLS Talking Book Topics books)"
 sProject = core.sProject
@@ -56,6 +56,7 @@ sDataDir = os.path.join(sProject, "data", sSource)
 sPilotPath = os.path.join(sDataDir, sSource + "-pilot.db")
 sTemplatePath = os.path.join(sProject, "templates", sSource, sSource + ".db")
 sPandoc = ""
+iSparesPerIssue = 4   # other copies of an issue kept to read when the chosen one gives no books (version 9)
 core.sLogPath = sLogPath
 core.trail.sLogPath = sLogPath
 core.iHeartbeatSeconds = 10
@@ -227,7 +228,14 @@ def discoverIssues(oCache, bOffline):
             dNew = {"key": sKey, "date": tDate, "url": sOriginal, "fetch": "https://web.archive.org/web/%sid_/%s" % (sTime, sOriginal),
                     "kind": sKind, "html": sKind == "web issue"}
             # A web page beats a text file, which has no headings to tell a category by; the live page beats both.
-            if dOld is None or (dOld["kind"] == "text issue" and sKind == "web issue"): dIssues[sKey] = dNew
+            # EVERY OTHER COPY IS KEPT AS A SPARE (version 9, 1 December 2026): an issue whose chosen copy gives no books
+            # is read again from its spares, web pages before text files, in readIssue.
+            if dOld is None or (dOld["kind"] == "text issue" and sKind == "web issue"):
+                if dOld is not None: dNew["spares"] = dOld.get("spares", []) + [{k: dOld[k] for k in ("url", "fetch", "kind", "html")}]
+                else: dNew["spares"] = []
+                dIssues[sKey] = dNew
+            elif dOld["fetch"] != dNew["fetch"] and len(dOld.setdefault("spares", [])) < iSparesPerIssue:
+                dOld["spares"].append({k: dNew[k] for k in ("url", "fetch", "kind", "html")})
     for sKind in sorted(dKinds):
         log("LINKKIND %s: %d; samples: %s" % (sKind, dKinds[sKind], " | ".join(dSamples.get(sKind, [])) or "(live list)"))
     core.sHeartbeat = ""
@@ -416,14 +424,91 @@ def briefArticles(sText, bHtml, sKey):
     return lArticles
 
 
-def readIssue(oCache, dIssue, iSamples):
-    """The books of one issue, with counts for the coverage report."""
-    dResult = oCache.fetch(dIssue["fetch"])
+def pdfLinks(sHtml, sBase):
+    """The addresses of PDF files a page links to, an issue's own first: those whose address or link text names Talking
+    Book Topics or an accessible PDF."""
+    lsFound = []
+    for sHref, sLabel in re.findall(r'<a\b[^>]*href="([^"]+\.pdf(?:\?[^"]*)?)"[^>]*>(.*?)</a>', sHtml or "", re.I | re.S):
+        sUrl = urllib.parse.urljoin(sBase, sHref)
+        if sUrl not in lsFound: lsFound.append(sUrl)
+    lsFound.sort(key=lambda s: 0 if re.search(r"tbt|talking.?book.?topics", s, re.I) else 1)
+    return lsFound[:3]
+
+
+def pdfText(oCache, sUrl, sKey):
+    """The text of an issue's PDF, through the kit's bestMarkdown (its PDF route), or "" when it cannot be read."""
+    dResult = oCache.fetch(sUrl)
     binBody = dResult.get("body")
-    if not binBody:
-        log("ISSUE %s %s: nothing fetched (%s)" % (dIssue["key"], dIssue["fetch"], dResult.get("error", "")))
-        return []
-    sText = core.decoded(binBody)
+    if not binBody or binBody[:4] != b"%PDF":
+        log("PDF %s %s: not a PDF (%s)" % (sKey, sUrl, dResult.get("error", "") or "%d bytes" % len(binBody or b"")))
+        return ""
+    import bestMarkdown, tempfile
+    sDir = tempfile.mkdtemp(prefix="tbtPdf-")
+    sPath = os.path.join(sDir, "tbt-%s.pdf" % sKey)
+    with open(sPath, "wb") as fOut: fOut.write(binBody)
+    try:
+        dBest = bestMarkdown.pick([sPath], fnLog=log, sCacheDir=os.path.join(sDataDir, "pdfMarkdown"), sPandoc=sPandoc)
+        sMarkdown = dBest.get("markdown", "")
+        log("PDF %s %s: %s words of Markdown by %s%s" % (sKey, sUrl, "{:,}".format(len(sMarkdown.split())), dBest.get("route", "") or "no route",
+            "" if sMarkdown else "; " + dBest.get("why", "")))
+        return sMarkdown
+    except Exception as oError:
+        log("PDF %s %s: could not be converted: %s" % (sKey, sUrl, oError))
+        return ""
+    finally:
+        try:
+            os.remove(sPath); os.rmdir(sDir)
+        except Exception: pass
+
+
+def readIssue(oCache, dIssue, iSamples):
+    """The books of one issue, with counts for the coverage report.
+    NO BOOKS IS NOT AN ANSWER (version 9, 1 December 2026). The build of 1 December read 7 of 178 issues as having no
+    books: 5 loc.gov pages that only link to the issue's accessible PDF, one page kept with only the site's menu, and
+    one kept as compressed bytes. Each such issue is now read again, in order, until one way gives books: the same
+    address asked afresh (homerFetch's bFresh), the PDFs the page links to, then the other copies the web archive holds.
+    Each try is logged, and RECOVERED says which one worked."""
+    lBooks = readCopy(oCache, dIssue, iSamples)
+    if lBooks: return lBooks
+    sKey = dIssue["key"]
+    if not dIssue["fetch"].startswith("https://web.archive.org/"):
+        lBooks = readCopy(oCache, dIssue, iSamples, bFresh=True)
+        if lBooks:
+            log("RECOVERED %s: %s by asking for %s afresh" % (sKey, plural(len(lBooks), "book"), dIssue["fetch"]))
+            return lBooks
+    for sPdf in pdfLinks(dIssue.get("lastText", ""), dIssue["url"]):
+        sMarkdown = pdfText(oCache, sPdf, sKey)
+        if not sMarkdown: continue
+        dTry = dict(dIssue, kind=dIssue["kind"] + ", its PDF", html=False)
+        lBooks = readCopy(oCache, dTry, iSamples, sGiven=sMarkdown)
+        if lBooks:
+            dIssue["updates"] = dTry.get("updates", [])
+            log("RECOVERED %s: %s from the PDF %s" % (sKey, plural(len(lBooks), "book"), sPdf))
+            return lBooks
+    for dSpare in dIssue.get("spares", []):
+        dTry = dict(dIssue, **dSpare)
+        lBooks = readCopy(oCache, dTry, iSamples)
+        if lBooks:
+            dIssue.update(dSpare)
+            dIssue["updates"] = dTry.get("updates", [])
+            log("RECOVERED %s: %s from another copy, %s (%s)" % (sKey, plural(len(lBooks), "book"), dSpare["fetch"], dSpare["kind"]))
+            return lBooks
+    log("UNRECOVERED %s: no way tried gave books" % sKey)
+    return []
+
+
+def readCopy(oCache, dIssue, iSamples, bFresh=False, sGiven=None):
+    """The books of one copy of an issue: the address in dIssue["fetch"], or the text given."""
+    if sGiven is not None:
+        sText = sGiven
+    else:
+        dResult = oCache.fetch(dIssue["fetch"], bFresh=bFresh) if bFresh else oCache.fetch(dIssue["fetch"])
+        binBody = dResult.get("body")
+        if not binBody:
+            log("ISSUE %s %s: nothing fetched (%s)" % (dIssue["key"], dIssue["fetch"], dResult.get("error", "")))
+            return []
+        sText = core.decoded(binBody)
+        dIssue["lastText"] = sText
     dIssue["updates"] = briefArticles(sText, dIssue["html"], dIssue["key"])
     if dIssue["updates"]: log("BRIEF %s: %s: %s" % (dIssue["key"], plural(len(dIssue["updates"]), "article"), " | ".join(t for t, _ in dIssue["updates"])[:400]))
     lLines = pageLines(sText, dIssue["html"])
@@ -513,7 +598,7 @@ def buildDatabase(lIssues, sOut):
                   "fiction": "TEXTLINE", "category": "TEXTLINE", "length": "TEXTLINE", "year": "TEXTLINE", "issue": "TEXTLINE",
                   "issue_id": "INTEGER", "annotation": "TEXTMEMO", "annotation_source": "TEXTLINE"}
     # ANNOTATION IS PLAIN TEXT (1 December 2026): a description of a sentence or two, with no structure, is TEXTMEMO by
-    # Jamal's guideline, so Browse HTML and Hear Text are kept for long or structured text such as updates' body.
+    # Jamal's guideline, so Browse HTML and Say What Content are kept for long or structured text such as updates' body.
     for sStatement in trail.tableDdl("issues", "issue_id", ["title", "published", "books", "kind"], ["title"], ["published", "title"], dIssueTypes): oDb.execute(sStatement)
     for sStatement in trail.tableDdl("books", "book_id", ["title", "author", "narrator", "number", "audience", "fiction", "category", "length", "year",
                                                          "issue", "issue_id", "annotation", "annotation_source"], ["title", "author"], ["title", "author", "number"], dBookTypes):
@@ -543,7 +628,7 @@ def buildDatabase(lIssues, sOut):
                          d["category"] or None, d["length"] or None, d["year"] or None, issueTitle(dIssue["date"]), iIssue, d["annotation"] or None,
                          d["annotation_source"], "\n".join(d["tags"]) or None, d["url"] or None))
             if oCursor.rowcount: iBooks += 1
-            else: log("PRIME %s: %s by %s, %s, is already in the pilot" % (dIssue["key"], d["title"], d["author"], d["number"]))
+            else: log("PRIME %s: %s by %s, %s, is already in the catalog, from a later issue" % (dIssue["key"], d["title"], d["author"], d["number"]))
         for iPosition, (sTitle, sBody) in enumerate(dIssue.get("updates", []), 1):
             oDb.execute("INSERT OR IGNORE INTO updates (title, issue, published, position, body, search_text, issue_id, url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                         (sTitle, issueTitle(dIssue["date"]), "%04d-%02d-01" % (dIssue["date"][0], dIssue["date"][1]), iPosition, sBody,
@@ -699,8 +784,27 @@ def pickPilot(lIssues, iCount):
     return lPick
 
 
+def retirePilot():
+    """Deletes the pilot of cycle 1, data\\TalkingBookTopics\\TalkingBookTopics-pilot.db, with any journal beside it.
+    WHY (1 December 2026, Jamal: "Yes on the retire question"). The pilot of 24 issues and 8,037 books did its job in
+    November; the template now holds all 60,674 books. The pilot was never in the DbDo Library, but it stayed on disk,
+    and the build's database check examined it every time. Run at every build, before --due decides anything, so it
+    goes even when the template is not rebuilt. --limit still makes a pilot for a quick trial; the next build removes
+    it again."""
+    lsGone = []
+    for sPath in (sPilotPath, sPilotPath + "-journal", sPilotPath + "-wal", sPilotPath + "-shm"):
+        if os.path.isfile(sPath):
+            os.remove(sPath)
+            lsGone.append(os.path.basename(sPath))
+    if lsGone:
+        log("RETIRED the cycle 1 pilot: deleted %s from %s" % (", ".join(lsGone), os.path.dirname(sPilotPath)))
+        say("Talking Book Topics: the old pilot database is retired; the full template replaces it.")
+    return lsGone
+
+
 def main(lsArgs):
     lsLower = [s.lower() for s in lsArgs]
+    if "--limit" not in lsLower: retirePilot()
     # --due (the build's): nothing to do, and nothing said, when the template is newer than this script. --pilot-due, the
     # first cycles' word for it, is taken the same way, so an older build.cmd still works.
     if ("--due" in lsLower or "--pilot-due" in lsLower) and os.path.exists(sTemplatePath) and os.path.getmtime(sTemplatePath) >= os.path.getmtime(os.path.abspath(__file__)):

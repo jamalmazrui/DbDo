@@ -279,7 +279,7 @@ lsFilesTableSql = [
     "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
     "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTLINE, "
     "look TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, "
-    "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGER NOT NULL DEFAULT 0)",
+    "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGERBOOL NOT NULL DEFAULT 0)",
     "CREATE UNIQUE INDEX IF NOT EXISTS \"idx_files_prime\" ON \"files\" (prime)",
     "CREATE TRIGGER IF NOT EXISTS \"trg_files_edited\" AFTER UPDATE OF \"name\", \"kind\", \"content\", \"url\", \"notes\", \"tags\" ON \"files\" FOR EACH ROW "
     "WHEN OLD.\"name\" IS NOT NEW.\"name\" OR OLD.\"kind\" IS NOT NEW.\"kind\" OR OLD.\"content\" IS NOT NEW.\"content\" OR OLD.\"url\" IS NOT NEW.\"url\" OR OLD.\"notes\" IS NOT NEW.\"notes\" OR OLD.\"tags\" IS NOT NEW.\"tags\" "

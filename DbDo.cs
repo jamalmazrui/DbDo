@@ -3314,7 +3314,7 @@ namespace DbDo
             + "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
             + "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTLINE, "
             + "look TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, "
-            + "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGER NOT NULL DEFAULT 0)";
+            + "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGERBOOL NOT NULL DEFAULT 0)";
         public static readonly string[] aFilesTableExtras = new string[] {
             "CREATE UNIQUE INDEX IF NOT EXISTS \"idx_files_prime\" ON \"files\" (prime)",
             "CREATE TRIGGER IF NOT EXISTS \"trg_files_edited\" AFTER UPDATE OF \"name\", \"kind\", \"content\", \"url\", \"notes\", \"tags\" ON \"files\" FOR EACH ROW "
@@ -12527,7 +12527,9 @@ namespace DbDo
             switch ((sDeclared ?? "").Trim().ToUpperInvariant())
             {
                 case "BOOLEAN":  return "Type 1 for yes or 0 for no.";
+                case "INTEGERBOOL": return "Type 1 for yes or 0 for no.";
                 case "INTEGER":  return "Type a whole number, such as 12.";
+                case "TEXTDATE": return "Type a date as year-month-day, such as 2026-11-03, or just the year and month, or the year.";
                 case "REAL":     return "Type a number, such as 3.5.";
                 case "NUMERIC":  return "Type a number, such as 3.5.";
                 case "TEXTTIME": return "Type a date as year-month-day, such as 2026-11-03, with a time after it if you like.";
@@ -12549,7 +12551,11 @@ namespace DbDo
             switch (sKey)
             {
                 case "BOOLEAN":  return "^(0|1)$";
+                // INTEGERBOOL (1 December 2026): the kit's yes-or-no type, stored as 1 or 0, as marked is.
+                case "INTEGERBOOL": return "^(0|1)$";
                 case "INTEGER":  return "^[+-]?[0-9]+$";
+                // TEXTDATE (1 December 2026): a date alone, or a year and month, or a year, as a catalog often has.
+                case "TEXTDATE": return @"^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$";
                 case "REAL":     return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$";
                 case "NUMERIC":  return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$";
                 case "TEXTTIME": return @"^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$";
@@ -14495,6 +14501,9 @@ namespace DbDo
             // than Shown Columns"), as Say Order says "Order" and Say Filter "Filter".
             Homer.KeyMap.addFormerName("Say Shown", "Say Shown Columns");
             Homer.KeyMap.addFormerName("Browse HTML", "Browse HTML");
+            // Hear Text became Say What Content on ? (1 December 2026); the old names still find it in the Alternate Menu.
+            Homer.KeyMap.addFormerName("Say What Content", "Hear Text");
+            Homer.KeyMap.addFormerName("Say What Content", "Hear Plain Text");
             Homer.KeyMap.addFormerName("Say Shown", "Say Select Columns");
             buildGrid();
             buildStatusBar();
@@ -15649,7 +15658,7 @@ namespace DbDo
             // initial letter of one of its words"). The name taken from EdSharp, Preview Markdown in Web Browser, had no
             // word starting with H, and the letter audit was given an exemption for it rather than the command a name that
             // fits the rule; both are undone. Browse HTML says what it does -- the record's Markdown, made HTML, in the
-            // browser -- and H starts a word. Its partner, Hear Text on Alt+Shift+H, says the same field without
+            // browser -- and H starts a word. Its partner, Say What Content on ?, says the same field without
             // leaving DbDo.
             miRecPreviewMarkdown = addItem(miEdit, "Browse &HTML", "Browse HTML", Keys.Control | Keys.Shift | Keys.H, previewMarkdownClicked);
             // PLAY STREAM: the current record's stream address, in the Homer
@@ -15861,9 +15870,33 @@ namespace DbDo
             // aloud in DbDo as FileDir's Say What Content reads a file, so Control stops it, and Browse HTML (Control+Shift+H)
             // is there for the structured page. Alt+Shift+H was Read Headed Marked's, which keeps its place on this menu
             // without a key, as Read Headed does; Alt for a command that only speaks. It comes first here so it keeps H.
-            addItem(miSay, "&Hear Text",                 "Hear Text",               Keys.Alt | Keys.Shift | Keys.H,     hearTextClicked);
-            addItem(miSay, "Read Headed",                      "Read Headed",                   Keys.None,                          readHeadedAll);
-            addItem(miSay, "Read Headed Marked",               "Read Headed Marked",            Keys.None,                          readHeadedAllMarked);
+            // SAY WHAT CONTENT ON ? (1 December 2026). Jamal asked whether ? should be a what-content command, as in
+            // FileDir, rather than Alt+Shift+H, and asked that it be judged on its merits. Judged so:
+            // - ? was free. The 29 November menu audit retired Show-Where from it, since Where Am I (Control+Slash)
+            //   answers the same question (see bQuestionMarkSaysWhere).
+            // - It is the same command. FileDir's ? says the current item's content as plain text without leaving the
+            //   program; this says the current record's Markdown field as plain text without leaving DbDo.
+            // - The suite rule (21 November 2026): the same command on the same key in DbDo and FileDir, even at the
+            //   cost of relearning. So it takes FileDir's name as well as its key.
+            // - Alt+Shift+H goes back to Read Headed Marked, which restores the reading keys' pattern: Alt+Shift with
+            //   W, L, H and Y reads or counts the marked records from the first.
+            // - What is given up: the H mnemonic and the parallel names Browse HTML and Hear Text, chosen on 30
+            //   November. Browse HTML keeps Control+Shift+H, so H still means HTML.
+            // ? reaches the grid only when it is not part of a type-ahead word, as the other punctuation keys.
+            // ROLLBACK: set bWhatContentOnQuestionMark to false for Hear Text on Alt+Shift+H, Read Headed Marked keyless.
+            const bool bWhatContentOnQuestionMark = true;
+            if (bWhatContentOnQuestionMark)
+            {
+                addItem(miSay, "Say What Content",               "Say What Content",              Keys.Shift | Keys.OemQuestion,      hearTextClicked);
+                addItem(miSay, "Read Headed",                    "Read Headed",                   Keys.None,                          readHeadedAll);
+                addItem(miSay, "Read Headed Marked",             "Read Headed Marked",            Keys.Alt | Keys.Shift | Keys.H,     readHeadedAllMarked);
+            }
+            else
+            {
+                addItem(miSay, "&Hear Text",                     "Hear Text",                     Keys.Alt | Keys.Shift | Keys.H,     hearTextClicked);
+                addItem(miSay, "Read Headed",                    "Read Headed",                   Keys.None,                          readHeadedAll);
+                addItem(miSay, "Read Headed Marked",             "Read Headed Marked",            Keys.None,                          readHeadedAllMarked);
+            }
             addItem(miSay, "Read Headed from Current",         "Read Headed from Current",      Keys.Control | Keys.H,              readHeadedCurrent);
             addItem(miSay, "Read Headed Marked from Current",  "Read Headed Marked from Current", Keys.None,                        readHeadedCurrentMarked);
             // Say Records Rest gave up Alt+L to the Say Column All command
@@ -16555,22 +16588,22 @@ namespace DbDo
                 "Control+L. Read Lean, starting at the current record.");
             add("Read Lean Marked from Current", "Read the current column's values in the marked records, from the current one on",
                 "No key. Read Lean from Current, for the marked records only.");
-            add("Hear Text", "Hear the record's Markdown field without leaving DbDo",
-                "Alt+Shift+H. H for Hear, the partner of Browse HTML on Control+Shift+H. Read a paragraph at a time; any key stops it.");
+            add("Say What Content", "Say the record's Markdown field as plain text without leaving DbDo",
+                "?, as in FileDir, where it says a file's content. A paragraph at a time; Control stops it. Browse HTML, Control+Shift+H, shows the same field as a web page.");
             add("Read Headed", "Read the records in view from the first, each value after its column's name",
                 "No key, since Alt+H opens the Help menu; Control+Home then Control+H does the same. H for headed: Read Wide with \"row\" and the record's number before each record, and each column's name before its value. Empty values are skipped with their names. Twice shows the records in a window.");
             add("Read Headed Marked", "Read the marked records in view from the first, each value after its column's name",
-                "No key; Alt+Shift+H is Hear Text. Read Headed, for the marked records only.");
+                "Alt+Shift+H, as Alt+Shift+W and Alt+Shift+L. Read Headed, for the marked records only.");
             add("Read Headed from Current", "Read the records in view from the current one on, each value after its column's name",
                 "Control+H. Read Headed, starting at the current record.");
             add("Read Headed Marked from Current", "Read the marked records in view from the current one on, each value after its column's name",
                 "No key. Read Headed from Current, for the marked records only.");
             add("Say Header", "Say the current column's name",
                 "Shift+H. The column's name, as Alt+Control+Shift+UpArrow says it. Say Look, Shift+L, says the record's look: the value of the look column, not the names of the columns it is made from.");
-            add("Say Percent",        "Say how far through the records in view the current one is, and their count",
-                "Shift+5, the key with the percent sign. \"12% of 74 records\". Say Position (Alt+Delete) also gives the record's number. Twice spells it.");
+            add("Say Percent",        "Say the record's number and the count, then how far through the records in view it is",
+                "Shift+5, the key with the percent sign. \"9 of 74\", then \"12%\". Twice spells \"9 of 74, 12.2%\". Say Position, Alt+Delete, says the same.");
             add("Say Position",       "Say the current position: the record's number, the count and the percent",
-                "Alt+Delete, which is also JAWS's own key for where the cursor is, and NVDA+NumPadDelete in the grid.");
+                "Alt+Delete, which is also JAWS's own key for where the cursor is, and NVDA+NumPadDelete in the grid. The same answer as Say Percent, Shift+5.");
             add("Say Field Type",     "Say the current field's declared type, and what it holds",
                 "Alt+Shift+F, and JAWS+F or NVDA+F in the grid, where the reader would say the font. F for field. textmemo is several lines of text, texturl a web address, blobjpg a JPEG picture's data; a link field also names the table it points to.");
             add("Show in FileDir",    "Show the open database's file, selected in its folder, in FileDir", "");
@@ -20385,7 +20418,8 @@ namespace DbDo
         // and each column's header said before its value -- "row 9", "name", "Radio Nova", "country", "Germany" --
         // each its own utterance, so the reader pauses between them and any key stops it. Read Wide is quicker once
         // the columns are known; Read Headed is for a table you do not know yet, or columns whose values sound alike.
-        // The keys follow W, L and Y: Alt+Shift+H reads the marked records from the first, Control+H from the current
+        // The keys follow W, L and Y: Alt+Shift+H reads the marked records from the first (Hear Text held it from 30
+        // November to 1 December 2026, when it moved to ? as Say What Content), Control+H from the current
         // record. Alt+Shift+H left Hotkey Summary (9 November 2026) only because a dialog's Help button answers
         // Alt+H there; the reading keys act in the main window, where no Help button listens (Jamal, 23 November
         // 2026). Alt+H itself is the Help menu, so Read Headed from the first has no key; Control+Home then Control+H
@@ -20625,7 +20659,7 @@ namespace DbDo
         // speaks via the screen reader; double press shows the same
         // info in the multi-line LbcDialog used by other speech-only
         // commands, in case the column header is long.
-        // saySayPercent: Shift+5. The proportion and the count, "12% of 74 records"; Say Position (Alt+Delete) has the number.
+        // saySayPercent: Shift+5. "9 of 74", then "12%" (Jamal's pattern, 1 December 2026), through the kit.
         private void saySayPercent(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset()) { Homer.SuiteCommands.sayPercent(0, 0, "record", "records"); return; }
@@ -20635,15 +20669,13 @@ namespace DbDo
 
         private void saySayPosition(object sender, EventArgs evArgs)
         {
-            if (db == null || !db.hasRecordset() || db.recordCount == 0)
-            { Say.say("position: no record selected"); return; }
-            // AS ITS DESCRIPTION AND FILEDIR SAY IT (17 November 2026): the record's number, the count and the percent,
-            // "9 of 52550, 1 percent through", the suite's Alt+Delete. It said "Column: name, Row: 9", which matched
-            // neither its own description nor the other apps; the column is Say Cell Coordinates' to give.
+            // ONE POSITION, ONE WORDING (kit 1.356.0, 1 December 2026). Jamal's Shift+5 pattern, "9 of 74", then "12%",
+            // holds all Say Position said ("9 of 74, 12 percent through"), so both keys now run the kit's code and say
+            // it the same way. Alt+Delete stays as the suite's position key, as in EdSharp and JAWS. The column is Say
+            // Cell Coordinates' to give.
+            if (db == null || !db.hasRecordset()) { Homer.SuiteCommands.sayPosition(0, 0, "record", "records"); return; }
             int iRow = iVirtualRow >= 1 ? iVirtualRow : db.absolutePosition;
-            long iCount = db.recordCount;
-            long iPercent = iCount > 0 ? (long)Math.Round(100.0 * iRow / iCount) : 0;
-            speakOrShow("Position", iRow + " of " + iCount + ", " + iPercent + " percent through", 112);
+            Homer.SuiteCommands.sayPosition(iRow, db.recordCount, "record", "records");
         }
 
         // saySayClipboard: Alt+Apostrophe. Speak the current Windows
@@ -22955,7 +22987,10 @@ namespace DbDo
         private static readonly string[] aFieldTypes = allFieldTypes(false);
         private static string[] allFieldTypes(bool bNumeric)
         {
-            List<string> l = new List<string> { "BLOB", "BOOLEAN", "INTEGER", "REAL", "TEXT" };
+            // NO BOOLEAN OFFERED (1 December 2026). The kit's INTEGERBOOL is offered for a yes-or-no field instead: the
+            // SQLite ODBC driver reports a name starting with BOOL to ADO as a bit, read back as True or False, while
+            // INTEGERBOOL comes back as 1 or 0, as marked does. A BOOLEAN field already in a database still validates.
+            List<string> l = new List<string> { "BLOB", "INTEGER", "REAL", "TEXT" };
             if (bNumeric) l.Add("NUMERIC");
             l.AddRange(Homer.ColumnTypes.names());
             l.Sort(StringComparer.Ordinal);
@@ -23227,7 +23262,7 @@ namespace DbDo
             sbCreate.Append("notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTLINE, ");
             sbCreate.Append("look TEXT GENERATED ALWAYS AS (" + sbLook + ") STORED, ");
             sbCreate.Append("prime TEXT GENERATED ALWAYS AS (" + sbPrm + ") STORED, ");
-            sbCreate.Append("marked INTEGER NOT NULL DEFAULT 0)");
+            sbCreate.Append("marked INTEGERBOOL NOT NULL DEFAULT 0)");
 
             List<string> lTrigCols = new List<string>(lCols);
             lTrigCols.Add("notes"); lTrigCols.Add("tags");
@@ -28200,20 +28235,20 @@ namespace DbDo
             if (sField != null) openMarkdownAsWebPage(sField, sValue);
         }
 
-        // hearTextClicked: the current record's Markdown field said without leaving DbDo, a paragraph at a time through the
+        // hearTextClicked: Say What Content (?), named Hear Text until 1 December 2026. The current record's Markdown field said without leaving DbDo, a paragraph at a time through the
         // kit's ReadAloud, so the first words come at once however long the document, and any key stops it.
         private void hearTextClicked(object sender, EventArgs evArgs)
         {
             string sValue;
-            string sField = chooseMarkdownField("Hear Text", out sValue);
+            string sField = chooseMarkdownField("Say What Content", out sValue);
             if (sField == null) return;
             try
             {
                 List<string> lsParts = textForHearing(sValue);
-                DbDoLog.write("Hear Text: " + sField + ", " + lsParts.Count + " paragraphs from " + sValue.Length + " characters of Markdown");
-                Homer.ReadAloud.start("Hear Text", lsParts, null);
+                DbDoLog.write("Say What Content: " + sField + ", " + lsParts.Count + " paragraphs from " + sValue.Length + " characters of Markdown");
+                Homer.ReadAloud.start("Say What Content", lsParts, null);
             }
-            catch (Exception ex) { ErrorDialog.show(this, "Hear Text", ex.Message); }
+            catch (Exception ex) { ErrorDialog.show(this, "Say What Content", ex.Message); }
         }
 
         // textForHearing: a Markdown field as paragraphs to say, one utterance each.

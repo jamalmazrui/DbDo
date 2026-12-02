@@ -63,7 +63,7 @@ namespace TwoDb
         // The standard field-type vocabulary DbDo seeds into defs, so
         // an imported shell looks like a DbDo-created one.
         private static readonly string[] aFieldTypes = new string[]
-        { "BLOB", "BOOLEAN", "INTEGER", "REAL", "TEXT", "TEXTLINE", "TEXTMARKDOWN", "TEXTMEMO", "TEXTTIME" };
+        { "BLOB", "INTEGER", "INTEGERBOOL", "REAL", "TEXT", "TEXTDATE", "TEXTLINE", "TEXTMARKDOWN", "TEXTMEMO", "TEXTTIME" };
 
         private static bool bQuiet = false;
 
@@ -496,7 +496,7 @@ namespace TwoDb
             sbCreate.Append("notes TEXTMARKDOWN, tags TEXTMEMO, ");
             sbCreate.Append("look TEXT GENERATED ALWAYS AS (" + sbLook + ") STORED, ");
             sbCreate.Append("prime TEXT GENERATED ALWAYS AS (" + sbPrm + ") STORED, ");
-            sbCreate.Append("marked INTEGER NOT NULL DEFAULT 0)");
+            sbCreate.Append("marked INTEGERBOOL NOT NULL DEFAULT 0)");
 
             List<string> lTrigCols = new List<string>(lCols);
             lTrigCols.Add("notes"); lTrigCols.Add("tags");

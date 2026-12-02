@@ -561,9 +561,26 @@ def textConventions(c, logLine=None):
         c.execute('ALTER TABLE stations RENAME COLUMN descrip TO description')
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.descrip renamed description"); iChanged += 1
+    # THE FIELD'S OWN DESCRIPTION FOLLOWS THE RENAME (1 December 2026). The 14:28 build's checkDb warned "1 values for
+    # stations.descrip, but stations has no field descrip": renaming the column left its defs row behind, and
+    # describeFields wrote a new row for description beside it. The old row is given the new name when there is no
+    # row for description yet, and deleted when there is, so Shift+F1 and the field list see one description.
+    try:
+        lsDefsCols = [r[1] for r in c.execute("pragma table_info(defs)")]
+        if "description" in lsCols and "fld" in lsDefsCols:
+            iNew = c.execute("select count(*) from defs where tbl = 'stations' and fld = 'description'").fetchone()[0]
+            iOld = c.execute("select count(*) from defs where tbl = 'stations' and fld = 'descrip'").fetchone()[0]
+            if iOld and iNew:
+                c.execute("delete from defs where tbl = 'stations' and fld = 'descrip'")
+                note("text: %d defs row%s for stations.descrip deleted, since description has its own" % (iOld, "" if iOld == 1 else "s")); iChanged += 1
+            elif iOld:
+                c.execute("update defs set fld = 'description' where tbl = 'stations' and fld = 'descrip'")
+                note("text: %d defs row%s for stations.descrip now name description" % (iOld, "" if iOld == 1 else "s")); iChanged += 1
+    except Exception as oError:
+        note("text: the defs rows for stations.descrip could not be settled: %s" % oError)
     if "history" not in lsCols:
         # HISTORY (1 December 2026): a station's story from its Wikipedia article's History section, with Wikidata's
-        # dated facts, as Markdown -- the long text Browse HTML and Hear Text are for. fetchStations --history fills it.
+        # dated facts, as Markdown -- the long text Browse HTML and Say What Content are for. fetchStations --history fills it.
         c.execute("ALTER TABLE stations ADD COLUMN history TEXTMARKDOWN")
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.history added"); iChanged += 1

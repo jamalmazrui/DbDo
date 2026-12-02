@@ -371,7 +371,7 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 Shift and a letter asks. Nothing here changes anything; each answers a question about where you are, in one short line.
 
 - Hear Text\
-  Hear the record's Markdown field without leaving DbDo. H for Hear.\
+  H for Hear.\
   Alt+Shift+H
 - Read Bookmarked Records\
   Read the bookmarked records in view, from the first, every shown column. B for Bookmarked.\
@@ -379,6 +379,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Read Headed from Current\
   Read the records in view from the current one on, each value after its column's name. H for Headed.\
   Control+H
+- Read Headed Marked\
+  Read the marked records in view from the first, each value after its column's name. H for Headed.\
+  Alt+Shift+H
 - Read Jump Matches\
   Read the records in view that Jump finds, from the first, every shown column. J for Jump.\
   Alt+J
@@ -469,7 +472,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Speak the open database's full path; press twice to show it. P for Path.\
   Alt+P
 - Say Percent\
-  Say how far through the records in view the current one is, and their count.\
+  Say the record's number and the count, then how far through the records in view it is.\
   Shift+5
 - Say Position\
   Say the current position: the record's number, the count and the percent. Delete echoes JAWS, where Insert+Delete says where the cursor is.\
@@ -492,6 +495,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say url\
   Say the record's url. U for url.\
   Shift+U
+- Say What Content\
+  Say the record's Markdown field as plain text without leaving DbDo.\
+  Shift+Slash
 - Say Whole Record\
   W for Whole.\
   Shift+W
@@ -597,7 +603,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook.\
   Generate Graphics
 - Alt+Shift+H\
-  Hear the record's Markdown field without leaving DbDo.\
+  Read the marked records in view from the first, each value after its column's name.\
+  Read Headed Marked
+- Alt+Shift+H\
   Hear Text
 - Alt+Shift+J\
   Read the marked records in view that Jump finds, from the first, every shown column.\
@@ -876,7 +884,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 ### Shift
 
 - Shift+5\
-  Say how far through the records in view the current one is, and their count.\
+  Say the record's number and the count, then how far through the records in view it is.\
   Say Percent
 - Shift+8\
   Speak the current filter and order, or none for each.\
@@ -930,6 +938,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Shift+S\
   Say the columns the grid shows.\
   Say Shown
+- Shift+Slash\
+  Say the record's Markdown field as plain text without leaving DbDo.\
+  Say What Content
 - Shift+T\
   Say the record's tags.\
   Say Tags
@@ -1072,7 +1083,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Go to a record by its number, a move or a percent, or a column by text.\
   Control+G
 - Hear Text\
-  Hear the record's Markdown field without leaving DbDo.\
   Alt+Shift+H
 - History of Changes\
   Open the history of changes in the default browser.\
@@ -1158,6 +1168,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Read Headed from Current\
   Read the records in view from the current one on, each value after its column's name.\
   Control+H
+- Read Headed Marked\
+  Read the marked records in view from the first, each value after its column's name.\
+  Alt+Shift+H
 - Read Jump Matches\
   Read the records in view that Jump finds, from the first, every shown column.\
   Alt+J
@@ -1286,7 +1299,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Speak the open database's full path; press twice to show it.\
   Alt+P
 - Say Percent\
-  Say how far through the records in view the current one is, and their count.\
+  Say the record's number and the count, then how far through the records in view it is.\
   Shift+5
 - Say Position\
   Say the current position: the record's number, the count and the percent.\
@@ -1307,6 +1320,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say url\
   Say the record's url.\
   Shift+U
+- Say What Content\
+  Say the record's Markdown field as plain text without leaving DbDo.\
+  Shift+Slash
 - Say Whole Record\
   Shift+W
 - Say Windows Open\

@@ -822,6 +822,62 @@ def checkTemplate(sFolder, bRepair):
     return True
 
 
+def conform(sRoot, sDb, fLog):
+    """A database a build script has just made, given every repair DbDo's conventions settle, before it takes its
+    template's place. Returns the repairs made, each also sent to fLog, the calling script's own log function.
+    WHY (1 December 2026). The 15:00 and 15:10 builds each logged the same 15 repairs to BlindCreations and BlindSkills:
+    buildBlindCreations and makeBlindSkills make their databases afresh at every build, in an older column order and
+    without the newer indexes, and this check then mended them. A repair that comes back every build hides a real one,
+    and says nothing about whether the scripts are right. Each script now calls this as its last step, so the check
+    after it finds nothing, and a REPAIR line in its log once more means something drifted."""
+    global sLogPath
+    iBefore = len(lRepairs)
+    iErrorsBefore = len(lErrors)
+    sOldLog = sLogPath
+    sLogPath = ""
+    try:
+        repair(sRoot, sDb)
+    finally:
+        sLogPath = sOldLog
+    lNew = lRepairs[iBefore:]
+    for s in lNew: fLog("conformed to DbDo's conventions: " + s)
+    for s in lErrors[iErrorsBefore:]: fLog("could not conform: " + s)
+    if not lNew: fLog(sRoot + ": already in DbDo's conventions, nothing to repair")
+    return lNew
+
+
+def repairShared():
+    """DbDo's shared lists, data\\defs.db, brought to the conventions the templates follow.
+    WHY (1 December 2026). The checkDb pass of the 14:28 build found data\\defs.db, the state and country choices every
+    table's fields share, still in its 4 November form: url before notes and tags, where the order of 24 November puts
+    notes, tags, url; no unique index on prime, only the older constraint on its four parts; and no edited trigger, so
+    editing a choice in DbDo left edited unchanged. The templates had all three fixed by repair(); this file is not in
+    a template folder, so nothing reached it. It goes through the same repair(), then gains the trigger DbDo writes."""
+    sDb = os.path.join(sProject, "data", "defs.db")
+    if not os.path.isfile(sDb):
+        log("data\\defs.db: not there, so nothing to repair")
+        return True
+    sRoot = "data\\defs.db"
+    log(sRoot + ": " + sDb + ", " + "{:,}".format(os.path.getsize(sDb)) + " bytes")
+    leaveWal(sRoot, sDb)
+    repair(sRoot, sDb)
+    oDb = sqlite3.connect(sDb, isolation_level=None)
+    try:
+        if "defs" in tables(oDb) and "edited" in columnNames(oDb, "defs") and watchedColumns(oDb, "defs") is None:
+            oDb.execute("BEGIN")
+            oDb.execute(editedTrigger("defs", primaryKey(oDb, "defs"), contentColumns(oDb, "defs", sRoot)))
+            oDb.execute("COMMIT")
+            repaired(sRoot, "defs: added the edited trigger, watching " + ", ".join(contentColumns(oDb, "defs", sRoot)))
+    except Exception:
+        try: oDb.execute("ROLLBACK")
+        except Exception: pass
+        fail(sRoot, "the edited trigger could not be added: " + traceback.format_exc().strip().splitlines()[-1])
+        log(traceback.format_exc())
+    finally:
+        oDb.close()
+    return True
+
+
 def main():
     global sLogPath
     os.makedirs(os.path.join(sProject, "logs"), exist_ok=True)
@@ -847,6 +903,7 @@ def main():
         for sFolder in lFolders:
             checkTemplate(sFolder, bRepair)
             if os.path.basename(sFolder).lower() in [s.lower() for s in lSchema]: saveSchema(os.path.basename(sFolder), sFolder)
+        if bRepair and not lNames: repairShared()
         # NO SIDE FILE SHIPS (15 November 2026): the installer copies templates\\* whole, and an empty RadioTrail.db-wal
         # did ship. Whatever the templates named on the command line, nothing beside any template database may remain.
         for sSide in sorted(glob.glob(os.path.join(sTemplates, "**", "*.db-*"), recursive=True)):

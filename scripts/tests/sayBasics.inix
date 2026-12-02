@@ -15,11 +15,12 @@ Name = The Say family speaks, and the Key Describer describes
 Press Escape twice
 Say Filter and Order
 Expect speech filter
+; SAY POSITION AND SAY PERCENT (1 December 2026, kit 1.356.0): both say "1 of 15", then "7%",
+; and the walk hears a percent sign as the word "percent".
 Say Position
 Expect speech percent
-; SAY PERCENT (1 December 2026): Shift+5 says how far through the records the current one is, "7% of 15 records".
 Say Percent
-Expect speech records
+Expect speech percent
 Alternate Menu
 Expect window Alternate Menu
 Press Escape

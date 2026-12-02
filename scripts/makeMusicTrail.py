@@ -218,7 +218,7 @@ def tableDdl(sTable, sId, lsFields, lsLook, lsPrime, dTypes=None):
     lsColumns += ["\"%s\" %s" % (s, dTypes[s]) for s in lsFields]
     # notes, tags, url (24 November 2026): the standard order after the main fields.
     lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO", "url TEXTLINE", "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsLook),
-                  "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGER NOT NULL DEFAULT 0"]
+                  "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGERBOOL NOT NULL DEFAULT 0"]
     lsWatched = lsFields + ["url", "notes", "tags"]
     lsDdl = ["CREATE TABLE \"%s\" (\n  %s\n)" % (sTable, ",\n  ".join(lsColumns)),
              "CREATE TRIGGER \"trg_%s_edited\" AFTER UPDATE OF %s ON \"%s\" FOR EACH ROW WHEN %s BEGIN UPDATE \"%s\" SET edited = CURRENT_TIMESTAMP WHERE \"%s\" = NEW.\"%s\"; END" % (
@@ -238,12 +238,16 @@ def systemDdl():
     lsLookups = ["src", "tbl", "fld", "val"]
     lsMaps = ["tbl1", "prime1", "kind", "tbl2", "prime2"]
     lsDdl = []
-    for sTable, sId, lsData, lsPrime in (("defs", "def_id", ["src TEXTLINE", "tbl TEXTLINE", "fld TEXTLINE", "val TEXTLINE", "ordinal INTEGER", "descrip TEXTMEMO"], lsLookups),
+    # DEFS IN ITS SETTLED ORDER, WITH PATTERN (1 December 2026). defs was made src, tbl, fld, val, ordinal, descrip;
+    # describeFields then added pattern at the end, and the template check moved the columns into the order DbDo's
+    # defs has everywhere else, at every build of every template made here: 26 repairs in the 18:03 build. Made in that
+    # order from the start, with pattern, there is nothing to move. The prime stays src, tbl, fld, val.
+    for sTable, sId, lsData, lsPrime in (("defs", "def_id", ["tbl TEXTLINE", "fld TEXTLINE", "val TEXTLINE", "ordinal INTEGER", "descrip TEXTMEMO", "pattern TEXTLINE", "src TEXTLINE"], lsLookups),
                                          ("maps", "map_id", ["tbl1 TEXTLINE", "prime1 TEXTLINE", "kind TEXTLINE", "tbl2 TEXTLINE", "prime2 TEXTLINE"], lsMaps)):
         lsColumns = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"] + lsData
         # defs has a url after notes and tags (24 November 2026); maps, a link, has none.
         lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO"] + (["url TEXTLINE"] if sTable == "defs" else []) + ["look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsPrime),
-                      "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGER NOT NULL DEFAULT 0"]
+                      "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGERBOOL NOT NULL DEFAULT 0"]
         lsWatched = [s.split()[0] for s in lsData] + ["notes", "tags"] + (["url"] if sTable == "defs" else [])
         lsDdl += ["CREATE TABLE \"%s\" (\n  %s\n)" % (sTable, ",\n  ".join(lsColumns)),
                   "CREATE TRIGGER \"trg_%s_edited\" AFTER UPDATE OF %s ON \"%s\" FOR EACH ROW WHEN %s BEGIN UPDATE \"%s\" SET edited = CURRENT_TIMESTAMP WHERE \"%s\" = NEW.\"%s\"; END" % (

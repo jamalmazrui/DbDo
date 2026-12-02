@@ -181,6 +181,11 @@ def build(sText, sTarget):
     if sIntegrity != "ok" or dCounts["lessons"] != len(lLessons) or not lLessons or iNoSkill:
         os.remove(sTemp)
         raise RuntimeError("the new database failed its own check (integrity %s, %d of %d lessons, %d with no skill); the old one is kept" % (sIntegrity, dCounts["lessons"], len(lLessons), iNoSkill))
+    # IN DbDo'S CONVENTIONS FROM THE START (1 December 2026): the template check's own repairs, made here, so the check
+    # that follows the build finds nothing to mend. See checkTemplates.conform.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import checkTemplates
+    checkTemplates.conform("BlindSkills", sTemp, log)
     os.replace(sTemp, sTarget)
     say("Wrote %s: %d lessons (%d audio, %d video), %d pick-list values." % (sTarget, dCounts["lessons"], dMedia.get("audio", 0), dMedia.get("video", 0), dCounts["defs"]))
     return dCounts

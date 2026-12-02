@@ -257,6 +257,23 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-night-field-types-that-say-more"
+id="toc-december-2026-night-field-types-that-say-more">1 December 2026,
+night – field types that say more</a></li>
+<li><a
+href="#december-2026-evening-a-release-that-checks-its-own-key-file"
+id="toc-december-2026-evening-a-release-that-checks-its-own-key-file">1
+December 2026, evening – a release that checks its own key file</a></li>
+<li><a
+href="#december-2026-late-night-the-shared-lists-and-radiotrails-field-notes"
+id="toc-december-2026-late-night-the-shared-lists-and-radiotrails-field-notes">1
+December 2026, late night – the shared lists and RadioTrail’s field
+notes</a></li>
+<li><a
+href="#december-2026-evening-the-question-mark-says-what-is-in-the-record"
+id="toc-december-2026-evening-the-question-mark-says-what-is-in-the-record">1
+December 2026, evening – the question mark says what is in the
+record</a></li>
 <li><a
 href="#december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists"
 id="toc-december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists">1
@@ -1198,6 +1215,109 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-night-field-types-that-say-more">1 December 2026,
+night – field types that say more</h2>
+<ul>
+<li><strong>The release check passes again.</strong> Say Position’s
+description had been changed to match Say Percent’s, but the suite’s
+catalog words it the same way in every Homer app, so the push stopped.
+It is back to the suite’s wording; Say Percent keeps its own.</li>
+<li><strong>Talking Book Topics recovers its missing issues.</strong>
+The rebuild found no books in 7 of 178 issues: 5 loc.gov pages that only
+link to the issue’s accessible PDF, one page saved with only the site’s
+menu, and one saved as compressed bytes. An issue with no books is now
+read again until one way works: the page asked for afresh, the PDFs it
+links to, then the web archive’s other copies. The build log says which
+way recovered each issue, about 1,800 books if all seven come back.</li>
+<li><strong>Templates built right the first time.</strong> Every
+template built from the shared Trail tables made its defs table in an
+older order, without the pattern column; the field descriptions then
+added pattern, and the template check moved the columns, at every
+rebuild: 26 repairs in one build. defs is now made in its settled order,
+with pattern, so those repairs stop.</li>
+<li><strong>marked is INTEGERBOOL.</strong> A yes or no, stored as 1 or
+0, as before; only its declared type is more specific, so every table
+DbDo makes, and every template, says what marked holds. New yes-or-no
+fields are offered as INTEGERBOOL instead of BOOLEAN, which the database
+driver reads back as True or False. A BOOLEAN field already in a
+database still takes 1 or 0.</li>
+<li><strong>Dates alone are TEXTDATE.</strong> BookTrail’s date added,
+date read and first published, ContactTrail’s and JobTrail’s date of
+birth, JobTrail’s action, applied and closing dates, and RadioTrail’s
+last seen. Editing one accepts year-month-day, a year and month, or a
+year.</li>
+<li><strong>RadioTrail sorts votes and clicks as numbers.</strong> They
+were stored as text, so sorting by clicks put 792 after 1516. They are
+now whole numbers.</li>
+<li><strong>How.</strong> The build’s field-type step changes only the
+declared types where the stored values stay the same, and converts votes
+and clicks, without moving any record’s edited time. It covers the
+shared lists too. Every library database gets a new version once.</li>
+</ul>
+<h2 id="december-2026-evening-a-release-that-checks-its-own-key-file">1
+December 2026, evening – a release that checks its own key file</h2>
+<ul>
+<li><strong>The key file names Say What Content.</strong> The release
+stopped because DbDo’s key file still listed Hear Text on Alt+Shift+H
+and Read Headed Marked with no key, which no longer matched the program.
+It now lists Say What Content on the question mark and Read Headed
+Marked on Alt+Shift+H, and Say Percent and Say Position describe what
+they now say.</li>
+<li><strong>BlindCreations and BlindSkills are built in DbDo’s
+conventions.</strong> Each build made both databases in an older column
+order, and the template check then mended the same 15 things every time.
+The scripts that build them now apply those repairs themselves, so the
+check finds nothing to mend and any repair it reports means something
+new.</li>
+<li><strong>The Talking Book Topics pilot is retired.</strong> The trial
+database of November, 8,037 books from 24 issues, was never in the DbDo
+Library but stayed on disk and was checked at every build. The build now
+deletes it; the full catalog of 60,674 books replaces it.</li>
+<li><strong>No garbled publications.</strong> A publication whose only
+readable copy is garbled text, such as two in AccessICT, now gets no
+body rather than a broken one, through the kit’s new check. AccessICT
+and the other document collections are rebuilt once to apply it.</li>
+</ul>
+<h2
+id="december-2026-late-night-the-shared-lists-and-radiotrails-field-notes">1
+December 2026, late night – the shared lists and RadioTrail’s field
+notes</h2>
+<ul>
+<li><strong>The shared lists follow the templates’ rules.</strong>
+data.db, the state and country choices every table shares, still had its
+November 4 layout: url before notes and tags, no index on prime, and no
+trigger, so editing a choice left its edited time unchanged. The
+template check now repairs it as it repairs the templates.</li>
+<li><strong>One description for a station’s description.</strong>
+Renaming RadioTrail’s descrip field to description left the old field’s
+note behind, beside the new one. The build now settles it, so Shift+F1
+and the field list see one.</li>
+<li><strong>Fewer false warnings.</strong> The database check no longer
+takes a database’s license, source and version, or the shared lists, for
+values of a missing table. It had warned 85 times across 16 databases
+for nothing.</li>
+</ul>
+<h2
+id="december-2026-evening-the-question-mark-says-what-is-in-the-record">1
+December 2026, evening – the question mark says what is in the
+record</h2>
+<ul>
+<li><strong>Say What Content on the question mark.</strong> The question
+mark now says the record’s Markdown field as plain text, a paragraph at
+a time, as it says a file’s content in FileDir: the same command on the
+same key in both programs. It was Hear Text on Alt+Shift+H; the old name
+still finds it in the Alternate Menu. The question mark had been free
+since Show-Where was retired, because Where Am I (Control+Slash) answers
+the same question.</li>
+<li><strong>Alt+Shift+H reads headed again.</strong> Read Headed Marked
+gets its key back, so Alt+Shift with W, L, H and Y once more reads or
+counts the marked records from the first. Browse HTML keeps
+Control+Shift+H.</li>
+<li><strong>Say Percent says the number, then the percent.</strong>
+Shift+5 says “9 of 74”, then “12%”. Pressed twice, it spells “9 of 74,
+12.2%”. Say Position (Alt+Delete) now says the same, so a position
+always sounds the same.</li>
+</ul>
 <h2
 id="december-2026-late-afternoon-contact-cards-calendars-playlists-and-feed-lists">1
 December 2026, late afternoon – contact cards, calendars, playlists and

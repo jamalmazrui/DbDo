@@ -88,10 +88,12 @@ FollowActiveWindow=Y
 ; the compiled defaults and may be edited or removed freely.
 ; Empty values always pass (nullable fields).
 BOOLEAN=^(0|1)$
+INTEGERBOOL=^(0|1)$
 INTEGER=^[+-]?[0-9]+$
 REAL=^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$
 NUMERIC=^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$
 TEXTTIME=^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$
+TEXTDATE=^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$
 
 [Hotkeys]
 
@@ -266,7 +268,7 @@ Say Yield Marked from Current=None, Say how many marked records there are from t
 Say Tables=None, Say the tables visited this session (retired: Shift+F4 and Shift+D say the tables)
 Say Clipboard=Alt+Apostrophe, Say the clipboard text
 Say Position=Alt+Delete, Say the current position: the record's number, the count and the percent
-Say Percent=Shift+5, Say how far through the records in view the current one is, and their count
+Say Percent=Shift+5, Say the record's number and the count, then how far through the records in view it is
 Say Filter and Order=Shift+8, Say the filter and the order in force
 Read Wide from Current=Control+W, Read the records in view from the current one on, every shown column
 Read Wide Marked from Current=None, Read the marked records in view from the current one on, every shown column
@@ -342,9 +344,9 @@ Read Lean=Alt+L, Read the current column's values from the first record
 Read Lean Marked=Alt+Shift+L, Read the current column's values in the marked records, from the first
 Read Lean from Current=Control+L, Read the current column's values from the current record on
 Read Lean Marked from Current=None, Read the current column's values in the marked records, from the current one on
-Hear Text=Alt+Shift+H, Hear the record's Markdown field without leaving DbDo
+Say What Content=Shift+Slash, Say the record's Markdown field as plain text without leaving DbDo
 Read Headed=None, Read the records in view from the first, each value after its column's name
-Read Headed Marked=None, Read the marked records in view from the first, each value after its column's name
+Read Headed Marked=Alt+Shift+H, Read the marked records in view from the first, each value after its column's name
 Read Headed from Current=Control+H, Read the records in view from the current one on, each value after its column's name
 Read Headed Marked from Current=None, Read the marked records in view from the current one on, each value after its column's name
 Say Path=Alt+P, Say the full path of the open database
