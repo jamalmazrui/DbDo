@@ -63,7 +63,7 @@ Hear=DbDo ready
 
 Say=The first time, DbDo opens RadioTrail: internet radio stations, one to a row. The ten streams of the American Council of the Blind and the NFB Radio Network come first, then every other station by name. Alt plus Delete, Say Position, says how many.
 Key=Alt+Delete
-Hear=Position, 1 of 49186, 0 percent through
+Hear=1 of 49186|0 percent
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

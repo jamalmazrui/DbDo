@@ -594,7 +594,7 @@ The first time, DbDo opens RadioTrail: internet radio stations, one to a row. Th
 
 Screen reader:
 
-- Position, 1 of 49186, 0 percent through
+- 1 of 49186|0 percent
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -2005,7 +2005,7 @@ A column that holds only numbers comes in as numbers, so age compares and sorts 
 
 Screen reader:
 
-- Position, 1 of 891, 0 percent through
+- 1 of 891|0 percent
 
 Confirm the wording with a live run: buildTutorials -live.
 

@@ -332,6 +332,10 @@ def packCarried(sDb, sTemplate, bDry):
             iWritten += 1
             logLine("%s: carries %s, %d characters" % (sTemplate, sName, len(sText)))
         oConn.commit()
+        # STATISTICS FOR WHAT WAS JUST WRITTEN (1 December 2026). A template rebuilt this build had its statistics made
+        # before its files table was filled here, so the template check then made them again: 8 times in the 21:33
+        # build, "statistics made for files". Made here, the check finds them.
+        if iWritten: oConn.execute("ANALYZE files"); oConn.commit()
         return iWritten
     finally:
         oConn.close()

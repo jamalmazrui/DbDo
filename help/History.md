@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 1 December 2026, late night -- getting ready to announce
+
+- **Talking Book Topics is complete.** All seven issues that gave no books came back: one asked for afresh, five from their accessible PDFs, and one from its saved copy, now unpacked. The catalog has 61,778 books.
+- **No more repeated repairs.** BlindCreations made its defs table in the old order, and the field descriptions refreshed each template's carried files without new statistics, so the template check mended both at every build. Both are now right where they are made.
+- **The tutorials hear the new Say Position.** Tutorials 2 and 8 now expect "1 of 49186", then "0 percent", and are spoken again by the build.
+- **The announcement is current.** About 52,000 radio stations and more than 61,000 talking books, in shorter sentences.
+
 ## 1 December 2026, night -- field types that say more
 
 - **The release check passes again.** Say Position's description had been changed to match Say Percent's, but the suite's catalog words it the same way in every Homer app, so the push stopped. It is back to the suite's wording; Say Percent keeps its own.

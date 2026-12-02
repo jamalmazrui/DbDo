@@ -197,7 +197,9 @@ def main():
     c = sqlite3.connect(sDb, isolation_level=None)
     c.execute("PRAGMA journal_mode = DELETE"); c.execute("BEGIN")
     # DbDo's own tables, as in JobTrail.
-    createTable(c, "defs", "def_id", [("tbl", "TEXTLINE"), ("fld", "TEXTLINE"), ("val", "TEXTLINE"), ("ordinal", "INTEGER"), ("src", "TEXTLINE"), ("descrip", "TEXTMARKDOWN")], ["tbl", "fld", "val"], ["src", "tbl", "fld", "val"])
+    # defs in its settled order, with pattern (1 December 2026), as makeMusicTrail makes it, so the template check has
+    # nothing to move; descrip is TEXTMEMO, as every other template's is.
+    createTable(c, "defs", "def_id", [("tbl", "TEXTLINE"), ("fld", "TEXTLINE"), ("val", "TEXTLINE"), ("ordinal", "INTEGER"), ("descrip", "TEXTMEMO"), ("pattern", "TEXTLINE"), ("src", "TEXTLINE")], ["tbl", "fld", "val"], ["src", "tbl", "fld", "val"])
     createTable(c, "maps", "map_id", [("kind", "TEXTLINE"), ("tbl1", "TEXTLINE"), ("prime1", "TEXTLINE"), ("tbl2", "TEXTLINE"), ("prime2", "TEXTLINE")], ["kind", "prime1", "prime2"], ["tbl1", "prime1", "kind", "tbl2", "prime2"], bUrl=False)
     c.execute("CREATE TABLE views (tbl TEXTLINE NOT NULL, fld TEXTLINE NOT NULL, val TEXTLINE, PRIMARY KEY (tbl, fld))")
     # The four tables, data fields in the order a person would fill them in.
