@@ -1303,7 +1303,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **BookTrail** -- books read, reading, and meant to be read. It comes with six sample books; bookFido fills your copy from your Audible, Kindle, Goodreads, Bookshare and BARD libraries, and removes the samples you have not touched once your own books are in. Reading-List shows what is next, series in order, and the reading_log report writes up what you have finished.
 - **JobTrail** -- a job search: applications, contacts, and what you did, with the work search record an unemployment office asks for. Built for a job seeker who is blind or has low vision, it keeps accommodation requests, disclosure to each employer and the commute, and searches postings and stories by full text.
 - **MusicTrail** -- 100 great albums and 200 great musicians across ten genres, from two books by DbDo's author, with who recorded what and who played in which band. Top-5-By-Genre lists each genre's best, Albums-By-Decade counts them by decade, and the listening_list report writes up the albums you mark.
-- **RadioTrail** -- Internet radio, some 19,000 working stations in English, with a script that refreshes the catalog. Most-Voted gives the 100 stations listeners like best, and News-and-Talk the news and talk stations of the United States.
+- **RadioTrail** -- Internet radio, some 18,500 working stations in English, with a script that refreshes the catalog. Most-Voted gives the 100 stations listeners like best, and News-and-Talk the news and talk stations of the United States.
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
@@ -1666,7 +1666,7 @@ can carry their own codes, and Filter Records on languagecode finds them all,
 whatever words a source used.
 
 **English only in the copy DbDo ships.** The RadioTrail that comes with DbDo
-holds English-language stations only, about 19,000. DbDo's build takes the
+holds English-language stations only, about 18,500. DbDo's build takes the
 others out with `fetchStations --english-only`. A station stays when its
 language codes include English. With no codes, it stays when its name, genre or
 tags say English, or when it is in a country where English is the main broadcast

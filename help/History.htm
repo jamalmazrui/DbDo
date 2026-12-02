@@ -258,6 +258,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog"
+id="toc-december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog">2
+December 2026, afternoon – one stream, one station, and tutorials for a
+smaller catalog</a></li>
+<li><a
 href="#december-2026-morning-more-english-stations-from-around-the-world"
 id="toc-december-2026-morning-more-english-stations-from-around-the-world">2
 December 2026, morning – more English stations from around the
@@ -1223,6 +1228,40 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog">2
+December 2026, afternoon – one stream, one station, and tutorials for a
+smaller catalog</h2>
+<ul>
+<li><strong>Duplicates merged by stream.</strong> Two rows that play the
+same stream are one station. They were merged only when their addresses
+matched exactly, so a station listed on https by one source and on http
+by another stayed twice, such as five of the ACB Media streams.
+Addresses are now compared without the http or https and without a
+trailing slash. The build’s English-only step does it, so the shipped
+copy stays merged. A first run merged 507 rows, leaving 18,534 stations.
+The other names a station went by stay in its tags, so Keywords still
+finds them.</li>
+<li><strong>No “tbd” tags.</strong> Some sources put “tbd” where they
+had no genre. It was already taken out of genre, and now out of tags
+too.</li>
+<li><strong>A profile without repeats.</strong> A slogan that only
+repeats the station’s name is left out of its profile.</li>
+<li><strong>Every walk under five minutes.</strong> Walk 8, Analyze a
+Dataset, ran 8 minutes 23 seconds and walk 7, Search a Library, 5
+minutes 17. Walk 8 now keeps the import, profile, filter, groups, chart
+and export, and names cross-tabs and counts in a sentence instead of
+walking through them; Calculate Column, which needs no key, is left to
+the guide. Walk 7 says the same in fewer words. Both are spoken again by
+the build.</li>
+<li><strong>Tutorials for the new catalog.</strong> Walks 0, 2 and 3 now
+say 18,534 English stations from 168 countries. Walk 2 no longer says
+the ACB and NFB streams come first, which stopped being true in
+November. Instead it jumps to them by typing ACB, then reads ACB Media
+1’s profile with the question mark before playing it. Walk 3’s seahawks
+search finds 7 stations, and narrowing to Washington now leaves 5, among
+them the KIRO stations in Tacoma and Seattle.</li>
+</ul>
 <h2
 id="december-2026-morning-more-english-stations-from-around-the-world">2
 December 2026, morning – more English stations from around the

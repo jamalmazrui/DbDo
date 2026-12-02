@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 2 December 2026, afternoon -- one stream, one station, and tutorials for a smaller catalog
+
+- **Duplicates merged by stream.** Two rows that play the same stream are one station. They were merged only when their addresses matched exactly, so a station listed on https by one source and on http by another stayed twice, such as five of the ACB Media streams. Addresses are now compared without the http or https and without a trailing slash. The build's English-only step does it, so the shipped copy stays merged. A first run merged 507 rows, leaving 18,534 stations. The other names a station went by stay in its tags, so Keywords still finds them.
+- **No "tbd" tags.** Some sources put "tbd" where they had no genre. It was already taken out of genre, and now out of tags too.
+- **A profile without repeats.** A slogan that only repeats the station's name is left out of its profile.
+- **Every walk under five minutes.** Walk 8, Analyze a Dataset, ran 8 minutes 23 seconds and walk 7, Search a Library, 5 minutes 17. Walk 8 now keeps the import, profile, filter, groups, chart and export, and names cross-tabs and counts in a sentence instead of walking through them; Calculate Column, which needs no key, is left to the guide. Walk 7 says the same in fewer words. Both are spoken again by the build.
+- **Tutorials for the new catalog.** Walks 0, 2 and 3 now say 18,534 English stations from 168 countries. Walk 2 no longer says the ACB and NFB streams come first, which stopped being true in November. Instead it jumps to them by typing ACB, then reads ACB Media 1's profile with the question mark before playing it. Walk 3's seahawks search finds 7 stations, and narrowing to Washington now leaves 5, among them the KIRO stations in Tacoma and Seattle.
+
 ## 2 December 2026, morning -- more English stations from around the world
 
 - **New sources for countries Radio Browser covers thinly.** RadioTrail had only Radio Browser's stations outside the United States and Canada, and few from Africa and South Asia: 46 in Kenya and 53 in Pakistan. A search of the open-source players BlindRadio and Quill Radio found two good lists. One is BlindRadio's curated networks, each channel on the stream its broadcaster publishes, such as RNZ, NZME, SABC, ABC Australia and the BBC's local stations. The other is IPRD, the International Public Radio Directory. fetchStations now reads both, plus Wikidata's stream addresses, for 71 countries where English is an official or main broadcast language.

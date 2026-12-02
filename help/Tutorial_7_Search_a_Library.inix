@@ -29,7 +29,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I choose TalkingBookTopics: every book the National Library Service announced in its magazine, Talking Book Topics, since 1997, with its author, narrator, book number and description. Enter.
+Say=I choose TalkingBookTopics: every book the National Library Service announced in its magazine since 1997, with its author, narrator and description. Enter.
 Key=Enter
 Hear=A Is for Alibi, Sue Grafton, Row 1 of 60159
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -95,7 +95,7 @@ Hear=
 
 [step]
 
-Say=Control plus Shift plus F clears the filter. A saved search can also rank its matches, best first, and read the passage that matched. Alt plus V, Invoke Script.
+Say=Control plus Shift plus F clears the filter. A saved search can rank its matches, best first. Alt plus V, Invoke Script.
 Key=Alt+V
 Hear=Invoke Script dialog
 Hear=Blindness
@@ -117,7 +117,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Escape. The magazine also printed its own news, In Brief: new services, BARD, the move from cassettes to digital players. Control plus T, Open Table, and I choose updates.
+Say=Escape. The magazine also printed its own news, In Brief. Control plus T, Open Table, and I choose updates.
 Key=Control+T
 Hear=Open Table dialog
 Hear=authors
@@ -139,7 +139,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=The browser's own keys read it, H for the next heading. Alt plus F4 closes the page and comes back. Now a list to keep: back on books, Semicolon marks a book I want.
+Say=The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: on books, Semicolon marks a book I want.
 Key=SemiColon
 Hear=Marked
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -161,7 +161,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Escape. The same search works in every knowledge base: WCAG, and AccessICT and DisabilityEmployment from the library, which Open Template Database installs when chosen. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Say=Escape. The same search works in every knowledge base, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
 Key=Control+Shift+O
 Hear=Open Template Database dialog
 Hear=WCAG

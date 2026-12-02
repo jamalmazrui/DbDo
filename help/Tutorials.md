@@ -87,11 +87,11 @@ It also comes with ready-made databases, called templates, each a complete examp
 
 ### Step 6
 
-Radio comes first: RadioTrail, internet radio stations from around the world, each one a key press from playing.
+Radio comes first: RadioTrail, internet radio stations in English from around the world, each one a key press from playing.
 
 Screen reader:
 
-- 49186 stations from 219 countries.
+- 18534 stations from 168 countries.
 
 ### Step 7
 
@@ -145,7 +145,7 @@ You know your screen reader's own keys already, and three of them are worth reme
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 1 of 49186
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2865 of 18534
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -155,7 +155,7 @@ Insert plus Tab says what has the focus: its name, its role, and its value or st
 
 Screen reader:
 
-- Records list view, ACB Media 1, 1 of 49186
+- Records list view, ACB Media 1, 2865 of 18534
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -590,25 +590,35 @@ Screen reader:
 
 ### Step 9: Alt+Delete
 
-The first time, DbDo opens RadioTrail: internet radio stations, one to a row. The ten streams of the American Council of the Blind and the NFB Radio Network come first, then every other station by name. Alt plus Delete, Say Position, says how many.
+The first time, DbDo opens RadioTrail: internet radio stations in English, one to a row, in order by name. Alt plus Delete, Say Position, says where I am and how many.
 
 Screen reader:
 
-- 1 of 49186|0 percent
+- 1 of 18534|0 percent
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 10: Insert+Up Arrow
+### Step 10: Control+J
 
-The first station is already one of them. Insert plus Up Arrow says the line again.
+A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 1 of 49186
+- Jump dialog
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 11: Alt+I
+### Step 11: Enter
+
+I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
+
+Screen reader:
+
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2865 of 18534
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 12: Alt+I
 
 Alt plus I, Inspect Record, shows the whole record, one field to a line.
 
@@ -619,9 +629,20 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Control+P
+### Step 13: Shift+Slash
 
-Its genre, country, language, and the address it streams from. Escape. Now the reason RadioTrail opens first: Control plus P, Play Media, plays the station in the Homer Player.
+Its genre, country, language, and the address it streams from. Escape. Every station also has a profile, a page made from all of this. The question mark, Say What Content, reads it aloud, a paragraph at a time; Control plus Shift plus H, Browse HTML, shows it as a web page.
+
+Screen reader:
+
+- ACB Media 1
+- Genre: ACB Media, blindness
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 14: Control+P
+
+Control stops the reading. Now the reason RadioTrail opens first: Control plus P, Play Media, plays the station in the Homer Player.
 
 Screen reader:
 
@@ -629,31 +650,21 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 13: Control+J
+### Step 15: Enter
 
-Escape closes the player. A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
-
-Screen reader:
-
-- Jump dialog
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 14: Enter
-
-I leave the column as name, type K E X P, and press Enter.
+Escape closes the player. Jump again for another: Control plus J, K E X P, and Enter. Jump looks forward from where I am.
 
 Screen reader:
 
-- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 17872 of 49186
+- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9204 of 18534
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15
+### Step 16
 
 Control plus Shift plus J jumps backward to the match before, as Shift reverses everywhere in DbDo. Another database opens with Control plus O, and a template with Control plus Shift plus O, a variation of Open.
 
-### Step 16: Alt+F1
+### Step 17: Alt+F1
 
 Two help keys belong to this walk. Alt plus F1, About, says which DbDo is installed.
 
@@ -663,7 +674,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: F11
+### Step 18: F11
 
 Escape, and F11 asks GitHub whether a newer version is out. If one is, Enter installs it.
 
@@ -673,15 +684,15 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 18
+### Step 19
 
 Installed, open and playing. If something was left out, run the setup again and mark its box; what is already current costs nothing.
 
-### Step 19
+### Step 20
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 20
+### Step 21
 
 The key that opens DbDo.
 
@@ -689,7 +700,7 @@ Screen reader:
 
 - Alt plus Control plus D
 
-### Step 21
+### Step 22
 
 Find a record by one column.
 
@@ -697,7 +708,7 @@ Screen reader:
 
 - Control plus J
 
-### Step 22
+### Step 23
 
 Play the station.
 
@@ -743,7 +754,7 @@ I type seahawks and press Enter. The cursor moves to the first station that ment
 
 Screen reader:
 
-- Radio Browser, 99.3 KDRM, Row 2514 of 49186
+- Radio Browser, 99.3 KDRM, Row 2517 of 18534
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -801,7 +812,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 10: N
 
-Seven: stations in Seattle and Tacoma, in British Columbia and in Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
+Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
 
 Screen reader:
 
@@ -826,7 +837,7 @@ I move to the state box, type Washington, and press Enter.
 
 Screen reader:
 
-- 3 records match.
+- 5 records match.
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -863,15 +874,25 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 16: Down Arrow
 
-Down Arrow to the second.
+Down Arrow to the second, KIRO in Tacoma.
 
 Screen reader:
 
-- Radio Browser, KIRO 710 ESPN Seattle, Row 2 of 3
+- Radio Browser, KIRO -FM, Row 2 of 5
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: Control+P
+### Step 17: Down Arrow
+
+Down Arrow again, to the third.
+
+Screen reader:
+
+- Radio Browser, KIRO 710 ESPN Seattle, Row 3 of 5
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 18: Control+P
 
 The sports station. Control plus P plays it.
 
@@ -881,7 +902,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 18: SemiColon
+### Step 19: SemiColon
 
 Escape. To keep stations, mark them. Semicolon marks the station I am on, and Slash unmarks it; FileDir uses the same keys.
 
@@ -891,41 +912,41 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19: Control+A
+### Step 20: Control+A
 
 Shift plus Down Arrow marks a station and moves to the next. For a run of records, F8 starts it where I am, and Shift plus F8 completes it where I stop. Control plus A marks every record in view.
 
 Screen reader:
 
-- Marked 3 records
+- Marked 5 records
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 20: Control+P
+### Step 21: Control+P
 
 Now the payoff. With records marked, Control plus P plays all of them, one after another, as a playlist.
 
 Screen reader:
 
-- Homer Player, 3 tracks, 99.3 KDRM
+- Homer Player, 5 tracks, 99.3 KDRM
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21: Control+Shift+F
+### Step 22: Control+Shift+F
 
 Escape. Control plus Shift plus F clears the filter, and every station is back, the marks kept. Marks stay when DbDo closes, so a marked station is a favorite to come back to.
 
 Screen reader:
 
-- Filter cleared. 49186 records.
+- Filter cleared. 18534 records.
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22
+### Step 23
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 23
+### Step 24
 
 Search every column.
 
@@ -933,7 +954,7 @@ Screen reader:
 
 - Control plus K
 
-### Step 24
+### Step 25
 
 Show only the matches.
 
@@ -941,7 +962,7 @@ Screen reader:
 
 - Control plus F
 
-### Step 25
+### Step 26
 
 Say the filter.
 
@@ -949,7 +970,7 @@ Screen reader:
 
 - Shift plus F
 
-### Step 26
+### Step 27
 
 Order by a column.
 
@@ -957,7 +978,7 @@ Screen reader:
 
 - Alt plus O
 
-### Step 27
+### Step 28
 
 Mark a record.
 
@@ -965,7 +986,7 @@ Screen reader:
 
 - Semicolon
 
-### Step 28
+### Step 29
 
 Play the marked stations.
 
@@ -1683,7 +1704,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 3: Enter
 
-I choose TalkingBookTopics: every book the National Library Service announced in its magazine, Talking Book Topics, since 1997, with its author, narrator, book number and description. Enter.
+I choose TalkingBookTopics: every book the National Library Service announced in its magazine since 1997, with its author, narrator and description. Enter.
 
 Screen reader:
 
@@ -1771,7 +1792,7 @@ A planned misstep: a search for scot, hoping for Scotland. Full-text match finds
 
 ### Step 12: Alt+V
 
-Control plus Shift plus F clears the filter. A saved search can also rank its matches, best first, and read the passage that matched. Alt plus V, Invoke Script.
+Control plus Shift plus F clears the filter. A saved search can rank its matches, best first. Alt plus V, Invoke Script.
 
 Screen reader:
 
@@ -1802,7 +1823,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 15: Control+T
 
-Escape. The magazine also printed its own news, In Brief: new services, BARD, the move from cassettes to digital players. Control plus T, Open Table, and I choose updates.
+Escape. The magazine also printed its own news, In Brief. Control plus T, Open Table, and I choose updates.
 
 Screen reader:
 
@@ -1833,7 +1854,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 18: SemiColon
 
-The browser's own keys read it, H for the next heading. Alt plus F4 closes the page and comes back. Now a list to keep: back on books, Semicolon marks a book I want.
+The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: on books, Semicolon marks a book I want.
 
 Screen reader:
 
@@ -1864,7 +1885,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 21: Control+Shift+O
 
-Escape. The same search works in every knowledge base: WCAG, and AccessICT and DisabilityEmployment from the library, which Open Template Database installs when chosen. Control plus Shift plus O, Open Template Database, and I choose WCAG, the web accessibility guidelines.
+Escape. The same search works in every knowledge base, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
 
 Screen reader:
 
@@ -1961,13 +1982,13 @@ Screen reader:
 
 ## 8 - Analyze a Dataset
 
-The passengers of the Titanic, the dataset the pandas tutorials teach with, brought in from a CSV file and asked the same questions: who was older than 35, how many rode in each class, the average age of men and women, the average fare by sex and class, the surname of each passenger, the longest name, and a chart of ages to hand on.
+The passengers of the Titanic, the dataset the pandas tutorials teach with, brought in from a CSV file and asked the same questions: what each column holds, who was older than 35, the average age of men and women, and a chart of ages to hand on.
 
 **Before you start:** DbDo is open, and installed in the usual place, with its data folder.
 
 ### Step 1
 
-One want: to learn what a dataset says, the way data scientists do with pandas, without writing a program. DbDo comes with the list they learn on: 891 passengers of the Titanic, with their class, name, sex, age, fare and whether they survived.
+One want: to learn what a dataset says, the way data scientists do with pandas, without writing a program. DbDo comes with the list they learn on: 891 passengers of the Titanic, with their class, sex, age, fare and whether they survived.
 
 ### Step 2: Alt+Control+D
 
@@ -2021,7 +2042,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 7: Control+Enter
 
-Control plus Enter. One line a column: its kind, how full it is, and what matters most. Age is filled for 714 of the 891, from 0.42 to 80, middle 28; survived is yes or no, 342 yes.
+Control plus Enter. One line a column: its kind, how full, what matters. Age is known for 714 of the 891, from under 1 to 80; 342 survived.
 
 Screen reader:
 
@@ -2107,7 +2128,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 16: Control+Shift+F
 
-Alt plus O, Order Records, would put them oldest first: age desc. In a box, 2 dot dot 3 is a range; an equals sign alone means blank, and exclamation point equals alone, not blank: 714 ages are known. Control plus Shift plus F, Clear Filter, brings back all 891.
+Alt plus O, Order Records, would put them oldest first. Control plus Shift plus F, Clear Filter, brings back all 891.
 
 Screen reader:
 
@@ -2115,27 +2136,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: Alt+S
-
-And the passengers' columns: Alt plus S, Show Columns, and M for Main columns.
-
-Screen reader:
-
-- Show Columns dialog
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 18: M
-
-M.
-
-Screen reader:
-
-- 12 columns: passengerid
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 19: Alt+Shift+S
+### Step 17: Alt+Shift+S
 
 Now averages by group. Alt plus Shift plus S, then Alt plus K for the kind, and G for Group.
 
@@ -2145,7 +2146,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 20: Alt+K
+### Step 18: Alt+K
 
 Alt plus K.
 
@@ -2155,7 +2156,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21: G
+### Step 19: G
 
 G, Group.
 
@@ -2165,7 +2166,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22: Control+Enter
+### Step 20: Control+Enter
 
 Control plus Enter. It asks which column to group by.
 
@@ -2175,7 +2176,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 23: Enter
+### Step 21: Enter
 
 I type s e, for sex, and press Enter. Average which number column?
 
@@ -2185,7 +2186,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 24: Enter
+### Step 22: Enter
 
 I type a g, for age, and Enter.
 
@@ -2195,207 +2196,13 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 25: Escape
+### Step 23: Escape
 
-Men averaged 30.7 years and women 27.9. Choosing survived instead of age gives the share who survived: 74 percent of women and 19 percent of men. Escape. Now two columns at once, sex and class: Alt plus Shift plus S, Alt plus K, and C for Cross-tab.
-
-Escape closes the report; nothing new is said until the next key.
-
-### Step 26: Alt+Shift+S
-
-Alt plus Shift plus S.
-
-Screen reader:
-
-- Generate Statistics
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 27: Alt+K
-
-Alt plus K.
-
-Screen reader:
-
-- Kind
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 28: C
-
-C, Cross-tab.
-
-Screen reader:
-
-- Cross-tab
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 29: Control+Enter
-
-Control plus Enter. The row column: s e, for sex, and Enter.
-
-Screen reader:
-
-- Pick the row column
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 30: Enter
-
-Enter chooses sex. The column column: p c, for pclass.
-
-Screen reader:
-
-- Pick the column column
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 31: Enter
-
-Enter chooses pclass. Now a choice: Count records, or Average a number.
-
-Screen reader:
-
-- Count records
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 32: A
-
-A, Average a number. Which number? f for fare.
-
-Screen reader:
-
-- Average which number column?
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 33: Enter
-
-Enter.
-
-Screen reader:
-
-- In short, the highest average fare is female with 1, 106.1258
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 34: Escape
-
-Women in first class paid 106 on average, men in third class 12.66. Then one line for each sex, each class's average, and the average of each class and of all. The same table pandas makes with pivot table. Escape.
+Men averaged 30.7 years and women 27.9; averaging survived instead, 74 percent of women lived and 19 percent of men. Escape. The same dialog makes cross-tabs and counts. Now a chart for a sighted colleague: Alt plus Shift plus G, Generate Graphics, Alt plus K, and H for Histogram.
 
 Escape closes the report; nothing new is said until the next key.
 
-### Step 35: Right Arrow
-
-How many rode in each class? Frequency counts the values of the current column. Right Arrow twice goes from passengerid to pclass.
-
-Screen reader:
-
-- survived
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 36: Right Arrow
-
-Right Arrow.
-
-Screen reader:
-
-- pclass
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 37
-
-Alt plus Shift plus S; Alt plus C and C for the current column; Alt plus K and F for Frequency; then Control plus Enter. Third class, 491; first, 216; second, 184. Escape.
-
-### Step 38: Right Arrow
-
-A new column from another: each passenger's surname, the part of the name before the comma. Right Arrow once more, to name.
-
-Screen reader:
-
-- name
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 39: Alt+F10
-
-Calculate Column has no key, so Alt plus F10, the Alternate Menu, finds it.
-
-Screen reader:
-
-- Alternate Menu
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 40: Control+F
-
-Control plus F narrows the list.
-
-Screen reader:
-
-- Filter
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 41: Enter
-
-I type calculate and press Enter.
-
-Screen reader:
-
-- Calculate Column
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 42: Enter
-
-Enter runs it. The dialog asks for a name, a kind of formula built on the current column, the formula itself, and which records.
-
-Screen reader:
-
-- Calculate Column dialog
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 43: Alt+K
-
-I type surname. Alt plus K, Kind of formula, and T for Text before a comma; the formula box fills with it. Control plus Enter is OK.
-
-Screen reader:
-
-- Kind of formula
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 44: T
-
-T.
-
-Screen reader:
-
-- Text before a comma
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 45: Control+Enter
-
-Control plus Enter.
-
-Screen reader:
-
-- Column surname added, of text, filled in 891 records, and shown last.
-
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 46
-
-The formula is tried first, so a mistake changes nothing. Other kinds give a text's length -- the longest name has 82 letters -- a date's year or hour, a ratio, or values mapped, such as male to M. Now a chart for a sighted colleague: Alt plus Shift plus G, Generate Graphics, Alt plus K, and H for Histogram.
-
-### Step 47: Alt+Shift+G
+### Step 24: Alt+Shift+G
 
 Alt plus Shift plus G.
 
@@ -2405,7 +2212,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 48: Alt+K
+### Step 25: Alt+K
 
 Alt plus K.
 
@@ -2415,7 +2222,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 49: H
+### Step 26: H
 
 H, Histogram.
 
@@ -2425,9 +2232,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 50: Control+Enter
+### Step 27: Control+Enter
 
-Control plus Enter asks which number column; a g for age, and Enter. DbDo draws the chart and opens a web page: the takeaway, what the chart shows in words, bar by bar, and the numbers as a table, with the picture and an Excel workbook beside it.
+Control plus Enter asks which number column; a g for age, and Enter. DbDo draws the chart and opens a web page that says it in words, bar by bar, with the numbers as a table.
 
 Screen reader:
 
@@ -2435,7 +2242,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 51: Control+Shift+X
+### Step 28: Control+Shift+X
 
 Escape. To hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
 
@@ -2445,11 +2252,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 52
+### Step 29
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 53
+### Step 30
 
 Bring in a file.
 
@@ -2457,7 +2264,7 @@ Screen reader:
 
 - Import: Control plus Shift plus I
 
-### Step 54
+### Step 31
 
 Keep only some records.
 
@@ -2465,7 +2272,7 @@ Screen reader:
 
 - Filter Records: Control plus F
 
-### Step 55
+### Step 32
 
 Choose the columns, and their order.
 
@@ -2474,7 +2281,7 @@ Screen reader:
 - Show Columns: Alt plus S
 - Order Records: Alt plus O
 
-### Step 56
+### Step 33
 
 Report on the grid: a profile, groups, a cross-tab, counts.
 
@@ -2482,23 +2289,7 @@ Screen reader:
 
 - Generate Statistics: Alt plus Shift plus S
 
-### Step 57
-
-Find a command without a key.
-
-Screen reader:
-
-- Alternate Menu: Alt plus F10
-
-### Step 58
-
-Make a column from others.
-
-Screen reader:
-
-- Calculate Column: in the Edit menu, without a key
-
-### Step 59
+### Step 34
 
 Chart it for others.
 
@@ -2506,7 +2297,7 @@ Screen reader:
 
 - Generate Graphics: Alt plus Shift plus G
 
-### Step 60
+### Step 35
 
 Hand it on.
 

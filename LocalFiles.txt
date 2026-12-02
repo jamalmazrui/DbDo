@@ -89,7 +89,7 @@ templates/WritingGuides/
 # of every repository.
 scripts/release.cmd
 scripts/release.ps1
-# The RadioTrail catalog, about 19,000 English stations and 45 MB since 2 December 2026, IS PUSHED (12 October 2026, reversing 10 October): it is
+# The RadioTrail catalog, about 18,500 English stations and 45 MB since 2 December 2026, IS PUSHED (12 October 2026, reversing 10 October): it is
 # shipped with DbDo, so the repository carries it too. GitHub refuses a file over 100 MB and warns over 50 MB. Each
 # refresh that changes it adds its size to the history, so the build's search test now reads a copy and leaves it
 # unchanged; only a deliberate refresh by fetchStations changes it.

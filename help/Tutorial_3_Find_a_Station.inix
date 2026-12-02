@@ -33,7 +33,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=I type seahawks and press Enter. The cursor moves to the first station that mentions the team.
 Key=Enter
-Hear=Radio Browser, 99.3 KDRM, Row 2514 of 49186
+Hear=Radio Browser, 99.3 KDRM, Row 2517 of 18534
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -75,7 +75,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Seven: stations in Seattle and Tacoma, in British Columbia and in Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
+Say=Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
 Key=N
 Hear=Narrow Filter dialog
 Hear=Keywords match button
@@ -92,7 +92,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=I move to the state box, type Washington, and press Enter.
 Key=Enter
-Hear=3 records match.
+Hear=5 records match.
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -119,9 +119,16 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Down Arrow to the second.
+Say=Down Arrow to the second, KIRO in Tacoma.
 Key=Down Arrow
-Hear=Radio Browser, KIRO 710 ESPN Seattle, Row 2 of 3
+Hear=Radio Browser, KIRO -FM, Row 2 of 5
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Down Arrow again, to the third.
+Key=Down Arrow
+Hear=Radio Browser, KIRO 710 ESPN Seattle, Row 3 of 5
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -142,21 +149,21 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Shift plus Down Arrow marks a station and moves to the next. For a run of records, F8 starts it where I am, and Shift plus F8 completes it where I stop. Control plus A marks every record in view.
 Key=Control+A
-Hear=Marked 3 records
+Hear=Marked 5 records
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Now the payoff. With records marked, Control plus P plays all of them, one after another, as a playlist.
 Key=Control+P
-Hear=Homer Player, 3 tracks, 99.3 KDRM
+Hear=Homer Player, 5 tracks, 99.3 KDRM
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Escape. Control plus Shift plus F clears the filter, and every station is back, the marks kept. Marks stay when DbDo closes, so a marked station is a favorite to come back to.
 Key=Control+Shift+F
-Hear=Filter cleared. 49186 records.
+Hear=Filter cleared. 18534 records.
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

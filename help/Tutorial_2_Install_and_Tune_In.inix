@@ -61,16 +61,23 @@ Hear=DbDo ready
 
 [step]
 
-Say=The first time, DbDo opens RadioTrail: internet radio stations, one to a row. The ten streams of the American Council of the Blind and the NFB Radio Network come first, then every other station by name. Alt plus Delete, Say Position, says how many.
+Say=The first time, DbDo opens RadioTrail: internet radio stations in English, one to a row, in order by name. Alt plus Delete, Say Position, says where I am and how many.
 Key=Alt+Delete
-Hear=1 of 49186|0 percent
+Hear=1 of 18534|0 percent
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=The first station is already one of them. Insert plus Up Arrow says the line again.
-Key=Insert+Up Arrow
-Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 1 of 49186
+Say=A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
+Key=Control+J
+Hear=Jump dialog
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
+Key=Enter
+Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2865 of 18534
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -83,23 +90,24 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Its genre, country, language, and the address it streams from. Escape. Now the reason RadioTrail opens first: Control plus P, Play Media, plays the station in the Homer Player.
+Say=Its genre, country, language, and the address it streams from. Escape. Every station also has a profile, a page made from all of this. The question mark, Say What Content, reads it aloud, a paragraph at a time; Control plus Shift plus H, Browse HTML, shows it as a web page.
+Key=Shift+Slash
+Hear=ACB Media 1
+Hear=Genre: ACB Media, blindness
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Control stops the reading. Now the reason RadioTrail opens first: Control plus P, Play Media, plays the station in the Homer Player.
 Key=Control+P
 Hear=Homer Player, ACB Media 1
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Escape closes the player. A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
-Key=Control+J
-Hear=Jump dialog
-Note=Confirm the wording with a live run: buildTutorials -live.
-
-[step]
-
-Say=I leave the column as name, type K E X P, and press Enter.
+Say=Escape closes the player. Jump again for another: Control plus J, K E X P, and Enter. Jump looks forward from where I am.
 Key=Enter
-Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 17872 of 49186
+Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9204 of 18534
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

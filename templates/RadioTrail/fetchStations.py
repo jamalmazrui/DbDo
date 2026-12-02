@@ -547,13 +547,19 @@ lsRepairedFields = ["name", "slogan", "genre", "description", "notes", "tags", "
 # listener's notes and tags; not addresses, codecs or counts.
 lsFtsFields = ["name", "call_sign", "slogan", "genre", "format", "country", "state", "city", "language", "owner", "description", "history", "notes", "tags"]
 
+dDatabaseFacts = {
+    "license": "Public domain (Radio Browser), CC0 (Wikidata), MIT (BlindRadio network list, IPRD); the MIT notices are in credits.md",
+    "source": "Radio Browser, SomaFM, iHeartRadio, BlindRadio's network list, IPRD and Wikidata",
+    "sourceUrl": "https://www.radio-browser.info/",
+}
+
 def profileFact(sLabel, sField):
     """One line of profile's fact list, or nothing when the field is blank."""
     return "coalesce('- %s: ' || nullif(trim(CAST(\"%s\" AS TEXT)), '') || char(10), '')" % (sLabel, sField)
 
 sProfileExpr = (
     "'# ' || coalesce(nullif(trim(CAST(\"name\" AS TEXT)), ''), 'Station') || char(10) || char(10) || "
-    "coalesce(nullif(trim(CAST(\"slogan\" AS TEXT)), '') || char(10) || char(10), '') || "
+    "coalesce(nullif(nullif(trim(CAST(\"slogan\" AS TEXT)), ''), trim(CAST(\"name\" AS TEXT))) || char(10) || char(10), '') || "
     "coalesce(nullif(" + " || ".join(profileFact(sLabel, sField) for sLabel, sField in (
         ("Genre", "genre"), ("Format", "format"), ("Call sign", "call_sign"), ("Frequency", "frequency"), ("City", "city"),
         ("State", "state"), ("Country", "country"), ("Language", "language"), ("Owner", "owner"), ("Home page", "homepage"))) +
@@ -603,6 +609,19 @@ def textConventions(c, logLine=None):
         c.execute("ALTER TABLE stations ADD COLUMN history TEXTMEMO")
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.history added"); iChanged += 1
+    # THE DATABASE'S OWN FACTS (2 December 2026). The library reads a database's license and source from its defs rows
+    # with no table (tbl empty), which publishLibrary wrote once from Library.inix and never again; they still named
+    # Radio Browser alone after BlindRadio's networks, IPRD and Wikidata came in. They are kept to dDatabaseFacts here.
+    try:
+        if c.execute("select 1 from sqlite_master where type = 'table' and name = 'defs'").fetchone():
+            for sFld, sVal in dDatabaseFacts.items():
+                oRow = c.execute("select def_id, val from defs where coalesce(tbl, '') = '' and fld = ?", (sFld,)).fetchone()
+                if oRow and oRow[1] != sVal:
+                    c.execute("update defs set val = ? where def_id = ?", (sVal, oRow[0])); note("text: the database's %s now says %s" % (sFld, sVal)); iChanged += 1
+                elif not oRow:
+                    c.execute("insert into defs (tbl, fld, val, src) values (NULL, ?, ?, 'RadioTrail')", (sFld, sVal)); note("text: the database's %s added" % sFld); iChanged += 1
+    except Exception as oError:
+        note("text: the database's license and source could not be set: %s" % oError)
     # PROFILE, A PAGE FOR EVERY STATION (2 December 2026). Jamal pressed the question mark (Say What Content) and
     # Control+Shift+H (Browse HTML) on a station and heard "Every Markdown field of this record is empty": history comes
     # from a Wikipedia article, and only about one station in five has one. profile is a page every station has, made by
@@ -611,7 +630,16 @@ def textConventions(c, logLine=None):
     # date. It is the one Markdown field the catalog fills, so the question mark and Control+Shift+H open it at once
     # (DbDo asks which field only when more than one has words); history and description are plain text (TEXTMEMO), set
     # by scripts\retypeText, and still found by Full-text match and shown by Inspect.
-    # table_info leaves computed columns out; table_xinfo lists them, so a second run finds profile already there.
+    # table_info leaves computed columns out; table_xinfo lists them, so a second run finds profile already there. A
+    # profile made from an older recipe (its CREATE TABLE text lacks today's sProfileExpr) is dropped and made again: a
+    # computed column holds no data, so nothing is lost (2 December 2026: a slogan that only repeats the name is left out).
+    sTableSql = (c.execute("select sql from sqlite_master where type = 'table' and name = 'stations'").fetchone() or [""])[0] or ""
+    if "profile" in [r[1] for r in c.execute("pragma table_xinfo(stations)")] and sProfileExpr not in sTableSql:
+        try:
+            c.execute("ALTER TABLE stations DROP COLUMN profile")
+            note("text: stations.profile dropped, to be made from the current recipe"); iChanged += 1
+        except Exception as oError:
+            note("text: the older profile could not be dropped: %s" % oError)
     if "profile" not in [r[1] for r in c.execute("pragma table_xinfo(stations)")]:
         c.execute("ALTER TABLE stations ADD COLUMN profile TEXTMARKDOWN GENERATED ALWAYS AS (" + sProfileExpr + ") VIRTUAL")
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
@@ -1118,6 +1146,48 @@ def affiliationItems(sValue):
     return [s.strip(" .") for s in re.split(r"\s*[,;]\s*", sValue or "") if len(s.strip(" .")) > 1]
 
 
+def touchedSql(c):
+    """The SQL condition for a station a listener has touched: rated, played, given a status, marked, linked or their own."""
+    sTouched = "coalesce(rating,'') <> '' or coalesce(plays,'') not in ('', '0') or coalesce(status,'') not in ('', 'untried', 'dead') or coalesce(marked, 0) <> 0 or source = 'mine'"
+    if c.execute("select count(*) from sqlite_master where type = 'table' and name = 'maps'").fetchone()[0]:
+        sTouched += " or prime in (select prime1 from maps where tbl1 = 'stations') or prime in (select prime2 from maps where tbl2 = 'stations')"
+    return sTouched
+
+
+def mergeDuplicates(c, sTouched, logLine):
+    """ONE STREAM, ONE STATION, as cleanCopy's notes explain; returns (names freed of doubled spaces, rows merged).
+    SCHEME AND SLASH IGNORED (2 December 2026): the ACB Media streams were in twice, once from ACB's own list on https
+    and once from Radio Browser on http, so rows are grouped by streamKey -- the address without its scheme or a
+    trailing slash -- not by the address as written. "tbd", a placeholder some sources put where they had no genre,
+    is taken out of tags too, on every station but a listener's own."""
+    iSpaces = iMerged = 0
+    for iId, sName in c.execute("select station_id, name from stations where name like '%  %'").fetchall():
+        c.execute("update stations set name = ? where station_id = ?", (re.sub(r"\s{2,}", " ", sName).strip(), iId)); iSpaces += 1
+    dByKey = {}
+    for iId, sUrl in c.execute("select station_id, stream_url from stations where coalesce(stream_url, '') <> ''").fetchall():
+        dByKey.setdefault(streamKey(sUrl), []).append(iId)
+    lsGroups = [lsIds for lsIds in dByKey.values() if len(lsIds) > 1]
+    lsGroups += [[r[0] for r in c.execute("select station_id from stations where coalesce(stream_url, '') = '' and lower(trim(name)) = ?", (sKey,))]
+                 for (sKey,) in c.execute("select lower(trim(name)) from stations where coalesce(stream_url, '') = '' group by 1 having count(*) > 1").fetchall()]
+    for lsIds in lsGroups:
+        lsRows = c.execute("select station_id, tags, notes, (" + sTouched + "), name, stream_url from stations where station_id in (%s)" % ",".join("?" * len(lsIds))
+                           + " order by (coalesce(source, '') = 'Radio Browser'), (stream_url like 'https:%') desc, cast(votes as integer) desc, station_id", lsIds).fetchall()
+        if len(lsRows) < 2 or any(r[3] for r in lsRows): continue
+        iKeep, sTags, sNotes, sKeptName = lsRows[0][0], lsRows[0][1] or "", lsRows[0][2] or "", (lsRows[0][4] or "").strip().lower()
+        for r in lsRows[1:]:
+            lsNew = [t for t in (r[1] or "").split("\n") if t.strip()]
+            if r[4] and r[4].strip() and r[4].strip().lower() != sKeptName: lsNew.append(r[4].strip())
+            sTags = addLines(sTags, lsNew)
+            if r[2] and r[2].strip() and r[2].strip()[:60].lower() not in sNotes.lower(): sNotes = (sNotes + "\n\n" if sNotes else "") + r[2].strip()
+            c.execute("delete from stations where station_id = ?", (r[0],)); iMerged += 1
+            if logLine: logLine("merged %s into %s: one stream" % ((r[4] or "")[:50], (lsRows[0][4] or "")[:50]))
+        c.execute("update stations set tags=?, notes=? where station_id=?", (sTags, sNotes, iKeep))
+    for iId, sTags in c.execute("select station_id, tags from stations where coalesce(source, '') <> 'mine' and lower(tags) like '%tbd%'").fetchall():
+        sNew = "\n".join(t for t in (sTags or "").split("\n") if t.strip().lower() != "tbd")
+        if sNew != (sTags or ""): c.execute("update stations set tags = ? where station_id = ?", (sNew, iId))
+    return iSpaces, iMerged
+
+
 def cleanCopy(sDb, bTemplate, logLine, say):
     """REPAIR, MERGE AND, FOR THE SHIPPED COPY, MAKE IT EVERYONE'S (11 October 2026). A plain run does this first.
 
@@ -1219,21 +1289,8 @@ def cleanCopy(sDb, bTemplate, logLine, say):
     # Radio Browser's, then the most voted; every other name it went by joins its tags, so Keywords still finds it by
     # that name. A row with no stream merges only with one of the same name, as before. Doubled spaces in a name are
     # made single, so two names that differ only by spacing are one name.
-    for iId, sName in c.execute("select station_id, name from stations where name like '%  %'").fetchall():
-        c.execute("update stations set name = ? where station_id = ?", (re.sub(r"\s{2,}", " ", sName).strip(), iId)); dCount["spaces"] += 1
-    lsGroups = [("stream_url = ?", (sUrl,)) for (sUrl,) in c.execute("select stream_url from stations where coalesce(stream_url, '') <> '' group by stream_url having count(*) > 1").fetchall()]
-    lsGroups += [("coalesce(stream_url, '') = '' and lower(trim(name)) = ?", (sKey,)) for (sKey,) in c.execute("select lower(trim(name)) from stations where coalesce(stream_url, '') = '' group by 1 having count(*) > 1").fetchall()]
-    for sWhere, tArgs in lsGroups:
-        lsRows = c.execute("select station_id, tags, notes, (" + sTouched + "), name from stations where " + sWhere + " order by (coalesce(source, '') = 'Radio Browser'), cast(votes as integer) desc, station_id", tArgs).fetchall()
-        if any(r[3] for r in lsRows): continue
-        iKeep, sTags, sNotes, sKeptName = lsRows[0][0], lsRows[0][1] or "", lsRows[0][2] or "", (lsRows[0][4] or "").strip().lower()
-        for r in lsRows[1:]:
-            lsNew = [t for t in (r[1] or "").split("\n") if t.strip()]
-            if r[4] and r[4].strip() and r[4].strip().lower() != sKeptName: lsNew.append(r[4].strip())
-            sTags = addLines(sTags, lsNew)
-            if r[2] and r[2].strip() and r[2].strip()[:60].lower() not in sNotes.lower(): sNotes = (sNotes + "\n\n" if sNotes else "") + r[2].strip()
-            c.execute("delete from stations where station_id = ?", (r[0],)); dCount["merged"] += 1
-        c.execute("update stations set tags=?, notes=? where station_id=?", (sTags, sNotes, iKeep))
+    iSpaces, iMerged = mergeDuplicates(c, sTouched, logLine)
+    dCount["spaces"] += iSpaces; dCount["merged"] += iMerged
     if bTemplate:
         dCount["mine"] = c.execute("delete from stations where source = 'mine'").rowcount
         lsPersonal = [s for s in ("plays", "last_played", "rating") if s in lsCols]
@@ -2671,6 +2728,12 @@ def englishOnly(sDb, logLine, say):
         lsRead = [k for k in ("name", "genre", "tags", "languagecode", "countrycode", "description", "slogan", "source", "status", "rating", "notes") if k in lsCols]
         if "languagecode" not in lsRead:
             say("This database has no languagecode field yet; run fetchStations --conventions on it first."); return 1
+        # ONE STREAM, ONE STATION FIRST (2 December 2026): duplicates are merged before stations are judged, so a twin
+        # is not judged twice, and this step, which the build runs, keeps the template free of them.
+        iSpaces, iMerged = mergeDuplicates(c, touchedSql(c), logLine)
+        if iMerged or iSpaces:
+            c.commit(); logLine("english only: %d duplicate rows merged, %d names freed of doubled spaces" % (iMerged, iSpaces))
+            say("Duplicates: %d %s merged, each into the station that plays the same stream." % (iMerged, "row" if iMerged == 1 else "rows"))
         iTotal = c.execute("select count(*) from stations").fetchone()[0]
         lsDrop, dWhy, dByCountry = [], {}, {}
         for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall():
@@ -2689,9 +2752,10 @@ def englishOnly(sDb, logLine, say):
         logLine("english only: %d stations, %d to leave out" % (iTotal, len(lsDrop)))
         logLine("english only, by reason: " + ", ".join("%s %d" % kv for kv in sorted(dWhy.items())))
         logLine("english only, left out by country: " + ", ".join("%s %d" % kv for kv in sorted(dByCountry.items(), key=lambda kv: -kv[1])[:60]))
-        if not lsDrop:
+        if not lsDrop and not iMerged:
             say("English only: all %d stations are English; nothing to take out." % iTotal); return 0
-        say("English only: taking out %d of %d stations that are not in English." % (len(lsDrop), iTotal))
+        if not lsDrop: say("English only: all %d stations are English." % iTotal)
+        if lsDrop: say("English only: taking out %d of %d stations that are not in English." % (len(lsDrop), iTotal))
         for iAt in range(0, len(lsDrop), 500):
             lsPart = lsDrop[iAt:iAt + 500]
             c.execute("delete from stations where station_id in (%s)" % ",".join("?" * len(lsPart)), lsPart)

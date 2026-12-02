@@ -3,7 +3,7 @@
 ; INTERNET RADIO, AS A LIST YOU CAN SEARCH AND SORT. One table, stations, holds
 ; a station's name, its stream address, where it is from, its language, its
 ; genres, its codec and bitrate, and how listeners rate it. It comes with the
-; English-language catalog -- some 19,000 working stations from Radio Browser,
+; English-language catalog -- some 18,500 working stations from Radio Browser,
 ; SomaFM's channels, iHeartRadio, BlindRadio's networks, IPRD, the ten ACB Media
 ; streams and the NFB Radio Network. The build keeps only English stations in this
 ; template (fetchStations --english-only); a listener's copy can hold any language. Run
@@ -70,11 +70,14 @@ InitialTable = stations
 ; grow; a line you add stays. notes, status and rating are yours alone (1 December 2026:
 ; notes no longer repeat the description).
 ;
-; HISTORY. history is a station's story from its Wikipedia article's History section, after
-; Wikidata's founding year and owner, as Markdown: Browse HTML (Control+Shift+H) shows it as a
-; web page and Say What Content (?) reads it aloud. The build fills a few hundred a time.
+; PROFILE AND HISTORY. profile is a page every station has, computed by SQLite from its other
+; fields: name, slogan, facts, what it says about itself and its history. It is the one Markdown
+; field, so Browse HTML (Control+Shift+H) shows it and Say What Content (?) reads it at once.
+; history, plain text since 2 December 2026, is the History section of the station's Wikipedia
+; article, after Wikidata's founding year and owner; about one station in five has one.
 ; SelectFields, 13 October 2026: the long list of genres comes last, so Down Arrow can cut it off.
-; OrderFields, 13 October 2026: the American Council of the Blind's streams and the NFB Radio Network first, then every other station by name.
+; Order: prime, by name then stream address (5 November 2026). The 13 October OrderFields, which put the
+; American Council of the Blind's streams first, was retired then; Jump (Control+J) on "ACB" finds them together.
 
 [Table:defs]
 
