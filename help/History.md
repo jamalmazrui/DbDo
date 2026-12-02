@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 2 December 2026, morning -- more English stations from around the world
+
+- **New sources for countries Radio Browser covers thinly.** RadioTrail had only Radio Browser's stations outside the United States and Canada, and few from Africa and South Asia: 46 in Kenya and 53 in Pakistan. A search of the open-source players BlindRadio and Quill Radio found two good lists. One is BlindRadio's curated networks, each channel on the stream its broadcaster publishes, such as RNZ, NZME, SABC, ABC Australia and the BBC's local stations. The other is IPRD, the International Public Radio Directory. fetchStations now reads both, plus Wikidata's stream addresses, for 71 countries where English is an official or main broadcast language.
+- **Only working streams come in.** Each new stream is asked whether it answers, twice if it fails, and only those that do are added. A station already here, found by its stream or by its name in the same country, gains only what it lacks. Its stream, status, rating and notes stay as they were.
+- **Monthly, in the build.** The build runs `fetchStations --world-due`, which does nothing when the last reading is under thirty days old. `fetchStations --world` runs it now. A test on a copy, with stream answers simulated, added about 1,400 stations, and the database stayed at about 91 MB, under GitHub's limit of 100 MB.
+- **A standard language code for every station.** The new field languagecode holds ISO 639 codes, such as `en` or `en,hi`, beside countrycode. Radio Browser's own codes fill it on a catalog refresh. Until then, a station's language words are read as codes where a word names a language, which gave codes to 98 percent of the stations that name a language. A word that names none, such as a misspelling, is left alone rather than guessed. The table can hold stations in any language, so a listener can import more.
+- **Credits inside the database.** BlindRadio's list and IPRD are under the MIT license, so its notice is kept in RadioTrail's files table as credits.md, and the help names every source.
+- **Small repairs.** iHeartRadio stations had hls set to 1, which its pattern refuses; it is now yes. Putting the table in order left 54 MB of free pages, which the conventions step now gives back.
+
 ## 1 December 2026, late night -- getting ready to announce
 
 - **Talking Book Topics is complete.** All seven issues that gave no books came back: one asked for afresh, five from their accessible PDFs, and one from its saved copy, now unpacked. The catalog has 61,778 books.

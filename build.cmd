@@ -370,6 +370,16 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
   python "!sHere!templates\RadioTrail\fetchStations.py" --twins-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail twins: exit code !errorlevel!>> "!log!"
 )
+rem WORLD SOURCES, MONTHLY (2 December 2026). fetchStations --world-due adds English-speaking countries' stations that
+rem Radio Browser lacks: BlindRadio's curated networks, IPRD's directory and Wikidata's stream addresses. Each new
+rem stream is asked whether it answers, forty at a time, and only those that do come in. It says nothing and returns
+rem at once when the last reading, kept in the database's files table, is under thirty days old. It runs before the
+rem histories, so stations it adds can get theirs in the same build. A failure is logged but does not stop the build.
+if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
+  echo RadioTrail: fetchStations --world-due >> "!log!"
+  python "!sHere!templates\RadioTrail\fetchStations.py" --world-due "!sHere!templates\RadioTrail\RadioTrail.db"
+  echo RadioTrail world sources: exit code !errorlevel!>> "!log!"
+)
 rem STATION HISTORIES (1 December 2026; no time limit since that afternoon, so the rest are fetched in one build). fetchStations --history-due fills RadioTrail's history
 rem field from each station's Wikipedia article and Wikidata's facts, asking for at most five minutes' worth of
 rem articles, one a second, with a line every ten seconds. Every answer is kept in data\RadioTrail\wiki, so the next

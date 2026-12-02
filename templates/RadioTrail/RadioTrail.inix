@@ -24,8 +24,11 @@
 ; "Seahawks" on every affiliate whose article says so. fetchStations --affiliations adds them to a copy looked up
 ; before.
 ;
-; WHERE IT COMES FROM. The stations: Radio Browser, a volunteer directory, and
-; SomaFM's channel list; the official records: Wikipedia. The design, and the
+; WHERE IT COMES FROM. The stations: Radio Browser, a volunteer directory;
+; SomaFM's channel list; iHeartRadio's United States stations; and, for
+; English-speaking countries, BlindRadio's curated networks, IPRD's directory and
+; Wikidata's stream addresses (2 December 2026, fetchStations --world); the
+; official records: Wikipedia. The MIT notices go with the data as credits.md. The design, and the
 ; ACB Media and NFB Radio addresses, follow Quill Radio, the successor to the
 ; ACB Radio Tuner, whose published requirements and source were studied here.
 ;

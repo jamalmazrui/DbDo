@@ -58,6 +58,9 @@
 #   fetchStations --enrich-only         step 3 only, on what is there
 #   fetchStations --official-only       step 4 only, on what is there
 #   fetchStations --sources-only        iHeartRadio's United States stations only (also monthly in the usual run)
+#   fetchStations --world               BlindRadio's networks, IPRD and Wikidata streams for English-speaking
+#                                       countries, now (also monthly in the usual run; see World sources below)
+#   fetchStations --world-due           the same, when the last reading is over thirty days old (the build runs this)
 #   fetchStations --clean               repairs alone: wrong article matches, leaked markup, duplicate
 #                                       rows; for the shipped template, nobody's own stations or plays
 #   fetchStations --affiliations        the networks each matched article names
@@ -230,7 +233,7 @@ lsStandardTrail = ["notes", "tags", "url", "look", "prime", "marked"]
 # The stations' main fields in the order a listener enters or reads them: who the station is, where, how to hear it,
 # the listener's own judgment, then what the catalogs and probes keep up to date.
 lsStationOrder = ["name", "call_sign", "frequency", "slogan", "genre", "format", "country", "state", "city", "countrycode",
-                  "language", "owner", "stream_url", "playlist_url", "homepage", "wikipedia", "codec", "bitrate", "hls",
+                  "language", "languagecode", "owner", "stream_url", "playlist_url", "homepage", "wikipedia", "codec", "bitrate", "hls",
                   "status", "rating", "description", "history", "source", "source_id", "votes", "clicks", "trend", "last_check",
                   "last_seen", "probed", "plays", "last_played"]
 
@@ -584,6 +587,31 @@ def textConventions(c, logLine=None):
         c.execute("ALTER TABLE stations ADD COLUMN history TEXTMARKDOWN")
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.history added"); iChanged += 1
+    # LANGUAGE CODES (2 December 2026, Jamal: DbDo should be able to hold stations in any language, so a multilingual
+    # listener can import more, and each station should carry its language as a standard code). languagecode holds
+    # ISO 639 codes, lower case, comma-separated, most stations one: "en", "hi", "en,hi". It sits beside countrycode,
+    # which already holds ISO 3166 codes; language keeps the words as the source wrote them. Radio Browser's own codes
+    # fill it on a catalog refresh; until then, and for any station whose codes are blank, the language words are read
+    # as codes where a word is a language's name (languageCodesFrom), and a word that is not is left out, not guessed.
+    if "languagecode" not in lsCols:
+        c.execute("ALTER TABLE stations ADD COLUMN languagecode TEXTLINE")
+        lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+        # The edited-time trigger names the fields it watches; it is dropped so ensureConventions makes it again with
+        # languagecode among them, after the table is put in order.
+        c.execute('DROP TRIGGER IF EXISTS "trg_stations_edited"')
+        note("text: stations.languagecode added"); iChanged += 1
+    # HLS IS "yes" (2 December 2026): its pattern allows "yes" or blank, and iHeartRadio's step had written "1".
+    if "hls" in lsCols:
+        iHls = c.execute("update stations set hls = 'yes' where hls = '1'").rowcount
+        if iHls: note("text: %d %s hls 1 made yes" % (iHls, "station's" if iHls == 1 else "stations'")); iChanged += 1
+    if "language" in lsCols:
+        iCoded = 0
+        for iId, sLanguage in c.execute("select station_id, language from stations where coalesce(languagecode, '') = '' and coalesce(language, '') <> ''").fetchall():
+            sCodes = languageCodesFrom(sLanguage)
+            if sCodes:
+                c.execute("update stations set languagecode = ? where station_id = ?", (sCodes, iId)); iCoded += 1
+        if iCoded:
+            note("text: %d %s given language codes from their language words" % (iCoded, "station" if iCoded == 1 else "stations")); iChanged += 1
     lsFix = [s for s in lsRepairedFields if s in lsCols]
     iRepaired = iNotes = 0
     for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(s) for s in lsFix)).fetchall():
@@ -841,6 +869,16 @@ def ensureConventions(c):
                       % (quoted(sName), quoted(sTable), sTable, sTable))
             iAdded += 1
     c.commit()
+    # FREE PAGES GIVEN BACK (2 December 2026). Putting a table in order rebuilds it, which leaves the old copy's pages
+    # free: adding languagecode left 54 MB of them, and the file went from 88 MB to 142, past GitHub's limit. When more
+    # than 1 MB is free, VACUUM gives it back, so the shipped file stays small.
+    try:
+        iFree = c.execute("pragma freelist_count").fetchone()[0] * c.execute("pragma page_size").fetchone()[0]
+        if iFree > 1048576:
+            c.execute("vacuum")
+            print("Free space given back: %d MB." % (iFree // 1048576))
+    except Exception as oError:
+        print("The free space could not be given back: %s" % oError)
     return iAdded
 
 def addLines(sHave, lsNew):
@@ -1708,6 +1746,85 @@ def noteTwinsChecked():
             f.write("; RadioTrail.inix -- what fetchStations keeps between builds.\n[RadioTrail]\nTwinsChecked = " + datetime.date.today().isoformat() + "\n")
     except Exception: pass
 
+# LANGUAGE CODES WHEN THE WORDS ARE BLANK (2 December 2026). Radio Browser keeps a station's language twice: as the
+# words its submitter typed (language) and as ISO 639 codes (languagecodes). Thousands of stations left the words blank
+# but have the codes, so filtering on "english" missed them. When the words are blank, the codes are read as names,
+# in Radio Browser's own lower-case style; a code not in the table is kept as it is, which still says something.
+dLanguageCodes = {"en": "english", "es": "spanish", "fr": "french", "de": "german", "it": "italian", "pt": "portuguese",
+                  "nl": "dutch", "ru": "russian", "pl": "polish", "el": "greek", "tr": "turkish", "ar": "arabic",
+                  "zh": "chinese", "ja": "japanese", "ko": "korean", "hi": "hindi", "ur": "urdu", "bn": "bengali",
+                  "pa": "punjabi", "ta": "tamil", "te": "telugu", "ml": "malayalam", "mr": "marathi", "gu": "gujarati",
+                  "kn": "kannada", "sw": "swahili", "zu": "zulu", "xh": "xhosa", "af": "afrikaans", "yo": "yoruba",
+                  "ha": "hausa", "ig": "igbo", "am": "amharic", "so": "somali", "tl": "tagalog", "fil": "filipino",
+                  "ms": "malay", "id": "indonesian", "th": "thai", "vi": "vietnamese", "fa": "persian", "he": "hebrew",
+                  "uk": "ukrainian", "ro": "romanian", "hu": "hungarian", "cs": "czech", "sk": "slovak", "sv": "swedish",
+                  "no": "norwegian", "da": "danish", "fi": "finnish", "ga": "irish", "cy": "welsh", "gd": "scottish gaelic",
+                  "mi": "maori", "sm": "samoan", "to": "tongan", "fj": "fijian", "ne": "nepali", "si": "sinhala"}
+
+# Names a station's language words often use besides the English names above: the language's own name, a regional
+# variety, a common spelling without accents. Each is read as the code of its language.
+dLanguageWords = {"castellano": "es", "español": "es", "espanol": "es", "português": "pt", "portugues": "pt",
+                  "brazilian portuguese": "pt", "deutsch": "de", "français": "fr", "francais": "fr", "italiano": "it",
+                  "nederlands": "nl", "american english": "en", "british english": "en", "australian english": "en",
+                  "canadian english": "en", "canadian french": "fr", "mandarin": "zh", "cantonese": "yue",
+                  "mexican spanish": "es", "latin american spanish": "es", "farsi": "fa", "russkiy": "ru", "русский": "ru",
+                  "ελληνικά": "el", "türkçe": "tr", "polski": "pl", "svenska": "sv", "norsk": "no", "dansk": "da",
+                  "suomi": "fi", "magyar": "hu", "čeština": "cs", "română": "ro", "kiswahili": "sw", "pidgin": "pcm",
+                  "nigerian pidgin": "pcm", "pigeon english": "pcm", "gaelic": "gd", "irish gaelic": "ga", "māori": "mi",
+                  "serbian": "sr", "croatian": "hr", "bosnian": "bs", "bulgarian": "bg", "slovenian": "sl",
+                  "slovene": "sl", "catalan": "ca", "català": "ca", "basque": "eu", "galician": "gl", "lithuanian": "lt",
+                  "latvian": "lv", "estonian": "et", "icelandic": "is", "albanian": "sq", "macedonian": "mk",
+                  "armenian": "hy", "georgian": "ka", "azerbaijani": "az", "kazakh": "kk", "uzbek": "uz",
+                  "belarusian": "be", "luxembourgish": "lb", "maltese": "mt", "romania": "ro", "română": "ro",
+                  "românä": "ro", "hrvatski": "hr", "srpski": "sr", "slovenčina": "sk", "kurdish": "ku", "pashto": "ps",
+                  "sindhi": "sd", "burmese": "my", "khmer": "km", "lao": "lo", "mongolian": "mn", "tibetan": "bo",
+                  "hawaiian": "haw", "creole": "ht", "haitian creole": "ht", "lingala": "ln", "shona": "sn",
+                  "kinyarwanda": "rw", "luganda": "lg", "oromo": "om", "tigrinya": "ti", "wolof": "wo", "twi": "tw",
+                  "akan": "ak", "esperanto": "eo", "latin": "la", "yiddish": "yi", "assamese": "as", "odia": "or",
+                  "oriya": "or", "konkani": "kok", "bhojpuri": "bho", "kashmiri": "ks", "malagasy": "mg",
+                  "русский": "ru", "українська": "uk", "عربي": "ar", "العربية": "ar", "中文": "zh", "日本語": "ja",
+                  "한국어": "ko", "हिन्दी": "hi", "bangla": "bn", "bahasa indonesia": "id", "bahasa melayu": "ms",
+                  "francaise": "fr", "française": "fr"}
+
+def languageCodesFrom(sLanguage):
+    """A station's language words ("english, hindi") as ISO 639 codes ("en,hi"); "" when no word names a language. A
+    two- or three-letter word that is already a code in the table stays as it is."""
+    dByName = {v: k for k, v in dLanguageCodes.items()}
+    lsCodes = []
+    for sWord in re.split(r"[,;/|]|\band\b", str(sLanguage or "").lower()):
+        sWord = re.sub(r"\s+", " ", sWord).strip(" .-_#")
+        if not sWord: continue
+        sCode = dByName.get(sWord) or dLanguageWords.get(sWord) or (sWord if sWord in dLanguageCodes else "")
+        # A code with its region, such as pt-br or en_gb, is the language's code.
+        mRegion = re.match(r"^([a-z]{2,3})[-_][a-z]{2,4}$", sWord)
+        if not sCode and mRegion and mRegion.group(1) in dLanguageCodes: sCode = mRegion.group(1)
+        if not sCode:
+            # A language named with its region or a label: "español argentina", "português (brasil)", "язык: русский".
+            # The words after a colon, then the first word before a bracket, a dash or a full stop, are tried.
+            sTail = sWord.split(":")[-1].strip()
+            sHead = re.split(r"[\s(.\-]+", sTail.strip())[0] if sTail.strip() else ""
+            sCode = dByName.get(sTail) or dLanguageWords.get(sTail) or dByName.get(sHead) or dLanguageWords.get(sHead) or ""
+        if sCode and sCode not in lsCodes: lsCodes.append(sCode)
+    return ",".join(lsCodes)
+
+def codesFromCodes(sCodes):
+    """Radio Browser's languagecodes ("en, HI") tidied as stored here ("en,hi"); only letters, two or three of them."""
+    lsCodes = []
+    for sCode in str(sCodes or "").replace(";", ",").split(","):
+        sCode = sCode.strip().lower()
+        if re.match(r"^[a-z]{2,3}$", sCode) and sCode not in lsCodes: lsCodes.append(sCode)
+    return ",".join(lsCodes)
+
+def languageFromCodes(sCodes):
+    """Radio Browser's languagecodes ("en,hi") as names ("english, hindi"); "" when there are none."""
+    lsNames = []
+    for sCode in str(sCodes or "").replace(";", ",").split(","):
+        sCode = sCode.strip().lower()
+        if not sCode: continue
+        sName = dLanguageCodes.get(sCode, sCode)
+        if sName not in lsNames: lsNames.append(sName)
+    return ", ".join(lsNames)
+
 def mergeDeadTwins(sDb, logLine, say):
     """Merges each dead stream into a live twin of the same name and home page; returns 0, or 1 on failure."""
     c = sqlite3.connect(sDb)
@@ -1947,6 +2064,8 @@ def mainCore(lsArgs):
     bAffiliations = False
     bClean = False
     bSourcesOnly = False
+    bWorld = False
+    bWorldDue = False
     bTwins = False
     bTwinsDue = False
     bHistory = False
@@ -1979,6 +2098,8 @@ def mainCore(lsArgs):
         if sArg == "--affiliations": bAffiliations = True; i += 1; continue
         if sArg == "--clean": bClean = True; i += 1; continue
         if sArg == "--sources-only": bSourcesOnly = True; i += 1; continue
+        if sArg == "--world": bWorld = True; i += 1; continue
+        if sArg == "--world-due": bWorld = True; bWorldDue = True; i += 1; continue
         if sArg == "--twins": bTwins = True; i += 1; continue
         if sArg == "--twins-due": bTwins = True; bTwinsDue = True; i += 1; continue
         if sArg == "--history": bHistory = True; i += 1; continue
@@ -2005,6 +2126,11 @@ def mainCore(lsArgs):
     elif sImport and os.path.normcase(os.path.abspath(sDb)) == os.path.normcase(os.path.join(os.path.dirname(os.path.abspath(__file__)), "RadioTrail.db")):
         print("That is the template DbDo's installer ships, and your own stations must not go to everyone. Run --import without a database, and they go to your own copy.")
         return 2
+    if bWorldDue:
+        # NOT DUE, NOT A WORD (2 December 2026), as --twins-due: the build asks every time, and a reading under
+        # thirty days old returns at once, before a log is opened or a line is printed.
+        dtWorld = worldLastRead(sDb)
+        if dtWorld and (datetime.date.today() - dtWorld).days < iWorldDays: return 0
     if bTwinsDue:
         # NOT DUE, NOT A WORD (26 November 2026): the build asks every time, so a check made in the last thirty days
         # returns at once, before a log is opened or a line is printed, keeping the build's console short.
@@ -2098,6 +2224,9 @@ def mainCore(lsArgs):
     if bEnrichOnly:
         iCode = enrich(sDb, sCountry, iLimit, bAgain, logLine, say)
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
+    if bWorld:
+        iCode = worldSources(sDb, logLine, say, bForce=not bWorldDue, sLog=sLog)
+        say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bSourcesOnly:
         iCode = otherSources(sDb, logLine, say, bForce=True, sLog=sLog)
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
@@ -2126,6 +2255,7 @@ def mainCore(lsArgs):
             say("Looking up the call signs not yet looked up.")
             iCode = official(sDb, sCountry, iLimit, bAgain, logLine, say)
         if iCode == 0 and not sCountry and not iLimit: iCode = otherSources(sDb, logLine, say, bForce=bForce, sLog=sLog)
+        if iCode == 0 and not sCountry and not iLimit: iCode = worldSources(sDb, logLine, say, bForce=bForce, sLog=sLog)
         if iCode == 0 and (dNeed["enrich"] or dNeed["official"]):
             say("Done. The report afterwards:")
             assess(sDb, logLine, say)
@@ -2233,7 +2363,8 @@ def mainCore(lsArgs):
             "homepage": (d.get("homepage") or "").strip(),
             "country": (d.get("country") or "").strip(),
             "state": (d.get("state") or "").strip(),
-            "language": (d.get("language") or "").strip(),
+            "language": (d.get("language") or "").strip() or languageFromCodes(d.get("languagecodes")),
+            "languagecode": codesFromCodes(d.get("languagecodes")) or languageCodesFrom(d.get("language")),
             # A tag that is an address, a number alone, or longer than a phrase
             # is catalog litter, not a genre; it stays out of the row.
             "genre": ", ".join(s.strip() for s in (d.get("tags") or "").split(",")
@@ -2274,6 +2405,7 @@ def mainCore(lsArgs):
     say("Step 4 of 4: the official record, from Wikipedia, for stations with a call sign in their name.")
     iCode = official(sDb, sCountry, 0, bAgain, logLine, say)
     if iCode == 0 and not sCountry and not iLimit: iCode = otherSources(sDb, logLine, say, bForce=True, sLog=sLog)
+    if iCode == 0 and not sCountry and not iLimit: iCode = worldSources(sDb, logLine, say, bForce=bForce, sLog=sLog)
     if iCode == 0:
         say("Done. The report afterwards:")
         assess(sDb, logLine, say)
@@ -2330,8 +2462,9 @@ def iHeartRow(d):
             "slogan": (d.get("description") or "").strip(), "genre": ", ".join(lsGenres), "country": "United States",
             "countrycode": "US", "state": (dMarket.get("stateAbbreviation") or "").strip(), "city": (dMarket.get("city") or "").strip(),
             "call_sign": (d.get("callLetters") or "").strip(), "frequency": sFreq, "homepage": (d.get("website") or "").strip(),
-            "stream_url": sStream, "playlist_url": dStreams.get("pls_stream") or "", "hls": "1" if bHls else "",
-            "language": "Spanish" if bSpanish else "English", "tags": "\n".join(["iHeartRadio"] + lsGenres)}
+            "stream_url": sStream, "playlist_url": dStreams.get("pls_stream") or "", "hls": "yes" if bHls else "",
+            "language": "Spanish" if bSpanish else "English", "languagecode": "es" if bSpanish else "en",
+            "tags": "\n".join(["iHeartRadio"] + lsGenres)}
 
 
 def otherSources(sDb, logLine, say, bForce=False, sLog=""):
@@ -2408,6 +2541,373 @@ def otherSources(sDb, logLine, say, bForce=False, sLog=""):
     return mergeRows(sDb, lsNew, logLine, say, "") if lsNew else 0
 
 
+# ---------------------------------------------------------------- World sources (2 December 2026)
+# WHY IT IS HERE. Jamal asked on 2 December 2026 why RadioTrail had so few English stations from India, Pakistan, New
+# Zealand, Kenya, South Africa and the like. Every station outside the United States and Canada had come from Radio
+# Browser alone, whose volunteers list few stations in Africa and South Asia: 46 in Kenya and 53 in Pakistan. He asked
+# that the open-source code of two players by blind developers, BlindRadio and Quill Radio, be searched for station
+# data or leads to it. What that search found, and what this step does with it:
+#
+#   1. BlindRadio's curated networks (github.com/serrebidev/blindradio, crates/blindradio-core/data/networks.json, MIT
+#      license): 77 networks, each channel pinned to the stream its broadcaster publishes -- RNZ, NZME, Rova, SABC, ABC
+#      Australia, the BBC's local stations, Al Jazeera English and more. RadioTrail lacked 714 of its 1,122 streams.
+#      Quill Radio carries the same list, credited to BlindRadio, so it is read once, from BlindRadio.
+#   2. IPRD, the International Public Radio Directory (github.com/iprd-org/iprd, MIT license), which BlindRadio
+#      browses: 24,499 curated stations by country, about 13,000 of them not in RadioTrail by stream or name. Only the
+#      countries where English is an official or main broadcast language are taken (dEnglishCountries), not the United
+#      States or Canada, which Radio Browser and iHeartRadio already cover well. That keeps the database, which GitHub
+#      carries, well under GitHub's limit of 100 MB for one file.
+#   3. Wikidata's "streaming media URL" (P963), asked country by country for the same countries. Wikidata could not be
+#      reached from the workspace where this was written, so this part is a probe: each country's answer is counted in
+#      the log, and an answer of another shape skips the part, never the step. The next build's log says what it gave.
+#
+#   Left out, and why: Moondust (github.com/12moon-open/moondust, CC0) is Radio Browser again, 59,020 of its 59,190
+#   records. Quill Radio's own station pack reads only its Community Picks. Radio Garden refuses programs.
+#
+# HOW A STATION COMES IN. A source's station is already here when its stream address is (scheme and trailing slash
+# ignored), or when a station of the same name is in the same country; one already here gains only what it lacks --
+# home page, genre, language, codec, bitrate -- and the source's name in its tags, and keeps its stream, status,
+# rating and notes. A station not here is asked whether its stream answers, forty at a time, and comes in through
+# mergeRows only if it does, so no dead address is added. Language is set only where the source says it: BlindRadio's
+# networks by what each broadcaster is (dNetworkPlace), Wikidata by its own "language of work" (P407); IPRD names no
+# language, so its stations have none, and Full-text match on the country still finds them.
+#
+# WHEN IT RUNS. Once a month: in the usual full run, and in DbDo's build through --world-due, which returns at once
+# when the last reading was under thirty days ago. --world runs it now, whatever the date.
+
+sBlindRadioNetworks = "https://raw.githubusercontent.com/serrebidev/blindradio/main/crates/blindradio-core/data/networks.json"
+sIprdCatalog = "https://raw.githubusercontent.com/iprd-org/iprd/main/docs/site_data/metadata/catalog.json"
+iWorldDays = 30
+
+# IPRD's country names, as it writes them, for the countries taken; the code is the one RadioTrail keeps in countrycode.
+dEnglishCountries = {
+    "AG": "Antigua and Barbuda", "AI": "Anguilla", "AU": "Australia", "BB": "Barbados", "BD": "Bangladesh",
+    "BM": "Bermuda", "BS": "Bahamas", "BW": "Botswana", "BZ": "Belize", "CK": "Cook Islands", "CM": "Cameroon",
+    "DM": "Dominica", "FJ": "Fiji", "FK": "Falkland Islands (Malvinas)", "FM": "Micronesia, Federated States of",
+    "GB": "United Kingdom", "GD": "Grenada", "GG": "Guernsey", "GH": "Ghana", "GI": "Gibraltar", "GM": "Gambia",
+    "GU": "Guam", "GY": "Guyana", "HK": "Hong Kong", "IE": "Ireland", "IM": "Isle of Man", "IN": "India",
+    "JE": "Jersey", "JM": "Jamaica", "KE": "Kenya", "KN": "Saint Kitts and Nevis", "KY": "Cayman Islands",
+    "LC": "Saint Lucia", "LK": "Sri Lanka", "LR": "Liberia", "LS": "Lesotho", "MH": "Marshall Islands",
+    "MP": "Northern Mariana Islands", "MS": "Montserrat", "MT": "Malta", "MU": "Mauritius", "MW": "Malawi",
+    "MY": "Malaysia", "NA": "Namibia", "NG": "Nigeria", "NR": "Nauru", "NZ": "New Zealand", "PG": "Papua New Guinea",
+    "PH": "Philippines", "PK": "Pakistan", "RW": "Rwanda", "SB": "Solomon Islands", "SC": "Seychelles",
+    "SG": "Singapore", "SH": "Saint Helena, Ascension and Tristan da Cunha", "SL": "Sierra Leone", "SS": "South Sudan",
+    "SZ": "Eswatini", "TC": "Turks and Caicos Islands", "TO": "Tonga", "TT": "Trinidad and Tobago",
+    "TZ": "Tanzania, United Republic of", "UG": "Uganda", "VC": "Saint Vincent and the Grenadines",
+    "VG": "Virgin Islands, British", "VI": "Virgin Islands, U.S.", "VU": "Vanuatu", "WS": "Samoa", "ZA": "South Africa",
+    "ZM": "Zambia", "ZW": "Zimbabwe",
+}
+
+# Where each BlindRadio network broadcasts from and in what language, from what each broadcaster is; "" where it is
+# internet-only or its language is mixed, so nothing is said that the source does not say. A channel's own language
+# overrides its network's in dChannelLanguage. SomaFM, ACB Media and NFB Radio come in from their own sources already.
+dNetworkPlace = {
+    "BBC": ("GB", "english"), "NPR": ("US", "english"), "CBC": ("CA", "english"), "ABC Australia": ("AU", "english"),
+    "RTÉ": ("IE", "english"), "RNZ": ("NZ", "english"), "KCRW": ("US", "english"), "WNYC": ("US", "english"),
+    "Minnesota Public Radio": ("US", "english"), "Stream Madness": ("US", "english"), "Radio Paradise": ("US", ""),
+    "NTS": ("GB", ""), "WFMU": ("US", "english"), "181.fm": ("US", ""), ".977": ("US", ""), "Big R Radio": ("US", ""),
+    "KEXP": ("US", "english"), "WFUV": ("US", "english"), "Heart": ("GB", "english"), "Smooth": ("GB", "english"),
+    "Classic FM": ("GB", "english"), "Gold": ("GB", "english"), "LBC": ("GB", "english"), "Radio X": ("GB", "english"),
+    "Power Hitz": ("US", ""), "WHFF": ("US", ""), "Nightride FM": ("", ""), "FRISKY": ("", ""), "XLtrax": ("", ""),
+    "1.FM": ("", ""), "Radio Record": ("RU", "russian"), "Mushroom FM": ("", "english"),
+    "Vision Australia Radio": ("AU", "english"), "WRBH": ("US", "english"), "AMI Audio": ("CA", "english"),
+    "RNIB Connect Radio": ("GB", "english"), "Double Tap Live": ("CA", "english"), "The Global Voice": ("", "english"),
+    "Radio Udaan": ("IN", ""), "Treehouse Radio": ("GB", "english"), "Dodge Radio": ("GB", "english"),
+    "2020 The Beacon": ("", "english"), "Virgin Radio UK": ("GB", "english"), "talkSPORT": ("GB", "english"),
+    "Times Radio": ("GB", "english"), "Rainwave": ("", ""), "Radio Caroline": ("GB", "english"), "Party Vibe": ("", ""),
+    "Linn Radio": ("GB", ""), "K-LOVE": ("US", "english"), "Air1": ("US", "english"), "Pacifica": ("US", "english"),
+    "Triple M": ("AU", "english"), "ARN Australia": ("AU", "english"), "NZME": ("NZ", "english"),
+    "Rova": ("NZ", "english"), "SABC": ("ZA", "english"), "American Family Radio": ("US", "english"),
+    "Moody Radio": ("US", "english"), "DKFM": ("US", ""), "Soho Radio": ("GB", "english"), "Rinse FM": ("GB", "english"),
+    "Worldwide FM": ("GB", "english"), "dublab": ("US", ""), "Amazing Radio": ("GB", "english"),
+    "Boom Radio": ("GB", "english"), "8Radio": ("IE", "english"), "Bloomberg Radio": ("US", "english"),
+    "C-SPAN Radio": ("US", "english"), "Fox News Radio": ("US", "english"), "ESPN Radio": ("US", "english"),
+    "Al Jazeera English": ("QA", "english"), "NHK World Radio": ("JP", ""), "Global": ("GB", "english"),
+}
+dChannelLanguage = {"Radio Cymru": "welsh", "Radio Cymru 2": "welsh", "Radio nan Gàidheal": "scottish gaelic",
+                    "RTÉ Raidió na Gaeltachta": "irish"}
+lsSkipNetworks = ("SomaFM", "ACB Media", "NFBRN")
+# Networks whose channel names are generic ("Radio 1", "Chillsynth"), so the network's name goes in front.
+dNetworkPrefix = {"BBC": "BBC", "CBC": "CBC", "ABC Australia": "ABC", "Radio Paradise": "Radio Paradise", "NTS": "NTS",
+                  "181.fm": "181.fm", "Big R Radio": "Big R Radio", "1.FM": "1.FM", "Party Vibe": "Party Vibe",
+                  "Rainwave": "Rainwave", "WHFF": "WHFF", "Nightride FM": "Nightride FM", "Radio Record": "Radio Record",
+                  "Power Hitz": "Power Hitz", "Stream Madness": "Stream Madness",
+                  "Vision Australia Radio": "Vision Australia Radio", "Minnesota Public Radio": "MPR"}
+
+
+def worldGet(sUrl, logLine, iTimeout=120):
+    """One GET of a published file, the text it holds."""
+    oReq = urllib.request.Request(sUrl, headers={"User-Agent": sAgent, "Accept": "application/json"})
+    with urllib.request.urlopen(oReq, timeout=iTimeout) as oResp:
+        sBody = oResp.read().decode("utf-8-sig", "replace")
+    logLine("GET %s -> %d characters" % (sUrl, len(sBody)))
+    return sBody
+
+
+def streamKey(sUrl):
+    """A stream address as compared across sources: no scheme, no trailing slash, lower case."""
+    s = (sUrl or "").strip().lower()
+    s = re.sub(r"^[a-z][a-z0-9+.-]*://", "", s)
+    return s.rstrip("/")
+
+
+def nameKey(sName):
+    """A station's name as compared across sources: lower case, spaces and punctuation run together."""
+    return re.sub(r"[^0-9a-zÀ-￿]+", " ", (sName or "").lower()).strip()
+
+
+def networkRows(lNets, dCountry, logLine):
+    """BlindRadio's networks as RadioTrail rows."""
+    lsRows, iSkipped = [], 0
+    for dNet in lNets if isinstance(lNets, list) else []:
+        if not isinstance(dNet, dict): continue
+        sNet = str(dNet.get("name") or "").strip()
+        if not sNet or sNet in lsSkipNetworks: continue
+        sCode, sLang = dNetworkPlace.get(sNet, ("", ""))
+        if sNet not in dNetworkPlace: logLine("networks: %s is not in dNetworkPlace; no country or language given" % sNet)
+        sPrefix = dNetworkPrefix.get(sNet, "")
+        for dCh in dNet.get("stations") or []:
+            if not isinstance(dCh, dict): continue
+            sChannel, sUrl = str(dCh.get("name") or "").strip(), str(dCh.get("url") or "").strip()
+            sInfo = str(dCh.get("info") or "").strip()
+            # A seasonal channel is silent most of the year, so it would fail the stream check and is left out.
+            if not sChannel or not sUrl or "christmas" in (sChannel + " " + sInfo).lower(): iSkipped += 1; continue
+            # A television sound track is not a radio station.
+            if sChannel.lower().endswith(" tv"): iSkipped += 1; continue
+            sName = sChannel if not sPrefix or sPrefix.lower() in sChannel.lower() else sPrefix + " " + sChannel
+            mCodec = re.search(r"\b(MP3|AAC|OGG|OPUS|FLAC)\b", sInfo, re.I)
+            mRate = re.search(r"(\d+)\s*k\b", sInfo, re.I)
+            # The info line is a codec and rate ("AAC 128k") or a short description ("reading service"); only the
+            # second says anything about the station.
+            sAbout = re.sub(r"\b(Local|MP3|AAC|OGG|OPUS|FLAC)\b|\d+\s*k\b|[,]", " ", sInfo, flags=re.I).strip(" ,()")
+            sAbout = re.sub(r"\s+", " ", sAbout)
+            lsRows.append({"source": "BlindRadio networks", "source_id": "blindradio:%s:%s" % (dNet.get("slug") or nameKey(sNet).replace(" ", "-"), dCh.get("slug") or nameKey(sChannel).replace(" ", "-")),
+                           "name": sName, "stream_url": sUrl, "countrycode": sCode, "country": dCountry.get(sCode, "") if sCode else "",
+                           "language": dChannelLanguage.get(sChannel, sLang),
+                           "languagecode": languageCodesFrom(dChannelLanguage.get(sChannel, sLang)), "codec": mCodec.group(1).upper() if mCodec else "",
+                           "bitrate": mRate.group(1) if mRate else "", "hls": "yes" if ".m3u8" in sUrl.lower() else "",
+                           "description": sAbout if len(sAbout) > 12 else "",
+                           "tags": "\n".join(["BlindRadio networks", sNet])})
+    logLine("networks: %d channels read, %d seasonal or television channels left out" % (len(lsRows), iSkipped))
+    return lsRows
+
+
+def iprdRows(dCatalog, dCountry, logLine):
+    """IPRD's stations in dEnglishCountries as RadioTrail rows."""
+    dCodeOf = {v: k for k, v in dEnglishCountries.items()}
+    lsStations = dCatalog.get("stations") if isinstance(dCatalog, dict) else None
+    if not isinstance(lsStations, list): raise ValueError("no stations list in IPRD's catalog")
+    lsRows = []
+    for d in lsStations:
+        if not isinstance(d, dict): continue
+        sCode = dCodeOf.get(str(d.get("country") or ""))
+        if not sCode: continue
+        lsUrls = [str(o.get("url") or "").strip() for o in (d.get("streams") or []) if isinstance(o, dict)]
+        lsUrls = [s for s in lsUrls if s.lower().startswith(("http://", "https://"))]
+        sName = str(d.get("name") or "").strip()
+        if not sName or not lsUrls: continue
+        dFirst = (d.get("streams") or [{}])[0] if isinstance((d.get("streams") or [{}])[0], dict) else {}
+        sFormat = str(dFirst.get("format") or "").strip()
+        lsGenres = [str(g).strip() for g in (d.get("genres") or []) if str(g).strip()]
+        lsRows.append({"source": "IPRD", "source_id": "iprd:%s" % (d.get("id") or nameKey(sName).replace(" ", "-")),
+                       "name": sName, "stream_url": lsUrls[0], "countrycode": sCode, "country": dCountry.get(sCode, d.get("country", "")),
+                       "homepage": str(d.get("website") or "").strip(), "genre": ", ".join(lsGenres),
+                       "codec": "" if sFormat.lower() in ("", "unknown") else sFormat.upper(),
+                       "bitrate": str(dFirst.get("bitrate") or "") if str(dFirst.get("bitrate") or "0") != "0" else "",
+                       "hls": "yes" if ".m3u8" in lsUrls[0].lower() else "", "tags": "\n".join(["IPRD"] + lsGenres)})
+    logLine("IPRD: %d stations in the countries taken, of %d in its catalog" % (len(lsRows), len(lsStations)))
+    return lsRows
+
+
+def wikidataStreamRows(dCountry, logLine, say):
+    """Radio stations with a Wikidata streaming media URL in dEnglishCountries, as rows; [] when Wikidata cannot be
+    asked. Each country is its own query, kept thirty days in the kit's cache, so a timeout costs one country."""
+    oWiki, oFetch = kitModule("homerWiki"), kitModule("homerFetch")
+    if not oWiki or not oFetch:
+        logLine("Wikidata streams: the kit's homerWiki or homerFetch is not in DbDo's scripts folder; skipped"); return []
+    sProject = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    oCache = oFetch.Cache(os.path.join(sProject, "data", "RadioTrail", "wiki"), fLog=logLine, nDelay=1.0, iTimeout=90, iRetries=1,
+                          sUserAgent=oWiki.userAgent("DbDo"))
+    lsRows, iFailed = [], 0
+    for sCode in sorted(dEnglishCountries):
+        sQuery = ("SELECT ?item ?itemLabel ?stream ?site ?langLabel WHERE { ?country wdt:P297 \"%s\" . "
+                  "?item wdt:P17 ?country ; wdt:P963 ?stream ; wdt:P31/wdt:P279* wd:Q14350 . "
+                  "OPTIONAL { ?item wdt:P856 ?site } OPTIONAL { ?item wdt:P407 ?lang } "
+                  "SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\" . } }" % sCode)
+        try:
+            lRows = sparqlKept(oCache, oWiki, sQuery)
+            if not isinstance(lRows, list): raise ValueError("an answer of another shape: " + str(lRows)[:200])
+        except Exception as oError:
+            iFailed += 1; logLine("Wikidata streams %s FAILED: %s" % (sCode, oError)); continue
+        dByItem = {}
+        for d in lRows:
+            sItem = str(d.get("item", "")).rsplit("/", 1)[-1]
+            sStream = str(d.get("stream", "")).strip()
+            sName = str(d.get("itemLabel", "")).strip()
+            if not re.match(r"^Q\d+$", sItem) or not sStream.lower().startswith(("http://", "https://")) or not sName or re.match(r"^Q\d+$", sName): continue
+            dOne = dByItem.setdefault(sItem, {"source": "Wikidata", "source_id": "wikidata:" + sItem, "name": sName, "stream_url": sStream,
+                                              "countrycode": sCode, "country": dCountry.get(sCode, ""), "homepage": str(d.get("site", "")).strip(),
+                                              "language": "", "languagecode": "", "hls": "yes" if ".m3u8" in sStream.lower() else "", "tags": "Wikidata"})
+            sLang = str(d.get("langLabel", "")).strip().lower()
+            if sLang and not re.match(r"^q\d+$", sLang) and sLang not in dOne["language"].split(", "):
+                dOne["language"] = (dOne["language"] + ", " if dOne["language"] else "") + sLang
+                dOne["languagecode"] = languageCodesFrom(dOne["language"])
+        logLine("Wikidata streams %s: %d rows, %d stations" % (sCode, len(lRows), len(dByItem)))
+        lsRows.extend(dByItem.values())
+    say("Wikidata: %d %s with a stream address in the %d countries%s." % (len(lsRows), "station" if len(lsRows) == 1 else "stations", len(dEnglishCountries),
+        "" if not iFailed else ", %d %s not answering" % (iFailed, "country" if iFailed == 1 else "countries")))
+    return lsRows
+
+
+def worldLastRead(sDb):
+    """The date the world sources were last read, or None."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % sDb, uri=True)
+        try: oLast = c.execute("select content from files where name = 'World sources checked'").fetchone()
+        finally: c.close()
+        return datetime.date.fromisoformat(str(oLast[0])[:10]) if oLast else None
+    except Exception:
+        return None
+
+
+def worldSources(sDb, logLine, say, bForce=False, sLog=""):
+    """The world-sources step, as the notes above describe. Returns 0 unless the database itself could not be written."""
+    dtLast = worldLastRead(sDb)
+    if dtLast and not bForce and (datetime.date.today() - dtLast).days < iWorldDays:
+        logLine("World sources were read %d days ago; read again after %d" % ((datetime.date.today() - dtLast).days, iWorldDays)); return 0
+    say("World sources: BlindRadio's networks, IPRD and Wikidata, for English-speaking countries Radio Browser covers thinly.")
+    c = sqlite3.connect(sDb)
+    dCountry = {}
+    for sCode, sName, iCount in c.execute("select countrycode, country, count(*) from stations where coalesce(countrycode,'') <> '' and coalesce(country,'') <> '' group by 1, 2 order by 3"):
+        dCountry[sCode] = sName  # the most used spelling of each country's name wins, being last
+    c.close()
+    lsAll, dCounts = [], {}
+    try:
+        lsNet = networkRows(json.loads(worldGet(sBlindRadioNetworks, logLine)), dCountry, logLine)
+        lsAll.extend(lsNet); dCounts["BlindRadio networks"] = len(lsNet)
+    except Exception as oError:
+        logLine("BlindRadio networks FAILED: %s" % oError); say("BlindRadio's network list did not answer as expected, so it was skipped; the log has why.")
+    try:
+        lsIprd = iprdRows(json.loads(worldGet(sIprdCatalog, logLine, iTimeout=300)), dCountry, logLine)
+        lsAll.extend(lsIprd); dCounts["IPRD"] = len(lsIprd)
+    except Exception as oError:
+        logLine("IPRD FAILED: %s" % oError); say("IPRD's catalog did not answer as expected, so it was skipped; the log has why.")
+    try:
+        lsWiki = wikidataStreamRows(dCountry, logLine, say)
+        lsAll.extend(lsWiki); dCounts["Wikidata"] = len(lsWiki)
+    except Exception as oError:
+        logLine("Wikidata streams FAILED: %s" % oError); say("Wikidata's stream addresses could not be read, so they were skipped; the log has why.")
+    logLine("world sources read: " + ", ".join("%s %d" % kv for kv in dCounts.items()))
+    if not lsAll:
+        say("No world source answered, so nothing was changed."); return 0
+    # WHAT IS HERE ALREADY. By stream, then by name in the same country; a source's own earlier rows count as here,
+    # so a second reading updates them through mergeRows rather than asking their streams again.
+    c = sqlite3.connect(sDb)
+    dByStream, dByName, setOwnIds = {}, {}, set()
+    for iId, sName, sStream, sList, sCode, sSourceId in c.execute("select station_id, name, stream_url, playlist_url, countrycode, source_id from stations"):
+        for s in (sStream, sList):
+            if s: dByStream.setdefault(streamKey(s), iId)
+        if sName: dByName.setdefault((nameKey(sName), sCode or ""), iId)
+        if sSourceId: setOwnIds.add(sSourceId)
+    lsFill = ("homepage", "genre", "language", "languagecode", "codec", "bitrate", "countrycode", "country")
+    lsKnown, lsNew, setSeenStream, setSeenName = [], [], set(), set()
+    dFilled = {}
+    for dRow in lsAll:
+        sStreamKey, tNameKey = streamKey(dRow["stream_url"]), (nameKey(dRow["name"]), dRow.get("countrycode", ""))
+        if dRow["source_id"] in setOwnIds: lsKnown.append(dRow); continue
+        iId = dByStream.get(sStreamKey) or dByName.get(tNameKey)
+        if iId is None:
+            # One source after another may name the same station; the first one read keeps it.
+            if sStreamKey in setSeenStream or tNameKey in setSeenName: continue
+            setSeenStream.add(sStreamKey); setSeenName.add(tNameKey)
+            lsNew.append(dRow); continue
+        oHave = c.execute("select %s, tags from stations where station_id = ?" % ", ".join(lsFill), (iId,)).fetchone()
+        dSet = {k: dRow[k] for k, v in zip(lsFill, oHave[:-1]) if not (v or "").strip() and dRow.get(k)}
+        # The source's name goes in the tags only with a fact it gave: being listed elsewhere too is not news.
+        if dSet:
+            dSet["tags"] = addLines(oHave[-1], [dRow["source"]])
+            c.execute("update stations set %s where station_id = ?" % ", ".join(k + " = ?" for k in dSet), list(dSet.values()) + [iId])
+            dFilled[dRow["source"]] = dFilled.get(dRow["source"], 0) + 1
+    c.commit(); c.close()
+    for sSource, iCount in dFilled.items(): logLine("%s: %d stations already here gained what they lacked" % (sSource, iCount))
+    # ONLY STREAMS THAT ANSWER COME IN. Each new address is asked once, and twice if it fails, a minute later.
+    lsAsk = sorted(set(d["stream_url"] for d in lsNew))
+    say("World sources: %d stations not here yet; asking whether each stream answers, %d at a time." % (len(lsNew), iProbeThreads))
+    setYes = answering(lsAsk, say, "world streams") if lsAsk else set()
+    lsRetry = [s for s in lsAsk if s not in setYes]
+    if lsRetry:
+        time.sleep(60)
+        setYes |= answering(lsRetry, say, "world streams, second try")
+    lsAdd = [d for d in lsNew if d["stream_url"] in setYes]
+    dByCountry, dBySource = {}, {}
+    for d in lsAdd:
+        dByCountry[d.get("countrycode") or "none"] = dByCountry.get(d.get("countrycode") or "none", 0) + 1
+        dBySource[d["source"]] = dBySource.get(d["source"], 0) + 1
+    logLine("world sources: %d new, %d answered, %d silent" % (len(lsNew), len(lsAdd), len(lsNew) - len(lsAdd)))
+    logLine("world sources added by source: " + ", ".join("%s %d" % kv for kv in sorted(dBySource.items())))
+    logLine("world sources added by country: " + ", ".join("%s %d" % kv for kv in sorted(dByCountry.items(), key=lambda kv: -kv[1])))
+    for sSkipped in [d for d in lsNew if d["stream_url"] not in setYes][:400]: logLine("silent: %s | %s | %s" % (sSkipped["source"], sSkipped["name"], sSkipped["stream_url"]))
+    iCode = mergeRows(sDb, lsKnown + lsAdd, logLine, say, "") if (lsKnown or lsAdd) else 0
+    if iCode != 0: return iCode
+    c = sqlite3.connect(sDb)
+    for sSource in ("BlindRadio networks", "IPRD", "Wikidata"):
+        if not c.execute("select 1 from defs where tbl = 'stations' and fld = 'source' and val = ?", (sSource,)).fetchone():
+            iOrdinal = (c.execute("select max(ordinal) from defs where tbl = 'stations' and fld = 'source'").fetchone()[0] or 0) + 1
+            c.execute("insert into defs (tbl, fld, val, ordinal, src) values ('stations', 'source', ?, ?, 'RadioTrail')", (sSource, iOrdinal))
+    c.execute("delete from files where name = 'World sources checked'")
+    c.execute("insert into files (name, kind, content) values ('World sources checked', 'date', ?)", (datetime.date.today().isoformat(),))
+    # THE CREDITS TRAVEL WITH THE DATA. Both lists are under the MIT license, which asks that its notice go with every
+    # copy; a DbDo database is meant to be its own complete package, so the notice is kept in its files table.
+    c.execute("delete from files where name = 'credits.md'")
+    c.execute("insert into files (name, kind, content) values ('credits.md', 'TEXTMARKDOWN', ?)", (sWorldCredits,))
+    c.commit(); c.close()
+    iFilledAll = sum(dFilled.values())
+    lsTop = ["%s %d" % (dCountryNames.get(k, k), v) for k, v in sorted(dByCountry.items(), key=lambda kv: -kv[1])[:8]]
+    say("World sources: %d new %s added whose streams answered, %d not added because they did not; %d %s already here gained what %s lacked." % (
+        len(lsAdd), "station" if len(lsAdd) == 1 else "stations", len(lsNew) - len(lsAdd), iFilledAll,
+        "station" if iFilledAll == 1 else "stations", "it" if iFilledAll == 1 else "they"))
+    if lsTop: say("Most added: " + ", ".join(lsTop) + ".")
+    # THE SIZE, SAID (2 December 2026): the template is pushed to GitHub, which refuses a file over 100 MB, and this step
+    # brought it from 88.3 MB to about 91 (MB here as push.cmd counts them, 1,048,576 bytes). The size is said, and a
+    # warning when the room left is short.
+    try:
+        nMb = os.path.getsize(sDb) / 1048576.0
+        logLine("database size after world sources: %.1f MB" % nMb)
+        if nMb >= 97: say("WARNING: the database is now %.1f MB, close to GitHub's limit of 100 MB for one file; push stops over it." % nMb)
+        else: say("The database is now %.1f MB, under GitHub's limit of 100 MB for one file." % nMb)
+    except Exception as oError:
+        logLine("database size could not be read: %s" % oError)
+    return 0
+
+
+sMitTerms = ("Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated "
+             "documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation "
+             "the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to "
+             "permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\n"
+             "The above copyright notice and this permission notice shall be included in all copies or substantial portions of "
+             "the Software.\n\n"
+             "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO "
+             "THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE "
+             "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, "
+             "TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE "
+             "SOFTWARE.")
+sWorldCredits = ("# Where RadioTrail's stations come from\n\n"
+                 "- **Radio Browser**: the main catalog, a public directory kept by volunteers.\n"
+                 "- **SomaFM**: its own channel list.\n"
+                 "- **iHeartRadio**: its United States stations.\n"
+                 "- **BlindRadio networks**: the curated network list of [BlindRadio](https://github.com/serrebidev/blindradio), "
+                 "a player by a blind developer, each channel on the stream its broadcaster publishes.\n"
+                 "- **IPRD**: the [International Public Radio Directory](https://github.com/iprd-org/iprd), for countries "
+                 "where English is an official or main broadcast language.\n"
+                 "- **Wikidata**: stream addresses, languages, and with Wikipedia, the official records and histories.\n\n"
+                 "## BlindRadio's network list\n\nMIT License\n\nCopyright (c) 2026 serrebidev\n\n" + sMitTerms + "\n\n"
+                 "## IPRD\n\nMIT License\n\nCopyright (c) 2025 IPRD Contributors\n\n" + sMitTerms + "\n")
+
+# Short English names for the counts said at the end, so a listener hears "India", not "IN".
+dCountryNames = {k: v.split(",")[0] for k, v in dEnglishCountries.items()}
+dCountryNames.update({"US": "United States", "CA": "Canada", "QA": "Qatar", "JP": "Japan", "RU": "Russia", "none": "no country"})
+
+
 def mergeRows(sDb, lsRows, logLine, say, sLog):
     """Keyed by the source's own id, rewriting every catalog field and never
     status, rating, notes or tags."""
@@ -2421,7 +2921,8 @@ def mergeRows(sDb, lsRows, logLine, say, sLog):
         sKey = dRow.get("source_id", "") or (dRow.get("name", "") + "|" + dRow.get("stream_url", ""))
         dSeen[sKey] = dRow
     if len(dSeen) < len(lsRows):
-        say("%d stations were listed more than once by the catalog; one of each is kept." % (len(lsRows) - len(dSeen)))
+        iTwice = len(lsRows) - len(dSeen)
+        say("%d %s listed more than once by the catalog; one of each is kept." % (iTwice, "station was" if iTwice == 1 else "stations were"))
         logLine("duplicates in batch: %d" % (len(lsRows) - len(dSeen)))
     lsRows = list(dSeen.values())
     c = sqlite3.connect(sDb)

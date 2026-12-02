@@ -1656,6 +1656,14 @@ answers at once even across 52,000 stations. Accents are folded, so `sao paulo` 
 and `munchen` finds München. Put a phrase in quotes, use OR and NOT, or end a
 word with a star to match its start. The saved search English-Around-the-World
 lists the stations that say they broadcast in English, country by country.
+
+**Language codes.** Besides **language**, the words a source wrote, each
+station has **languagecode**: its language as a standard ISO 639 code in lower
+case, such as `en` for English or `hi` for Hindi, with commas between codes
+when it broadcasts in more than one. **countrycode** does the same for the
+country. RadioTrail's added stations favor English, but the table holds a
+station in any language, so stations you import can carry their own codes, and
+Filter Records on languagecode finds them all, whatever words a source used.
 notes are yours: the catalog's text goes into description, never into notes.
 
 **A station's history.** Many stations have a **history**: the History section
@@ -1733,8 +1741,14 @@ its settings, its scripts -- live in its template folder.
 ##### Where RadioTrail's data and design come from
 
 The stations are from **Radio Browser**, a public directory kept by
-volunteers, and from **SomaFM**'s own channel list; the official records are
-from **Wikipedia**. The ACB Media and NFB Radio Network addresses, and much of
+volunteers; **SomaFM**'s own channel list; **iHeartRadio**'s United States
+stations; the curated network list of **BlindRadio**, a player by a blind
+developer, with each channel on the stream its broadcaster publishes; and
+**IPRD**, the International Public Radio Directory, for countries where English
+is an official or main broadcast language. **Wikidata** adds stream addresses
+and languages, and with **Wikipedia**, the official records and histories.
+BlindRadio's list and IPRD are under the MIT license, whose notice travels
+inside the database as the file credits.md. The ACB Media and NFB Radio Network addresses, and much of
 the design -- keying stations by the catalog's own id rather than by a stream
 address that many stations share, paging the catalog, never refreshing what a
 listener has written -- follow **Quill Radio**, the successor to the ACB Radio

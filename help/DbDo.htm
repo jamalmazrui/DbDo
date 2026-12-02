@@ -3900,8 +3900,18 @@ across 52,000 stations. Accents are folded, so <code>sao paulo</code>
 finds São Paulo and <code>munchen</code> finds München. Put a phrase in
 quotes, use OR and NOT, or end a word with a star to match its start.
 The saved search English-Around-the-World lists the stations that say
-they broadcast in English, country by country. notes are yours: the
-catalog’s text goes into description, never into notes.</p>
+they broadcast in English, country by country.</p>
+<p><strong>Language codes.</strong> Besides <strong>language</strong>,
+the words a source wrote, each station has
+<strong>languagecode</strong>: its language as a standard ISO 639 code
+in lower case, such as <code>en</code> for English or <code>hi</code>
+for Hindi, with commas between codes when it broadcasts in more than
+one. <strong>countrycode</strong> does the same for the country.
+RadioTrail’s added stations favor English, but the table holds a station
+in any language, so stations you import can carry their own codes, and
+Filter Records on languagecode finds them all, whatever words a source
+used. notes are yours: the catalog’s text goes into description, never
+into notes.</p>
 <p><strong>A station’s history.</strong> Many stations have a
 <strong>history</strong>: the History section of the station’s Wikipedia
 article, after its founding year and owner from Wikidata, ending with a
@@ -3986,15 +3996,23 @@ scripts – live in its template folder.</p>
 <h5 id="where-radiotrails-data-and-design-come-from">Where RadioTrail’s
 data and design come from</h5>
 <p>The stations are from <strong>Radio Browser</strong>, a public
-directory kept by volunteers, and from <strong>SomaFM</strong>’s own
-channel list; the official records are from <strong>Wikipedia</strong>.
-The ACB Media and NFB Radio Network addresses, and much of the design –
-keying stations by the catalog’s own id rather than by a stream address
-that many stations share, paging the catalog, never refreshing what a
-listener has written – follow <strong>Quill Radio</strong>, the
-successor to the ACB Radio Tuner, whose published requirements and
-source were studied while RadioTrail was built. RadioTrail owes it a
-debt, and its listeners the ten ACB Media streams.</p>
+directory kept by volunteers; <strong>SomaFM</strong>’s own channel
+list; <strong>iHeartRadio</strong>’s United States stations; the curated
+network list of <strong>BlindRadio</strong>, a player by a blind
+developer, with each channel on the stream its broadcaster publishes;
+and <strong>IPRD</strong>, the International Public Radio Directory, for
+countries where English is an official or main broadcast language.
+<strong>Wikidata</strong> adds stream addresses and languages, and with
+<strong>Wikipedia</strong>, the official records and histories.
+BlindRadio’s list and IPRD are under the MIT license, whose notice
+travels inside the database as the file credits.md. The ACB Media and
+NFB Radio Network addresses, and much of the design – keying stations by
+the catalog’s own id rather than by a stream address that many stations
+share, paging the catalog, never refreshing what a listener has written
+– follow <strong>Quill Radio</strong>, the successor to the ACB Radio
+Tuner, whose published requirements and source were studied while
+RadioTrail was built. RadioTrail owes it a debt, and its listeners the
+ten ACB Media streams.</p>
 <h3 id="booktrail-for-books">BookTrail, for books</h3>
 <p>BookTrail is a template database for the books you have read, are
 reading, and mean to read. One table, books, holds the author, title,
