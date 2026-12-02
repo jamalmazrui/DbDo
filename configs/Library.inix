@@ -178,12 +178,12 @@ title=RadioTrail
 kind=trail
 offer=recommended
 ship=yes
-summary=About 50,000 internet radio stations to find by name, place or genre and play.
+summary=About 19,000 English-language internet radio stations to find by name, place or genre and play.
 approved=2026-11-29
 approvedBy=Jamal Mazrui
-terms=Radio Browser releases its station data to the public domain
-scope=Station names, tags, stream and home page addresses and the other station data Radio Browser publishes
-license=Public domain (Radio Browser station data)
+terms=Radio Browser releases its station data to the public domain; Wikidata's data is CC0; BlindRadio's network list and IPRD's directory are under the MIT license, whose notices the database carries as credits.md
+scope=Station names, tags, stream and home page addresses and the other station data Radio Browser, iHeartRadio, BlindRadio's network list, IPRD and Wikidata publish
+license=Public domain (Radio Browser), CC0 (Wikidata), MIT (BlindRadio network list, IPRD)
 source=Radio Browser
 sourceUrl=https://www.radio-browser.info/
 

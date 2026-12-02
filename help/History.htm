@@ -1260,6 +1260,35 @@ stations in any language, so a listener can import more.</li>
 <li><strong>Credits inside the database.</strong> BlindRadio’s list and
 IPRD are under the MIT license, so its notice is kept in RadioTrail’s
 files table as credits.md, and the help names every source.</li>
+<li><strong>English stations only in the copy DbDo ships.</strong> A
+filter on India played Hindi, Tamil and Malayalam stations, because the
+shipped RadioTrail held Radio Browser’s whole worldwide catalog. The
+build now runs <code>fetchStations --english-only</code> on the
+template. A station stays when its language codes include English and
+nothing in its name, genre or tags names another language. With no
+codes, it stays when its own words say English, or when it is in a
+country where English is the main broadcast language and nothing says
+otherwise. A test kept about 19,300 of 53,700 stations, and the file
+shrank from 91 MB to 44 MB. A listener’s own copy can still hold any
+language.</li>
+<li><strong>A page for every station.</strong> The question mark and
+Control+Shift+H said “Every Markdown field of this record is empty” on
+most stations, because history comes from Wikipedia and only about one
+station in five has an article. The new field profile is a page every
+station has. SQLite makes it from the station’s own fields whenever it
+is read: its name and slogan, its facts as a list, what it says about
+itself, and its history when there is one. It takes no room in the file.
+history and description are now plain text, so profile is the one
+Markdown field, and both commands open it at once without asking which
+field.</li>
+<li><strong>English means the programs.</strong> A station whose
+programs are in English belongs, even when its ads are in another
+language. The rule never hears the audio: it goes by the station’s
+language codes, its own words and its description, which describe its
+programs, not its ads.</li>
+<li><strong>Fewer streams asked.</strong> The world sources skip a
+candidate the English rule would take out, before asking its
+stream.</li>
 <li><strong>Small repairs.</strong> iHeartRadio stations had hls set to
 1, which its pattern refuses; it is now yes. Putting the table in order
 left 54 MB of free pages, which the conventions step now gives

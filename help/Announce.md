@@ -13,7 +13,7 @@ DbDo comes with six databases, and ten more wait in its online library. One key,
 - TalkingBookTopics, more than 61,000 talking books announced by the National Library Service.
 - WCAG 2.2, the web accessibility guidelines, every success criterion with the World Wide Web Consortium's explanation, techniques and known failures.
 
-Others hold real data to explore, such as some 52,000 Internet radio stations to play and great albums with the musicians who made them, or are ready for your own records, such as a job search designed for blind or low vision persons and your reading. The library adds guides on accessible technology and on work and disability, 10,000 movies with audio description, 1,170 presentations on technology, lessons in blindness skills, and more.
+Others hold real data to explore, such as some 19,000 English-language Internet radio stations to play and great albums with the musicians who made them, or are ready for your own records, such as a job search designed for blind or low vision persons and your reading. The library adds guides on accessible technology and on work and disability, 10,000 movies with audio description, 1,170 presentations on technology, lessons in blindness skills, and more.
 
 Statistics, charts and reports are a key or two away. Ten spoken tutorials, under five minutes each, walk through real tasks in two voices, one for the user and one for the screen reader. The installer adds scripts for JAWS and an add-on for NVDA.
 

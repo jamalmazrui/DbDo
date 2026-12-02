@@ -50,7 +50,9 @@ dPlain = {
     "ContactTrail": {"groups": ["summary"]},
     "JobTrail": {"actions": ["details"], "stories": ["challenge", "action", "result", "takeaway"]},
     "MusicTrail": {"albums": ["summary", "awards"], "performers": ["summary"]},
-    "RadioTrail": {"stations": ["description"]},
+    # history too (2 December 2026): profile, made from every field and history among them, is RadioTrail's one Markdown
+    # page, so the question mark and Control+Shift+H open it without asking which field.
+    "RadioTrail": {"stations": ["description", "history"]},
     "RecipeTrail": {"recipes": ["summary"]},
     "TalkingBookTopics": {"books": ["annotation"]},
     "TechTraining": {"presentations": ["summary"]},

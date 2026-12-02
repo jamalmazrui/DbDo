@@ -61,6 +61,8 @@
 #   fetchStations --world               BlindRadio's networks, IPRD and Wikidata streams for English-speaking
 #                                       countries, now (also monthly in the usual run; see World sources below)
 #   fetchStations --world-due           the same, when the last reading is over thirty days old (the build runs this)
+#   fetchStations --english-only        take out every station not in English (the build runs this on the template;
+#                                       see English only in the shipped template below)
 #   fetchStations --clean               repairs alone: wrong article matches, leaked markup, duplicate
 #                                       rows; for the shipped template, nobody's own stations or plays
 #   fetchStations --affiliations        the networks each matched article names
@@ -234,7 +236,7 @@ lsStandardTrail = ["notes", "tags", "url", "look", "prime", "marked"]
 # the listener's own judgment, then what the catalogs and probes keep up to date.
 lsStationOrder = ["name", "call_sign", "frequency", "slogan", "genre", "format", "country", "state", "city", "countrycode",
                   "language", "languagecode", "owner", "stream_url", "playlist_url", "homepage", "wikipedia", "codec", "bitrate", "hls",
-                  "status", "rating", "description", "history", "source", "source_id", "votes", "clicks", "trend", "last_check",
+                  "status", "rating", "description", "history", "profile", "source", "source_id", "votes", "clicks", "trend", "last_check",
                   "last_seen", "probed", "plays", "last_played"]
 
 
@@ -545,6 +547,20 @@ lsRepairedFields = ["name", "slogan", "genre", "description", "notes", "tags", "
 # listener's notes and tags; not addresses, codecs or counts.
 lsFtsFields = ["name", "call_sign", "slogan", "genre", "format", "country", "state", "city", "language", "owner", "description", "history", "notes", "tags"]
 
+def profileFact(sLabel, sField):
+    """One line of profile's fact list, or nothing when the field is blank."""
+    return "coalesce('- %s: ' || nullif(trim(CAST(\"%s\" AS TEXT)), '') || char(10), '')" % (sLabel, sField)
+
+sProfileExpr = (
+    "'# ' || coalesce(nullif(trim(CAST(\"name\" AS TEXT)), ''), 'Station') || char(10) || char(10) || "
+    "coalesce(nullif(trim(CAST(\"slogan\" AS TEXT)), '') || char(10) || char(10), '') || "
+    "coalesce(nullif(" + " || ".join(profileFact(sLabel, sField) for sLabel, sField in (
+        ("Genre", "genre"), ("Format", "format"), ("Call sign", "call_sign"), ("Frequency", "frequency"), ("City", "city"),
+        ("State", "state"), ("Country", "country"), ("Language", "language"), ("Owner", "owner"), ("Home page", "homepage"))) +
+    ", '') || char(10), '') || "
+    "coalesce('## What the station says' || char(10) || char(10) || nullif(trim(CAST(\"description\" AS TEXT)), '') || char(10) || char(10), '') || "
+    "coalesce('## History' || char(10) || char(10) || nullif(trim(CAST(\"history\" AS TEXT)), '') || char(10), '')")
+
 def textConventions(c, logLine=None):
     """RadioTrail's text, put right once and kept right (1 December 2026). Returns how many changes were made.
       description  the field descrip is renamed (Jamal: a real word, not an abbreviation)
@@ -584,9 +600,22 @@ def textConventions(c, logLine=None):
     if "history" not in lsCols:
         # HISTORY (1 December 2026): a station's story from its Wikipedia article's History section, with Wikidata's
         # dated facts, as Markdown -- the long text Browse HTML and Say What Content are for. fetchStations --history fills it.
-        c.execute("ALTER TABLE stations ADD COLUMN history TEXTMARKDOWN")
+        c.execute("ALTER TABLE stations ADD COLUMN history TEXTMEMO")
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
         note("text: stations.history added"); iChanged += 1
+    # PROFILE, A PAGE FOR EVERY STATION (2 December 2026). Jamal pressed the question mark (Say What Content) and
+    # Control+Shift+H (Browse HTML) on a station and heard "Every Markdown field of this record is empty": history comes
+    # from a Wikipedia article, and only about one station in five has one. profile is a page every station has, made by
+    # SQLite from the station's own fields whenever it is read -- its name as a heading, its slogan, its facts as a list,
+    # what it says about itself, and its history when there is one -- so it takes no room in the file and is never out of
+    # date. It is the one Markdown field the catalog fills, so the question mark and Control+Shift+H open it at once
+    # (DbDo asks which field only when more than one has words); history and description are plain text (TEXTMEMO), set
+    # by scripts\retypeText, and still found by Full-text match and shown by Inspect.
+    # table_info leaves computed columns out; table_xinfo lists them, so a second run finds profile already there.
+    if "profile" not in [r[1] for r in c.execute("pragma table_xinfo(stations)")]:
+        c.execute("ALTER TABLE stations ADD COLUMN profile TEXTMARKDOWN GENERATED ALWAYS AS (" + sProfileExpr + ") VIRTUAL")
+        lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+        note("text: stations.profile added"); iChanged += 1
     # LANGUAGE CODES (2 December 2026, Jamal: DbDo should be able to hold stations in any language, so a multilingual
     # listener can import more, and each station should carry its language as a standard code). languagecode holds
     # ISO 639 codes, lower case, comma-separated, most stations one: "en", "hi", "en,hi". It sits beside countrycode,
@@ -2065,6 +2094,7 @@ def mainCore(lsArgs):
     bClean = False
     bSourcesOnly = False
     bWorld = False
+    bEnglishOnly = False
     bWorldDue = False
     bTwins = False
     bTwinsDue = False
@@ -2099,6 +2129,7 @@ def mainCore(lsArgs):
         if sArg == "--clean": bClean = True; i += 1; continue
         if sArg == "--sources-only": bSourcesOnly = True; i += 1; continue
         if sArg == "--world": bWorld = True; i += 1; continue
+        if sArg == "--english-only": bEnglishOnly = True; i += 1; continue
         if sArg == "--world-due": bWorld = True; bWorldDue = True; i += 1; continue
         if sArg == "--twins": bTwins = True; i += 1; continue
         if sArg == "--twins-due": bTwins = True; bTwinsDue = True; i += 1; continue
@@ -2223,6 +2254,9 @@ def mainCore(lsArgs):
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bEnrichOnly:
         iCode = enrich(sDb, sCountry, iLimit, bAgain, logLine, say)
+        say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
+    if bEnglishOnly:
+        iCode = englishOnly(sDb, logLine, say)
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bWorld:
         iCode = worldSources(sDb, logLine, say, bForce=not bWorldDue, sLog=sLog)
@@ -2541,6 +2575,159 @@ def otherSources(sDb, logLine, say, bForce=False, sLog=""):
     return mergeRows(sDb, lsNew, logLine, say, "") if lsNew else 0
 
 
+# ---------------------------------------------------------------- English only in the shipped template (2 December 2026)
+# WHY. Jamal, 2 December 2026: "Although I want that capability for users, I only wish to distribute English language
+# only stations." A filter on India had played Hindi, Tamil and Malayalam stations. RadioTrail's table holds a station
+# in any language, with its ISO 639 languagecode, and a listener's own copy keeps whatever its listener fetches or
+# imports. The template that DbDo's installer ships and the library publishes holds English stations only.
+#
+# HOW A STATION IS JUDGED, in this order; the first rule that applies decides (englishVerdict):
+#   1. Its language codes, where the source gave them: kept when they include en, dropped when they do not. A station
+#      coded en whose name, genre or tags name another language or a language-bound music (bollywood, bhajan, tamil,
+#      latino), and not English too, is dropped: the code is a submitter's guess, and the station's own words outweigh
+#      it; "Bol Punjabi Radio", coded English and Punjabi, is mostly Punjabi. So is one whose name is written only in a
+#      script other than Latin.
+#   2. No codes: the word "english" in its name, genre or tags keeps it; another language's word drops it; a name
+#      written only in a script other than Latin drops it.
+#   3. Still undecided: an internet station that names no country is kept when its own description reads as English.
+#      In a country where English is the main broadcast language (dMajorityEnglish), the station is
+#      kept unless its own description reads as another language; anywhere else it is dropped, for want of evidence.
+#      A Kenyan or Indian station with no language and no English word is as likely to be in Swahili or Hindi.
+# What is never touched: a station of the listener's own (source "mine"), or one with a status, rating or note.
+#
+# WHEN. The build runs fetchStations --english-only on the development tree's template after the world sources and
+# before the histories, so no history is fetched for a station that would go. The world sources skip a non-English
+# candidate before asking its stream, when the database is the template. A full catalog fetch into the template
+# brings every language back; the next build takes the others out again. --english-only on another database applies
+# the same rule there, for a listener who wants it; it is never applied to anyone's copy otherwise.
+
+dMajorityEnglish = set(("US GB IE AU NZ CA JM BB BS BM KY TT AG GD LC VC KN DM AI MS VG VI TC GY BZ FK SH GI IM JE GG "
+                        "GU MP").split())
+# Words in a name, genre or tags that name a language other than English, or a music bound to one.
+lsOtherLanguageWords = ("hindi tamil telugu marathi punjabi urdu bengali bangla malayalam kannada gujarati bhojpuri "
+                        "bollywood tollywood kollywood desi filmi bhajan bhajans bhakti kirtan gurbani qawwali ghazal "
+                        "swahili kiswahili afrikaans zulu xhosa sotho tswana yoruba hausa igbo twi amharic somali tagalog "
+                        "filipino pinoy opm cebuano ilocano malay melayu chinese mandarin cantonese sinhala nepali arabic "
+                        "persian farsi spanish espanol español latino latina tejano mexicana french francais français "
+                        "québec quebec portuguese brasil german deutsch italian italiano greek polish russian ukrainian "
+                        "korean kpop k-pop japanese j-pop hebrew turkish vietnamese thai haitian kreyol creole").split()
+# Small words that say which language a description is in; two or more, and more than any other language's, decide.
+dLanguageStopWords = {
+    "en": set("the and of to in for with on is you your our we are from this that at by be it as all live best".split()),
+    "es": set("el la los las de del y en con para por una un es su tu nuestra música noticias más que desde".split()),
+    "fr": set("le la les des du et en pour avec sur une un est votre notre musique actualités plus que depuis".split()),
+    "de": set("der die das und mit für von zu im ist ein eine dein unser musik nachrichten mehr aus auf".split()),
+    "pt": set("o a os as de do da e em com para por uma um é sua seu música notícias mais que".split()),
+    "it": set("il lo la i gli le di del e in con per una un è tua nostra musica notizie più che".split()),
+    "nl": set("de het een en van met voor op is jouw onze muziek nieuws meer uit".split()),
+}
+
+
+def textLanguage(sText):
+    """The language a short text reads as, by its small words: "en", "es" and so on, or "" when it does not say."""
+    lsWords = re.findall(r"[a-zà-ÿ]+", (sText or "").lower())
+    if len(lsWords) < 4: return ""
+    dHits = {k: sum(1 for w in lsWords if w in v) for k, v in dLanguageStopWords.items()}
+    sBest = max(dHits, key=dHits.get)
+    lsSorted = sorted(dHits.values(), reverse=True)
+    return sBest if lsSorted[0] >= 2 and lsSorted[0] > lsSorted[1] else ""
+
+
+def englishVerdict(dRow):
+    """(True, why) to keep a station as English, (False, why) to leave it out, by the rules above."""
+    lsCodes = [s for s in str(dRow.get("languagecode") or "").split(",") if s]
+    sWords = " ".join(str(dRow.get(k) or "") for k in ("name", "genre", "tags")).lower()
+    lsHit = [w for w in lsOtherLanguageWords if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", sWords)]
+    bEnglish = re.search(r"(?<![a-z])english(?![a-z])", sWords) is not None
+    sName = str(dRow.get("name") or "")
+    bOtherScript = re.search(r"[^\W\d_]", sName) is not None and not re.search(r"[A-Za-z]", sName)
+    if lsCodes and "en" not in lsCodes: return False, "code " + ",".join(lsCodes)
+    if "en" in lsCodes:
+        if bOtherScript: return False, "script"
+        if bEnglish or not lsHit: return True, "code en"
+        return False, "word " + lsHit[0]
+    if bEnglish: return True, "word english"
+    if lsHit: return False, "word " + lsHit[0]
+    if bOtherScript: return False, "script"
+    sCountry = str(dRow.get("countrycode") or "")
+    sText = textLanguage(str(dRow.get("description") or "") + " " + str(dRow.get("slogan") or ""))
+    # An internet station that names no country is judged by its own description alone.
+    if not sCountry: return (True, "text en") if sText == "en" else (False, "no evidence")
+    if sCountry not in dMajorityEnglish: return False, "no evidence"
+    if sText and sText != "en": return False, "text " + sText
+    return True, "country"
+
+
+def isTemplate(sDb):
+    """True when sDb is the template DbDo's installer ships, the one beside this script."""
+    return os.path.normcase(os.path.abspath(sDb)) == os.path.normcase(templatePath())
+
+
+def englishOnly(sDb, logLine, say):
+    """Takes out of sDb every station englishVerdict leaves out, except a listener's own; returns 0, or 1 on failure."""
+    c = sqlite3.connect(sDb)
+    try:
+        lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
+        lsRead = [k for k in ("name", "genre", "tags", "languagecode", "countrycode", "description", "slogan", "source", "status", "rating", "notes") if k in lsCols]
+        if "languagecode" not in lsRead:
+            say("This database has no languagecode field yet; run fetchStations --conventions on it first."); return 1
+        iTotal = c.execute("select count(*) from stations").fetchone()[0]
+        lsDrop, dWhy, dByCountry = [], {}, {}
+        for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall():
+            dRow = dict(zip(lsRead, oRow[1:]))
+            # A listener's own station, or one they rated, wrote about or gave a status beyond what the catalog sets.
+            if dRow.get("source") == "mine" or str(dRow.get("rating") or "").strip() or str(dRow.get("notes") or "").strip() \
+               or str(dRow.get("status") or "").strip() not in ("", "untried", "dead"):
+                continue
+            bKeep, sWhy = englishVerdict(dRow)
+            sKind = ("kept: " if bKeep else "left out: ") + sWhy.split(" ")[0]
+            dWhy[sKind] = dWhy.get(sKind, 0) + 1
+            if not bKeep:
+                lsDrop.append(oRow[0])
+                sCode = dRow.get("countrycode") or "none"
+                dByCountry[sCode] = dByCountry.get(sCode, 0) + 1
+        logLine("english only: %d stations, %d to leave out" % (iTotal, len(lsDrop)))
+        logLine("english only, by reason: " + ", ".join("%s %d" % kv for kv in sorted(dWhy.items())))
+        logLine("english only, left out by country: " + ", ".join("%s %d" % kv for kv in sorted(dByCountry.items(), key=lambda kv: -kv[1])[:60]))
+        if not lsDrop:
+            say("English only: all %d stations are English; nothing to take out." % iTotal); return 0
+        say("English only: taking out %d of %d stations that are not in English." % (len(lsDrop), iTotal))
+        for iAt in range(0, len(lsDrop), 500):
+            lsPart = lsDrop[iAt:iAt + 500]
+            c.execute("delete from stations where station_id in (%s)" % ",".join("?" * len(lsPart)), lsPart)
+        for sFld in ("country", "language", "languagecode", "codec", "source"):
+            if sFld not in lsCols: continue
+            c.execute("delete from defs where tbl = 'stations' and fld = ? and src = 'fetched'", (sFld,))
+            for iOrd, (sVal,) in enumerate(c.execute("select distinct %s from stations where coalesce(%s, '') <> '' order by lower(%s)" % (sFld, sFld, sFld)).fetchall(), 1):
+                c.execute("insert or ignore into defs (src, tbl, fld, val, ordinal) values ('fetched','stations',?,?,?)", (sFld, sVal, iOrd))
+        c.commit()
+        oFts = homerFtsModule()
+        if oFts and c.execute("select 1 from sqlite_master where name = 'stations_fts'").fetchone():
+            oFts.rebuild(c, "stations_fts"); oFts.optimize(c, "stations_fts"); c.commit()
+            logLine("english only: stations_fts rebuilt and optimized")
+        iBefore = c.execute("pragma page_count").fetchone()[0] * c.execute("pragma page_size").fetchone()[0]
+        c.execute("vacuum")
+        iAfter = c.execute("pragma page_count").fetchone()[0] * c.execute("pragma page_size").fetchone()[0]
+        logLine("english only: vacuumed, %.1f MB to %.1f MB" % (iBefore / 1048576.0, iAfter / 1048576.0))
+        iLeft = c.execute("select count(*) from stations").fetchone()[0]
+        iCountries = c.execute("select count(distinct country) from stations where coalesce(country, '') <> ''").fetchone()[0]
+        # WHAT THE TUTORIALS SAY (2 December 2026): Tutorials 0, 2 and 3 speak the station count, the number of
+        # countries and the rows of a few stations. Those change with the catalog, so they are logged here for the
+        # next cycle to set the tutorials by.
+        logLine("tutorial numbers: %d stations, %d countries" % (iLeft, iCountries))
+        for sName in ("ACB Media 1", "KEXP", "99.3 KDRM", "KIRO 710 ESPN Seattle"):
+            for sOrder in ("prime", "lower(prime)"):
+                oRank = c.execute("select count(*) + 1 from stations where %s < (select %s from stations where name = ? order by station_id limit 1)" % (sOrder, sOrder), (sName,)).fetchone()
+                logLine("tutorial numbers: %s is row %s ordered by %s" % (sName, oRank[0] if oRank else "?", sOrder))
+        say("English only: %d %s left, from %d %s; the database is now %.1f MB." % (iLeft, "station" if iLeft == 1 else "stations",
+            iCountries, "country" if iCountries == 1 else "countries", iAfter / 1048576.0))
+        return 0
+    except Exception as oError:
+        logLine("english only FAILED: %s" % oError); say("English only could not finish: %s" % oError); return 1
+    finally:
+        c.close()
+
+
 # ---------------------------------------------------------------- World sources (2 December 2026)
 # WHY IT IS HERE. Jamal asked on 2 December 2026 why RadioTrail had so few English stations from India, Pakistan, New
 # Zealand, Kenya, South Africa and the like. Every station outside the United States and Canada had come from Radio
@@ -2831,6 +3018,11 @@ def worldSources(sDb, logLine, say, bForce=False, sLog=""):
     c.commit(); c.close()
     for sSource, iCount in dFilled.items(): logLine("%s: %d stations already here gained what they lacked" % (sSource, iCount))
     # ONLY STREAMS THAT ANSWER COME IN. Each new address is asked once, and twice if it fails, a minute later.
+    # ENGLISH ONLY IN THE TEMPLATE (2 December 2026): a candidate the English rule would take out is not asked at all.
+    if isTemplate(sDb):
+        iBefore = len(lsNew)
+        lsNew = [d for d in lsNew if englishVerdict(d)[0]]
+        logLine("world sources: %d of %d new candidates left out as not English, before asking their streams" % (iBefore - len(lsNew), iBefore))
     lsAsk = sorted(set(d["stream_url"] for d in lsNew))
     say("World sources: %d stations not here yet; asking whether each stream answers, %d at a time." % (len(lsNew), iProbeThreads))
     setYes = answering(lsAsk, say, "world streams") if lsAsk else set()

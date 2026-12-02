@@ -3,8 +3,10 @@
 ; INTERNET RADIO, AS A LIST YOU CAN SEARCH AND SORT. One table, stations, holds
 ; a station's name, its stream address, where it is from, its language, its
 ; genres, its codec and bitrate, and how listeners rate it. It comes with the
-; whole catalog -- some 55,000 working stations from Radio Browser, SomaFM's
-; channels, the ten ACB Media streams and the NFB Radio Network. Run
+; English-language catalog -- some 19,000 working stations from Radio Browser,
+; SomaFM's channels, iHeartRadio, BlindRadio's networks, IPRD, the ten ACB Media
+; streams and the NFB Radio Network. The build keeps only English stations in this
+; template (fetchStations --english-only); a listener's copy can hold any language. Run
 ; fetchStations, in this folder, to refresh it, or to bring in one country.
 ;
 ; LISTENING IS ONE KEY. On a station's row, press Alt+Shift+P, Play Media, and
@@ -50,7 +52,7 @@ InitialTable = stations
 ; is. State is not on the row: it is empty for most of the world, and an empty
 ; cell is a "blank" spoken on every row. Within one country, Show Columns
 ; adds it. Filter Records on genre, country, state or language is the way
-; through fifty thousand rows; Keywords searches every field, on screen or
+; through thousands of rows; Keywords searches every field, on screen or
 ; off -- slogan, description, homepage, codec, all of them. Full-text match in Filter
 ; Records searches whole words in name, call sign, slogan, genre, format, place, language,
 ; owner, description, notes and tags at once, with accents folded, so sao paulo finds São Paulo.

@@ -380,6 +380,15 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
   python "!sHere!templates\RadioTrail\fetchStations.py" --world-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail world sources: exit code !errorlevel!>> "!log!"
 )
+rem ENGLISH ONLY (2 December 2026). The template DbDo ships holds English stations only; a listener's own copy can hold
+rem any language. fetchStations --english-only takes the others out of the template, by language code, then the
+rem station's own words, then its country, as fetchStations.py explains. Seconds when nothing changed. It runs after
+rem the world sources and before the histories, so no history is fetched for a station that goes.
+if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
+  echo RadioTrail: fetchStations --english-only >> "!log!"
+  python "!sHere!templates\RadioTrail\fetchStations.py" --english-only "!sHere!templates\RadioTrail\RadioTrail.db"
+  echo RadioTrail english only: exit code !errorlevel!>> "!log!"
+)
 rem STATION HISTORIES (1 December 2026; no time limit since that afternoon, so the rest are fetched in one build). fetchStations --history-due fills RadioTrail's history
 rem field from each station's Wikipedia article and Wikidata's facts, asking for at most five minutes' worth of
 rem articles, one a second, with a line every ten seconds. Every answer is kept in data\RadioTrail\wiki, so the next

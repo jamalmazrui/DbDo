@@ -3454,10 +3454,10 @@ musicians across ten genres, from two books by DbDo’s author, with who
 recorded what and who played in which band. Top-5-By-Genre lists each
 genre’s best, Albums-By-Decade counts them by decade, and the
 listening_list report writes up the albums you mark.</li>
-<li><strong>RadioTrail</strong> – Internet radio, some 50,000 working
-stations, with a script that refreshes the catalog. Most-Voted gives the
-100 stations listeners like best, and News-and-Talk the news and talk
-stations of the United States.</li>
+<li><strong>RadioTrail</strong> – Internet radio, some 19,000 working
+stations in English, with a script that refreshes the catalog.
+Most-Voted gives the 100 stations listeners like best, and News-and-Talk
+the news and talk stations of the United States.</li>
 <li><strong>TalkingBookTopics</strong> – some sixty thousand talking
 books the National Library Service announced since 1997, searched by
 full text, with the magazine’s own news articles</li>
@@ -3877,14 +3877,15 @@ missing, and leaves a complete copy alone.
 fetches nothing. Its log is named first thing, in the project’s
 <code>logs</code> folder. From nothing, one command does four things: a
 clean copy from the template; the whole catalog – some fifty thousand
-working stations from Radio Browser, a volunteer-kept public directory,
-plus SomaFM’s channels, a minute; each station asked what it says about
-itself, an hour or two that can be stopped and picked up again; and, for
-a station with a broadcast call sign in its name, its official record
-from Wikipedia – <strong>call_sign</strong>, <strong>frequency</strong>,
-<strong>city</strong> of licence, <strong>owner</strong>,
-<strong>format</strong>, and the article’s opening paragraph – taken
-only when the article’s own call sign is in the station’s name.</p>
+working stations in every language from Radio Browser, a volunteer-kept
+public directory, plus SomaFM’s channels, a minute; each station asked
+what it says about itself, an hour or two that can be stopped and picked
+up again; and, for a station with a broadcast call sign in its name, its
+official record from Wikipedia – <strong>call_sign</strong>,
+<strong>frequency</strong>, <strong>city</strong> of licence,
+<strong>owner</strong>, <strong>format</strong>, and the article’s
+opening paragraph – taken only when the article’s own call sign is in
+the station’s name.</p>
 <p>That third step is what makes searching work. The catalog knows a
 station’s name, tags and place, and no more. “Official home of the
 Seattle Seahawks” is in the station’s own stream headers and on its home
@@ -3896,31 +3897,51 @@ genre words into <strong>genre</strong>. Then Keywords, Control+K, finds
 stations offers <strong>Full-text match</strong>. It finds whole words
 in a station’s name, call sign, slogan, genre, format, place, language,
 owner, description, notes and tags together, and it answers at once even
-across 52,000 stations. Accents are folded, so <code>sao paulo</code>
-finds São Paulo and <code>munchen</code> finds München. Put a phrase in
-quotes, use OR and NOT, or end a word with a star to match its start.
-The saved search English-Around-the-World lists the stations that say
-they broadcast in English, country by country.</p>
+across tens of thousands of stations. Accents are folded, so
+<code>sao paulo</code> finds São Paulo and <code>munchen</code> finds
+München. Put a phrase in quotes, use OR and NOT, or end a word with a
+star to match its start. The saved search English-Around-the-World lists
+the stations that say they broadcast in English, country by country.</p>
 <p><strong>Language codes.</strong> Besides <strong>language</strong>,
 the words a source wrote, each station has
 <strong>languagecode</strong>: its language as a standard ISO 639 code
 in lower case, such as <code>en</code> for English or <code>hi</code>
 for Hindi, with commas between codes when it broadcasts in more than
-one. <strong>countrycode</strong> does the same for the country.
-RadioTrail’s added stations favor English, but the table holds a station
-in any language, so stations you import can carry their own codes, and
-Filter Records on languagecode finds them all, whatever words a source
-used. notes are yours: the catalog’s text goes into description, never
+one. <strong>countrycode</strong> does the same for the country. The
+table holds a station in any language, so stations you import can carry
+their own codes, and Filter Records on languagecode finds them all,
+whatever words a source used.</p>
+<p><strong>English only in the copy DbDo ships.</strong> The RadioTrail
+that comes with DbDo holds English-language stations only, about 19,000.
+DbDo’s build takes the others out with
+<code>fetchStations --english-only</code>. A station stays when its
+language codes include English. With no codes, it stays when its name,
+genre or tags say English, or when it is in a country where English is
+the main broadcast language and nothing about it says otherwise. A
+station whose words name another language, such as Hindi or Spanish,
+goes, even if a directory coded it English. Your own copy is yours:
+running fetchStations on it brings every language, and the English rule
+touches it only if you run <code>fetchStations --english-only</code> on
+it. notes are yours: the catalog’s text goes into description, never
 into notes.</p>
-<p><strong>A station’s history.</strong> Many stations have a
+<p><strong>A page for every station.</strong> Every station has a
+<strong>profile</strong>: a page DbDo makes from the station’s other
+fields whenever you read it. It starts with the station’s name and
+slogan, lists its facts – genre, call sign, frequency, place, language,
+owner and home page – then gives what the station says about itself and
+its history, when it has one. On any station, Browse HTML
+(Control+Shift+H) shows the profile as a web page, and Say What Content
+(the question mark) reads it aloud. You cannot type in profile; it
+changes when the fields it is made from change.</p>
+<p><strong>A station’s history.</strong> About one station in five has a
 <strong>history</strong>: the History section of the station’s Wikipedia
 article, after its founding year and owner from Wikidata, ending with a
-link to the article. On such a station, Browse HTML (Control+Shift+H)
-shows it as a web page and Say What Content (the question mark) reads it
-aloud. Stations outside the United States and Canada, which seldom use
-call signs, are matched to their articles by their home pages. The text
-is Wikipedia’s, shared under the Creative Commons Attribution-ShareAlike
-4.0 license.</p>
+link to the article. Small internet stations seldom have an article, so
+most have none. The history is part of the profile, and Full-text match
+finds words in it. Stations outside the United States and Canada, which
+seldom use call signs, are matched to their articles by their home
+pages. The text is Wikipedia’s, shared under the Creative Commons
+Attribution-ShareAlike 4.0 license.</p>
 <p>Most stations that carry a team’s games never say so themselves. A
 small station in Medford, Oregon, may carry every Seahawks game while
 its stream and home page talk only about local news. So the Wikipedia

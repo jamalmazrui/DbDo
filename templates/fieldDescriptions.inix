@@ -238,6 +238,7 @@ format = The station's broadcast format, such as news, sports or classic rock.
 frequency = Where the station is on the dial, such as 94.9 FM.
 genre = The kinds of music or talk the station plays, as the directory lists them.
 history = The station's story from its Wikipedia article's History section, with its founding year and owner from Wikidata.
+profile = A page about the station that DbDo makes from its other fields: its name, slogan and facts, what it says about itself, and its history when there is one; the question mark says it and Control+Shift+H shows it as a web page.
 hls = Whether the stream uses HLS, a streaming method some players need to handle differently.
 homepage = The station's own web site, starting with http:// or https://.
 language = The language the station broadcasts in.
@@ -658,7 +659,7 @@ northwind/orders/prime = order_date, ship_city, ship_country
 ; columns; prime says what it is, is unique, and is its default order; neither holds an id, url, notes, tags, marked,
 ; added, edited, or a program's key. Changed in their builders: the magazine archives' issues (published,
 ; title, not issue_key) and articles (published, issue, position, not article_key); DescribedFilms offers (film, service,
-; terms, voice, not service and url). Kept, with reasons: RadioTrail's stream_url, below, since 52,000 stations share
+; terms, voice, not service and url). Kept, with reasons: RadioTrail's stream_url, below, since thousands of stations share
 ; names and a station is known by the stream it plays; chinook invoice_items and northwind order_details look by their
 ; two links, which DbDo shows as the linked records' looks, since a line is only a product on an order.
 RadioTrail/stations/prime = name, stream_url
