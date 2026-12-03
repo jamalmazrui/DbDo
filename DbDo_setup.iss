@@ -667,7 +667,7 @@ FileName: "{cmd}"; \
   Parameters: "/c md ""{localappdata}\{#AppName}\logs"" 2>nul & echo launch > ""{localappdata}\{#AppName}\logs\{#AppName}_launch.flag"""; \
   WorkingDir: "{app}\exec"; \
   Description: "Launch DbDo (desktop hotkey Alt+Control+D)"; \
-  Flags: postinstall runhidden runasoriginaluser; Check: homerFinishRuns
+  Flags: postinstall runhidden runasoriginaluser; Check: homerLaunchWanted
 
 FileName: "{app}\help\DbDo.htm"; \
   Description: "Open the user guide (F1 in DbDo)"; \

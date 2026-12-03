@@ -182,7 +182,8 @@ rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as 
 rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
 rem 1.362.0 (2 December 2026): Homer.Timing and ProgressPacer, the kit's one double-press window and paced progress.
 rem 1.363.0 (3 December 2026): Search.literal, the current cell as a search, and Hints.inix See lines.
-set "kitNeeded=1.365.0"
+rem 1.370.0 (3 December 2026): homerLaunchWanted, for setup's /nolaunch, which HomerSuite_setup.exe gives.
+set "kitNeeded=1.370.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

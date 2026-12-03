@@ -14,7 +14,8 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **.txt files** are written by Export Data and read by Merge Data with the same separators, either form.
 - **Copy Record's description** now says what it does: it copies the record, or the marked ones, to the clipboard. Edit Settings' Read Only box names its key correctly, Control+Shift+Z.
 - **A live test hears the menu descriptions.** The sayBasics test, played after each build, opens the File menu and listens for New Database's description.
-- Needs HomerDev 1.365.0.
+- **Setup takes /nolaunch,** and then does not start DbDo at the end, Launch marked or not. HomerSuite_setup.exe, the new installer for the whole Homer Suite, runs DbDo's own setup that way.
+- Needs HomerDev 1.370.0.
 
 ## 3 December 2026 -- searches start where you are, and filters in two clear stages
 
