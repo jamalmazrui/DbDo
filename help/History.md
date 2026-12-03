@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 3 December 2026, later -- menu descriptions heard from the keyboard
+
+- **Menu descriptions now speak when you arrow to an item,** not only when the mouse rests on it. The last release listened for the mouse alone, so with the keyboard nothing was said. DbDo now uses the same signal as EdSharp and FileDir, from the HomerDev kit.
+- **This needs HomerDev 1.371.0.**
+
 ## 3 December 2026, afternoon -- menus that say what they do, and copies that keep every value whole
 
 - **Menu descriptions are spoken.** Pause on a menu item and DbDo says its description after your screen reader reads the item: the same words the status bar, Control+F1 and the Alternate Menu give. Arrowing on without a pause keeps it quiet. Edit Settings, General Options, has **Speak menu descriptions** to turn it off.

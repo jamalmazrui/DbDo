@@ -16872,12 +16872,12 @@ namespace DbDo
                 ? sSummary : stripMnemonic(mi.Text);
             mi.ToolTipText = sTip;
 
-            // Surface on status bar when the item has focus. ToolStrip
-            // raises MouseEnter for both mouse hover and keyboard
-            // arrow-key navigation (the tracker treats them
-            // uniformly), so wiring MouseEnter alone covers both
-            // input methods.
-            mi.MouseEnter += (s, e) => updateStatusFromMenu(sCommand);
+            // Surface on status bar, and say after a pause, when the item is selected.
+            // BY KEY AS WELL AS BY MOUSE (3 December 2026): this had been MouseEnter, on the belief that ToolStrip
+            // raises it for arrow keys too. It does not: the walk of 3 December pressed F10 and Down Arrow, heard
+            // "File menu, new database", and DbDo's log had no description. The kit's MenuSpeech.watchItem reports
+            // the item each time it becomes the selected one, by key or by mouse, as EdSharp and FileDir do.
+            Homer.MenuSpeech.watchItem(mi, () => updateStatusFromMenu(sCommand));
             mi.MouseLeave += (s, e) => updateStatusFromMenu(null);
         }
 
