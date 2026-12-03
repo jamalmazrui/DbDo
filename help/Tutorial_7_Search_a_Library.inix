@@ -110,7 +110,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=A word in a title counts most, then the author and the narrator, then the description, so the books most about guide dogs come first. Right Arrow to the passage.
+Say=A word in a title counts most, then the author, then the description, so books most about guide dogs come first. Right Arrow to the passage.
 Key=Right Arrow
 Hear=passage, a blind woman and her guide dog travel
 Note=Confirm the wording with a live run: buildTutorials -live.

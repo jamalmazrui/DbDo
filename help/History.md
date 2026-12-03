@@ -5,11 +5,19 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 2 December 2026, evening -- double presses and progress at the Homer pace
+
+- **One time limit for every double press.** Alt+Control+Numpad5 counted a second press within 2 seconds as a double press, while every other key used the Windows double-click time, so the same pause spelled a value on one key and repeated it on another. Every key now uses the time limit all Homer apps share: half a second, as in JAWS and NVDA, or longer if you slowed the double-click speed in Windows' Mouse settings or set NVDA's "Multiple key press timeout".
+- **Get Database speaks progress at the Homer pace:** every 5 seconds for the first half minute, then every 10 seconds, then every 30 seconds after two minutes, with the percent and the minutes left. It was every 10 seconds all through.
+- **This needs HomerDev 1.362.0.**
+- **The build's search test looks for Kenya instead of Bolivia.** Every Bolivian station broadcasts in Spanish, so none is left in the English-only catalog, and the test stopped the build. Kenya has 8 matches, all from English-language stations.
+
 ## 2 December 2026, afternoon -- one stream, one station, and tutorials for a smaller catalog
 
 - **Duplicates merged by stream.** Two rows that play the same stream are one station. They were merged only when their addresses matched exactly, so a station listed on https by one source and on http by another stayed twice, such as five of the ACB Media streams. Addresses are now compared without the http or https and without a trailing slash. The build's English-only step does it, so the shipped copy stays merged. A first run merged 507 rows, leaving 18,534 stations. The other names a station went by stay in its tags, so Keywords still finds them.
 - **No "tbd" tags.** Some sources put "tbd" where they had no genre. It was already taken out of genre, and now out of tags too.
 - **A profile without repeats.** A slogan that only repeats the station's name is left out of its profile.
+- **Every template station judged.** The English rule had passed over the 3,940 stations whose notes held what the catalog says of them, as if a listener had written those notes. In the template no listener has touched anything, so every station is judged there; a listener's own copy still keeps a station they rated or wrote about. A test took out 1,156 more stations, mostly Spanish, German, Russian and French ones, leaving 17,378 from 156 countries, and the file shrank to 40 MB. The walks' counts and rows are set to that.
 - **Every walk under five minutes.** Walk 8, Analyze a Dataset, ran 8 minutes 23 seconds and walk 7, Search a Library, 5 minutes 17. Walk 8 now keeps the import, profile, filter, groups, chart and export, and names cross-tabs and counts in a sentence instead of walking through them; Calculate Column, which needs no key, is left to the guide. Walk 7 says the same in fewer words. Both are spoken again by the build.
 - **Tutorials for the new catalog.** Walks 0, 2 and 3 now say 18,534 English stations from 168 countries. Walk 2 no longer says the ACB and NFB streams come first, which stopped being true in November. Instead it jumps to them by typing ACB, then reads ACB Media 1's profile with the question mark before playing it. Walk 3's seahawks search finds 7 stations, and narrowing to Washington now leaves 5, among them the KIRO stations in Tacoma and Seattle.
 

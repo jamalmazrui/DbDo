@@ -482,8 +482,7 @@ namespace DbDo
             {
                 LibraryEntry entry = lEntries[i];
                 string sVerb = library.verbFor(entry);
-                DateTime dtLastSaid = DateTime.Now;
-                DateTime dtStart = DateTime.Now;
+                Homer.ProgressPacer pacer = new Homer.ProgressPacer();
                 Say.say(sVerb + " " + entry.sId);
                 LibraryResult result;
                 Cursor = Cursors.WaitCursor;
@@ -491,13 +490,13 @@ namespace DbDo
                 {
                     result = library.install(registry, entry, new LibraryWebTransport(), delegate(long iGot, long iTotal)
                     {
-                        // Progress every ten seconds or so, as percent and time left, without stealing focus.
-                        if ((DateTime.Now - dtLastSaid).TotalSeconds >= 10 && iTotal > 0 && iGot > 0)
+                        // Progress as percent and time left, without stealing focus, at the kit's paced gaps (kit 1.362.0:
+                        // every 5 seconds for the first half minute, then 10, then 30), where it was every ten seconds.
+                        if (iTotal > 0 && iGot > 0 && pacer.due())
                         {
-                            dtLastSaid = DateTime.Now;
+                            pacer.said();
                             double nShare = (double)iGot / iTotal;
-                            double nLeft = (DateTime.Now - dtStart).TotalSeconds * (1 - nShare) / nShare;
-                            Say.say(entry.sId + ", " + (int)(nShare * 100) + "%" + (nLeft >= 60 ? ", " + (int)Math.Round(nLeft / 60) + " min left" : ""));
+                            Say.say(entry.sId + ", " + (int)(nShare * 100) + "%" + Homer.Timing.timeLeftWords(nShare, pacer.elapsed));
                         }
                         Application.DoEvents();
                     }, CancellationToken.None);

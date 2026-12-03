@@ -14149,13 +14149,13 @@ namespace DbDo
         private int  iLastSpeechChord = 0;
         private long iLastSpeechTicks = 0;
         // Maximum gap between the two presses that count as a double-
-        // press. NVDA's default multi-press timeout is around 500 ms;
-        // JAWS uses a similar threshold for its NumPad5/Insert+T
-        // doubles. We deliberately go higher (2,000 ms) so a thinking
-        // pause between the first and second press still counts as
-        // one gesture rather than two separate commands. The user can
-        // always trigger a single-press behavior by waiting longer.
-        private const int DoublePressMillis = 2000;
+        // press. ONE WINDOW FOR EVERY KEY (kit 1.362.0, 2 December 2026):
+        // this was 2,000 ms of its own, against Windows' double-click time
+        // for every other key, so Alt+Control+Numpad5 spelled a value on a
+        // second press that any other key counted as a new first press.
+        // It is now the kit's window, Homer.Timing.multiPressMs, which
+        // follows Windows' double-click time and NVDA's own timeout.
+        private static int DoublePressMillis { get { return Homer.Timing.multiPressMs(); } }
 
         // True after we've announced "Table has no rows" for the
         // current empty state. Prevents re-announcing on every
@@ -18735,7 +18735,7 @@ namespace DbDo
                 int iGap = unchecked(iQueued - iReadingTick);
                 // The same message seen twice (the same key queued at the same moment) is one press, not two.
                 bool bSameMessage = keyData == kReadingLast && iGap == 0 && iReadingCount > 0;
-                int iReadingPress = bSameMessage ? iReadingCount : (keyData == kReadingLast && iGap > 0 && iGap <= SystemInformation.DoubleClickTime) ? iReadingCount + 1 : 1;
+                int iReadingPress = bSameMessage ? iReadingCount : (keyData == kReadingLast && iGap > 0 && iGap <= Homer.Timing.multiPressMs()) ? iReadingCount + 1 : 1;
                 kReadingLast = keyData; iReadingTick = iQueued; iReadingCount = iReadingPress;
                 Homer.KeyMap.iPressCount = iReadingPress;
                 DbDoLog.write("press: " + keyData + " is press " + iReadingPress + (iReadingPress > 1 ? ", " + iGap + " ms after the last" : ""));

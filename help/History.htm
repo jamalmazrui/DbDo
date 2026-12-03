@@ -258,6 +258,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#december-2026-evening-double-presses-and-progress-at-the-homer-pace"
+id="toc-december-2026-evening-double-presses-and-progress-at-the-homer-pace">2
+December 2026, evening – double presses and progress at the Homer
+pace</a></li>
+<li><a
 href="#december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog"
 id="toc-december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog">2
 December 2026, afternoon – one stream, one station, and tutorials for a
@@ -1229,6 +1234,28 @@ reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
 <h2
+id="december-2026-evening-double-presses-and-progress-at-the-homer-pace">2
+December 2026, evening – double presses and progress at the Homer
+pace</h2>
+<ul>
+<li><strong>One time limit for every double press.</strong>
+Alt+Control+Numpad5 counted a second press within 2 seconds as a double
+press, while every other key used the Windows double-click time, so the
+same pause spelled a value on one key and repeated it on another. Every
+key now uses the time limit all Homer apps share: half a second, as in
+JAWS and NVDA, or longer if you slowed the double-click speed in
+Windows’ Mouse settings or set NVDA’s “Multiple key press timeout”.</li>
+<li><strong>Get Database speaks progress at the Homer pace:</strong>
+every 5 seconds for the first half minute, then every 10 seconds, then
+every 30 seconds after two minutes, with the percent and the minutes
+left. It was every 10 seconds all through.</li>
+<li><strong>This needs HomerDev 1.362.0.</strong></li>
+<li><strong>The build’s search test looks for Kenya instead of
+Bolivia.</strong> Every Bolivian station broadcasts in Spanish, so none
+is left in the English-only catalog, and the test stopped the build.
+Kenya has 8 matches, all from English-language stations.</li>
+</ul>
+<h2
 id="december-2026-afternoon-one-stream-one-station-and-tutorials-for-a-smaller-catalog">2
 December 2026, afternoon – one stream, one station, and tutorials for a
 smaller catalog</h2>
@@ -1247,6 +1274,14 @@ had no genre. It was already taken out of genre, and now out of tags
 too.</li>
 <li><strong>A profile without repeats.</strong> A slogan that only
 repeats the station’s name is left out of its profile.</li>
+<li><strong>Every template station judged.</strong> The English rule had
+passed over the 3,940 stations whose notes held what the catalog says of
+them, as if a listener had written those notes. In the template no
+listener has touched anything, so every station is judged there; a
+listener’s own copy still keeps a station they rated or wrote about. A
+test took out 1,156 more stations, mostly Spanish, German, Russian and
+French ones, leaving 17,378 from 156 countries, and the file shrank to
+40 MB. The walks’ counts and rows are set to that.</li>
 <li><strong>Every walk under five minutes.</strong> Walk 8, Analyze a
 Dataset, ran 8 minutes 23 seconds and walk 7, Search a Library, 5
 minutes 17. Walk 8 now keeps the import, profile, filter, groups, chart

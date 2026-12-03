@@ -2735,12 +2735,16 @@ def englishOnly(sDb, logLine, say):
             c.commit(); logLine("english only: %d duplicate rows merged, %d names freed of doubled spaces" % (iMerged, iSpaces))
             say("Duplicates: %d %s merged, each into the station that plays the same stream." % (iMerged, "row" if iMerged == 1 else "rows"))
         iTotal = c.execute("select count(*) from stations").fetchone()[0]
+        bTemplate = isTemplate(sDb)
         lsDrop, dWhy, dByCountry = [], {}, {}
         for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall():
             dRow = dict(zip(lsRead, oRow[1:]))
-            # A listener's own station, or one they rated, wrote about or gave a status beyond what the catalog sets.
-            if dRow.get("source") == "mine" or str(dRow.get("rating") or "").strip() or str(dRow.get("notes") or "").strip() \
-               or str(dRow.get("status") or "").strip() not in ("", "untried", "dead"):
+            # A listener's own station, or one they rated, wrote about or gave a status beyond what the catalog sets. In
+            # the template no listener has touched anything, and its notes hold what the catalog says of a station, so
+            # every station there is judged (2 December 2026: 3,940 stations with catalog notes had gone unjudged).
+            if dRow.get("source") == "mine": continue
+            if not bTemplate and (str(dRow.get("rating") or "").strip() or str(dRow.get("notes") or "").strip()
+                                  or str(dRow.get("status") or "").strip() not in ("", "untried", "dead")):
                 continue
             bKeep, sWhy = englishVerdict(dRow)
             sKind = ("kept: " if bKeep else "left out: ") + sWhy.split(" ")[0]

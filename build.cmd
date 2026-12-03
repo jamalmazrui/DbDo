@@ -180,7 +180,8 @@ rem 1.346.0 (1 December 2026): JobPostingReader.fromHtml and StructuredData.page
 rem 1.348.0 (1 December 2026): homerWiki, for RadioTrail's station histories.
 rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as targets.
 rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
-set "kitNeeded=1.360.0"
+rem 1.362.0 (2 December 2026): Homer.Timing and ProgressPacer, the kit's one double-press window and paced progress.
+set "kitNeeded=1.362.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -194,6 +195,7 @@ rem whose version.txt said 1.132.0, yet whose Lbc.cs predated LbcMessage: the zi
 rem unzipped, while later zips brought newer version files. 109 compile errors followed instead of one sentence. So
 rem the build also confirms the kit's code holds what DbDo calls, and names what is missing, before compiling.
 set "kitMissing="
+findstr /c:"public static class Timing" "!homerDev!\exec\CSharp\Say.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Timing (Say.cs, kit 1.362.0)"
 findstr /c:"public static class LbcMessage" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! LbcMessage (Lbc.cs, kit 1.128.0)"
 findstr /c:"public void setPattern(" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! setPattern (Lbc.cs, kit 1.127.0)"
 findstr /c:"public Func<string> fUnavailable" "!homerDev!\exec\CSharp\KeyMap.cs" >nul 2>&1 || set "kitMissing=!kitMissing! fUnavailable (KeyMap.cs)"
@@ -1355,7 +1357,9 @@ if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
   set "sSearchCopy=%TEMP%\DbDo-selftest-RadioTrail.db"
   copy /y "!sHere!templates\RadioTrail\RadioTrail.db" "!sSearchCopy!" >nul
   echo Search self-test: DbDo.exe --selftest-search on a copy of templates\RadioTrail\RadioTrail.db, !sSearchCopy! >> "!log!"
-  "DbDo.exe" --selftest-search "!sHere!logs\DbDo-search-%sStamp%.log" "!sSearchCopy!" stations seahawks seattle bolivia "santa cruz" >> "!log!" 2>&1
+  rem KENYA, NOT BOLIVIA (2 December 2026): the catalog now ships English-language stations only, which left no
+  rem Bolivian station, so the test word is a country whose English stations the world sources added.
+  "DbDo.exe" --selftest-search "!sHere!logs\DbDo-search-%sStamp%.log" "!sSearchCopy!" stations seahawks seattle kenya "santa cruz" >> "!log!" 2>&1
   set "iSearch=!errorlevel!"
   del /q "!sSearchCopy!" "!sSearchCopy!-journal" "!sSearchCopy!-wal" "!sSearchCopy!-shm" 2>nul
   if exist "!sHere!logs\DbDo-search-%sStamp%.log" type "!sHere!logs\DbDo-search-%sStamp%.log" >> "!log!"

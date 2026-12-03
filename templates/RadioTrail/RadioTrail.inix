@@ -3,7 +3,7 @@
 ; INTERNET RADIO, AS A LIST YOU CAN SEARCH AND SORT. One table, stations, holds
 ; a station's name, its stream address, where it is from, its language, its
 ; genres, its codec and bitrate, and how listeners rate it. It comes with the
-; English-language catalog -- some 18,500 working stations from Radio Browser,
+; English-language catalog -- some 17,400 working stations from Radio Browser,
 ; SomaFM's channels, iHeartRadio, BlindRadio's networks, IPRD, the ten ACB Media
 ; streams and the NFB Radio Network. The build keeps only English stations in this
 ; template (fetchStations --english-only); a listener's copy can hold any language. Run

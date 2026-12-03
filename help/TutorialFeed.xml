@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through DbDo, the database program built for working by ear, and the ready-made databases that come with it. Ten walks, most about four minutes and the longest about eight, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 02 Dec 2026 21:11:09 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 22:56:34 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -15,8 +15,8 @@
       <description>Nothing is needed; this walk is listened to. Full transcript: Tutorials.htm#0-0-overview</description>
       <link>Tutorials.htm#0-0-overview</link>
       <guid isPermaLink="false">homer-tutorial_0_overview</guid>
-      <enclosure url="tutorials/0_Overview.mp3" length="2161535" type="audio/mpeg"/>
-      <itunes:duration>00:05:00</itunes:duration>
+      <enclosure url="tutorials/0_Overview.mp3" length="2157143" type="audio/mpeg"/>
+      <itunes:duration>00:04:59</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -33,7 +33,7 @@
       <description>The DbDo setup program is downloaded. Full transcript: Tutorials.htm#0b-2-install-and-tune-in</description>
       <link>Tutorials.htm#0b-2-install-and-tune-in</link>
       <guid isPermaLink="false">homer-tutorial_2_install_and_tune_in</guid>
-      <enclosure url="tutorials/2_Install_and_Tune_In.mp3" length="1629584" type="audio/mpeg"/>
+      <enclosure url="tutorials/2_Install_and_Tune_In.mp3" length="1639537" type="audio/mpeg"/>
       <itunes:duration>00:03:58</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
@@ -42,7 +42,7 @@
       <description>DbDo is open on RadioTrail. Full transcript: Tutorials.htm#0c-3-find-a-station</description>
       <link>Tutorials.htm#0c-3-find-a-station</link>
       <guid isPermaLink="false">homer-tutorial_3_find_a_station</guid>
-      <enclosure url="tutorials/3_Find_a_Station.mp3" length="1819397" type="audio/mpeg"/>
+      <enclosure url="tutorials/3_Find_a_Station.mp3" length="1821085" type="audio/mpeg"/>
       <itunes:duration>00:04:35</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
@@ -78,8 +78,8 @@
       <description>DbDo is open. Full transcript: Tutorials.htm#0g-7-search-a-library</description>
       <link>Tutorials.htm#0g-7-search-a-library</link>
       <guid isPermaLink="false">homer-tutorial_7_search_a_library</guid>
-      <enclosure url="tutorials/7_Search_a_Library.mp3" length="2004786" type="audio/mpeg"/>
-      <itunes:duration>00:05:02</itunes:duration>
+      <enclosure url="tutorials/7_Search_a_Library.mp3" length="1997018" type="audio/mpeg"/>
+      <itunes:duration>00:05:01</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>

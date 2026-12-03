@@ -91,7 +91,7 @@ Radio comes first: RadioTrail, internet radio stations in English from around th
 
 Screen reader:
 
-- 18534 stations from 168 countries.
+- 17378 stations from 156 countries.
 
 ### Step 7
 
@@ -145,7 +145,7 @@ You know your screen reader's own keys already, and three of them are worth reme
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2865 of 18534
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2821 of 17378
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -155,7 +155,7 @@ Insert plus Tab says what has the focus: its name, its role, and its value or st
 
 Screen reader:
 
-- Records list view, ACB Media 1, 2865 of 18534
+- Records list view, ACB Media 1, 2821 of 17378
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -594,7 +594,7 @@ The first time, DbDo opens RadioTrail: internet radio stations in English, one t
 
 Screen reader:
 
-- 1 of 18534|0 percent
+- 1 of 17378|0 percent
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -614,7 +614,7 @@ I leave the column as name, type A C B, and press Enter. The ten streams of the 
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2865 of 18534
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2821 of 17378
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -656,7 +656,7 @@ Escape closes the player. Jump again for another: Control plus J, K E X P, and E
 
 Screen reader:
 
-- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9204 of 18534
+- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 8807 of 17378
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -754,7 +754,7 @@ I type seahawks and press Enter. The cursor moves to the first station that ment
 
 Screen reader:
 
-- Radio Browser, 99.3 KDRM, Row 2517 of 18534
+- Radio Browser, 99.3 KDRM, Row 2481 of 17378
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -938,7 +938,7 @@ Escape. Control plus Shift plus F clears the filter, and every station is back, 
 
 Screen reader:
 
-- Filter cleared. 18534 records.
+- Filter cleared. 17378 records.
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1813,7 +1813,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 14: Right Arrow
 
-A word in a title counts most, then the author and the narrator, then the description, so the books most about guide dogs come first. Right Arrow to the passage.
+A word in a title counts most, then the author, then the description, so books most about guide dogs come first. Right Arrow to the passage.
 
 Screen reader:
 
