@@ -181,7 +181,8 @@ rem 1.348.0 (1 December 2026): homerWiki, for RadioTrail's station histories.
 rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as targets.
 rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
 rem 1.362.0 (2 December 2026): Homer.Timing and ProgressPacer, the kit's one double-press window and paced progress.
-set "kitNeeded=1.362.0"
+rem 1.363.0 (3 December 2026): Search.literal, the current cell as a search, and Hints.inix See lines.
+set "kitNeeded=1.363.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -195,6 +196,7 @@ rem whose version.txt said 1.132.0, yet whose Lbc.cs predated LbcMessage: the zi
 rem unzipped, while later zips brought newer version files. 109 compile errors followed instead of one sentence. So
 rem the build also confirms the kit's code holds what DbDo calls, and names what is missing, before compiling.
 set "kitMissing="
+findstr /c:"public static string literal" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Search.literal (Lbc.cs, kit 1.363.0)"
 findstr /c:"public static class Timing" "!homerDev!\exec\CSharp\Say.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Timing (Say.cs, kit 1.362.0)"
 findstr /c:"public static class LbcMessage" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! LbcMessage (Lbc.cs, kit 1.128.0)"
 findstr /c:"public void setPattern(" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! setPattern (Lbc.cs, kit 1.127.0)"

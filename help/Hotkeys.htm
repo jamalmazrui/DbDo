@@ -590,32 +590,33 @@ Go back to the first table. Home goes to the top; Alt+Home goes to the
 top table.<br />
 Alt+Home</li>
 <li>Forward Find with Regex<br />
-Find the next record matching a regular expression. F3 searches; Control
-makes the search a pattern.<br />
+Go to the first record from the current one on that matches a regular
+expression. F3 searches; Control makes the search a pattern.<br />
 Control+F3</li>
 <li>Go to Record<br />
 Go to a record by its number, a move or a percent, or a column by text.
 G for Go, as Control+G goes to a line in Windows editors.<br />
 Control+G</li>
 <li>Jump<br />
-Go to the next record whose current field holds the text. J for
-Jump.<br />
+Go to the first record from the current one on whose current field holds
+the text. J for Jump.<br />
 Control+J</li>
 <li>Keywords<br />
-Go to the next record whose fields hold the keywords. K for
-Keywords.<br />
+Go to the first record from the current one on whose fields hold the
+keywords. K for Keywords.<br />
 Control+K</li>
 <li>Reverse Find with Regex<br />
-Find the previous record matching a regular expression. F3 searches;
-Control makes it a pattern and Shift reverses it.<br />
+Go to the nearest record before the current one that matches a regular
+expression. F3 searches; Control makes it a pattern and Shift reverses
+it.<br />
 Control+Shift+F3</li>
 <li>Reverse Jump<br />
-Go to the previous record whose current field holds the text. J for
-Jump. Shift reverses Jump.<br />
+Go to the nearest record before the current one whose current field
+holds the text. J for Jump. Shift reverses Jump.<br />
 Control+Shift+J</li>
 <li>Reverse Keywords<br />
-Go to the previous record whose fields hold the keywords. K for
-Keywords. Shift reverses Keywords.<br />
+Go to the nearest record before the current one whose fields hold the
+keywords. K for Keywords. Shift reverses Keywords.<br />
 Control+Shift+K</li>
 <li>Search Next<br />
 Repeat the last Go to, Keywords, Jump or Find with Regex, forward. F3 is
@@ -714,6 +715,14 @@ Control+L</li>
 Read the current column’s values in the marked records, from the first.
 L for Lean.<br />
 Alt+Shift+L</li>
+<li>Read Regex Matches<br />
+Read the records in view that Find with Regex finds, from the first,
+every shown column.<br />
+Alt+F3</li>
+<li>Read Regex Matches Marked<br />
+Read the marked records in view that Find with Regex finds, from the
+first, every shown column.<br />
+Alt+Shift+F3</li>
 <li>Read Wide<br />
 Read the records in view from the first, every shown column. W for
 Wide.<br />
@@ -760,7 +769,7 @@ Shift+8</li>
 Say the last Go to entry. G for Go.<br />
 Shift+G</li>
 <li>Say Header<br />
-Say the current column’s name. H for Header.<br />
+Say the current column’s name and type. H for Header.<br />
 Shift+H</li>
 <li>Say id<br />
 I for id.<br />
@@ -1021,10 +1030,12 @@ Read Headed from Current</li>
 <li>Control+I<br />
 Invert Marked</li>
 <li>Control+J<br />
-Go to the next record whose current field holds the text.<br />
+Go to the first record from the current one on whose current field holds
+the text.<br />
 Jump</li>
 <li>Control+K<br />
-Go to the next record whose fields hold the keywords.<br />
+Go to the first record from the current one on whose fields hold the
+keywords.<br />
 Keywords</li>
 <li>Control+L<br />
 Read the current column’s values from the current record on.<br />
@@ -1110,10 +1121,12 @@ CSV, Markdown, JSON or Inix file – into this database, as a new table or
 merged into the table in this window.<br />
 Import Data</li>
 <li>Control+Shift+J<br />
-Go to the previous record whose current field holds the text.<br />
+Go to the nearest record before the current one whose current field
+holds the text.<br />
 Reverse Jump</li>
 <li>Control+Shift+K<br />
-Go to the previous record whose fields hold the keywords.<br />
+Go to the nearest record before the current one whose fields hold the
+keywords.<br />
 Reverse Keywords</li>
 <li>Control+Shift+N<br />
 New Copy</li>
@@ -1155,6 +1168,10 @@ Pick any command from one list, in menu, name or key order.<br />
 Alternate Menu</li>
 <li>Alt+F12<br />
 Play Tutorials</li>
+<li>Alt+F3<br />
+Read the records in view that Find with Regex finds, from the first,
+every shown column.<br />
+Read Regex Matches</li>
 <li>Alt+F4<br />
 Close DbDo.<br />
 Exit DbDo</li>
@@ -1163,6 +1180,10 @@ ReadMe</li>
 <li>Alt+Shift+F12<br />
 Play the macro you recorded or loaded last.<br />
 Play Macro</li>
+<li>Alt+Shift+F3<br />
+Read the marked records in view that Find with Regex finds, from the
+first, every shown column.<br />
+Read Regex Matches Marked</li>
 <li>Alt+Shift+F8<br />
 Unmark every row from the F8 start to the current row.<br />
 Complete Unmark</li>
@@ -1176,7 +1197,8 @@ Copy Log</li>
 <li>Control+F2<br />
 Pick Value</li>
 <li>Control+F3<br />
-Find the next record matching a regular expression.<br />
+Go to the first record from the current one on that matches a regular
+expression.<br />
 Forward Find with Regex</li>
 <li>Control+F4<br />
 Close the current recordset window.<br />
@@ -1189,7 +1211,8 @@ Copy Grid</li>
 Open the history of changes in the default browser.<br />
 History of Changes</li>
 <li>Control+Shift+F3<br />
-Find the previous record matching a regular expression.<br />
+Go to the nearest record before the current one that matches a regular
+expression.<br />
 Reverse Find with Regex</li>
 <li>Control+Shift+F4<br />
 Close every window except the current one.<br />
@@ -1267,7 +1290,7 @@ Say Filter</li>
 Say the last Go to entry.<br />
 Say Go to</li>
 <li>Shift+H<br />
-Say the current column’s name.<br />
+Say the current column’s name and type.<br />
 Say Header</li>
 <li>Shift+I<br />
 Say id</li>
@@ -1434,7 +1457,8 @@ Control+Shift+E</li>
 Show only the records that match what you choose.<br />
 Control+F</li>
 <li>Forward Find with Regex<br />
-Find the next record matching a regular expression.<br />
+Go to the first record from the current one on that matches a regular
+expression.<br />
 Control+F3</li>
 <li>Generate Graphics<br />
 Draw a chart of the records and columns you choose, as a picture, a web
@@ -1471,13 +1495,15 @@ Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro’s
 .inix).<br />
 Alt+V</li>
 <li>Jump<br />
-Go to the next record whose current field holds the text.<br />
+Go to the first record from the current one on whose current field holds
+the text.<br />
 Control+J</li>
 <li>Key Describer Toggle<br />
 Describe each key instead of running it.<br />
 Control+F1</li>
 <li>Keywords<br />
-Go to the next record whose fields hold the keywords.<br />
+Go to the first record from the current one on whose fields hold the
+keywords.<br />
 Control+K</li>
 <li>List Bookmarks<br />
 Show saved bookmarks in a listbox; navigate to the selected one.<br />
@@ -1578,6 +1604,14 @@ Alt+Shift+L</li>
 <li>Read Only Toggle<br />
 Flip the database between read-write and read-only at runtime.<br />
 Control+Shift+Z</li>
+<li>Read Regex Matches<br />
+Read the records in view that Find with Regex finds, from the first,
+every shown column.<br />
+Alt+F3</li>
+<li>Read Regex Matches Marked<br />
+Read the marked records in view that Find with Regex finds, from the
+first, every shown column.<br />
+Alt+Shift+F3</li>
 <li>Read Wide<br />
 Read the records in view from the first, every shown column.<br />
 Alt+W</li>
@@ -1607,13 +1641,16 @@ Control+R</li>
 <li>Replace with Regex<br />
 Control+Shift+R</li>
 <li>Reverse Find with Regex<br />
-Find the previous record matching a regular expression.<br />
+Go to the nearest record before the current one that matches a regular
+expression.<br />
 Control+Shift+F3</li>
 <li>Reverse Jump<br />
-Go to the previous record whose current field holds the text.<br />
+Go to the nearest record before the current one whose current field
+holds the text.<br />
 Control+Shift+J</li>
 <li>Reverse Keywords<br />
-Go to the previous record whose fields hold the keywords.<br />
+Go to the nearest record before the current one whose fields hold the
+keywords.<br />
 Control+Shift+K</li>
 <li>Reverse Order<br />
 Reverse the order of the records.<br />
@@ -1663,7 +1700,7 @@ Shift+8</li>
 Say the last Go to entry.<br />
 Shift+G</li>
 <li>Say Header<br />
-Say the current column’s name.<br />
+Say the current column’s name and type.<br />
 Shift+H</li>
 <li>Say id<br />
 Shift+I</li>

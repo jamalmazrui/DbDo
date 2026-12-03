@@ -23,6 +23,13 @@ Hear=DbDo ready
 
 [step]
 
+Say=Keywords looks from the station I am on, so Control plus Home first takes me to the top of the list.
+Key=Control+Home
+Hear=Row 1 of 17377
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
 Say=Control plus K, K for Keywords, searches every column for words: names, genres, notes, all of them.
 Key=Control+K
 Hear=Keywords dialog
@@ -75,15 +82,15 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
-Key=N
-Hear=Narrow Filter dialog
+Say=Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force, buttons for it come first: New filter, And condition, Or condition, Edit filter, Invert filter and Clear filter. A for And condition keeps seahawks and adds a condition.
+Key=A
+Hear=And Condition dialog
 Hear=Keywords match button
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Narrow asks how to give the new condition, just as the first filter did. M for Main columns opens a box for each of the station's own columns.
+Say=And condition asks how to give the new condition, just as the first filter did. M for Main columns opens a box for each of the station's own columns.
 Key=M
 Hear=Filter Records dialog, name: edit
 Note=Confirm the wording with a live run: buildTutorials -live.

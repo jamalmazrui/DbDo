@@ -66,16 +66,16 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=The same marks as Keywords work here: an ampersand means both, a bar means either, an exclamation point leaves a word out, and a star ends a word's start. Control plus F, and S for Start over.
+Say=The same marks as Keywords work here: an ampersand means both, a bar means either, an exclamation point leaves a word out, and a star ends a word's start. Control plus F, and N for New filter.
 Key=Control+F
 Hear=Filter Records dialog
-Hear=Start over button
+Hear=New filter button
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=S, then F for Full-text.
-Key=S
+Say=N, then F for Full-text.
+Key=N
 Hear=Full-Text Match dialog
 Hear=Words to find: edit, civil war
 Note=Confirm the wording with a live run: buildTutorials -live.

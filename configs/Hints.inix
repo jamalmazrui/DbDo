@@ -56,12 +56,13 @@ Remove field = Takes the field selected in Order of fields out of the sort.
 Empty list = Clears the sort at once, so OK returns to the default order.
 
 [Filter Records]
-Start over = Begins a new filter, replacing the one in force.
-Clear filter = Removes the filter, so every record shows again, as Control+Shift+F does.
-Narrow filter = Keeps only the records that also meet a new condition.
-Expand filter = Also takes in the records that meet a new condition.
+New filter = Gives a new condition in place of the filter in force.
+And condition = Keeps only the records that also meet a new condition.
+Or condition = Also takes in the records that meet a new condition.
+Edit filter = Opens the boxes the filter in force came from, filled in, to change their values or operators.
 Invert filter = Shows the records this filter leaves out, and hides the ones it keeps, by putting NOT before the filter in parentheses.
-Revise filter = Opens the filter in force so its values can be changed.
+Clear filter = Removes the filter, so every record shows again, as Control+Shift+F does.
+Any field = Finds the text wherever it is in a record.
 Bookmarked records = Keeps the records of this table you saved with Control+B.
 Jump match = Keeps the records whose field under the cursor holds the text, as Jump finds them.
 Pattern match = Keeps the records whose field under the cursor matches a regular expression, such as ^The for values that begin with The.
@@ -74,6 +75,15 @@ Field boxes = Gives a box for each field, where a value and an operator such as 
 Main columns = Gives a box for each column about the table's subject, where a value and an operator such as >= can be typed.
 Standard columns = Gives a box for the id, added, edited, notes, tags, url and marked.
 All columns = Gives a box for every column but look and prime.
+
+[And Condition]
+See = Filter Records
+
+[Or Condition]
+See = Filter Records
+
+[Edit Filter]
+See = Filter Records
 
 [Keywords Match]
 Keywords to find = The keywords, whatever their case: red & blue both, red | blue either, re*d a wildcard; Control+K uses them next.

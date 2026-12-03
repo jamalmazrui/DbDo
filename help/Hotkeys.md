@@ -301,25 +301,25 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Go back to the first table. Home goes to the top; Alt+Home goes to the top table.\
   Alt+Home
 - Forward Find with Regex\
-  Find the next record matching a regular expression. F3 searches; Control makes the search a pattern.\
+  Go to the first record from the current one on that matches a regular expression. F3 searches; Control makes the search a pattern.\
   Control+F3
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text. G for Go, as Control+G goes to a line in Windows editors.\
   Control+G
 - Jump\
-  Go to the next record whose current field holds the text. J for Jump.\
+  Go to the first record from the current one on whose current field holds the text. J for Jump.\
   Control+J
 - Keywords\
-  Go to the next record whose fields hold the keywords. K for Keywords.\
+  Go to the first record from the current one on whose fields hold the keywords. K for Keywords.\
   Control+K
 - Reverse Find with Regex\
-  Find the previous record matching a regular expression. F3 searches; Control makes it a pattern and Shift reverses it.\
+  Go to the nearest record before the current one that matches a regular expression. F3 searches; Control makes it a pattern and Shift reverses it.\
   Control+Shift+F3
 - Reverse Jump\
-  Go to the previous record whose current field holds the text. J for Jump. Shift reverses Jump.\
+  Go to the nearest record before the current one whose current field holds the text. J for Jump. Shift reverses Jump.\
   Control+Shift+J
 - Reverse Keywords\
-  Go to the previous record whose fields hold the keywords. K for Keywords. Shift reverses Keywords.\
+  Go to the nearest record before the current one whose fields hold the keywords. K for Keywords. Shift reverses Keywords.\
   Control+Shift+K
 - Search Next\
   Repeat the last Go to, Keywords, Jump or Find with Regex, forward. F3 is searching and searching again.\
@@ -403,6 +403,12 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Read Lean Marked\
   Read the current column's values in the marked records, from the first. L for Lean.\
   Alt+Shift+L
+- Read Regex Matches\
+  Read the records in view that Find with Regex finds, from the first, every shown column.\
+  Alt+F3
+- Read Regex Matches Marked\
+  Read the marked records in view that Find with Regex finds, from the first, every shown column.\
+  Alt+Shift+F3
 - Read Wide\
   Read the records in view from the first, every shown column. W for Wide.\
   Alt+W
@@ -443,7 +449,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say the last Go to entry. G for Go.\
   Shift+G
 - Say Header\
-  Say the current column's name. H for Header.\
+  Say the current column's name and type. H for Header.\
   Shift+H
 - Say id\
   I for id.\
@@ -680,10 +686,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+I\
   Invert Marked
 - Control+J\
-  Go to the next record whose current field holds the text.\
+  Go to the first record from the current one on whose current field holds the text.\
   Jump
 - Control+K\
-  Go to the next record whose fields hold the keywords.\
+  Go to the first record from the current one on whose fields hold the keywords.\
   Keywords
 - Control+L\
   Read the current column's values from the current record on.\
@@ -762,10 +768,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window.\
   Import Data
 - Control+Shift+J\
-  Go to the previous record whose current field holds the text.\
+  Go to the nearest record before the current one whose current field holds the text.\
   Reverse Jump
 - Control+Shift+K\
-  Go to the previous record whose fields hold the keywords.\
+  Go to the nearest record before the current one whose fields hold the keywords.\
   Reverse Keywords
 - Control+Shift+N\
   New Copy
@@ -804,6 +810,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Alternate Menu
 - Alt+F12\
   Play Tutorials
+- Alt+F3\
+  Read the records in view that Find with Regex finds, from the first, every shown column.\
+  Read Regex Matches
 - Alt+F4\
   Close DbDo.\
   Exit DbDo
@@ -812,6 +821,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+Shift+F12\
   Play the macro you recorded or loaded last.\
   Play Macro
+- Alt+Shift+F3\
+  Read the marked records in view that Find with Regex finds, from the first, every shown column.\
+  Read Regex Matches Marked
 - Alt+Shift+F8\
   Unmark every row from the F8 start to the current row.\
   Complete Unmark
@@ -824,7 +836,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+F2\
   Pick Value
 - Control+F3\
-  Find the next record matching a regular expression.\
+  Go to the first record from the current one on that matches a regular expression.\
   Forward Find with Regex
 - Control+F4\
   Close the current recordset window.\
@@ -836,7 +848,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Open the history of changes in the default browser.\
   History of Changes
 - Control+Shift+F3\
-  Find the previous record matching a regular expression.\
+  Go to the nearest record before the current one that matches a regular expression.\
   Reverse Find with Regex
 - Control+Shift+F4\
   Close every window except the current one.\
@@ -909,7 +921,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say the last Go to entry.\
   Say Go to
 - Shift+H\
-  Say the current column's name.\
+  Say the current column's name and type.\
   Say Header
 - Shift+I\
   Say id
@@ -1068,7 +1080,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Show only the records that match what you choose.\
   Control+F
 - Forward Find with Regex\
-  Find the next record matching a regular expression.\
+  Go to the first record from the current one on that matches a regular expression.\
   Control+F3
 - Generate Graphics\
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook.\
@@ -1098,13 +1110,13 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix).\
   Alt+V
 - Jump\
-  Go to the next record whose current field holds the text.\
+  Go to the first record from the current one on whose current field holds the text.\
   Control+J
 - Key Describer Toggle\
   Describe each key instead of running it.\
   Control+F1
 - Keywords\
-  Go to the next record whose fields hold the keywords.\
+  Go to the first record from the current one on whose fields hold the keywords.\
   Control+K
 - List Bookmarks\
   Show saved bookmarks in a listbox; navigate to the selected one.\
@@ -1195,6 +1207,12 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Read Only Toggle\
   Flip the database between read-write and read-only at runtime.\
   Control+Shift+Z
+- Read Regex Matches\
+  Read the records in view that Find with Regex finds, from the first, every shown column.\
+  Alt+F3
+- Read Regex Matches Marked\
+  Read the marked records in view that Find with Regex finds, from the first, every shown column.\
+  Alt+Shift+F3
 - Read Wide\
   Read the records in view from the first, every shown column.\
   Alt+W
@@ -1221,13 +1239,13 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Replace with Regex\
   Control+Shift+R
 - Reverse Find with Regex\
-  Find the previous record matching a regular expression.\
+  Go to the nearest record before the current one that matches a regular expression.\
   Control+Shift+F3
 - Reverse Jump\
-  Go to the previous record whose current field holds the text.\
+  Go to the nearest record before the current one whose current field holds the text.\
   Control+Shift+J
 - Reverse Keywords\
-  Go to the previous record whose fields hold the keywords.\
+  Go to the nearest record before the current one whose fields hold the keywords.\
   Control+Shift+K
 - Reverse Order\
   Reverse the order of the records.\
@@ -1274,7 +1292,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say the last Go to entry.\
   Shift+G
 - Say Header\
-  Say the current column's name.\
+  Say the current column's name and type.\
   Shift+H
 - Say id\
   Shift+I

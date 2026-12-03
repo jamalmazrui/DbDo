@@ -743,10 +743,13 @@ the marked records headed from the first. Alt+H opens the Help menu, so
 to read headed from the first record, press Control+Home, then
 Control+H; the other headed readings are on the Say menu.</p>
 <p><strong>Say Header</strong> (Shift+H) says the name of the column you
-are on, as Alt+Control+Shift+UpArrow does. Do not confuse it with
-<strong>Say Look</strong> (Shift+L), which says the record’s look: the
-value in its look column, such as “Radio Nova | France”, not the names
-of the columns that make it.</p>
+are on, as Alt+Control+Shift+UpArrow does, then its type on its own,
+such as “textline” for one line of text or “textmemo” for several.
+<strong>Say Field Type</strong> (Alt+Shift+F) says what the type holds,
+and the table a link field points to. Do not confuse it with <strong>Say
+Look</strong> (Shift+L), which says the record’s look: the value in its
+look column, such as “Radio Nova | France”, not the names of the columns
+that make it.</p>
 <p>The fourth form, marked records from the current one on, is on the
 menu with no key: Read Wide Marked from Current, Read Lean Marked from
 Current and Say Yield Marked from Current. Control and Shift with a
@@ -755,19 +758,27 @@ Yield with Regex, beside Extract with Regex (Control+Shift+E) and
 Replace with Regex (Control+Shift+R), as in every Homer Suite app.</p>
 <p>FileDir reads and counts its list with the same L and Y keys. It has
 no W keys, since its list has one column.</p>
-<p>Three more keys read wide, but only the records a search picks out,
+<p>Four more keys read wide, but only the records a search picks out,
 from the first record in view. The cursor stays where it is, and the
 filter does not change.</p>
 <ul>
 <li><strong>Read Bookmarked Records</strong> (Alt+B) reads the records
 of this table you saved with Control+B.</li>
 <li><strong>Read Jump Matches</strong> (Alt+J) reads the records Jump
-finds, with the last Jump text, in the field Jump searched.</li>
+finds, with this session’s Jump text, in the field Jump searched. With
+no jump yet, it uses the current cell’s value in its own field: on a
+record whose writer is Mark Twain, Alt+J in the writer column reads
+every record by Mark Twain.</li>
 <li><strong>Read Keywords Matches</strong> (Alt+K) reads the records
-Keywords finds, with the last keywords.</li>
+Keywords finds, with this session’s keywords. With none yet, it looks
+for the current cell’s value in every field of each record.</li>
+<li><strong>Read Regex Matches</strong> (Alt+F3) reads the records Find
+with Regex (Control+F3) finds, with this session’s regular expression.
+With none yet, it looks for the current cell’s value, matched exactly as
+it is, in every field of each record.</li>
 </ul>
-<p>Add Shift to Alt+J or Alt+K to read only the marked records among
-them, as Alt+Shift+W does for Read Wide. Alt+Shift+B stays List
+<p>Add Shift to Alt+J, Alt+K or Alt+F3 to read only the marked records
+among them, as Alt+Shift+W does for Read Wide. Alt+Shift+B stays List
 Bookmarks, the way to go to a bookmark.</p>
 <p>Each pairs with a Say key: Shift+B says the bookmark, Shift+J the
 Jump text and Shift+K the keywords; Alt with the same letter reads the
@@ -1042,15 +1053,31 @@ Previous</strong> (Shift+F3) repeat whichever came last: Go to Record,
 Jump, Keywords or Find with Regex. A Go to is done again the same way by
 either key, so +5 then F3 moves 5 more. Alt+J and Alt+K read what those
 searches find without moving (see Reading the grid aloud).</li>
-<li><strong>Keywords</strong> (Control+K) searches for text;
+<li><strong>Keywords</strong> (Control+K) searches every field for text;
 <strong>Reverse Keywords</strong> (Control+Shift+K) searches backward;
 <strong>Search Next</strong> (F3) and <strong>Search Previous</strong>
 (Shift+F3) repeat the last search. <strong>Forward Find with
 Regex</strong> (Control+F3) and <strong>Reverse Find with Regex</strong>
 (Control+Shift+F3) search by regular expression.</li>
 <li><strong>Jump</strong> (Control+J) and <strong>Reverse Jump</strong>
-(Control+Shift+J) go to the next or previous record whose current field
-holds the text you type, whatever its case.</li>
+(Control+Shift+J) look in the current field for the text you type,
+whatever its case.</li>
+<li><strong>Where a search starts.</strong> Jump, Keywords and Find with
+Regex look at the current record first, then go on down; with Shift they
+start at the record just before the current one and go up. So a match
+under the cursor is found where it stands. F3 and Shift+F3 move past the
+current record, so they find the next match, not the same one. A search
+stops at the end of the list in its direction: when nothing matches from
+the cursor to that end, it says “No match” and the cursor stays where it
+was.</li>
+<li><strong>What a search box opens on.</strong> Each box opens on this
+session’s text, to confirm or change. With none yet, it opens on the
+current cell’s value, so Control+J then Enter finds the next record with
+the same value in that field. Control+F3’s box opens on the value
+written as a regular expression that matches it exactly. Earlier
+searches, from this session or before, are a Down Arrow away in the
+box’s list. Say Jump (Shift+J) and Say Keywords (Shift+K) say this
+session’s text, or “none” when the cell’s value will be used.</li>
 <li><strong>Initial Change</strong>, on the Navigate menu, goes to the
 next record whose current column starts with another letter: a quick way
 through a sorted column, as in FileDir.</li>
@@ -1203,10 +1230,11 @@ inside SQL, with the condition around it, so every choice works there,
 Invert filter included.</li>
 <li><strong>How to give a condition.</strong> With no filter in force,
 it asks at once how to give one. <strong>Keywords match</strong> keeps
-the records Keywords (Control+K) finds; its box opens on the last
-keywords, and what you type there becomes Control+K’s keywords too.
-<strong>Jump match</strong> does the same for Jump (Control+J): the
-records whose field under the cursor holds the text. <strong>Bookmarked
+the records Keywords (Control+K) finds; its box opens on this session’s
+keywords, or on the current cell’s value when there are none, and what
+you type there becomes Control+K’s keywords too. <strong>Jump
+match</strong> does the same for Jump (Control+J): the records whose
+field under the cursor holds the text. <strong>Bookmarked
 records</strong> keeps the records of this table saved with Control+B;
 it is offered when there are some. <strong>Full-text match</strong>
 keeps the records a table’s full-text index finds for your words; it is
@@ -1242,19 +1270,33 @@ the books finished in those two years,
 <code>5..12</code> a span of numbers. A year stands for every day in it,
 since dates are kept as year-month-day. Several filled boxes must all
 match.</li>
-<li><strong>With a filter in force,</strong> Control+F first offers its
-buttons. <strong>Start over</strong> begins a new filter. <strong>Clear
-filter</strong> shows every record again and returns you to the list on
-the same record. <strong>Narrow filter</strong> keeps only the records
-that also meet a new condition, joining it with AND. <strong>Expand
-filter</strong> also takes in the records that meet a new condition,
-joining it with OR. Then it asks how to give the new condition, as
-above.</li>
+<li><strong>With a filter in force,</strong> Control+F first asks what
+to do with that filter, then, if a new condition is wanted, how to give
+it, as above. The first three buttons lead to a new condition, and the
+last three act on the filter in force:
+<ul>
+<li><strong>New filter</strong> gives a new condition in place of the
+old one.</li>
+<li><strong>And condition</strong> keeps only the records that also meet
+a new condition. The filter is then said with “and” between its
+parts.</li>
+<li><strong>Or condition</strong> also takes in the records that meet a
+new condition, said with “or”.</li>
+<li><strong>Edit filter</strong> opens the boxes the filter came from,
+filled in as you left them, so you can change a value or an operator. It
+is offered when the filter is one condition from a box – keywords, a
+jump, a pattern, a full-text search or column boxes – given in this
+session.</li>
+<li><strong>Invert filter</strong> shows the records the filter leaves
+out.</li>
+<li><strong>Clear filter</strong> shows every record again and returns
+you to the list on the same record, as Control+Shift+F does.</li>
+</ul></li>
 <li><strong>Grouping.</strong> The condition in force, however many
 parts it has, is wrapped whole in parentheses before the AND or OR, and
-the new condition in its own. So narrowing and expanding in turn always
-mean exactly what was asked. Say Filter (Shift+F) speaks the whole
-condition, led by “where” and grouped the same way.</li>
+the new condition in its own. So And and Or conditions added in turn
+always mean exactly what was asked. Say Filter (Shift+F) speaks the
+whole condition, led by “where” and grouped the same way.</li>
 <li><strong>Nothing found.</strong> A condition that would keep no
 record says so and leaves the view as it was.</li>
 <li><strong>Clear Filter</strong> (Control+Shift+F) removes the filter,
@@ -1380,11 +1422,12 @@ table.)</p>
 has at least two words, OK, Cancel, Help and Close aside, and its letter
 begins one of them. Columns are what the grid shows and arranges; fields
 are what a record holds, which filters and sorts work on. A filter’s
-actions are Start over, Revise filter, Narrow filter, Expand filter,
-Invert filter and Clear filter wherever they appear, with Clear filter
-last, as Reverse order is last in Order Records: each has a key of its
-own from the grid. Shift+F1 on any control says what it does in one
-sentence.</p>
+actions are New filter, And condition, Or condition, Edit filter, Invert
+filter and Clear filter wherever they appear, using the suite’s words:
+New, as for a new record, and Edit, as for editing one. Clear filter
+comes last, as Reverse order is last in Order Records, since each has a
+key of its own from the grid. Shift+F1 on any control says what it does
+in one sentence.</p>
 <p>The choice is remembered with the table. <strong>Say Shown</strong>
 (Shift+S) speaks it. Show Columns, Order Records and Filter Records are
 the three questions that shape what you see – which columns, which
@@ -1529,8 +1572,8 @@ with their counts, most common first, and keeps the records holding the
 one you pick, and <strong>Duplicates</strong>, which keeps the records
 whose field holds a value another record holds too, ignoring case,
 ordered so each set of copies is heard together. Every way to filter is
-a choice here, so each can be narrowed, expanded or inverted like the
-rest.</li>
+a choice here, so each can be joined to another by And or Or, edited or
+inverted like the rest.</li>
 <li><strong>Query</strong> (Control+Q) asks in <strong>SQL</strong>, the
 database’s own language, for answers no single command gives: counts by
 group, averages, records joined from several tables. The answer opens as
@@ -3216,13 +3259,14 @@ exactly that; a symbol in front compares (<code>&gt;</code>,
 in several boxes and they all have to match.</li>
 <li><strong>Marked</strong> keeps the records you have marked, and
 <strong>Unmarked</strong> the rest.</li>
-<li>With a filter in force, the list first offers <strong>Start
-over</strong> (a new filter), <strong>Clear filter</strong> (show every
-record), <strong>Narrow filter</strong> (keep only records that also
-meet a new condition), <strong>Expand filter</strong> (also take in
-records that meet one) and <strong>Invert filter</strong> (the records
-the filter leaves out). <strong>Control+Shift+F</strong> clears;
-<strong>Shift+F</strong> says what is in force.</li>
+<li>With a filter in force, buttons for it come first: <strong>New
+filter</strong>, <strong>And condition</strong> (keep only records that
+also meet a new condition), <strong>Or condition</strong> (also take in
+records that meet one), <strong>Edit filter</strong> (the same boxes,
+filled in), <strong>Invert filter</strong> (the records the filter
+leaves out) and <strong>Clear filter</strong> (show every record).
+<strong>Control+Shift+F</strong> clears; <strong>Shift+F</strong> says
+what is in force.</li>
 </ul></li>
 <li><strong>Query, Control+Q</strong> – write SQL yourself, when you
 want to.</li>

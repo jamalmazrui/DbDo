@@ -15861,6 +15861,11 @@ namespace DbDo
             // SHIFT FOR MARKED (25 November 2026), as Alt+Shift+W, L, H and Y read or count only the marked records.
             addItem(miSay, "Read Jump Matches Marked",         "Read Jump Matches Marked",      Keys.Alt | Keys.Shift | Keys.J,     readJumpMatchesMarked);
             addItem(miSay, "Read Keywords Matches Marked",     "Read Keywords Matches Marked",  Keys.Alt | Keys.Shift | Keys.K,     readKeywordsMatchesMarked);
+            // READ REGEX MATCHES (3 December 2026, Jamal: "Make Alt+F3 work analogously to Alt+L and Alt+K as much as
+            // possible but for regex matches"). F3 is the Find with Regex family's key (Control+F3), so Alt+F3 reads its
+            // matches and Alt+Shift+F3 the marked ones, as Alt+K and Alt+Shift+K do for Keywords.
+            addItem(miSay, "Read Regex Matches",               "Read Regex Matches",            Keys.Alt | Keys.F3,                 readRegexMatches);
+            addItem(miSay, "Read Regex Matches Marked",        "Read Regex Matches Marked",     Keys.Alt | Keys.Shift | Keys.F3,    readRegexMatchesMarked);
             addItem(miSay, "Read Bookmarked Records",          "Read Bookmarked Records",       Keys.Alt | Keys.B,                  readBookmarkedRecords);
             // READ HEADED (23 November 2026): H for headed, Read Wide with the row's number and each column's name.
             // Alt+Shift+H and Control+H, as Alt+Shift+W and Control+W; Alt+H is the Help menu. See readHeadedAll.
@@ -16508,13 +16513,17 @@ namespace DbDo
                 "Inclusive range, direction-agnostic. Skips rows already unmarked.");
             add("Save Bookmark",      "Save the current row position as a session bookmark", "");
             add("Read Jump Matches",  "Read the records in view that Jump finds, from the first, every shown column",
-                "Alt+J. Uses the last Jump text and field; the cursor and the filter stay as they are. Twice shows them.");
+                "Alt+J. Uses this session's Jump text and field, or, with none, the current cell's value in its own field; the cursor and the filter stay as they are. Twice shows them.");
             add("Read Keywords Matches", "Read the records in view that Keywords finds, from the first, every shown column",
-                "Alt+K. Uses the last keywords; the cursor and the filter stay as they are. Twice shows them.");
+                "Alt+K. Uses this session's keywords, or, with none, the current cell's value, looked for in every field; the cursor and the filter stay as they are. Twice shows them.");
             add("Read Jump Matches Marked", "Read the marked records in view that Jump finds, from the first, every shown column",
                 "Alt+Shift+J. As Read Jump Matches, for marked records only.");
             add("Read Keywords Matches Marked", "Read the marked records in view that Keywords finds, from the first, every shown column",
                 "Alt+Shift+K. As Read Keywords Matches, for marked records only.");
+            add("Read Regex Matches", "Read the records in view that Find with Regex finds, from the first, every shown column",
+                "Alt+F3. Uses this session's regular expression, or, with none, the current cell's value, matched as itself in every field; the cursor and the filter stay as they are. Twice shows them.");
+            add("Read Regex Matches Marked", "Read the marked records in view that Find with Regex finds, from the first, every shown column",
+                "Alt+Shift+F3. As Read Regex Matches, for marked records only.");
             add("Read Bookmarked Records", "Read the bookmarked records in view, from the first, every shown column",
                 "Alt+B. The records saved with Control+B in this table; the cursor and the filter stay as they are. Twice shows them.");
             add("List Bookmarks",     "Show saved bookmarks in a listbox; navigate to the selected one",
@@ -16530,14 +16539,16 @@ namespace DbDo
                 "42 goes to record 42; +5 or -5 moves 5; %50 goes halfway; +%10 or -%10 moves 10 percent of the records in view. F3 or Shift+F3 does it again.");
             add("Initial Change", "Go to the next record whose current field starts with another letter",
                 "Useful in alphabetically sorted lists for moving by letter group.");
-            add("Keywords",           "Go to the next record whose fields hold the keywords",
-                "Searches every field of each record, shown or not, a link by the look it shows. Keywords Previous, Control+Shift+K, goes backward; F3 and Shift+F3 repeat.");
-            add("Reverse Keywords",  "Go to the previous record whose fields hold the keywords", "");
-            add("Forward Find with Regex", "Find the next record matching a regular expression", "");
-            add("Reverse Find with Regex", "Find the previous record matching a regular expression", "");
+            add("Keywords",           "Go to the first record from the current one on whose fields hold the keywords",
+                "Searches every field of each record, shown or not, a link by the look it shows. The box opens on this session's keywords, or on the current cell's value when there are none. Reverse Keywords, Control+Shift+K, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat.");
+            add("Reverse Keywords",  "Go to the nearest record before the current one whose fields hold the keywords", "");
+            add("Forward Find with Regex", "Go to the first record from the current one on that matches a regular expression",
+                "The box opens on this session's expression, or on the current cell's value, escaped to match itself, when there is none. Reverse Find with Regex, Control+Shift+F3, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat. Alt+F3 reads the matches.");
+            add("Reverse Find with Regex", "Go to the nearest record before the current one that matches a regular expression", "");
             add("Find Regex Again",    "Repeat the last Forward Find with Regex", "");
-            add("Jump",        "Go to the next record whose current field holds the text", "");
-            add("Reverse Jump","Go to the previous record whose current field holds the text", "");
+            add("Jump",        "Go to the first record from the current one on whose current field holds the text",
+                "The box opens on this session's jump, or on the current cell's value when there is none. Reverse Jump, Control+Shift+J, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat.");
+            add("Reverse Jump","Go to the nearest record before the current one whose current field holds the text", "");
             add("Jump Record Again",   "Repeat the last Jump Record", "");
             add("Search Next",        "Repeat the last Go to, Keywords, Jump or Find with Regex, forward", "");
             add("Search Previous",    "Repeat the last Go to, Keywords, Jump or Find with Regex, backward", "A Go to is done again the same way by either key.");
@@ -16558,7 +16569,7 @@ namespace DbDo
             add("Say Prime",          "Say the record's prime fields",
                 "Shift+P. The prime field is the unique/primary-key expression (formerly named 'prime'). Falls back to a legacy 'prime' column. Reports 'blank' when empty.");
             add("Say Keywords",       "Say the last Keywords entry",
-                "Shift+F. Reports the most recent Find substring (or regex). Says 'No find string' when nothing has been searched yet. Companion to Say Where Filter (Shift+W).");
+                "Shift+K. This session's keywords, or its regular expression; \"keywords: none\" when there are none, and then Keywords and Alt+K use the current cell's value.");
             add("Say Yield",          "Say how many records are in view", "");
             add("Say Tables",         "Say the tables visited this session", "");
             add("Say Yield Marked",    "Say how many records are marked", "");
@@ -16598,8 +16609,8 @@ namespace DbDo
                 "Control+H. Read Headed, starting at the current record.");
             add("Read Headed Marked from Current", "Read the marked records in view from the current one on, each value after its column's name",
                 "No key. Read Headed from Current, for the marked records only.");
-            add("Say Header", "Say the current column's name",
-                "Shift+H. The column's name, as Alt+Control+Shift+UpArrow says it. Say Look, Shift+L, says the record's look: the value of the look column, not the names of the columns it is made from.");
+            add("Say Header", "Say the current column's name and type",
+                "Shift+H. The column's name, as Alt+Control+Shift+UpArrow says it, then its declared type, such as textline, on its own; Say Field Type, Alt+Shift+F, says what the type holds. Say Look, Shift+L, says the record's look: the value of the look column, not the names of the columns it is made from.");
             add("Say Percent",        "Say the record's number and the count, then how far through the records in view it is",
                 "Shift+5, the key with the percent sign. \"9 of 74\", then \"12%\". Twice spells \"9 of 74, 12.2%\". Say Position, Alt+Delete, says the same.");
             add("Say Position",       "Say the current position: the record's number, the count and the percent",
@@ -16616,9 +16627,9 @@ namespace DbDo
                 "Plain text only; non-text and empty clipboards announce that fact rather than going silent. Double-press opens the read-only memo dialog for line-by-line review of long pasted content.");
             add("Say Filter and Order",    "Speak the current filter and order, or none for each",
                 "Single-press speaks; double-press opens the same text in the multi-line dialog. Useful when the filter or sort string is long.");
-            add("Filter Records",      "Show only the records that match what you choose", "Control+F. A list of choices, its first selected, so Enter takes it; each begins with its own letter. Keywords match asks for keywords, opening on the last ones, and keeps the records Keywords (Control+K) finds; Jump match does the same for the field under the cursor and Jump (Control+J); Pattern match keeps the records whose field under the cursor matches a regular expression; Value list lists that field's values, most common first, and keeps the records with the one picked; Bookmarked records keeps the records saved with Control+B. Full-text match, offered only for a table with a full-text index, such as the books of TalkingBookTopics, asks for words and keeps the records the index finds: whole words, a phrase in quotes, OR, NOT, NEAR and word starts. Fields asks Main, Standard or All, then opens a form with a box per field in DbDo's natural order: a value on its own matches anywhere in the field, case aside; = in front means is, and a symbol in front compares (> >= < <= !=); dates are typed as year-month-day; several boxes must all match. Marked and Unmarked take the records you have marked, or the rest. With a filter in force the list adds Clear, Edit (the field filter), Narrow (add a field condition) and, for a field filter, Widen. A search that finds nothing leaves the view as it was.");
+            add("Filter Records",      "Show only the records that match what you choose", "Control+F. A list of choices, its first selected, so Enter takes it; each begins with its own letter. Keywords match asks for keywords, opening on this session's or, with none, the current cell's value, and keeps the records Keywords (Control+K) finds; Jump match does the same for the field under the cursor and Jump (Control+J); Pattern match keeps the records whose field under the cursor matches a regular expression; Value list lists that field's values, most common first, and keeps the records with the one picked; Bookmarked records keeps the records saved with Control+B. Full-text match, offered only for a table with a full-text index, such as the books of TalkingBookTopics, asks for words and keeps the records the index finds: whole words, a phrase in quotes, OR, NOT, NEAR and word starts. Fields asks Main, Standard or All, then opens a form with a box per field in DbDo's natural order: a value on its own matches anywhere in the field, case aside; = in front means is, and a symbol in front compares (> >= < <= !=); dates are typed as year-month-day; several boxes must all match. Marked and Unmarked take the records you have marked, or the rest. With a filter in force, buttons for the filter come first: New filter, And condition, Or condition, Edit filter (the boxes the filter came from, filled in), Invert filter and Clear filter. A search that finds nothing leaves the view as it was.");
             add("Filter with Regex",        "Hidden: Filter Records' Pattern match does this now",
-                "Retired 29 November 2026: Control+F, then Pattern match, keeps the records whose field under the cursor matches a regular expression, and can be narrowed, expanded and inverted like any filter.");
+                "Retired 29 November 2026: Control+F, then Pattern match, keeps the records whose field under the cursor matches a regular expression, and can be joined by And or Or, edited and inverted like any filter.");
             add("Clear Filter",       "Clear the active filter", "Control+Shift+F.");
             add("Order Records",       "Order the records by the fields you choose",
                 "Alt+O. Fields lists every column, shown or not, in DbDo's natural order (the id, added and edited, then the main fields in table order, then notes, tags, url, look, prime and marked), the column under the cursor selected. Enter or Add Ascending adds it to Picks; Add Descending adds it the other way. The Picks order is the sort order, and the order in force is already there to change. Remove (or Enter or Delete in Picks) takes one back; Clear empties Picks, and OK with no picks clears the sort.");
@@ -19450,8 +19461,8 @@ namespace DbDo
         private void saySayJump(object sender, EventArgs evArgs)
         {
             // The column Jump Record searched is part of the answer (1 November 2026); it was on Shift+G.
+            // This session's jump only (3 December 2026), since with none set, Alt+J and the box use the cell's value.
             string sText = sLastJumpSubstring;
-            if (string.IsNullOrEmpty(sText)) sText = SearchHistory.lastText(SearchHistory.SectionJump);
             if (string.IsNullOrEmpty(sText)) { Homer.KeyMap.answer(null, "jump: none"); return; }
             string sJumpCol = string.IsNullOrEmpty(sLastJumpColumn) ? "" : " in " + sLastJumpColumn;
             speakOrShow("Jump", "jump: " + sText + sJumpCol, 128);
@@ -19850,10 +19861,7 @@ namespace DbDo
         {
             string sFind = sLastFindSubstring ?? "";
             if (string.IsNullOrEmpty(sFind)) sFind = sLastFindRegex ?? "";
-            if (string.IsNullOrEmpty(sFind))
-            {
-                try { sFind = SearchHistory.lastText(SearchHistory.SectionFind) ?? ""; } catch { }
-            }
+            // This session's keywords only (3 December 2026), since with none set, Alt+K and the box use the cell's value.
             if (string.IsNullOrEmpty(sFind))
             { Homer.KeyMap.answer(null, "keywords: none"); return; }
             speakOrShow("Keywords", "keywords: " + sFind, 126);
@@ -20297,14 +20305,17 @@ namespace DbDo
         private void readJumpMatchesFor(bool bMarkedOnly)
         {
             if (db == null || !db.hasRecordset()) return;
-            if (string.IsNullOrEmpty(sLastJumpSubstring)) sLastJumpSubstring = SearchHistory.lastText(SearchHistory.SectionJump);
-            if (string.IsNullOrEmpty(sLastJumpSubstring)) { Say.say("jump: none yet. Control+J asks for one."); return; }
-            string sCol = (!string.IsNullOrEmpty(sLastJumpColumn) && db.hasField(sLastJumpColumn)) ? sLastJumpColumn : virtCurrentColumnName();
+            // NO JUMP SET, THE CELL (3 December 2026): with no jump this session, the current cell's value in its own
+            // column -- Alt+J in a writer column reads every record by that writer. Nothing is set by reading.
+            bool bJumpSet = !string.IsNullOrEmpty(sLastJumpSubstring);
+            string sJumpText = bJumpSet ? sLastJumpSubstring : cellSearchText();
+            if (string.IsNullOrEmpty(sJumpText)) { Say.say("jump: none, and the cell is empty"); return; }
+            string sCol = (bJumpSet && !string.IsNullOrEmpty(sLastJumpColumn) && db.hasField(sLastJumpColumn)) ? sLastJumpColumn : virtCurrentColumnName();
             if (string.IsNullOrEmpty(sCol)) { Say.say("jump: no column at the cursor"); return; }
-            List<List<Search.Term>> llPattern = Search.parse(sLastJumpSubstring);
-            bool bCase = bLastJumpCaseSensitive;
+            List<List<Search.Term>> llPattern = Search.parse(sJumpText);
+            bool bCase = bJumpSet && bLastJumpCaseSensitive;
             readMatches(bMarkedOnly ? "Read Jump Matches Marked" : "Read Jump Matches",
-                (bMarkedOnly ? "marked jump matches: none for " : "jump matches: none for ") + sLastJumpSubstring + " in " + sCol,
+                (bMarkedOnly ? "marked jump matches: none for " : "jump matches: none for ") + sJumpText + " in " + sCol,
                 delegate() { return (!bMarkedOnly || isMarkedTrue(db.getScreenValue(Metadata.MarkedColumn))) && Search.isMatch(db.getScreenValue(sCol) ?? "", llPattern, true, bCase); });
         }
 
@@ -20315,13 +20326,16 @@ namespace DbDo
         private void readKeywordsMatchesFor(bool bMarkedOnly)
         {
             if (db == null || !db.hasRecordset()) return;
-            if (string.IsNullOrEmpty(sLastFindSubstring)) sLastFindSubstring = SearchHistory.lastText(SearchHistory.SectionFind);
-            if (string.IsNullOrEmpty(sLastFindSubstring)) { Say.say("keywords: none yet. Control+K asks for some."); return; }
+            // NO KEYWORDS SET, THE CELL (3 December 2026): with no keywords this session, the current cell's value, looked
+            // for in every field of each record. Nothing is set by reading.
+            bool bKeywordsSet = !string.IsNullOrEmpty(sLastFindSubstring);
+            string sKeywordsText = bKeywordsSet ? sLastFindSubstring : cellSearchText();
+            if (string.IsNullOrEmpty(sKeywordsText)) { Say.say("keywords: none, and the cell is empty"); return; }
             List<string> lFields = db.getFieldNames();
-            List<List<Search.Term>> llPattern = Search.parse(sLastFindSubstring, lFields);
-            bool bCase = bLastFindCaseSensitive;
+            List<List<Search.Term>> llPattern = Search.parse(sKeywordsText, lFields);
+            bool bCase = bKeywordsSet && bLastFindCaseSensitive;
             readMatches(bMarkedOnly ? "Read Keywords Matches Marked" : "Read Keywords Matches",
-                (bMarkedOnly ? "marked keywords matches: none for " : "keywords matches: none for ") + sLastFindSubstring,
+                (bMarkedOnly ? "marked keywords matches: none for " : "keywords matches: none for ") + sKeywordsText,
                 delegate()
                 {
                     if (bMarkedOnly && !isMarkedTrue(db.getScreenValue(Metadata.MarkedColumn))) return false;
@@ -20329,6 +20343,49 @@ namespace DbDo
                     foreach (string sField in lFields) dRecord[sField] = db.getScreenValue(sField) ?? "";
                     return Search.isMatchRecord(dRecord, llPattern, bCase);
                 });
+        }
+
+        // readRegexMatches, Alt+F3: the records Find with Regex (Control+F3) stops on, by its own test: some field, as the
+        // screen shows it, matches the regular expression. With none this session, the current cell's value, escaped so
+        // it matches itself, as the Control+F3 box opens on. Nothing is set by reading.
+        private void readRegexMatches(object sender, EventArgs evArgs) { readRegexMatchesFor(false); }
+        private void readRegexMatchesMarked(object sender, EventArgs evArgs) { readRegexMatchesFor(true); }
+        private void readRegexMatchesFor(bool bMarkedOnly)
+        {
+            if (db == null || !db.hasRecordset()) return;
+            bool bRegexSet = !string.IsNullOrEmpty(sLastFindRegex);
+            string sPattern = bRegexSet ? sLastFindRegex : cellRegexText();
+            if (string.IsNullOrEmpty(sPattern)) { Say.say("regex: none, and the cell is empty"); return; }
+            System.Text.RegularExpressions.Regex re;
+            try
+            {
+                re = new System.Text.RegularExpressions.Regex(sPattern, bRegexSet && bLastRegexCaseSensitive
+                    ? System.Text.RegularExpressions.RegexOptions.None : System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            }
+            catch (Exception exRe) { Say.say("regex: " + exRe.Message); return; }
+            List<string> lFields = db.getFieldNames();
+            readMatches(bMarkedOnly ? "Read Regex Matches Marked" : "Read Regex Matches",
+                (bMarkedOnly ? "marked regex matches: none for " : "regex matches: none for ") + sPattern,
+                delegate()
+                {
+                    if (bMarkedOnly && !isMarkedTrue(db.getScreenValue(Metadata.MarkedColumn))) return false;
+                    foreach (string sField in lFields)
+                    {
+                        string sVal = db.getScreenValue(sField) ?? "";
+                        if (sVal.Length > 0 && re.IsMatch(sVal)) return true;
+                    }
+                    return false;
+                });
+        }
+
+        // cellRegexText: the current cell's value as a regular expression that matches itself -- its first line, at most
+        // 200 characters, escaped -- for Control+F3's box and Alt+F3 when no pattern is set this session.
+        private string cellRegexText()
+        {
+            string sCellText = "";
+            try { sCellText = (db.getScreenValue(virtCurrentColumnName()) ?? "").Replace("\r\n", "\n").Split('\n')[0].Trim(); } catch { }
+            if (sCellText.Length > 200) sCellText = sCellText.Substring(0, 200);
+            return sCellText.Length > 0 ? System.Text.RegularExpressions.Regex.Escape(sCellText) : "";
         }
 
         // readBookmarkedRecords, Alt+B: the records of this table saved with Control+B, in the order the grid shows
@@ -20435,7 +20492,15 @@ namespace DbDo
         // says the value of the record's look column, not the names of the columns it is computed from.
         private void saySayHeader(object sender, EventArgs evArgs)
         {
-            Homer.KeyMap.answer(null, (grid != null && iVirtualCol >= 0 && iVirtualCol < grid.Columns.Count) ? "header: " + grid.Columns[iVirtualCol].Text : "header: no columns");
+            // THE SUBTYPE LAST (3 December 2026, Jamal: "Shift+H might say textline as its last utterance"): the column's
+            // declared type, lowercase, as its own utterance after the header, so the kind of value is heard without
+            // another key. Say Field Type (Alt+Shift+F) still gives its meaning and any link. A column with no declared
+            // type, as in a spreadsheet, adds nothing.
+            if (grid == null || iVirtualCol < 0 || iVirtualCol >= grid.Columns.Count) { Homer.KeyMap.answer(null, "header: no columns"); return; }
+            string sType = "";
+            try { if (db != null && db.hasRecordset()) sType = (db.getColumnDeclaredType(db.currentTable, virtCurrentColumnName()) ?? "").Trim().ToLowerInvariant(); } catch { }
+            if (sType.Length == 0) Homer.KeyMap.answer(null, "header: " + grid.Columns[iVirtualCol].Text);
+            else Homer.KeyMap.answer(null, new string[] { "header: " + grid.Columns[iVirtualCol].Text, sType });
         }
 
         // saySayFieldType: the current column's declared type, with a few plain words for the types DbDo's own databases
@@ -28500,15 +28565,12 @@ namespace DbDo
                     Say.sayForced("No column at the db cursor.");
                     return;
                 }
-                // Remember the last input across sessions: when this
-                // session hasn't jumped yet, seed from the persisted Jump
-                // history (DbDo.inix) so the box opens pre-filled.
-                if (string.IsNullOrEmpty(sLastJumpSubstring))
-                    sLastJumpSubstring = SearchHistory.lastText(SearchHistory.SectionJump);
+                // The box opens on this session's jump, to confirm or revise, or on the current cell's value when
+                // there is none (3 December 2026); earlier jumps are a Down Arrow away.
                 SearchDialogResult res = runSearchDialog(
                     "Jump to Match (column: " + sCursorCol + ")",
                     "Substring (case-insensitive) in column " + sCursorCol + ":",
-                    sLastJumpSubstring,
+                    !string.IsNullOrEmpty(sLastJumpSubstring) ? sLastJumpSubstring : cellSearchText(),
                     false,
                     SearchHistory.SectionJump,
                     null,
@@ -28536,13 +28598,39 @@ namespace DbDo
                 else
                 {
                     invokeRefresh();
-                    Say.sayForced("Not found");
+                    Say.sayForced("No match");
                 }
             }
             catch (Exception ex)
             {
                 ErrorDialog.show(this, "Jump to Match", ex.Message);
             }
+        }
+
+        // WHERE A SEARCH STARTS (3 December 2026, Jamal: Control+J, Control+K and Control+F3 "search for matches starting
+        // with the current record in the forward direction"; with Shift, "in the reverse direction starting just before
+        // the current record"). They had started from the first record, or the last. Now a search asked for in its box
+        // looks at the current record first going forward, or the one before it going back, so a match under the cursor
+        // is found where it stands; a repeat (F3, Shift+F3) moves past the current record, or it would stop on it again.
+        // NO WRAPPING (3 December 2026, Jamal: searches "should just say No match succinctly if no match exists in the
+        // intended direction"). A search stops at the last record going forward and the first going back; Jump's repeats,
+        // which went round past the end, stop there too. The start may lie past an end (a repeat on the last record), and
+        // then there is nothing to look at.
+        private static int searchStart(int iCurrent, int iCount, bool bForward, bool bRepeat)
+        {
+            return bForward ? (bRepeat ? iCurrent + 1 : iCurrent) : iCurrent - 1;
+        }
+
+        // cellSearchText: THE CELL WHEN NOTHING IS SET (3 December 2026, Jamal: "If no match input currently exists for the
+        // Jump or Keywords commands, then the value of the current db cell should be assumed"). The current cell's value
+        // as a Homer pattern that finds it as written (Search.literal: its first line, quoted when it holds a symbol
+        // such as & or *). "Set" means set in this session, by Control+J, Control+K or Filter Records; the earlier
+        // entries stay a Down Arrow away in each box's list.
+        private string cellSearchText()
+        {
+            string sCol = virtCurrentColumnName();
+            if (db == null || !db.hasRecordset() || string.IsNullOrEmpty(sCol)) return "";
+            try { return Homer.Search.literal(db.getScreenValue(sCol) ?? ""); } catch { return ""; }
         }
 
         // jumpInColumn: walk the recordset checking only one column
@@ -28555,23 +28643,17 @@ namespace DbDo
             if (string.IsNullOrEmpty(sCol) || string.IsNullOrEmpty(sSub)) return false;
             int iCount = db.recordCount;
             if (iCount == 0) return false;
-            int iStart = db.absolutePosition;
-            int iFrom = bFromCurrent ? iStart : (bForward ? 1 : iCount);
             int iStep = bForward ? 1 : -1;
-            int iPos = bFromCurrent ? iFrom + iStep : iFrom;
+            int iPos = searchStart(db.absolutePosition, iCount, bForward, bFromCurrent);
             object original = null;
             try { original = db.bookmark; } catch { }
             // THE HOMER SEARCH SYNTAX (31 October 2026, kit 1.95.0): the column's value is read as a name, so a plain
-            // word is found anywhere in it and *.com is a value ending in .com. A repeat goes round past the end, as
-            // Jump does in every Homer list, so F3 and Shift+F3 find the same records in two directions.
+            // word is found anywhere in it and *.com is a value ending in .com. Since 3 December 2026 a search
+            // stops at the end in its direction and says No match, rather than going round past it.
             List<List<Search.Term>> llPattern = Search.parse(sSub);
             for (int iTry = 0; iTry < iCount; iTry++)
             {
-                if (iPos < 1 || iPos > iCount)
-                {
-                    if (!bFromCurrent) break;
-                    iPos = bForward ? 1 : iCount;
-                }
+                if (iPos < 1 || iPos > iCount) break;  // no wrapping: the end in this direction
                 try
                 {
                     db.absolutePosition = iPos;
@@ -28648,16 +28730,12 @@ namespace DbDo
             if (db == null || !db.hasRecordset()) return;
             if (!bAgain)
             {
-                // Remember the last input across sessions: when this
-                // session hasn't searched yet, seed from the persisted
-                // Find history (DbDo.inix) so the box opens pre-filled
-                // with the last substring used.
-                if (string.IsNullOrEmpty(sLastFindSubstring))
-                    sLastFindSubstring = SearchHistory.lastText(SearchHistory.SectionFind);
+                // The box opens on this session's keywords, to confirm or revise, or on the current cell's value
+                // when there are none (3 December 2026); earlier keywords are a Down Arrow away.
                 SearchDialogResult res = runSearchDialog(
                     "Find",
                     "Substring (case-insensitive) across all fields:",
-                    sLastFindSubstring,
+                    !string.IsNullOrEmpty(sLastFindSubstring) ? sLastFindSubstring : cellSearchText(),
                     false,
                     SearchHistory.SectionFind,
                     null, // no column picker for Find
@@ -28684,7 +28762,7 @@ namespace DbDo
                 else
                 {
                     invokeRefresh();
-                    Say.sayForced("Not found");
+                    Say.sayForced("No match");
                 }
             }
             catch (Exception ex)
@@ -28706,9 +28784,8 @@ namespace DbDo
             if (string.IsNullOrEmpty(sSub)) return false;
             int iCount = db.recordCount;
             if (iCount == 0) return false;
-            int iStart = db.absolutePosition;
             int iStep = bForward ? 1 : -1;
-            int iFrom = bFromCurrent ? iStart + iStep : (bForward ? 1 : iCount);
+            int iFrom = searchStart(db.absolutePosition, iCount, bForward, bFromCurrent);
             object original = null;
             try { original = db.bookmark; } catch { }
             int iUnread;
@@ -28745,15 +28822,13 @@ namespace DbDo
             if (db == null || !db.hasRecordset()) return;
             if (!bAgain)
             {
-                // Remember the last input across sessions: when this
-                // session hasn't run a regex yet, seed from the persisted
-                // Find Regex history (DbDo.inix) so the box pre-fills.
-                if (string.IsNullOrEmpty(sLastFindRegex))
-                    sLastFindRegex = SearchHistory.lastText(SearchHistory.SectionRegex);
+                // The box opens on this session's pattern, or on the current cell's value, escaped so it matches
+                // itself, when there is none (3 December 2026), as Jump and Keywords do.
+                string sRegexStart = !string.IsNullOrEmpty(sLastFindRegex) ? sLastFindRegex : cellRegexText();
                 SearchDialogResult res = runSearchDialog(
                     "Find with Regex",
                     ".NET regular expression (case-insensitive unless Case sensitive is checked):",
-                    sLastFindRegex,
+                    sRegexStart,
                     bLastRegexCaseSensitive,
                     SearchHistory.SectionRegex,
                     null, // no column picker for Find-Regex
@@ -28796,7 +28871,7 @@ namespace DbDo
                 else
                 {
                     invokeRefresh();
-                    Say.sayForced("Not found");
+                    Say.sayForced("No match");
                 }
             }
             catch (Exception ex)
@@ -28827,14 +28902,13 @@ namespace DbDo
                 re = new System.Text.RegularExpressions.Regex(sPattern, reOpts);
             }
             catch { return false; }
-            int iStart = db.absolutePosition;
             int iStep = bForward ? 1 : -1;
-            int iFrom = bFromCurrent ? iStart : (bForward ? 1 : iCount);
-            int iPos = bFromCurrent ? iFrom + iStep : iFrom;
+            int iPos = searchStart(db.absolutePosition, iCount, bForward, bFromCurrent);
             object original = null;
             try { original = db.bookmark; } catch { }
-            while (iPos >= 1 && iPos <= iCount)
+            for (int iTry = 0; iTry < iCount; iTry++)
             {
+                if (iPos < 1 || iPos > iCount) break;  // no wrapping: the end in this direction
                 try
                 {
                     db.absolutePosition = iPos;
@@ -29957,24 +30031,48 @@ namespace DbDo
                 sOldSpoken = sOldSpoken.Length > 0 ? sOldSpoken + " and " + sAdo : sAdo;
             }
 
-            // TWO WORDS EACH, AND EXPAND EVERYWHERE (3 November 2026): the other Filter Records dialog said Widen for
-            // what this one called Expand; both now say Expand filter.
-            const string sNew = "Start over";  // not New filter: New would take N, which Narrow filter keeps
+            // THE FIRST STAGE: WHAT TO DO WITH THE FILTER IN FORCE (3 December 2026, Jamal: reuse the suite's terms -- "New",
+            // as for a new record or a new database, rather than Start over; an "Edit" choice that reopens the same
+            // boxes to refine their values or operators; and "logically distinguish stages", choices at a higher level
+            // of abstraction first). Offered only when a filter is in force. The first three lead to the second stage,
+            // a new condition; the last three act on the filter in force; Clear stays last, since Control+Shift+F clears
+            // from anywhere.
+            //   New filter     a new condition in place of the old
+            //   And condition  keep only the records that also meet a new condition: (old) and (new)
+            //   Or condition   also take in the records that meet a new condition: (old) or (new)
+            //   Edit filter    the boxes the filter in force came from, filled in as they were, to refine
+            //   Invert filter  the records the filter leaves out
+            //   Clear filter   every record again
+            // WHY AND AND OR: they were Narrow filter and Expand filter. New needs N, so Narrow had to change, and Edit
+            // needs E, so Expand did too. Of the words weighed -- More and Less (more conditions, or more records?),
+            // Limit (SQL's LIMIT counts rows), Restrict and Broaden -- And and Or are the words the filter is spoken
+            // back in ("seahawks and Washington"), so the button says what will be heard, and A and O are first letters.
+            // WHY INVERT STAYS: Invert Marked (Control+I) turns the marked set into its complement, as this turns the
+            // filter's records into theirs; Reverse means direction in DbDo (Reverse Jump, Reverse order), which a set
+            // of records does not have.
+            const string sNew = "New filter";
             const string sClear = "Clear filter";
-            const string sNarrow = "Narrow filter";
-            const string sExpand = "Expand filter";
+            const string sNarrow = "And condition";
+            const string sExpand = "Or condition";
+            const string sEdit = "Edit filter";
             // INVERT (19 October 2026, from DbDialog's filter choices): the records the
             // filter in force leaves out. Exact now that the filter is one SQL condition.
             const string sInvert = "Invert filter";
             string sCombine = sNew;
+            // Edit is offered when the filter in force is the one condition given in this session's boxes, not yet
+            // joined to another by And, Or or Invert, and its kind has something to refine.
+            bool bEditable = sOldWhere.Length > 0 && sFilterEditWhere.Length > 0 && sOldWhere == sFilterEditWhere && sAdo.Length == 0;
             if (sOldWhere.Length > 0)
             {
                 List<string> lsLines = new List<string>();
                 lsLines.Add("In force: " + sOldSpoken);
-                // CLEAR FILTER LAST (4 November 2026, Jamal's rule): Control+Shift+F clears directly, so the dialog's own way
-                // to clear comes after the choices that need the dialog. Letters: S, N, E, I, C.
-                lsLines.Add("Start over begins a new filter. Narrow filter keeps only the records that also meet a new condition. Expand filter also takes in the records that meet a new condition. Invert filter shows the records this filter leaves out, by putting NOT before it. Clear filter shows every record again, as Control+Shift+F does. Shift+F1 on a button says what it does.");
-                string sChoice = chooseByButtons("Filter Records", lsLines, new List<string> { sNew, sNarrow, sExpand, sInvert, sClear });
+                lsLines.Add("New filter gives a new condition in place of this one. And condition keeps only the records that also meet a new condition. Or condition also takes in the records that meet one."
+                    + (bEditable ? " Edit filter opens the boxes this filter came from, filled in, to change them." : "")
+                    + " Invert filter shows the records this filter leaves out. Clear filter shows every record again, as Control+Shift+F does. Shift+F1 on a button says what it does.");
+                List<string> lsStage = new List<string> { sNew, sNarrow, sExpand };
+                if (bEditable) lsStage.Add(sEdit);
+                lsStage.Add(sInvert); lsStage.Add(sClear);
+                string sChoice = chooseByButtons("Filter Records", lsLines, lsStage);
                 if (sChoice == null) return;
                 if (sChoice == sClear) { clearFilterKeepingRecord(); return; }
                 sCombine = sChoice;
@@ -30022,7 +30120,24 @@ namespace DbDo
             const string sUnmarked = "Unmarked records";
             string sHow = sInvert;
             string sNewWhere = "", sNewSpoken = "";
-            if (sCombine != sInvert)
+            if (sCombine == sEdit)
+            {
+                // EDIT: the same kind of box, filled in with what made the filter in force; its answer replaces it.
+                sHow = sFilterEditHow;
+                bool bEdited;
+                if (sHow == sAny) { sLastFindSubstring = sFilterEditText; bEdited = askAnyFieldCondition(out sNewWhere, out sNewSpoken); }
+                else if (sHow == sJumpMatch) { sLastJumpSubstring = sFilterEditText; bEdited = askJumpCondition(out sNewWhere, out sNewSpoken, sFilterEditColumn); }
+                else if (sHow == sPatternMatch) { sLastFilterPattern = sFilterEditText; bEdited = askPatternCondition(out sNewWhere, out sNewSpoken, sFilterEditColumn); }
+                else if (sHow == sFullText)
+                {
+                    string sEditIndex, sEditKey;
+                    sLastFullText = sFilterEditText;
+                    bEdited = db.fullTextIndexFor(sTable, out sEditIndex, out sEditKey) && askFullTextCondition(sTable, sEditIndex, sEditKey, out sNewWhere, out sNewSpoken);
+                }
+                else bEdited = askFieldsCondition(out sNewWhere, out sNewSpoken, sHow, dFilterEditValues);
+                if (!bEdited || string.IsNullOrEmpty(sNewWhere)) return;
+            }
+            else if (sCombine != sInvert)
             {
                 bool bMarks = db.hasField("marked");
                 // MAIN, STANDARD AND ALL COLUMNS (4 November 2026, Jamal's design) in place of Field boxes, which asked the
@@ -30039,7 +30154,7 @@ namespace DbDo
                 lsHow.AddRange(new string[] { sMainCols, sStandardCols, sAllCols });
                 if (bMarks) { lsHow.Add(sMarked); lsHow.Add(sUnmarked); }
                 if (sBookmarkWhere.Length > 0) lsHow.Add(sBookmarked);
-                sHow = chooseByButtons(sCombine == sNew ? "Filter Records" : sCombine.Replace(" filter", " Filter"),  // "Narrow Filter", not "Narrow filter Filter"
+                sHow = chooseByButtons(sCombine == sNew ? "Filter Records" : (sCombine == sNarrow ? "And Condition" : "Or Condition"),
                     new List<string> { "Keywords match keeps the records Keywords finds, in any field, whatever its case."
                         + (bFullText ? " Full-text match keeps the records whose words match a search of the table's full-text index: whole words, phrases in quotes, OR, NOT and NEAR." : "")
                         + (bJumpable ? " Jump match keeps the records whose " + virtCurrentColumnName() + " Jump finds." : "")
@@ -30082,6 +30197,21 @@ namespace DbDo
                 { Say.sayForced("No record matches " + sSpoken + ". The filter is as it was."); return; }
                 db.selectTableFiltered(sTable, sWhere, sSpoken);
                 db.filter = "";
+                // What Edit filter can reopen: one condition from its boxes. A combination, or a kind with nothing typed
+                // (Value list, Duplicates, Marked, Unmarked, Bookmarked), leaves nothing to edit.
+                bool bOneCondition = sCombine == sNew || sCombine == sEdit;
+                bool bTyped = sHow == sAny || sHow == sJumpMatch || sHow == sPatternMatch || sHow == sFullText
+                    || sHow == sMainCols || sHow == sStandardCols || sHow == sAllCols;
+                if (bOneCondition && bTyped)
+                {
+                    sFilterEditWhere = sWhere;
+                    sFilterEditHow = sHow;
+                    sFilterEditColumn = (sHow == sJumpMatch || sHow == sPatternMatch) ? sLastConditionColumn : "";
+                    sFilterEditText = sHow == sAny ? sLastFindSubstring : sHow == sJumpMatch ? sLastJumpSubstring
+                        : sHow == sPatternMatch ? sLastFilterPattern : sHow == sFullText ? sLastFullText : "";
+                    dFilterEditValues = new Dictionary<string, string>(dLastFieldsValues, StringComparer.OrdinalIgnoreCase);
+                }
+                else sFilterEditWhere = "";
                 invokeRefresh();
                 persistCurrentTableState();
                 // Duplicates orders by its field, so each set of copies is heard together; the order says the count.
@@ -30094,6 +30224,13 @@ namespace DbDo
             catch (Exception ex) { ErrorDialog.show(this, "Filter Records", ex.Message); }
         }
 
+        // EDIT FILTER'S MEMORY (3 December 2026): the one condition in force, how it was given and what was typed, so
+        // Edit filter can reopen the same box filled in. This session's only.
+        private string sFilterEditWhere = "", sFilterEditHow = "", sFilterEditText = "", sFilterEditColumn = "";
+        private Dictionary<string, string> dFilterEditValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, string> dLastFieldsValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private string sLastConditionColumn = "";
+
         // askAnyFieldCondition: Any Field's question, remembering the last answer. The condition finds the text in
         // any field, read as text, whatever its case (DbDoManager.anyFieldWhere).
         private bool askAnyFieldCondition(out string sWhere, out string sSpoken)
@@ -30102,8 +30239,9 @@ namespace DbDo
             string sText;
             // ONE SET OF KEYWORDS (25 November 2026): the box opens on the last keywords, from Control+K or from here,
             // and what is typed becomes Control+K's too, so Keywords, F3 and this filter agree.
-            if (string.IsNullOrEmpty(sLastFindSubstring)) sLastFindSubstring = SearchHistory.lastText(SearchHistory.SectionFind);
-            string sStart = !string.IsNullOrEmpty(sLastFindSubstring) ? sLastFindSubstring : sLastAnyFieldText;
+            // THE CELL WHEN NOTHING IS SET (3 December 2026): this session's keywords to confirm or revise, or the current
+            // cell's value when there are none.
+            string sStart = !string.IsNullOrEmpty(sLastFindSubstring) ? sLastFindSubstring : cellSearchText();
             using (LbcDialog dlg = new LbcDialog("Keywords Match", this))
             {
                 TextBox tb = dlg.addInputBox("&Keywords to find", sStart,
@@ -30178,16 +30316,18 @@ namespace DbDo
 
         // askJumpCondition: Jump match's question. The field is the one under the cursor, as Jump (Control+J) takes
         // it; the box opens on the last Jump text, and what is typed becomes Jump's too.
-        private bool askJumpCondition(out string sWhere, out string sSpoken)
+        private bool askJumpCondition(out string sWhere, out string sSpoken, string sColumnGiven = null)
         {
             sWhere = ""; sSpoken = "";
-            string sCol = virtCurrentColumnName();
+            // Edit filter gives the column the filter was made on; otherwise the field under the cursor.
+            string sCol = !string.IsNullOrEmpty(sColumnGiven) && db.hasField(sColumnGiven) ? sColumnGiven : virtCurrentColumnName();
             if (string.IsNullOrEmpty(sCol)) return false;
-            if (string.IsNullOrEmpty(sLastJumpSubstring)) sLastJumpSubstring = SearchHistory.lastText(SearchHistory.SectionJump);
+            // THE CELL WHEN NOTHING IS SET (3 December 2026): this session's jump to confirm or revise, or the current
+            // cell's value when there is none.
             string sText;
             using (LbcDialog dlg = new LbcDialog("Jump Match", this))
             {
-                TextBox tb = dlg.addInputBox("&Text in " + sCol, sLastJumpSubstring,
+                TextBox tb = dlg.addInputBox("&Text in " + sCol, !string.IsNullOrEmpty(sLastJumpSubstring) ? sLastJumpSubstring : cellSearchText(),
                     "Records whose " + sCol + " holds this text, whatever its case; *.com is a value ending in .com.");
                 if (!dlg.runOkCancel()) return false;
                 sText = (tb.Text ?? "").Trim();
@@ -30195,6 +30335,7 @@ namespace DbDo
             if (sText.Length == 0) return false;
             sLastJumpSubstring = sText;
             sLastJumpColumn = sCol;
+            sLastConditionColumn = sCol;
             bLastJumpCaseSensitive = false;
             SearchHistory.record(SearchHistory.SectionJump, sText, false);
             sWhere = db.columnSearchSql(sCol, sText);
@@ -30206,10 +30347,10 @@ namespace DbDo
         // cursor matches a regular expression, by SQLean's REGEXP, which DbDo loads with every SQLite database; the box
         // opens on the last pattern.
         private string sLastFilterPattern = "";
-        private bool askPatternCondition(out string sWhere, out string sSpoken)
+        private bool askPatternCondition(out string sWhere, out string sSpoken, string sColumnGiven = null)
         {
             sWhere = ""; sSpoken = "";
-            string sCol = virtCurrentColumnName();
+            string sCol = !string.IsNullOrEmpty(sColumnGiven) && db.hasField(sColumnGiven) ? sColumnGiven : virtCurrentColumnName();
             if (string.IsNullOrEmpty(sCol)) return false;
             string sPattern;
             using (LbcDialog dlg = new LbcDialog("Pattern Match", this))
@@ -30221,6 +30362,7 @@ namespace DbDo
             }
             if (sPattern.Length == 0) return false;
             sLastFilterPattern = sPattern;
+            sLastConditionColumn = sCol;
             sWhere = "\"" + sCol.Replace("\"", "\"\"") + "\" REGEXP '" + sPattern.Replace("'", "''") + "'";
             sSpoken = sCol + " matches pattern " + sPattern;
             DbDoLog.write("Filter, Pattern match: " + sWhere);
@@ -30306,7 +30448,7 @@ namespace DbDo
         // askFieldsCondition: the Fields form, the same form as Edit Record, one box per field, blank. Each filled
         // box is one condition (DbDoManager.fieldConditionSql); several filled boxes must all match, so they are
         // joined by AND -- each its own test, so no parentheses are needed among them.
-        private bool askFieldsCondition(out string sWhere, out string sSpoken, string sColumnsGiven = null)
+        private bool askFieldsCondition(out string sWhere, out string sSpoken, string sColumnsGiven = null, Dictionary<string, string> dPrefill = null)
         {
             sWhere = ""; sSpoken = "";
             // A choice already made -- Main, Standard or All columns -- skips the question below (4 November 2026).
@@ -30327,10 +30469,18 @@ namespace DbDo
             if (lFields.Count == 0) { Say.sayForced("This table has no " + sGroup.ToLowerInvariant() + " fields."); return false; }
             Dictionary<string, string> dInitial = new Dictionary<string, string>();
             List<bool> lEditable = new List<bool>();
-            foreach (string sF in lFields) { dInitial[sF] = ""; lEditable.Add(true); }
-            using (RecordEditDialog dlg = new RecordEditDialog("Filter Records", lFields, dInitial, lEditable, db))
+            // Edit filter fills the boxes with what was typed before, operators and all (3 December 2026).
+            foreach (string sF in lFields)
+            {
+                string sPrev;
+                dInitial[sF] = (dPrefill != null && dPrefill.TryGetValue(sF, out sPrev)) ? (sPrev ?? "") : "";
+                lEditable.Add(true);
+            }
+            using (RecordEditDialog dlg = new RecordEditDialog(dPrefill != null ? "Edit Filter" : "Filter Records", lFields, dInitial, lEditable, db))
             {
                 if (dlg.showDialog(this) != DialogResult.OK) return false;
+                dLastFieldsValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (KeyValuePair<string, string> kv in dlg.dValues) dLastFieldsValues[kv.Key] = kv.Value;
                 List<string> lsTests = new List<string>();
                 List<string> lsWords = new List<string>();
                 foreach (string sF in lFields)
@@ -30372,44 +30522,51 @@ namespace DbDo
             string sExistingFilter = db.filter ?? "";
             bool bFieldFilter = !string.IsNullOrEmpty(sExistingFilter);
             bool bSqlFilter = !string.IsNullOrEmpty(db.sqlFilter);
-            // TRIGGER LETTERS AND ORDER (4 November 2026): Any field F, Main M, Standard S, All A, Revise filter R, Narrow N,
-            // Expand E, Clear C, every one a word's first letter. "Edit filter" is "Revise filter" here, since with Edit, Expand
-            // had no letter left. Clear filter comes last: Control+Shift+F clears directly. This filter is ADO's, whose
-            // syntax has no NOT, so Invert filter, offered by Control+F, cannot be offered here.
+            // TWO STAGES, AS IN EVERY FILTER (3 December 2026): the same first stage as a table's Filter Records -- New
+            // filter, And condition, Or condition, Edit filter, Clear filter -- offered when a filter is in force, then
+            // the way to give the new condition: Any field F, Main columns M, Standard columns S, All columns A. Splitting
+            // them lets And take A here too, beside All columns, as it does in a table window. This filter is ADO's, whose
+            // syntax has no NOT, so Invert filter is not offered; Or, Edit and Any field keep the limits they had.
             const string sAny = "Any &field";
             const string sMainCols = "Main columns", sStandardCols = "Standard columns", sAllCols = "All columns";
+            const string sNew = "New filter";
             const string sClear = "Clear filter";
-            const string sEdit = "Revise filter";
-            const string sNarrow = "Narrow filter";
-            const string sWiden = "Expand filter";
-            // FILTER RECORDS IS A BUTTON DIALOG (10 October 2026): its choices are DbDo's own actions, not data, so they
-            // are buttons rather than a pick list; the explanation each list entry carried is now a line above them.
-            List<string> lsChoices = new List<string> { sAny, sMainCols, sStandardCols, sAllCols };
-            if (bFieldFilter) lsChoices.Add(sEdit);
-            if (bFieldFilter || bSqlFilter) lsChoices.Add(sNarrow);
-            if (bFieldFilter && !bSqlFilter) lsChoices.Add(sWiden);
-            if (bFieldFilter || bSqlFilter) lsChoices.Add(sClear);
-            List<string> lsLines = new List<string>();
+            const string sEdit = "Edit filter";
+            const string sNarrow = "And condition";
+            const string sWiden = "Or condition";
+            string sAction = "Reset";
             if (bFieldFilter || bSqlFilter)
             {
                 List<string> lsNow = new List<string>();
                 if (bSqlFilter) lsNow.Add(db.sqlFilterSpoken);
                 if (bFieldFilter) lsNow.Add("where " + sExistingFilter);
-                lsLines.Add("In force: " + string.Join("; and ", lsNow.ToArray()));
+                List<string> lsStage = new List<string> { sNew, sNarrow };
+                if (bFieldFilter && !bSqlFilter) lsStage.Add(sWiden);
+                if (bFieldFilter) lsStage.Add(sEdit);
+                lsStage.Add(sClear);
+                string sStage = chooseByButtons("Filter Records",
+                    new List<string> { "In force: " + string.Join("; and ", lsNow.ToArray()),
+                        "New filter gives a new condition in place of this one. And condition keeps only the records that also meet new conditions."
+                        + (bFieldFilter && !bSqlFilter ? " Or condition also takes in the records that meet them." : "")
+                        + (bFieldFilter ? " Edit filter opens the boxes with the filter in force, to change it." : "")
+                        + " Clear filter shows every record again, as Control+Shift+F does." },
+                    lsStage);
+                if (sStage == null) return;
+                sAction = (sStage == sClear) ? "Clear" : (sStage == sEdit) ? "Edit" : (sStage == sNarrow) ? "And" : (sStage == sWiden) ? "Or" : "Reset";
             }
-            lsLines.Add("Any field finds text wherever it is. Main columns, Standard columns and All columns each give a box for those columns, with a value and an operator.");
-            if (bFieldFilter) lsLines.Add("Revise filter opens the boxes with the filter in force, to change it.");
-            if (bFieldFilter || bSqlFilter) lsLines.Add("Narrow filter keeps only the records that also meet new conditions; Expand filter also takes in records that meet them. Clear filter shows every record again, as Control+Shift+F does.");
-            string sChoice = chooseByButtons("Filter Records", lsLines, lsChoices);
-            if (sChoice == null) return;
-
-            if (sChoice == sAny) { filterAnyField(); return; }
-
-            string sAction = (sChoice == sClear) ? "Clear"
-                : (sChoice == sEdit) ? "Edit"
-                : (sChoice == sNarrow) ? "And"
-                : (sChoice == sWiden) ? "Or"
-                : "Reset";
+            string sChoice = sEdit;
+            if (sAction != "Clear" && sAction != "Edit")
+            {
+                List<string> lsChoices = new List<string>();
+                if (sAction == "Reset") lsChoices.Add(sAny);  // Any field gives a whole new search, so only for a new filter
+                lsChoices.AddRange(new string[] { sMainCols, sStandardCols, sAllCols });
+                sChoice = chooseByButtons(sAction == "And" ? "And Condition" : sAction == "Or" ? "Or Condition" : "Filter Records",
+                    new List<string> { (sAction == "Reset" ? "Any field finds text wherever it is. " : "")
+                        + "Main columns, Standard columns and All columns each give a box for those columns, with a value and an operator." },
+                    lsChoices);
+                if (sChoice == null) return;
+                if (sChoice == sAny) { filterAnyField(); return; }
+            }
 
             if (sAction == "Clear") { clearFilterKeepingRecord(); return; }
             // Fields, chosen afresh, replaces whatever was in force, the
@@ -30498,7 +30655,7 @@ namespace DbDo
             using (LbcDialog dlg = new LbcDialog("Any Field Contains", this))
             {
                 TextBox tb = dlg.addInputBox("&Text to find in any field", sLastAnyFieldText,
-                    "Show only records where some field contains this text, whatever its case. Narrow further with Control+F.");
+                    "Show only records where some field contains this text, whatever its case. Add an And condition with Control+F.");
                 if (!dlg.runOkCancel()) return;
                 sText = (tb.Text ?? "").Trim();
             }

@@ -5,6 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 3 December 2026 -- searches start where you are, and filters in two clear stages
+
+- **Jump, Keywords and Find with Regex start at the current record.** Control+J, Control+K and Control+F3 look at the current record first and go on down; with Shift they start at the record just before it and go up. They used to start at the first record, or the last. A match under the cursor is found where it stands, and F3 and Shift+F3 still move on to the next match. A search stops at the end of the list in its direction and says "No match", as it now does wherever it finds nothing; Jump's repeats no longer go round past the end.
+- **Read Regex Matches (Alt+F3)** reads the records Find with Regex finds, from the first, as Alt+K does for Keywords; Alt+Shift+F3 reads only the marked ones.
+- **The current cell's value when nothing is set.** With no jump or keywords yet in this session, the search boxes open on the current cell's value, and Read Jump Matches (Alt+J), Read Keywords Matches (Alt+K) and Read Regex Matches (Alt+F3) read with it: Alt+J in a writer column reads every record by that writer, and Alt+K reads every record holding that value in any field. A value holding a symbol of the search syntax, such as AT&T, is searched as written. Earlier searches are a Down Arrow away in each box.
+- **Filter Records asks first what to do with the filter in force,** then how to give a new condition. The first buttons now use the suite's words: **New filter** (it was Start over), **And condition** (Narrow filter), **Or condition** (Expand filter), then **Edit filter**, which is new: it opens the boxes the filter came from, filled in, so you can change a value or an operator. **Invert filter** keeps its name, since Invert Marked also turns a set into its complement, and Reverse means a direction in DbDo. **Clear filter** stays last. A query window's filter asks the same two questions.
+- **Order Records is unchanged.** Its buttons already go from the broadest choice to the most specific -- column groups, then Choose and Type, which open on the order in force, then Reverse order -- and an order is almost always in force, so a first question there would only add a keystroke.
+- **Say Header (Shift+H) says the column's type last,** such as "textline", as its own utterance.
+- **Walks 3 and 7** use the new buttons, and walk 3 goes to the top of the list before searching with Keywords.
+- **This needs HomerDev 1.363.0.**
+
 ## 2 December 2026, evening -- double presses and progress at the Homer pace
 
 - **One time limit for every double press.** Alt+Control+Numpad5 counted a second press within 2 seconds as a double press, while every other key used the Windows double-click time, so the same pause spelled a value on one key and repeated it on another. Every key now uses the time limit all Homer apps share: half a second, as in JAWS and NVDA, or longer if you slowed the double-click speed in Windows' Mouse settings or set NVDA's "Multiple key press timeout".

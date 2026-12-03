@@ -737,7 +737,17 @@ Screen reader:
 - DbDo
 - DbDo ready
 
-### Step 3: Control+K
+### Step 3: Control+Home
+
+Keywords looks from the station I am on, so Control plus Home first takes me to the top of the list.
+
+Screen reader:
+
+- Row 1 of 17377
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 4: Control+K
 
 Control plus K, K for Keywords, searches every column for words: names, genres, notes, all of them.
 
@@ -748,7 +758,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 4: Enter
+### Step 5: Enter
 
 I type seahawks and press Enter. The cursor moves to the first station that mentions the team.
 
@@ -758,7 +768,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 5: F3
+### Step 6: F3
 
 F3 goes to the next match, Shift plus F3 to the one before.
 
@@ -768,7 +778,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 6: Alt+K
+### Step 7: Alt+K
 
 Alt plus K reads every station Keywords finds, from the first, and leaves the cursor where it is. Control stops it. Keywords hides nothing; to see only the matches, filter.
 
@@ -778,7 +788,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 7: Control+F
+### Step 8: Control+F
 
 A planned misstep: Control plus F is not Find here. In DbDo, F is for Filter. Control plus F shows only the records that match, beginning with a choice offered as buttons.
 
@@ -789,7 +799,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 8: Enter
+### Step 9: Enter
 
 Keywords match is the first button, so Enter presses it. It keeps the records Keywords finds, and its box already holds seahawks, the last keywords.
 
@@ -800,7 +810,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 9: Enter
+### Step 10: Enter
 
 I press Enter.
 
@@ -810,20 +820,20 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 10: N
+### Step 11: A
 
-Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force there are five buttons: Start over, Clear filter, Narrow filter, Expand filter and Invert filter. N for Narrow keeps seahawks and adds a condition.
+Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force, buttons for it come first: New filter, And condition, Or condition, Edit filter, Invert filter and Clear filter. A for And condition keeps seahawks and adds a condition.
 
 Screen reader:
 
-- Narrow Filter dialog
+- And Condition dialog
 - Keywords match button
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 11: M
+### Step 12: M
 
-Narrow asks how to give the new condition, just as the first filter did. M for Main columns opens a box for each of the station's own columns.
+And condition asks how to give the new condition, just as the first filter did. M for Main columns opens a box for each of the station's own columns.
 
 Screen reader:
 
@@ -831,7 +841,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Enter
+### Step 13: Enter
 
 I move to the state box, type Washington, and press Enter.
 
@@ -841,7 +851,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 13: Shift+F
+### Step 14: Shift+F
 
 Shift plus F, Say Filter, says both parts, in the words each was asked in, each in its own parentheses.
 
@@ -851,7 +861,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 14: Alt+O
+### Step 15: Alt+O
 
 Alt plus O, O for Order, offers the same buttons as Show Columns, Alt plus S: Look columns, Prime columns, Main, Standard and All columns, Choose columns and Type columns. Prime columns, the default order, has focus.
 
@@ -862,7 +872,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15: L
+### Step 16: L
 
 L for Look columns sorts by look's columns, name first, the way stations are said. Prime columns puts back the table's own order.
 
@@ -872,7 +882,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 16: Down Arrow
+### Step 17: Down Arrow
 
 Down Arrow to the second, KIRO in Tacoma.
 
@@ -882,7 +892,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: Down Arrow
+### Step 18: Down Arrow
 
 Down Arrow again, to the third.
 
@@ -892,7 +902,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 18: Control+P
+### Step 19: Control+P
 
 The sports station. Control plus P plays it.
 
@@ -902,7 +912,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19: SemiColon
+### Step 20: SemiColon
 
 Escape. To keep stations, mark them. Semicolon marks the station I am on, and Slash unmarks it; FileDir uses the same keys.
 
@@ -912,7 +922,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 20: Control+A
+### Step 21: Control+A
 
 Shift plus Down Arrow marks a station and moves to the next. For a run of records, F8 starts it where I am, and Shift plus F8 completes it where I stop. Control plus A marks every record in view.
 
@@ -922,7 +932,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21: Control+P
+### Step 22: Control+P
 
 Now the payoff. With records marked, Control plus P plays all of them, one after another, as a playlist.
 
@@ -932,7 +942,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22: Control+Shift+F
+### Step 23: Control+Shift+F
 
 Escape. Control plus Shift plus F clears the filter, and every station is back, the marks kept. Marks stay when DbDo closes, so a marked station is a favorite to come back to.
 
@@ -942,11 +952,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 23
+### Step 24
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 24
+### Step 25
 
 Search every column.
 
@@ -954,7 +964,7 @@ Screen reader:
 
 - Control plus K
 
-### Step 25
+### Step 26
 
 Show only the matches.
 
@@ -962,7 +972,7 @@ Screen reader:
 
 - Control plus F
 
-### Step 26
+### Step 27
 
 Say the filter.
 
@@ -970,7 +980,7 @@ Screen reader:
 
 - Shift plus F
 
-### Step 27
+### Step 28
 
 Order by a column.
 
@@ -978,7 +988,7 @@ Screen reader:
 
 - Alt plus O
 
-### Step 28
+### Step 29
 
 Mark a record.
 
@@ -986,7 +996,7 @@ Screen reader:
 
 - Semicolon
 
-### Step 29
+### Step 30
 
 Play the marked stations.
 
@@ -1756,18 +1766,18 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 8: Control+F
 
-The same marks as Keywords work here: an ampersand means both, a bar means either, an exclamation point leaves a word out, and a star ends a word's start. Control plus F, and S for Start over.
+The same marks as Keywords work here: an ampersand means both, a bar means either, an exclamation point leaves a word out, and a star ends a word's start. Control plus F, and N for New filter.
 
 Screen reader:
 
 - Filter Records dialog
-- Start over button
+- New filter button
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 9: S
+### Step 9: N
 
-S, then F for Full-text.
+N, then F for Full-text.
 
 Screen reader:
 
