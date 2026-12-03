@@ -5,6 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 3 December 2026, afternoon -- menus that say what they do, and copies that keep every value whole
+
+- **Menu descriptions are spoken.** Pause on a menu item and DbDo says its description after your screen reader reads the item: the same words the status bar, Control+F1 and the Alternate Menu give. Arrowing on without a pause keeps it quiet. Edit Settings, General Options, has **Speak menu descriptions** to turn it off.
+- **Two-word names.** Control+J is now **Forward Jump**, Control+K **Forward Keywords** and Control+Q **Run Query**, beside Reverse Jump, Reverse Keywords and Query History. The old names still find them in the Alternate Menu and still run them at the dot prompt and in macros.
+- **Three dots mean DbDo will ask you something,** as Microsoft's guidelines say. Delete Record gains them, since it asks you to confirm; Edit Settings and Alternate Menu lose them, since they only show a window.
+- **Copies keep every value whole.** Copy Grid, Copy Visible Cells and Copy Column used to turn a tab into a space and a line break into the two characters \n, and Copy Record let a value with a line break split its record. Now each uses the field and record separators you choose in Edit Settings, General Options -- Tab and Newline unless you change them -- and when a value holds one, that copy uses the ASCII unit and record separators instead, so nothing is changed or escaped. DbDo says when it does this.
+- **.txt files** are written by Export Data and read by Merge Data with the same separators, either form.
+- **Copy Record's description** now says what it does: it copies the record, or the marked ones, to the clipboard. Edit Settings' Read Only box names its key correctly, Control+Shift+Z.
+- **A live test hears the menu descriptions.** The sayBasics test, played after each build, opens the File menu and listens for New Database's description.
+- Needs HomerDev 1.365.0.
+
 ## 3 December 2026 -- searches start where you are, and filters in two clear stages
 
 - **Jump, Keywords and Find with Regex start at the current record.** Control+J, Control+K and Control+F3 look at the current record first and go on down; with Shift they start at the record just before it and go up. They used to start at the first record, or the last. A match under the cursor is found where it stands, and F3 and Shift+F3 still move on to the next match. A search stops at the end of the list in its direction and says "No match", as it now does wherever it finds nothing; Jump's repeats no longer go round past the end.

@@ -258,6 +258,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#december-2026-afternoon-menus-that-say-what-they-do-and-copies-that-keep-every-value-whole"
+id="toc-december-2026-afternoon-menus-that-say-what-they-do-and-copies-that-keep-every-value-whole">3
+December 2026, afternoon – menus that say what they do, and copies that
+keep every value whole</a></li>
+<li><a
 href="#december-2026-searches-start-where-you-are-and-filters-in-two-clear-stages"
 id="toc-december-2026-searches-start-where-you-are-and-filters-in-two-clear-stages">3
 December 2026 – searches start where you are, and filters in two clear
@@ -1238,6 +1243,44 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-afternoon-menus-that-say-what-they-do-and-copies-that-keep-every-value-whole">3
+December 2026, afternoon – menus that say what they do, and copies that
+keep every value whole</h2>
+<ul>
+<li><strong>Menu descriptions are spoken.</strong> Pause on a menu item
+and DbDo says its description after your screen reader reads the item:
+the same words the status bar, Control+F1 and the Alternate Menu give.
+Arrowing on without a pause keeps it quiet. Edit Settings, General
+Options, has <strong>Speak menu descriptions</strong> to turn it
+off.</li>
+<li><strong>Two-word names.</strong> Control+J is now <strong>Forward
+Jump</strong>, Control+K <strong>Forward Keywords</strong> and Control+Q
+<strong>Run Query</strong>, beside Reverse Jump, Reverse Keywords and
+Query History. The old names still find them in the Alternate Menu and
+still run them at the dot prompt and in macros.</li>
+<li><strong>Three dots mean DbDo will ask you something,</strong> as
+Microsoft’s guidelines say. Delete Record gains them, since it asks you
+to confirm; Edit Settings and Alternate Menu lose them, since they only
+show a window.</li>
+<li><strong>Copies keep every value whole.</strong> Copy Grid, Copy
+Visible Cells and Copy Column used to turn a tab into a space and a line
+break into the two characters , and Copy Record let a value with a line
+break split its record. Now each uses the field and record separators
+you choose in Edit Settings, General Options – Tab and Newline unless
+you change them – and when a value holds one, that copy uses the ASCII
+unit and record separators instead, so nothing is changed or escaped.
+DbDo says when it does this.</li>
+<li><strong>.txt files</strong> are written by Export Data and read by
+Merge Data with the same separators, either form.</li>
+<li><strong>Copy Record’s description</strong> now says what it does: it
+copies the record, or the marked ones, to the clipboard. Edit Settings’
+Read Only box names its key correctly, Control+Shift+Z.</li>
+<li><strong>A live test hears the menu descriptions.</strong> The
+sayBasics test, played after each build, opens the File menu and listens
+for New Database’s description.</li>
+<li>Needs HomerDev 1.365.0.</li>
+</ul>
 <h2
 id="december-2026-searches-start-where-you-are-and-filters-in-two-clear-stages">3
 December 2026 – searches start where you are, and filters in two clear

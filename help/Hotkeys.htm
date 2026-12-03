@@ -276,7 +276,8 @@ Alt+Shift+Apostrophe</li>
 C for Copy.<br />
 Alt+Shift+C</li>
 <li>Copy Record<br />
-Duplicate the current row as a new row. C for Copy.<br />
+Copy the current record, or the marked ones, to the clipboard, every
+field. C for Copy.<br />
 Control+Shift+C</li>
 <li>Delete Record<br />
 Delete the current record (or marked records, when marks exist). D for
@@ -507,11 +508,11 @@ Copy the value of the cell under the virtual cursor to the clipboard. C
 for Copy.<br />
 Control+C</li>
 <li>Copy Grid<br />
-Copy the whole visible grid to the clipboard as tab-separated values
-with a header row.<br />
+Copy the whole grid to the clipboard, with a header row and the
+separators Edit Settings names.<br />
 Control+F8</li>
 <li>Edit Settings<br />
-Open the Settings dialog. E for Edit.<br />
+Edit DbDo’s settings file. E for Edit.<br />
 Alt+Shift+E</li>
 <li>Generate Graphics<br />
 Draw a chart of the records and columns you choose, as a picture, a web
@@ -593,30 +594,30 @@ Alt+Home</li>
 Go to the first record from the current one on that matches a regular
 expression. F3 searches; Control makes the search a pattern.<br />
 Control+F3</li>
+<li>Forward Jump<br />
+Go to the first record from the current one on whose current field holds
+the text. J for Jump.<br />
+Control+J</li>
+<li>Forward Keywords<br />
+Go to the first record from the current one on with the keywords in its
+fields. K for Keywords.<br />
+Control+K</li>
 <li>Go to Record<br />
 Go to a record by its number, a move or a percent, or a column by text.
 G for Go, as Control+G goes to a line in Windows editors.<br />
 Control+G</li>
-<li>Jump<br />
-Go to the first record from the current one on whose current field holds
-the text. J for Jump.<br />
-Control+J</li>
-<li>Keywords<br />
-Go to the first record from the current one on whose fields hold the
-keywords. K for Keywords.<br />
-Control+K</li>
 <li>Reverse Find with Regex<br />
 Go to the nearest record before the current one that matches a regular
 expression. F3 searches; Control makes it a pattern and Shift reverses
 it.<br />
 Control+Shift+F3</li>
 <li>Reverse Jump<br />
-Go to the nearest record before the current one whose current field
-holds the text. J for Jump. Shift reverses Jump.<br />
+Go to the previous record whose current field holds the text. J for
+Jump. Shift reverses Forward Jump.<br />
 Control+Shift+J</li>
 <li>Reverse Keywords<br />
-Go to the nearest record before the current one whose fields hold the
-keywords. K for Keywords. Shift reverses Keywords.<br />
+Go to the previous record with the keywords in its fields. K for
+Keywords. Shift reverses Forward Keywords.<br />
 Control+Shift+K</li>
 <li>Search Next<br />
 Repeat the last Go to, Keywords, Jump or Find with Regex, forward. F3 is
@@ -651,9 +652,6 @@ Alt+I</li>
 <li>Order Records<br />
 Order the records by the fields you choose. O for Order.<br />
 Alt+O</li>
-<li>Query<br />
-Q for Query.<br />
-Control+Q</li>
 <li>Query History<br />
 Q for Query.<br />
 Alt+Shift+Q</li>
@@ -661,6 +659,9 @@ Alt+Shift+Q</li>
 Reverse the order of the records. O for Order. Shift reverses Order
 Records.<br />
 Alt+Shift+O</li>
+<li>Run Query<br />
+Q for Query.<br />
+Control+Q</li>
 <li>Table Properties<br />
 Alt+Enter</li>
 <li>Yield with Regex<br />
@@ -932,7 +933,7 @@ Build or change this database: add a table, table properties, or DbDo’s
 own defs, files and maps tables.<br />
 Design Database</li>
 <li>Alt+Shift+E<br />
-Open the Settings dialog.<br />
+Edit DbDo’s settings file.<br />
 Edit Settings</li>
 <li>Alt+Shift+F<br />
 Say the current field’s declared type, and what it holds.<br />
@@ -1032,11 +1033,11 @@ Invert Marked</li>
 <li>Control+J<br />
 Go to the first record from the current one on whose current field holds
 the text.<br />
-Jump</li>
+Forward Jump</li>
 <li>Control+K<br />
-Go to the first record from the current one on whose fields hold the
-keywords.<br />
-Keywords</li>
+Go to the first record from the current one on with the keywords in its
+fields.<br />
+Forward Keywords</li>
 <li>Control+L<br />
 Read the current column’s values from the current record on.<br />
 Read Lean from Current</li>
@@ -1053,7 +1054,7 @@ Play the current record’s stream address in the Homer Player; with
 records marked, play all of them.<br />
 Play Media</li>
 <li>Control+Q<br />
-Query</li>
+Run Query</li>
 <li>Control+R<br />
 Replace</li>
 <li>Control+S<br />
@@ -1096,7 +1097,8 @@ Clear Bookmark</li>
 Show the open database’s file, selected in its folder, in FileDir.<br />
 Show in FileDir</li>
 <li>Control+Shift+C<br />
-Duplicate the current row as a new row.<br />
+Copy the current record, or the marked ones, to the clipboard, every
+field.<br />
 Copy Record</li>
 <li>Control+Shift+D<br />
 Delete without Confirmation</li>
@@ -1121,12 +1123,10 @@ CSV, Markdown, JSON or Inix file – into this database, as a new table or
 merged into the table in this window.<br />
 Import Data</li>
 <li>Control+Shift+J<br />
-Go to the nearest record before the current one whose current field
-holds the text.<br />
+Go to the previous record whose current field holds the text.<br />
 Reverse Jump</li>
 <li>Control+Shift+K<br />
-Go to the nearest record before the current one whose fields hold the
-keywords.<br />
+Go to the previous record with the keywords in its fields.<br />
 Reverse Keywords</li>
 <li>Control+Shift+N<br />
 New Copy</li>
@@ -1204,8 +1204,8 @@ Forward Find with Regex</li>
 Close the current recordset window.<br />
 Close Window</li>
 <li>Control+F8<br />
-Copy the whole visible grid to the clipboard as tab-separated values
-with a header row.<br />
+Copy the whole grid to the clipboard, with a header row and the
+separators Edit Settings names.<br />
 Copy Grid</li>
 <li>Control+Shift+F1<br />
 Open the history of changes in the default browser.<br />
@@ -1387,15 +1387,16 @@ Copy the value of the cell under the virtual cursor to the
 clipboard.<br />
 Control+C</li>
 <li>Copy Grid<br />
-Copy the whole visible grid to the clipboard as tab-separated values
-with a header row.<br />
+Copy the whole grid to the clipboard, with a header row and the
+separators Edit Settings names.<br />
 Control+F8</li>
 <li>Copy Log<br />
 Copy the session log to the clipboard as a file, ready to paste as an
 attachment.<br />
 Control+F12</li>
 <li>Copy Record<br />
-Duplicate the current row as a new row.<br />
+Copy the current record, or the marked ones, to the clipboard, every
+field.<br />
 Control+Shift+C</li>
 <li>Current Windows<br />
 Pick from the list of open recordset windows and activate the chosen
@@ -1424,7 +1425,7 @@ Control+E</li>
 <li>Edit Script<br />
 Alt+Shift+V</li>
 <li>Edit Settings<br />
-Open the Settings dialog.<br />
+Edit DbDo’s settings file.<br />
 Alt+Shift+E</li>
 <li>Edit Tags<br />
 Alt+Shift+T</li>
@@ -1460,6 +1461,14 @@ Control+F</li>
 Go to the first record from the current one on that matches a regular
 expression.<br />
 Control+F3</li>
+<li>Forward Jump<br />
+Go to the first record from the current one on whose current field holds
+the text.<br />
+Control+J</li>
+<li>Forward Keywords<br />
+Go to the first record from the current one on with the keywords in its
+fields.<br />
+Control+K</li>
 <li>Generate Graphics<br />
 Draw a chart of the records and columns you choose, as a picture, a web
 page and an Excel workbook.<br />
@@ -1494,17 +1503,9 @@ Control+I</li>
 Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro’s
 .inix).<br />
 Alt+V</li>
-<li>Jump<br />
-Go to the first record from the current one on whose current field holds
-the text.<br />
-Control+J</li>
 <li>Key Describer Toggle<br />
 Describe each key instead of running it.<br />
 Control+F1</li>
-<li>Keywords<br />
-Go to the first record from the current one on whose fields hold the
-keywords.<br />
-Control+K</li>
 <li>List Bookmarks<br />
 Show saved bookmarks in a listbox; navigate to the selected one.<br />
 Alt+Shift+B</li>
@@ -1559,8 +1560,6 @@ Alt+F12</li>
 <li>Previous Window<br />
 Activate the previous open window.<br />
 Control+Shift+Tab</li>
-<li>Query<br />
-Control+Q</li>
 <li>Query History<br />
 Alt+Shift+Q</li>
 <li>Read Bookmarked Records<br />
@@ -1645,16 +1644,16 @@ Go to the nearest record before the current one that matches a regular
 expression.<br />
 Control+Shift+F3</li>
 <li>Reverse Jump<br />
-Go to the nearest record before the current one whose current field
-holds the text.<br />
+Go to the previous record whose current field holds the text.<br />
 Control+Shift+J</li>
 <li>Reverse Keywords<br />
-Go to the nearest record before the current one whose fields hold the
-keywords.<br />
+Go to the previous record with the keywords in its fields.<br />
 Control+Shift+K</li>
 <li>Reverse Order<br />
 Reverse the order of the records.<br />
 Alt+Shift+O</li>
+<li>Run Query<br />
+Control+Q</li>
 <li>Run Report<br />
 Render a saved report definition to a Markdown document. A report reads
 the whole physical table, not the grid view, so it comes out the same

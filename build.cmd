@@ -182,7 +182,7 @@ rem 1.349.0 (1 December 2026): the Office 97 formats are read, never offered as 
 rem 1.354.0 (1 December 2026): records engine knows DbDo field names; recordFieldFor and isRecordFile.
 rem 1.362.0 (2 December 2026): Homer.Timing and ProgressPacer, the kit's one double-press window and paced progress.
 rem 1.363.0 (3 December 2026): Search.literal, the current cell as a search, and Hints.inix See lines.
-set "kitNeeded=1.363.0"
+set "kitNeeded=1.365.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -196,6 +196,8 @@ rem whose version.txt said 1.132.0, yet whose Lbc.cs predated LbcMessage: the zi
 rem unzipped, while later zips brought newer version files. 109 compile errors followed instead of one sentence. So
 rem the build also confirms the kit's code holds what DbDo calls, and names what is missing, before compiling.
 set "kitMissing="
+findstr /c:"public static class Delimited" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Delimited (Lbc.cs, kit 1.364.0)"
+findstr /c:"public static class MenuSpeech" "!homerDev!\exec\CSharp\Say.cs" >nul 2>&1 || set "kitMissing=!kitMissing! MenuSpeech (Say.cs, kit 1.364.0)"
 findstr /c:"public static string literal" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Search.literal (Lbc.cs, kit 1.363.0)"
 findstr /c:"public static class Timing" "!homerDev!\exec\CSharp\Say.cs" >nul 2>&1 || set "kitMissing=!kitMissing! Timing (Say.cs, kit 1.362.0)"
 findstr /c:"public static class LbcMessage" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! LbcMessage (Lbc.cs, kit 1.128.0)"
@@ -314,7 +316,7 @@ rem on 21 November 2026: Generate Graphics offers it when Python or its chart pa
 rem joined on 25 November 2026: makeBrailleForum fetches with the first and builds its full-text index with the second.
 rem recordWalk was back out of the list by 28 November 2026, so the push gate's walk ran an old copy and none of kit
 rem 1.313.0's recordWalk fixes reached it; it is in the list again, and the kit's runMacro now prefers the kit's copy.
-for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py homerWiki.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py publishLibrary.cmd publishLibrary.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
+for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutorial.cmd checkTutorial.py finish.cmd fixEncoding.cmd fixEncoding.py homerFetch.py homerFts.py homerWiki.py installCommon.cmd installDataTools.cmd installModels.cmd installMpv.cmd installOllama.cmd installScreenReaderSupport.cmd kind.cmd kind.py makeTutorials.cmd makeTutorials.py menuCode.py publishLibrary.cmd publishLibrary.py push.cmd recordWalk.cmd recordWalk.py release.cmd release.ps1 runMacro.cmd runMacro.py testSay.cmd testSay.py tidy.cmd tidy.py uiCheck.cmd uiCheck.py unpushed.cmd unpushed.py verifyTutorials.cmd verifyTutorials.py) do (
   if exist "!homerDev!\scripts\%%F" (
     copy /y "!homerDev!\scripts\%%F" scripts\ >nul
     echo Kit script copied: %%F, exit code !ERRORLEVEL! >> "!log!"

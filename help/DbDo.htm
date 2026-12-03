@@ -274,6 +274,9 @@ one do I want?</a></li>
 id="toc-part-4-importing-exporting-opening-saving">Part 4 — Importing,
 exporting, opening, saving</a>
 <ul>
+<li><a href="#separators-for-copies-and-text-files"
+id="toc-separators-for-copies-and-text-files">Separators for copies and
+text files</a></li>
 <li><a href="#how-a-merge-decides" id="toc-how-a-merge-decides">How a
 merge decides</a></li>
 <li><a href="#when-the-access-database-engine-is-missing"
@@ -673,6 +676,21 @@ Alt+Shift+G; <em>Filter Records</em> is Control+F. Once you know a
 command’s name you can usually guess its chord, and vice versa. Chords
 are grouped by modifier so related commands share a shape — the
 Say-something status commands are mostly Shift+letter, for instance.</p>
+<p>In a menu, each command’s <strong>access letter</strong> is its
+chord’s letter: Filter Records takes F, as Control+F does. A command
+whose chord has no letter, or whose letter another command in that menu
+already has, takes no access letter; you arrow to it. Save has S, so
+Save As has none. JAWS says a letter for such an item anyway, its first
+letter, but that letter does not choose it. A command’s name has at
+least two words, so Control+J is <strong>Forward Jump</strong>, beside
+Reverse Jump; Windows’ own one-word commands, such as Save and Replace,
+keep their names. A name followed by three dots, such as Filter
+Records…, asks you for something before it acts; one without, such as
+Edit Settings, acts or shows a window at once. When you pause on a menu
+item, DbDo says its description after your screen reader reads the item,
+the same description the status bar, Control+F1 and the Alternate Menu
+give. Edit Settings, General Options, turns this off with <strong>Speak
+menu descriptions</strong>.</p>
 <h4 id="convenience-keys-in-text-fields">2. Convenience keys in text
 fields</h4>
 <p>When you are <em>inside a text box</em> — editing a cell, a note, a
@@ -1698,8 +1716,9 @@ ContactTrail, RadioTrail and TechTraining come with some.</li>
 or the marked ones. Control+P plays media, as in every Homer app.</li>
 <li><strong>The clipboard:</strong> Copy Cell (Control+C) and Copy
 Append (Alt+C); Copy Append Record (Alt+Shift+C); and, on the Misc menu,
-Copy Column, Copy Grid, and Copy Visible Cells, as tab-separated text
-that pastes into a spreadsheet.</li>
+Copy Column, Copy Grid, and Copy Visible Cells, as text that pastes into
+a spreadsheet. See “Separators for copies and text files” in Part
+4.</li>
 <li><strong>Save As</strong> (Control+Shift+S) copies the whole
 database, to keep it or to change its format.</li>
 </ul>
@@ -1934,6 +1953,28 @@ copy asks where to keep it as a DbDo database. A database is already
 saved. <strong>Save As</strong> (Control+Shift+S) saves a copy of the
 whole database under a new name.</li>
 </ul>
+<h3 id="separators-for-copies-and-text-files">Separators for copies and
+text files</h3>
+<p>Copy Grid, Copy Visible Cells, Copy Column and Copy Record put a
+<strong>field separator</strong> between values and a <strong>record
+separator</strong> between records. So do Export Data and Merge Data
+with a <code>.txt</code> file. Edit Settings, General Options, sets
+both. They start as <strong>Tab</strong> and <strong>Newline</strong>,
+which paste well into a spreadsheet, a Word table or an editor.</p>
+<p>DbDo never changes a value to fit. When a value holds a tab or a line
+break, as a note or a Markdown field may, that copy or file uses two
+characters made for this job instead: the ASCII <strong>unit
+separator</strong> (character 31) between values, and the ASCII
+<strong>record separator</strong> (character 30, then a line break)
+between records. No one types them, so every value goes in whole –
+several lines, Markdown, urls and all – with nothing escaped. DbDo says
+when it does this. A spreadsheet will not split such text into cells,
+but Merge Data reads it back.</p>
+<p>The choices are Tab, Newline, Blank line, Unit separator, Record
+separator, Pipe, Comma and Semicolon. In DbDo.inix, under
+<code>[General]</code>, FieldSeparator and RecordSeparator may also hold
+any text of your own. A <code>.csv</code> or <code>.tsv</code> file
+keeps its own standard rules.</p>
 <h3 id="how-a-merge-decides">How a merge decides</h3>
 <p>Import and Export merge the same way. Records are matched by the
 table’s prime, the fields that say which record it is.</p>
@@ -2301,7 +2342,7 @@ is reachable through its menu or through Alternate Menu (Alt+F10).</p>
 <td>Control+G</td>
 </tr>
 <tr>
-<td>Keywords</td>
+<td>Forward Keywords</td>
 <td>Control+K</td>
 </tr>
 <tr>
@@ -2309,7 +2350,7 @@ is reachable through its menu or through Alternate Menu (Alt+F10).</p>
 <td>Control+Shift+K</td>
 </tr>
 <tr>
-<td>Jump</td>
+<td>Forward Jump</td>
 <td>Control+J</td>
 </tr>
 <tr>
@@ -2645,7 +2686,7 @@ family.</p>
 <td>—</td>
 </tr>
 <tr>
-<td>Query</td>
+<td>Run Query</td>
 <td>Control+Q</td>
 </tr>
 <tr>
@@ -2971,7 +3012,7 @@ database file for per-database overrides. Notable sections include
 <code>[Validation]</code> for per-field regex patterns,
 <code>[ConnectStrings]</code> for per-extension connection-string
 overrides, and <code>[Hotkeys]</code> which documents and can
-re-describe command chords. <strong>Edit Settings</strong> (Alt+Shift+C)
+re-describe command chords. <strong>Edit Settings</strong> (Alt+Shift+E)
 exposes the common options in a dialog and can open the file directly
 for advanced editing.</p>
 <p>Values are usually a single line, but a key may hold a

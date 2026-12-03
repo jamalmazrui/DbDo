@@ -129,6 +129,7 @@
 !/scripts/makeWCAGBook.py
 !/scripts/measureSqlite.cmd
 !/scripts/measureSqlite.py
+!/scripts/menuCode.py
 !/scripts/nvda/appModules/dbdo.py
 !/scripts/nvda/appModules/homer/__init__.py
 !/scripts/nvda/manifest.ini

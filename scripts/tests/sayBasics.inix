@@ -2,7 +2,7 @@
 ;
 ; Tidy plays every macro in scripts\tests when DbDo is closed, a screen reader is running, and the macro, the program
 ; or the key file changed since its last pass. It opens the build just made, presses these keys, listens to the reader
-; and checks what Windows shows. It only says things and opens and closes the Alternate Menu and two answer windows, so it changes nothing.
+; and checks what Windows shows. It only says things and opens and closes the File menu, the Alternate Menu and two answer windows, so it changes nothing.
 ; Play it by hand with: scripts\runMacro scripts\tests\sayBasics.inix
 
 FileTask = macroScript
@@ -35,4 +35,11 @@ Expect window Row
 Press Escape
 Say Cell Coordinates twice
 Expect window Cell Coordinates
+Press Escape
+; MENU DESCRIPTIONS (3 December 2026): resting on a menu item, DbDo says its description after the reader reads the
+; item, through the kit's MenuSpeech; New Database's is "Create a new database". The app's log marks it "(menu)".
+Press F10
+Press DownArrow
+Expect speech create a new database
+Press Escape
 Press Escape

@@ -148,6 +148,8 @@ DbDo has three distinct keyboard channels, and recognizing which one you are usi
 
 Every menu command has a name and, usually, a **chord** — a keyboard shortcut shown next to it in the menu. Chords follow a consistent **mnemonic rule**: the letter in the chord is the first letter of a word in the command's name. *Generate Statistics* is Alt+Shift+S; *Generate Graphics* is Alt+Shift+G; *Filter Records* is Control+F. Once you know a command's name you can usually guess its chord, and vice versa. Chords are grouped by modifier so related commands share a shape — the Say-something status commands are mostly Shift+letter, for instance.
 
+In a menu, each command's **access letter** is its chord's letter: Filter Records takes F, as Control+F does. A command whose chord has no letter, or whose letter another command in that menu already has, takes no access letter; you arrow to it. Save has S, so Save As has none. JAWS says a letter for such an item anyway, its first letter, but that letter does not choose it. A command's name has at least two words, so Control+J is **Forward Jump**, beside Reverse Jump; Windows' own one-word commands, such as Save and Replace, keep their names. A name followed by three dots, such as Filter Records..., asks you for something before it acts; one without, such as Edit Settings, acts or shows a window at once. When you pause on a menu item, DbDo says its description after your screen reader reads the item, the same description the status bar, Control+F1 and the Alternate Menu give. Edit Settings, General Options, turns this off with **Speak menu descriptions**.
+
 #### 2. Convenience keys in text fields
 
 When you are *inside a text box* — editing a cell, a note, a filter — a set of **convenience keys** is available in addition to normal typing. These operate on the text under your cursor and are meant to save a screen-reader user from hunting around:
@@ -497,7 +499,7 @@ Filter and order first to shape the grid, then report on exactly what you see.
 - **Export Data** (Control+Shift+X) writes the grid -- shown columns, kept records -- to a file: CSV, TSV, Markdown, a web page, Excel, Word, JSON, an .inix table, or another database. It is the one way to write data to a file.
 - **Run Report** (Alt+Shift+R) writes a designed document from a report definition, the same way every time, from the whole table rather than the grid. Definitions live in report.inix beside the database (see "The report-template language" in Part 6); BookTrail, ContactTrail, RadioTrail and TechTraining come with some.
 - **Print** (File menu, no key) prints the current record or the marked ones. Control+P plays media, as in every Homer app.
-- **The clipboard:** Copy Cell (Control+C) and Copy Append (Alt+C); Copy Append Record (Alt+Shift+C); and, on the Misc menu, Copy Column, Copy Grid, and Copy Visible Cells, as tab-separated text that pastes into a spreadsheet.
+- **The clipboard:** Copy Cell (Control+C) and Copy Append (Alt+C); Copy Append Record (Alt+Shift+C); and, on the Misc menu, Copy Column, Copy Grid, and Copy Visible Cells, as text that pastes into a spreadsheet. See "Separators for copies and text files" in Part 4.
 - **Save As** (Control+Shift+S) copies the whole database, to keep it or to change its format.
 
 ### To automate what you repeat
@@ -584,6 +586,14 @@ Four commands move data in and out of DbDo. Open and Save work on a whole file. 
   - An Excel `.xls` file or a dBASE `.dbf` file opens as itself through the engine, if the computer has it. If not, DbDo says why and offers a converted copy, which Control+S keeps as a DbDo database.
   - An Inix file becomes a DbDo database beside it.
 - **Save** (Control+S) keeps your work in the file it came from: a workbook or CSV gets your changes written back. A converted copy asks where to keep it as a DbDo database. A database is already saved. **Save As** (Control+Shift+S) saves a copy of the whole database under a new name.
+
+### Separators for copies and text files
+
+Copy Grid, Copy Visible Cells, Copy Column and Copy Record put a **field separator** between values and a **record separator** between records. So do Export Data and Merge Data with a `.txt` file. Edit Settings, General Options, sets both. They start as **Tab** and **Newline**, which paste well into a spreadsheet, a Word table or an editor.
+
+DbDo never changes a value to fit. When a value holds a tab or a line break, as a note or a Markdown field may, that copy or file uses two characters made for this job instead: the ASCII **unit separator** (character 31) between values, and the ASCII **record separator** (character 30, then a line break) between records. No one types them, so every value goes in whole -- several lines, Markdown, urls and all -- with nothing escaped. DbDo says when it does this. A spreadsheet will not split such text into cells, but Merge Data reads it back.
+
+The choices are Tab, Newline, Blank line, Unit separator, Record separator, Pipe, Comma and Semicolon. In DbDo.inix, under `[General]`, FieldSeparator and RecordSeparator may also hold any text of your own. A `.csv` or `.tsv` file keeps its own standard rules.
 
 ### How a merge decides
 
@@ -707,9 +717,9 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | First / Last Record | — |
 | Next / Previous Record | — |
 | Go to Record | Control+G |
-| Keywords | Control+K |
+| Forward Keywords | Control+K |
 | Reverse Keywords | Control+Shift+K |
-| Jump | Control+J |
+| Forward Jump | Control+J |
 | Reverse Jump | Control+Shift+J |
 | Forward Find with Regex | Control+F3 |
 | Reverse Find with Regex | Control+Shift+F3 |
@@ -799,7 +809,7 @@ The Query menu holds record inspection and the Say-X status family.
 | Copy Column | — |
 | Copy Grid | Control+F8 |
 | Initial Change | — |
-| Query | Control+Q |
+| Run Query | Control+Q |
 | Query History | Alt+Shift+Q |
 | Test Integrity | — |
 | Hotkey Summary | Help menu; Control+Slash pressed twice |
@@ -901,7 +911,7 @@ Reports render to Markdown, which you can convert to HTML, DOCX, or PDF.
 
 ### The .inix configuration format
 
-DbDo's own settings and several data files use **.inix**, an INI-style format: `[Section]` headers followed by `name = value` lines, with `;` or `#` beginning a comment and case-insensitive key names written in UpperCamelCase (usually two words). Global defaults live in **DbDo.inix** beside the program; a database may carry its own **`<DbName>.inix`** beside the database file for per-database overrides. Notable sections include `[General]` and `[Options]` for behavior toggles (such as the `ExtraKeys` convenience-key switch), `[Validation]` for per-field regex patterns, `[ConnectStrings]` for per-extension connection-string overrides, and `[Hotkeys]` which documents and can re-describe command chords. **Edit Settings** (Alt+Shift+C) exposes the common options in a dialog and can open the file directly for advanced editing.
+DbDo's own settings and several data files use **.inix**, an INI-style format: `[Section]` headers followed by `name = value` lines, with `;` or `#` beginning a comment and case-insensitive key names written in UpperCamelCase (usually two words). Global defaults live in **DbDo.inix** beside the program; a database may carry its own **`<DbName>.inix`** beside the database file for per-database overrides. Notable sections include `[General]` and `[Options]` for behavior toggles (such as the `ExtraKeys` convenience-key switch), `[Validation]` for per-field regex patterns, `[ConnectStrings]` for per-extension connection-string overrides, and `[Hotkeys]` which documents and can re-describe command chords. **Edit Settings** (Alt+Shift+E) exposes the common options in a dialog and can open the file directly for advanced editing.
 
 Values are usually a single line, but a key may hold a **multi-line value** — a fenced block opened and closed by a line containing only `` ` `` (or a triple-quote fence, used when the content itself contains a `` ` ``), taken verbatim. A key may also hold an **array of values**. A few short items with no spaces or commas can sit inline, comma-separated (`SelectFields = last_name, first_name, enterprise`); otherwise each item goes on its own line inside a fence, most recent first. Either shape reads back as the same ordered list.
 

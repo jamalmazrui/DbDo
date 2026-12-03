@@ -8315,6 +8315,8 @@ namespace DbDo
                 case "csv": exportDelimited(sDestPath, ","); break;
                 case "tsv":
                 case "tab": exportDelimited(sDestPath, "\t"); break;
+                // DbDo's own text (3 December 2026): the separators Edit Settings names, nothing escaped.
+                case "txt": exportSeparated(sDestPath); break;
                 case "md":
                 case "markdown":
                     exportMarkdown(sDestPath);
@@ -8356,7 +8358,7 @@ namespace DbDo
                     break;
                 default:
                     throw new Exception("exportData: unsupported format ." + sExt
-                        + ". Supported: csv, tsv, md, json, inix, html, xlsx, docx, db, sqlite, mdb, accdb, dbf. "
+                        + ". Supported: csv, tsv, txt, md, json, inix, html, xlsx, docx, db, sqlite, mdb, accdb, dbf. "
                         + "xlsx is written with NPOI and docx with pandoc; neither needs Microsoft Office.");
             }
         }
@@ -9973,8 +9975,29 @@ namespace DbDo
             try { sText = ScriptHelper.sReadTextFile(sSourcePath); }
             catch (Exception ex) { throw new Exception("Could not read " + sSourcePath + ": " + ex.Message, ex); }
 
-            List<string[]> lRecords = parseDelimited(sText, cDelim);
+            return importRecordArrays(parseDelimited(sText, cDelim));
+        }
 
+        // importSeparated: a .txt file of records, read with the field and record separators Edit Settings names, or
+        // with the ASCII unit and record separators when the file holds them (3 December 2026); the kit's Delimited
+        // reads both. The first record is the header, as in importDelimited.
+        public int importSeparated(string sSourcePath)
+        {
+            if (!hasRecordset()) throw new InvalidOperationException("No recordset open. Use Open-Database first.");
+            if (!File.Exists(sSourcePath)) throw new FileNotFoundException("Text file not found.", sSourcePath);
+            if (readOnly) throw new InvalidOperationException("The database was opened read-only. Close it and reopen without the -readonly flag to enable editing.");
+            string sText;
+            try { sText = ScriptHelper.sReadTextFile(sSourcePath); }
+            catch (Exception ex) { throw new Exception("Could not read " + sSourcePath + ": " + ex.Message, ex); }
+            List<string[]> lRecords = new List<string[]>();
+            foreach (List<string> lRow in Homer.Delimited.split(sText, DbDoForm.IniSession.fieldSeparator(), DbDoForm.IniSession.recordSeparator()))
+                lRecords.Add(lRow.ToArray());
+            return importRecordArrays(lRecords);
+        }
+
+        // importRecordArrays: append records, the first non-empty one being the header, to the current table.
+        private int importRecordArrays(List<string[]> lRecords)
+        {
             List<string> lAllDestFields = getFieldNames();
             HashSet<string> hDestFields = new HashSet<string>(lAllDestFields, StringComparer.OrdinalIgnoreCase);
 
@@ -10228,6 +10251,29 @@ namespace DbDo
                 }
             }
             if (bookmarkObj != null) bookmark = bookmarkObj;
+        }
+
+        // exportSeparated: the records in view, a header first, with the field and record separators Edit Settings names
+        // (3 December 2026); a value holding one makes the file use the ASCII unit and record separators instead, so
+        // every value is written whole. Import Data reads it back.
+        private void exportSeparated(string sDestPath)
+        {
+            object bookmarkObj = bookmark;
+            List<string> lFields = getFieldNames();
+            List<IList<string>> lRows = new List<IList<string>>();
+            lRows.Add(new List<string>(lFields));
+            moveFirst();
+            while (!eof)
+            {
+                List<string> lV = new List<string>();
+                foreach (string sN in lFields) lV.Add(getExportValue(sN) ?? "");
+                lRows.Add(lV);
+                moveNext();
+            }
+            if (bookmarkObj != null) bookmark = bookmarkObj;
+            bool bFellBack;
+            string sText = Homer.Delimited.join(lRows, DbDoForm.IniSession.fieldSeparator(), DbDoForm.IniSession.recordSeparator(), out bFellBack);
+            File.WriteAllText(sDestPath, sText, new UTF8Encoding(true));
         }
 
         private static string escapeDelimField(string sValue, string sDelim)
@@ -14480,6 +14526,7 @@ namespace DbDo
             db = new DbDoManager();
             initializeForm();
             buildMenus();
+            try { Homer.MenuSpeech.bEnabled = IniSession.speakMenuDescriptions(); } catch { }
             // FORMER NAMES (15 November 2026, the keyboard audit's A11): the commands renamed today keep their old names
             // findable -- the Alternate Menu ends each line with "Formerly <name>." -- through the kit's KeyMap.
             Homer.KeyMap.addFormerName("Copy Append", "Append Cell");
@@ -14504,6 +14551,12 @@ namespace DbDo
             // Hear Text became Say What Content on ? (1 December 2026); the old names still find it in the Alternate Menu.
             Homer.KeyMap.addFormerName("Say What Content", "Hear Text");
             Homer.KeyMap.addFormerName("Say What Content", "Hear Plain Text");
+            // TWO WORDS AT LEAST (3 December 2026, Jamal: "a menu item simply having the name Jump" breaks Homer's rule of
+            // two words or more in a command's name). The pairs read Forward and Reverse, as Find with Regex already did;
+            // Query's command runs a query. The old names still find them, at the dot prompt and in macros too.
+            Homer.KeyMap.addFormerName("Forward Jump", "Jump");
+            Homer.KeyMap.addFormerName("Forward Keywords", "Keywords");
+            Homer.KeyMap.addFormerName("Run Query", "Query");
             Homer.KeyMap.addFormerName("Say Shown", "Say Select Columns");
             buildGrid();
             buildStatusBar();
@@ -15544,7 +15597,7 @@ namespace DbDo
             // Mnemonic "F" for field; Shift+F2 since F2 is Edit
             // Record.
             miRecSetCell     = addItem(miEdit, "Edit Cell...",    "Edit Cell",            Keys.F2,                            recSetCellClicked);
-            miRecRemove      = addItem(miEdit, "&Delete Record",      "Delete Record",       Keys.Control | Keys.D,              recRemoveClicked);
+            miRecRemove      = addItem(miEdit, "&Delete Record...",   "Delete Record",       Keys.Control | Keys.D,              recRemoveClicked);
             miRecRemoveForce = addItem(miEdit, "Delete without Confirmation",            "Delete without Confirmation",  Keys.Control | Keys.Shift | Keys.D, recRemoveForceClicked);
             // UNDO DELETE ON CONTROL+Z (29 November 2026): Control+Z is undo in nearly every Windows program, the kind of
             // strong association the Homer key rules allow in place of a letter from the name, as X is for Export. It
@@ -15742,9 +15795,9 @@ namespace DbDo
             // command always did and what "Find" never promised. F went to
             // Filter Records, where "filter" is the word a data table uses, and
             // W was freed: raw SQL has its own key, Control+Q.
-            miRecFind         = addItem(miNavigate, "&Keywords...",           "Keywords",            Keys.Control | Keys.K,              recFindAllClicked);
+            miRecFind         = addItem(miNavigate, "Forward &Keywords...",   "Forward Keywords",            Keys.Control | Keys.K,              recFindAllClicked);
             miRecFindPrev     = addItem(miNavigate, "Reverse Keywords", "Reverse Keywords",  Keys.Control | Keys.Shift | Keys.K, recFindAllPrevClicked);
-            miRecJump         = addItem(miNavigate, "&Jump...", "Jump",        Keys.Control | Keys.J,              recJumpClicked);
+            miRecJump         = addItem(miNavigate, "Forward &Jump...", "Forward Jump",        Keys.Control | Keys.J,              recJumpClicked);
             miRecJumpPrev     = addItem(miNavigate, "Reverse Jump", "Reverse Jump", Keys.Control | Keys.Shift | Keys.J, recJumpPrevClicked);
             miRecFindRegex    = addItem(miNavigate, "Forward Find with Regex...", "Forward Find with Regex", Keys.Control | Keys.F3,             recFindRegexClicked);
             miRecFindRegexPrev = addItem(miNavigate, "Reverse Find with Regex", "Reverse Find with Regex", Keys.Control | Keys.Shift | Keys.F3, recFindRegexPrevClicked);
@@ -16157,7 +16210,7 @@ namespace DbDo
             miCopyGrid       = addItem(miMisc, "Copy Grid",             "Copy Grid",          Keys.Control | Keys.F8,             copyGridClicked);  // Control+F8 copies everything, as Copy All in EdSharp and HomerView (21 November 2026, key groups)
             addSep(miMisc);
             addSep(miQuery);
-            miToolsInvokeSql = addItem(miQuery, "&Query...",                              "Query",             Keys.Control | Keys.Q,              toolsInvokeSqlClicked);
+            miToolsInvokeSql = addItem(miQuery, "Run &Query...",                          "Run Query",             Keys.Control | Keys.Q,              toolsInvokeSqlClicked);
             miToolsSqlHistory= addItem(miQuery, "Query History...",                      "Query History",     Keys.Alt | Keys.Shift | Keys.Q,     sqlHistoryClicked);
             miToolsTest      = addItem(miMisc, "Test &Integrity",                        "Test Integrity",     Keys.None,                          toolsTestClicked);
             // RETIRED (25 November 2026): Open Database (Control+O) now opens every file that is not a database as a
@@ -16231,7 +16284,7 @@ namespace DbDo
             // chord. F12 is kept as a hidden alias via
             // KeyMap.registerAlias below for users with the chord in
             // muscle memory from earlier DbDo versions.
-            miToolsEditConfig= addItem(miMisc, "&Edit Settings...",          "Edit Settings", Keys.Alt | Keys.Shift | Keys.E,    toolsEditConfigClicked);
+            miToolsEditConfig= addItem(miMisc, "&Edit Settings",             "Edit Settings", Keys.Alt | Keys.Shift | Keys.E,    toolsEditConfigClicked);
 
             // ===== Help menu =====
             // ===== Help menu =====
@@ -16299,7 +16352,7 @@ namespace DbDo
             // entries. (templates that ship outside the templates folder must
             // be placed under it to remain on the list.)
             addSep(miHelp);
-            miHelpShowCommand  = addItem(miHelp, "Alternate Menu...",                        "Alternate Menu",    Keys.Alt | Keys.F10,                helpShowCommandClicked);
+            miHelpShowCommand  = addItem(miHelp, "Alternate Menu",                           "Alternate Menu",    Keys.Alt | Keys.F10,                helpShowCommandClicked);
             // Control+F1 = Key Help toggle: announce on/off via the screen reader,
             // and when on, intercept hotkeys to announce them rather
             // than execute them.
@@ -16500,7 +16553,7 @@ namespace DbDo
                 "Ctrl+D, or the dbDot-style alias 'delete', 'remove', or 'd'. When no records are marked, prompts to delete the current record. When at least one record is marked in the current filtered set, first prompts to choose the scope: current record (default), all N marked records, or cancel.");
             add("Undo Delete",        "Put back the records the last delete command took",
                 "Control+Z. Each delete command's records are kept while the window is open, the last 20 commands' worth, and come back with their own ids, so their links hold again. A view, a query or a database other than DbDo or SQLite keeps nothing to put back.");
-            add("Copy Record",        "Duplicate the current row as a new row", "");
+            add("Copy Record",        "Copy the current record, or the marked ones, to the clipboard, every field", "");
             add("Mark Record",           "Set the 'marked' flag on the current row", "");
             add("Unmark Record",         "Clear the 'marked' flag on the current row", "");
             add("Start Mark or Unmark", "Start marking or unmarking a range at the current record",
@@ -16539,16 +16592,16 @@ namespace DbDo
                 "42 goes to record 42; +5 or -5 moves 5; %50 goes halfway; +%10 or -%10 moves 10 percent of the records in view. F3 or Shift+F3 does it again.");
             add("Initial Change", "Go to the next record whose current field starts with another letter",
                 "Useful in alphabetically sorted lists for moving by letter group.");
-            add("Keywords",           "Go to the first record from the current one on whose fields hold the keywords",
+            add("Forward Keywords",   "Go to the first record from the current one on with the keywords in its fields",
                 "Searches every field of each record, shown or not, a link by the look it shows. The box opens on this session's keywords, or on the current cell's value when there are none. Reverse Keywords, Control+Shift+K, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat.");
-            add("Reverse Keywords",  "Go to the nearest record before the current one whose fields hold the keywords", "");
+            add("Reverse Keywords",  "Go to the previous record with the keywords in its fields", "");
             add("Forward Find with Regex", "Go to the first record from the current one on that matches a regular expression",
                 "The box opens on this session's expression, or on the current cell's value, escaped to match itself, when there is none. Reverse Find with Regex, Control+Shift+F3, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat. Alt+F3 reads the matches.");
             add("Reverse Find with Regex", "Go to the nearest record before the current one that matches a regular expression", "");
             add("Find Regex Again",    "Repeat the last Forward Find with Regex", "");
-            add("Jump",        "Go to the first record from the current one on whose current field holds the text",
+            add("Forward Jump","Go to the first record from the current one on whose current field holds the text",
                 "The box opens on this session's jump, or on the current cell's value when there is none. Reverse Jump, Control+Shift+J, looks back from the record before the current one; at the end of the list in that direction it says No match; F3 and Shift+F3 repeat.");
-            add("Reverse Jump","Go to the nearest record before the current one whose current field holds the text", "");
+            add("Reverse Jump","Go to the previous record whose current field holds the text", "");
             add("Jump Record Again",   "Repeat the last Jump Record", "");
             add("Search Next",        "Repeat the last Go to, Keywords, Jump or Find with Regex, forward", "");
             add("Search Previous",    "Repeat the last Go to, Keywords, Jump or Find with Regex, backward", "A Go to is done again the same way by either key.");
@@ -16658,13 +16711,14 @@ namespace DbDo
                 "Type-aware: numeric -> histogram or box plot, date -> timeline or seasonal, boolean -> pie, text -> Pareto bar.");
             add("Copy Cell",          "Copy the value of the cell under the virtual cursor to the clipboard", "");
             add("Copy Append",        "Append the value of the cell under the virtual cursor to the clipboard", "");
-            add("Copy Visible Cells",  "Copy the current record's visible cells to the clipboard as tab-separated values. Hidden columns (added, edited, look, prime, url, tags, notes, marked) are skipped; use Copy Record for the full set.", "");
-            add("Copy Column",        "Copy every value in the column under the virtual cursor to the clipboard, one value per line with the column name as a header line",
-                "Walks all rows and restores the cursor when done. Paste into a spreadsheet to drop the column into a single column of cells. Tabs and line breaks inside a value are flattened so the column stays aligned.");
-            add("Copy Grid",          "Copy the whole visible grid to the clipboard as tab-separated values with a header row",
-                "Header row of visible column names, then every row, tab-separated. Hidden columns (added, edited, look, prime, url, tags, notes, marked) are skipped, matching Copy Visible Cells. Paste straight into a spreadsheet; for a file on disk use Export Data instead.");
-            add("Edit Settings", "Open the Settings dialog",
-                "Exposes UI Mode, Command Echo, and a Field Validation... sub-dialog for per-field regex patterns on the current table. 'Open file...' button edits DbDo.inix directly for advanced settings.");
+            add("Copy Visible Cells",  "Copy the current record's shown cells to the clipboard, with the separators Edit Settings names",
+                "Tab between values unless you change it. Hidden columns (added, edited, look, prime, url, tags, notes, marked) are skipped; use Copy Record for the full set. A value with a tab or line break makes the copy use the ASCII unit and record separators, so it goes in whole.");
+            add("Copy Column",        "Copy the current column's values to the clipboard, one per line, after the column's name",
+                "Walks all rows and restores the cursor when done. Paste into a spreadsheet to drop the column into a single column of cells. A value with a line break makes the copy use the ASCII record separator between values, so it goes in whole.");
+            add("Copy Grid",          "Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names",
+                "Header row of shown column names, then every row, Tab between values and a line break between rows unless you change them. Hidden columns are skipped, matching Copy Visible Cells. A value with a tab or line break makes the copy use the ASCII unit and record separators, so it goes in whole. For a file on disk use Export Data.");
+            add("Edit Settings", "Edit DbDo's settings file",
+                "General Options holds the UI mode, read only, whether menu descriptions are spoken, and the field and record separators for copying records and for .txt files. Other buttons edit field rules, connection strings, this table's view, and the .inix file itself.");
             add("Switch-Focus",       "Switch focus between the GUI window and the console", "");
             add("Open Dot Prompt",      "Send focus to the dot prompt console", "");
             add("Sqlean Console",     "Open the bundled sqlean.exe shell in its own console window on the current database",
@@ -16723,6 +16777,8 @@ namespace DbDo
             // No AccessibleName: it was the caption without its ampersand, which
             // is the caption -- read twice by some readers, and the mnemonic lost.
             ToolStripMenuItem mi = new ToolStripMenuItem(sText);
+            // A description still pending when the menu closes is not spoken (3 December 2026).
+            mi.DropDownClosed += (s, e) => Homer.MenuSpeech.cancel();
             menuMain.Items.Add(mi);
             return mi;
         }
@@ -16754,6 +16810,7 @@ namespace DbDo
             mi.Click += (senderA, evA) =>
             {
                 DbDoLog.write("command: " + sCommand);
+                Homer.MenuSpeech.cancel();
                 // A menu chosen by hand is one press; a routed key keeps its count (1.87.7).
                 if (!Homer.KeyMap.bRunningCommand) Homer.KeyMap.iPressCount = 1;
                 if (!bOpensDialog) commandEcho(sCommand);
@@ -16787,7 +16844,7 @@ namespace DbDo
             // screen reader; see Lbc.cs. The stock item reports only one of them.
             ToolStripMenuItem mi = new LbcMenuItem(sText);
             bool bOpensDialog = sText.TrimEnd().EndsWith("...");
-            mi.Click += (senderA, evA) => { if (!bOpensDialog) commandEcho(sCommand); evHandler(senderA, evA); };
+            mi.Click += (senderA, evA) => { Homer.MenuSpeech.cancel(); if (!bOpensDialog) commandEcho(sCommand); evHandler(senderA, evA); };
             miParent.DropDownItems.Add(mi);
             KeyMap.registerDisplayOnly(key, mi, sCommand);
             attachSummary(mi, sCommand, sSummary, sDescription);
@@ -16842,6 +16899,10 @@ namespace DbDo
         private string sPrevStatusBeforeMenu = null;
         private void updateStatusFromMenu(string sCommand)
         {
+            // THE DESCRIPTION IS HEARD TOO (3 December 2026): the kit's MenuSpeech queues it behind the reader's words for
+            // the item, after a pause, so arrowing past items stays quiet; the next walk's speech log shows it as "(menu)".
+            if (sCommand == null) Homer.MenuSpeech.cancel();
+            else Homer.MenuSpeech.focused(KeyMap.summaryFor(sCommand));
             if (lblStatus == null) return;
             if (sCommand == null)
             {
@@ -21934,25 +21995,37 @@ namespace DbDo
             try
             {
                 List<string> lFields = db.getDisplayFieldNames();
-                StringBuilder sb = new StringBuilder();
+                List<IList<string>> lValues = new List<IList<string>>();
                 int iCopied = forEachPosition(lRows, delegate
                 {
-                    if (sb.Length > 0) sb.Append("\r\n");
-                    for (int i = 0; i < lFields.Count; i++)
-                    {
-                        if (i > 0) sb.Append('\t');
-                        string sV = db.getScreenValue(lFields[i]) ?? "";
-                        // Tab and newline are TSV-killers; replace with
-                        // space and a slash-n marker respectively.
-                        sV = sV.Replace('\t', ' ').Replace("\r\n", "\\n").Replace("\n", "\\n").Replace("\r", "\\n");
-                        sb.Append(sV);
-                    }
+                    List<string> lRow = new List<string>();
+                    foreach (string sField in lFields) lRow.Add(db.getScreenValue(sField) ?? "");
+                    lValues.Add(lRow);
                 });
-                Clipboard.SetText(sb.ToString());
-                Say.say(iCopied == 1 ? "Row copied to clipboard" : iCopied + " rows copied to clipboard");
+                bool bFellBack = copyRows(lValues, "Copy Visible Cells");
+                Say.say((iCopied == 1 ? "Row copied to clipboard" : iCopied + " rows copied to clipboard") + fellBackNote(bFellBack));
             }
             catch (Exception ex) { Say.say("Copy Row: " + ex.Message); }
         }
+
+        // copyRows: rows of values to the clipboard, with the field and record separators Edit Settings names (3 December
+        // 2026). Copy Grid, Copy Visible Cells and Copy Column used to make a tab a space and a line break the two
+        // characters \n, which changed the text; Copy Record wrote values with line breaks as they were, so their rows
+        // came apart. Now nothing is changed: the kit's Delimited writes every value whole, and when one holds the
+        // field separator or a line break, that copy uses the ASCII unit and record separators instead. True then.
+        private bool copyRows(List<IList<string>> lRows, string sCommand)
+        {
+            bool bFellBack;
+            int iChanged;
+            string sText = Homer.Delimited.join(lRows, IniSession.fieldSeparator(), IniSession.recordSeparator(), out bFellBack, out iChanged);
+            Clipboard.SetText(sText.Length > 0 ? sText : " ");
+            DbDoLog.write(sCommand + ": " + lRows.Count + " row(s), " + sText.Length + " characters"
+                + (bFellBack ? ", with the ASCII unit and record separators, as a value held a separator" : "")
+                + (iChanged > 0 ? "; " + iChanged + " value(s) held a control separator, made a space" : ""));
+            return bFellBack;
+        }
+
+        private static string fellBackNote(bool bFellBack) { return bFellBack ? ". " + Homer.Delimited.fellBackWords() : ""; }
 
         // copyColumnClicked: copy every value in the column under the
         // virtual cursor to the clipboard, one value per line, with the
@@ -21972,8 +22045,8 @@ namespace DbDo
                 if (string.IsNullOrEmpty(sField) || !lFields.Contains(sField)) sField = lFields[0];
                 int iSavedPos = db.absolutePosition;
                 int iTotal = db.recordCount;
-                StringBuilder sb = new StringBuilder();
-                sb.Append(sField);
+                List<IList<string>> lValues = new List<IList<string>>();
+                lValues.Add(new List<string> { sField });
                 bSuppressCellChanged = true;
                 try
                 {
@@ -21982,8 +22055,7 @@ namespace DbDo
                         try { db.absolutePosition = iPos; } catch { continue; }
                         string sV = "";
                         try { sV = db.getScreenValue(sField) ?? ""; } catch { }
-                        sV = sV.Replace('\t', ' ').Replace("\r\n", "\\n").Replace("\n", "\\n").Replace("\r", "\\n");
-                        sb.Append("\r\n").Append(sV);
+                        lValues.Add(new List<string> { sV });
                     }
                 }
                 finally
@@ -21991,8 +22063,8 @@ namespace DbDo
                     try { db.absolutePosition = iSavedPos; } catch { }
                     bSuppressCellChanged = false;
                 }
-                Clipboard.SetText(sb.ToString());
-                Say.say("Column " + sField + " copied, " + iTotal + (iTotal == 1 ? " value" : " values"));
+                bool bFellBack = copyRows(lValues, "Copy Column");
+                Say.say("Column " + sField + " copied, " + iTotal + (iTotal == 1 ? " value" : " values") + fellBackNote(bFellBack));
             }
             catch (Exception ex) { Say.say("Copy Column: " + ex.Message); }
         }
@@ -22014,27 +22086,22 @@ namespace DbDo
                 int iCols = lFields.Count;
                 int iSavedPos = db.absolutePosition;
                 int iTotal = db.recordCount;
-                StringBuilder sb = new StringBuilder();
-                for (int iCol = 0; iCol < iCols; iCol++)
-                {
-                    if (iCol > 0) sb.Append('\t');
-                    sb.Append(lFields[iCol]);
-                }
+                List<IList<string>> lValues = new List<IList<string>>();
+                lValues.Add(new List<string>(lFields));
                 bSuppressCellChanged = true;
                 try
                 {
                     for (int iPos = 1; iPos <= iTotal; iPos++)
                     {
                         try { db.absolutePosition = iPos; } catch { continue; }
-                        sb.Append("\r\n");
+                        List<string> lRow = new List<string>();
                         for (int iCol = 0; iCol < iCols; iCol++)
                         {
-                            if (iCol > 0) sb.Append('\t');
                             string sV = "";
                             try { sV = db.getScreenValue(lFields[iCol]) ?? ""; } catch { }
-                            sV = sV.Replace('\t', ' ').Replace("\r\n", "\\n").Replace("\n", "\\n").Replace("\r", "\\n");
-                            sb.Append(sV);
+                            lRow.Add(sV);
                         }
+                        lValues.Add(lRow);
                     }
                 }
                 finally
@@ -22042,8 +22109,8 @@ namespace DbDo
                     try { db.absolutePosition = iSavedPos; } catch { }
                     bSuppressCellChanged = false;
                 }
-                Clipboard.SetText(sb.ToString());
-                Say.say("Grid copied, " + iTotal + (iTotal == 1 ? " row, " : " rows, ") + iCols + (iCols == 1 ? " column" : " columns"));
+                bool bFellBack = copyRows(lValues, "Copy Grid");
+                Say.say("Grid copied, " + iTotal + (iTotal == 1 ? " row, " : " rows, ") + iCols + (iCols == 1 ? " column" : " columns") + fellBackNote(bFellBack));
             }
             catch (Exception ex) { Say.say("Copy Grid: " + ex.Message); }
         }
@@ -22547,6 +22614,17 @@ namespace DbDo
                 if (!string.IsNullOrEmpty(s) && int.TryParse(s.Trim(), out i)
                     && i >= 1 && i <= HistoryCeiling) return i;
                 return 10;
+            }
+
+            // SEPARATORS AND MENU SPEECH (3 December 2026), from [General]: FieldSeparator and RecordSeparator name the
+            // separators for copying records and for .txt files (Tab and Newline unless set; the kit's Delimited says
+            // why, and falls back to the ASCII pair when a value holds one); SpeakMenuDescriptions is Y unless set to N.
+            public static string fieldSeparator() { return Homer.Delimited.fromName(read("General", "FieldSeparator"), "\t"); }
+            public static string recordSeparator() { return Homer.Delimited.fromName(read("General", "RecordSeparator"), "\r\n"); }
+            public static bool speakMenuDescriptions()
+            {
+                string s = read("General", "SpeakMenuDescriptions");
+                return string.IsNullOrEmpty(s) || !s.Trim().StartsWith("N", StringComparison.OrdinalIgnoreCase);
             }
         }
 
@@ -25948,6 +26026,7 @@ namespace DbDo
                            + "|Markdown table (*.md;*.markdown)|*.md;*.markdown"
                            + "|CSV (*.csv)|*.csv"
                            + "|TSV (*.tsv;*.tab)|*.tsv;*.tab"
+                           + "|Text, with the separators Edit Settings names (*.txt)|*.txt"
                            + "|JSON (*.json)|*.json"
                            + "|Inix file (*.inix)|*.inix"
                            + "|All Files (*.*)|*.*";
@@ -25975,6 +26054,8 @@ namespace DbDo
                         iCount = db.importDelimited(dlgFile.FileName, ',');
                     else if (sExt == "tsv" || sExt == "tab")
                         iCount = db.importDelimited(dlgFile.FileName, '\t');
+                    else if (sExt == "txt")
+                        iCount = db.importSeparated(dlgFile.FileName);
                     else
                         iCount = db.importMarkdown(dlgFile.FileName);
                     DbDoLog.write("Merged " + iCount + " row(s) from " + dlgFile.FileName);
@@ -26706,6 +26787,7 @@ namespace DbDo
                            + "|Inix file (*.inix)|*.inix"
                            + "|CSV (*.csv)|*.csv"
                            + "|TSV (*.tsv)|*.tsv"
+                           + "|Text, with the separators Edit Settings names (*.txt)|*.txt"
                            + "|Contact cards (*.vcf)|*.vcf"
                            + "|Calendar (*.ics)|*.ics"
                            + "|Playlist (*.m3u)|*.m3u"
@@ -27914,22 +27996,22 @@ namespace DbDo
             // MARKED OR CURRENT (22 November 2026): the marked records, one line each, or the current one.
             List<int> lCopy = scopePositions("Copy Record");
             if (lCopy == null) return;
-            List<string> lLines = new List<string>();
+            List<IList<string>> lLines = new List<IList<string>>();
             int iFields = 0;
             forEachPosition(lCopy, delegate
             {
                 List<string> lV = new List<string>();
-                foreach (string sCol in db.getFieldNames()) lV.Add(db.getFieldValue(sCol));
+                foreach (string sCol in db.getFieldNames()) lV.Add(db.getFieldValue(sCol) ?? "");
                 iFields = lV.Count;
-                lLines.Add(string.Join("\t", lV));
+                lLines.Add(lV);
             });
             if (lLines.Count == 0) { Say.say("No record copied"); return; }
             // It says what it did, as Copy Cell, Copy Column and Copy Grid do (19 October 2026).
             try
             {
-                Clipboard.SetText(string.Join("\r\n", lLines));
-                if (lLines.Count == 1) Say.say("Record copied, " + iFields + (iFields == 1 ? " field" : " fields"));
-                else Say.say(lLines.Count + " records copied");
+                bool bFellBack = copyRows(lLines, "Copy Record");
+                if (lLines.Count == 1) Say.say("Record copied, " + iFields + (iFields == 1 ? " field" : " fields") + fellBackNote(bFellBack));
+                else Say.say(lLines.Count + " records copied" + fellBackNote(bFellBack));
             }
             catch (Exception ex) { Say.say("Copy Record: " + ex.Message); }
         }
@@ -36635,7 +36717,27 @@ namespace DbDo
                 CheckBox cbReadOnly = dlg.addCheckBox(
                     "Read Only (protect open database from edits)",
                     bCurrentReadOnly,
-                    "When ON, the database is opened read-only and edit commands fail with a clear error message. Use this to browse data without risk of accidental edits. Also bound to Ctrl+Shift+R on the Misc menu. Takes effect immediately by reopening the connection.");
+                    "When ON, the database is opened read-only and edit commands fail with a clear error message. Use this to browse data without risk of accidental edits. Also Read Only Toggle, Control+Shift+Z, on the Misc menu. Takes effect immediately by reopening the connection.");
+
+                // MENU SPEECH AND SEPARATORS (3 December 2026). The separators name what Copy Grid, Copy Visible
+                // Cells, Copy Column and Copy Record put between values and between records, and what a .txt file
+                // is written and read with. A value holding one of them makes that copy use the ASCII unit and
+                // record separators instead, so nothing is ever escaped or changed; the kit's Delimited says why.
+                CheckBox cbMenuSpeech = dlg.addCheckBox(
+                    "Speak menu descriptions",
+                    IniSession.speakMenuDescriptions(),
+                    "When on, a menu item's description is spoken after the screen reader reads the item, if you pause on it. It is the same description the status bar, Control+F1 and the Alternate Menu give.");
+                List<string> lsSepNames = new List<string>(Homer.Delimited.aNames);
+                string sFieldName = Homer.Delimited.nameOf(IniSession.fieldSeparator());
+                string sRecordName = Homer.Delimited.nameOf(IniSession.recordSeparator());
+                List<string> lsFieldNames = new List<string>(lsSepNames);
+                if (!lsFieldNames.Contains(sFieldName)) lsFieldNames.Add(sFieldName);
+                List<string> lsRecordNames = new List<string>(lsSepNames);
+                if (!lsRecordNames.Contains(sRecordName)) lsRecordNames.Add(sRecordName);
+                ComboBox cbFieldSep = dlg.addComboPickBox("Field separator for copies and .txt files:", lsFieldNames.ToArray(), sFieldName,
+                    "What goes between the values of a record. Tab, the usual choice, pastes into spreadsheets and tables.");
+                ComboBox cbRecordSep = dlg.addComboPickBox("Record separator for copies and .txt files:", lsRecordNames.ToArray(), sRecordName,
+                    "What goes between records. Newline puts each record on its own line. A value with a line break makes that copy use the ASCII separators.");
 
                 dlg.addSeparator();
                 dlg.addLabel("For [Keys] overrides and advanced settings, use the");
@@ -36661,13 +36763,21 @@ namespace DbDo
                     {
                         toggleReadOnlyClicked(null, EventArgs.Empty);
                     }
+                    writeIniValue(sUserIni, "General", "SpeakMenuDescriptions", cbMenuSpeech.Checked ? "Y" : "N");
+                    Homer.MenuSpeech.bEnabled = cbMenuSpeech.Checked;
+                    string sNewField = (cbFieldSep.SelectedItem ?? sFieldName).ToString();
+                    string sNewRecord = (cbRecordSep.SelectedItem ?? sRecordName).ToString();
+                    writeIniValue(sUserIni, "General", "FieldSeparator", sNewField);
+                    writeIniValue(sUserIni, "General", "RecordSeparator", sNewRecord);
+                    DbDoLog.write("Edit-Settings saved: speakMenuDescriptions=" + (cbMenuSpeech.Checked ? "Y" : "N")
+                        + "; fieldSeparator=" + sNewField + "; recordSeparator=" + sNewRecord);
                     Say.say("Configuration saved");
                     DbDoLog.write("Edit-Settings saved: uiMode=" + sNewUiMode
                         + "; readOnly=" + (cbReadOnly.Checked ? "Y" : "N"));
                     LbcMessage.show(this,
                         "Configuration saved to " + sUserIni
                         + "\n\nuiMode takes effect on next DbDo launch."
-                        + "\nRead Only takes effect immediately.",
+                        + "\nRead Only, menu speech and the separators take effect immediately.",
                         "Edit Settings",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -39932,6 +40042,18 @@ namespace DbDo
                     string sK = squishKey(kv.Value);
                     if (sK.Length > 0 && !d.ContainsKey(sK)) d[sK] = kv.Key;
                 }
+                // A FORMER NAME STILL RUNS ITS COMMAND (3 December 2026): a macro or a dot-prompt line written as
+                // "Jump" reaches Forward Jump, as the Alternate Menu still finds it by that name.
+                foreach (KeyValuePair<ToolStripMenuItem, string> kv in KeyMap.dMenuToCommand)
+                {
+                    List<string> lsFormer;
+                    if (!Homer.KeyMap.dFormerNames.TryGetValue(Homer.KeyMap.toId(kv.Value), out lsFormer)) continue;
+                    foreach (string sFormer in lsFormer)
+                    {
+                        string sK = squishKey(sFormer);
+                        if (sK.Length > 0 && !d.ContainsKey(sK)) d[sK] = kv.Key;
+                    }
+                }
                 s_dSquishToMenu = d;
             }
             ToolStripMenuItem mi;
@@ -41680,6 +41802,7 @@ namespace DbDo
                 else if (sExt == "json") iCount = db.importJson(sPath);
                 else if (sExt == "csv") iCount = db.importDelimited(sPath, ',');
                 else if (sExt == "tsv" || sExt == "tab") iCount = db.importDelimited(sPath, '\t');
+                else if (sExt == "txt") iCount = db.importSeparated(sPath);
                 else iCount = db.importMarkdown(sPath);
                 Console.WriteLine("Imported " + iCount + " row(s) into " + db.currentTable + ".");
                 refresh();

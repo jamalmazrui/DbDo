@@ -86,6 +86,8 @@ scripts/makeWCAGBook.py
 # docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
 scripts/makeAccessICT.cmd
 scripts/makeAccessICT.py
+# menuCode (3 December 2026): the kit's menu rules, which check.py and recordWalk.py import.
+scripts/menuCode.py
 # probeOdbcFts (25 November 2026): every build tests FTS5 through DbDo's ODBC driver, and logs what it finds.
 scripts/probeOdbcFts.cmd
 scripts/probeOdbcFts.ps1

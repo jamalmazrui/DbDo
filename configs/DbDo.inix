@@ -73,6 +73,29 @@ HistoryCount = 10
 ; Command-line flags -cli, -gui, -both override this setting.
 UiMode = gui
 
+; SpeakMenuDescriptions: Y (default) = when you pause on a menu item,
+; its description is spoken after the screen reader reads the item;
+; N = the description is only shown on the status bar.
+SpeakMenuDescriptions = Y
+
+; FieldSeparator and RecordSeparator: what Copy Grid, Copy Visible
+; Cells, Copy Column and Copy Record put between values and between
+; records, and what a .txt file is written and read with by Export
+; Data and Import Data. Each is one of these names, or any text:
+;
+;   Tab, Newline, Blank line, Unit separator, Record separator,
+;   Pipe, Comma, Semicolon
+;
+; The defaults, Tab and Newline, paste well into spreadsheets, tables
+; and editors. Nothing is ever escaped: when a value holds the field
+; separator or a line break, that copy uses the ASCII unit separator
+; (character 31) between values and the ASCII record separator
+; (character 30, then a line break) between records instead, so every
+; value goes in whole -- several lines, Markdown, urls and all. DbDo
+; reads either form back. Edit Settings, General Options, sets both.
+FieldSeparator = Tab
+RecordSeparator = Newline
+
 [Console]
 ; FollowActiveWindow: Y (default) = the Dot Prompt's table/recordset
 ; context follows the most recently active window; N = the prompt
@@ -134,7 +157,7 @@ Delete without Confirmation=Control+Shift+D, Delete the current record without a
 Undo Delete=Control+Z, Put back the records the last delete command took
 Copy Cell=Control+C, Copy the current cell's value to the clipboard
 Copy Append=Alt+C, Add the current cell's value to the end of the clipboard
-Copy Record=Control+Shift+C, Copy the current record to the clipboard
+Copy Record=Control+Shift+C, Copy the current record, or the marked ones, to the clipboard, every field
 Copy Append Record=Alt+Shift+C, Add the current record to the end of the clipboard
 Open Cell Value=Shift+Enter, Open the current cell's value as a file, folder or url
 Browse HTML=Control+Shift+H, Browse the record's Markdown field as a web page
@@ -218,11 +241,11 @@ Enter Child Table=Alt+RightArrow or Enter, Go to the records related to the curr
 Exit Child Table=Alt+LeftArrow or Backspace, Go back to the record whose related records you are in
 Exit to Root Table=Alt+Home, Go back to the first table
 Table Properties=Alt+Enter, Show the current table's fields, types, indexes and links
-Keywords=Control+K, Go to the next record with the keywords in its fields
+Forward Keywords=Control+K, Go to the first record from the current one on with the keywords in its fields
 Reverse Keywords=Control+Shift+K, Go to the previous record with the keywords in its fields
-Forward Find with Regex=Control+F3, Go to the next record that matches a regular expression
-Reverse Find with Regex=Control+Shift+F3, Go to the previous record that matches a regular expression
-Jump=Control+J, Go to the next record whose current field holds the text
+Forward Find with Regex=Control+F3, Go to the first record from the current one on that matches a regular expression
+Reverse Find with Regex=Control+Shift+F3, Go to the nearest record before the current one that matches a regular expression
+Forward Jump=Control+J, Go to the first record from the current one on whose current field holds the text
 Reverse Jump=Control+Shift+J, Go to the previous record whose current field holds the text
 Search Next=F3, Repeat the last Go to, Keywords, Jump or Find with Regex, forward
 Search Previous=Shift+F3, Repeat the last Go to, Keywords, Jump or Find with Regex, backward
@@ -281,7 +304,7 @@ Show Columns=Alt+S, Choose the columns the grid shows, and their order
 Refresh Records=F5, Read the records again from the database
 Extract with Regex=Control+Shift+E, Copy every match of a regular expression in the fields and records you choose, to the clipboard
 Yield with Regex=Control+Shift+Y, Count the matches of a regular expression in the fields and records you choose
-Query=Control+Q, Run an SQL statement and show its result
+Run Query=Control+Q, Run an SQL statement and show its result
 Query History=Alt+Shift+Q, Run again a query you ran before
 Invoke Script=Alt+V, Pick a script to run
 Edit Script=Alt+Shift+V, Pick a script to edit
@@ -340,6 +363,8 @@ Read Jump Matches=Alt+J, Read the records in view that Jump finds, from the firs
 Read Keywords Matches=Alt+K, Read the records in view that Keywords finds, from the first, every shown column
 Read Jump Matches Marked=Alt+Shift+J, Read the marked records in view that Jump finds, from the first, every shown column
 Read Keywords Matches Marked=Alt+Shift+K, Read the marked records in view that Keywords finds, from the first, every shown column
+Read Regex Matches=Alt+F3, Read the records in view that Find with Regex finds, from the first, every shown column
+Read Regex Matches Marked=Alt+Shift+F3, Read the marked records in view that Find with Regex finds, from the first, every shown column
 Read Lean=Alt+L, Read the current column's values from the first record
 Read Lean Marked=Alt+Shift+L, Read the current column's values in the marked records, from the first
 Read Lean from Current=Control+L, Read the current column's values from the current record on
@@ -352,9 +377,9 @@ Read Headed Marked from Current=None, Read the marked records in view from the c
 Say Path=Alt+P, Say the full path of the open database
 Filter with Regex=None, Show only the records whose current field matches a regular expression (retired: Filter Records' Pattern match does it)
 Clear Order=None, Show the records in the table's own order again
-Copy Visible Cells=None, Copy the current record's shown cells to the clipboard, tab-separated
-Copy Column=None, Copy the current column's values to the clipboard, one per line
-Copy Grid=Control+F8, Copy the whole grid to the clipboard, tab-separated, with a header row
+Copy Visible Cells=None, Copy the current record's shown cells to the clipboard, with the separators Edit Settings names
+Copy Column=None, Copy the current column's values to the clipboard, one per line, after the column's name
+Copy Grid=Control+F8, Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names
 Initial Change=None, Go to the next record whose current field starts with another letter
 Test Integrity=None, Check the open database for damage
 Open as Managed Copy=None, Open a database file through a working copy that is saved back when you save (retired: Control+O and Save As do it)

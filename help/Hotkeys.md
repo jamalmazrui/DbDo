@@ -36,7 +36,7 @@ section says why each key is the one it is.
   C for Copy.\
   Alt+Shift+C
 - Copy Record\
-  Duplicate the current row as a new row. C for Copy.\
+  Copy the current record, or the marked ones, to the clipboard, every field. C for Copy.\
   Control+Shift+C
 - Delete Record\
   Delete the current record (or marked records, when marks exist). D for Delete.\
@@ -229,10 +229,10 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Copy the value of the cell under the virtual cursor to the clipboard. C for Copy.\
   Control+C
 - Copy Grid\
-  Copy the whole visible grid to the clipboard as tab-separated values with a header row.\
+  Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names.\
   Control+F8
 - Edit Settings\
-  Open the Settings dialog. E for Edit.\
+  Edit DbDo's settings file. E for Edit.\
   Alt+Shift+E
 - Generate Graphics\
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook. G for Generate.\
@@ -303,23 +303,23 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Forward Find with Regex\
   Go to the first record from the current one on that matches a regular expression. F3 searches; Control makes the search a pattern.\
   Control+F3
+- Forward Jump\
+  Go to the first record from the current one on whose current field holds the text. J for Jump.\
+  Control+J
+- Forward Keywords\
+  Go to the first record from the current one on with the keywords in its fields. K for Keywords.\
+  Control+K
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text. G for Go, as Control+G goes to a line in Windows editors.\
   Control+G
-- Jump\
-  Go to the first record from the current one on whose current field holds the text. J for Jump.\
-  Control+J
-- Keywords\
-  Go to the first record from the current one on whose fields hold the keywords. K for Keywords.\
-  Control+K
 - Reverse Find with Regex\
   Go to the nearest record before the current one that matches a regular expression. F3 searches; Control makes it a pattern and Shift reverses it.\
   Control+Shift+F3
 - Reverse Jump\
-  Go to the nearest record before the current one whose current field holds the text. J for Jump. Shift reverses Jump.\
+  Go to the previous record whose current field holds the text. J for Jump. Shift reverses Forward Jump.\
   Control+Shift+J
 - Reverse Keywords\
-  Go to the nearest record before the current one whose fields hold the keywords. K for Keywords. Shift reverses Keywords.\
+  Go to the previous record with the keywords in its fields. K for Keywords. Shift reverses Forward Keywords.\
   Control+Shift+K
 - Search Next\
   Repeat the last Go to, Keywords, Jump or Find with Regex, forward. F3 is searching and searching again.\
@@ -351,15 +351,15 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Order Records\
   Order the records by the fields you choose. O for Order.\
   Alt+O
-- Query\
-  Q for Query.\
-  Control+Q
 - Query History\
   Q for Query.\
   Alt+Shift+Q
 - Reverse Order\
   Reverse the order of the records. O for Order. Shift reverses Order Records.\
   Alt+Shift+O
+- Run Query\
+  Q for Query.\
+  Control+Q
 - Table Properties\
   Alt+Enter
 - Yield with Regex\
@@ -600,7 +600,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Build or change this database: add a table, table properties, or DbDo's own defs, files and maps tables.\
   Design Database
 - Alt+Shift+E\
-  Open the Settings dialog.\
+  Edit DbDo's settings file.\
   Edit Settings
 - Alt+Shift+F\
   Say the current field's declared type, and what it holds.\
@@ -687,10 +687,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Invert Marked
 - Control+J\
   Go to the first record from the current one on whose current field holds the text.\
-  Jump
+  Forward Jump
 - Control+K\
-  Go to the first record from the current one on whose fields hold the keywords.\
-  Keywords
+  Go to the first record from the current one on with the keywords in its fields.\
+  Forward Keywords
 - Control+L\
   Read the current column's values from the current record on.\
   Read Lean from Current
@@ -706,7 +706,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Play the current record's stream address in the Homer Player; with records marked, play all of them.\
   Play Media
 - Control+Q\
-  Query
+  Run Query
 - Control+R\
   Replace
 - Control+S\
@@ -747,7 +747,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Show the open database's file, selected in its folder, in FileDir.\
   Show in FileDir
 - Control+Shift+C\
-  Duplicate the current row as a new row.\
+  Copy the current record, or the marked ones, to the clipboard, every field.\
   Copy Record
 - Control+Shift+D\
   Delete without Confirmation
@@ -768,10 +768,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window.\
   Import Data
 - Control+Shift+J\
-  Go to the nearest record before the current one whose current field holds the text.\
+  Go to the previous record whose current field holds the text.\
   Reverse Jump
 - Control+Shift+K\
-  Go to the nearest record before the current one whose fields hold the keywords.\
+  Go to the previous record with the keywords in its fields.\
   Reverse Keywords
 - Control+Shift+N\
   New Copy
@@ -842,7 +842,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Close the current recordset window.\
   Close Window
 - Control+F8\
-  Copy the whole visible grid to the clipboard as tab-separated values with a header row.\
+  Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names.\
   Copy Grid
 - Control+Shift+F1\
   Open the history of changes in the default browser.\
@@ -1015,13 +1015,13 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Copy the value of the cell under the virtual cursor to the clipboard.\
   Control+C
 - Copy Grid\
-  Copy the whole visible grid to the clipboard as tab-separated values with a header row.\
+  Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names.\
   Control+F8
 - Copy Log\
   Copy the session log to the clipboard as a file, ready to paste as an attachment.\
   Control+F12
 - Copy Record\
-  Duplicate the current row as a new row.\
+  Copy the current record, or the marked ones, to the clipboard, every field.\
   Control+Shift+C
 - Current Windows\
   Pick from the list of open recordset windows and activate the chosen one.\
@@ -1048,7 +1048,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Edit Script\
   Alt+Shift+V
 - Edit Settings\
-  Open the Settings dialog.\
+  Edit DbDo's settings file.\
   Alt+Shift+E
 - Edit Tags\
   Alt+Shift+T
@@ -1082,6 +1082,12 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Forward Find with Regex\
   Go to the first record from the current one on that matches a regular expression.\
   Control+F3
+- Forward Jump\
+  Go to the first record from the current one on whose current field holds the text.\
+  Control+J
+- Forward Keywords\
+  Go to the first record from the current one on with the keywords in its fields.\
+  Control+K
 - Generate Graphics\
   Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook.\
   Alt+Shift+G
@@ -1109,15 +1115,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Invoke Script\
   Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix).\
   Alt+V
-- Jump\
-  Go to the first record from the current one on whose current field holds the text.\
-  Control+J
 - Key Describer Toggle\
   Describe each key instead of running it.\
   Control+F1
-- Keywords\
-  Go to the first record from the current one on whose fields hold the keywords.\
-  Control+K
 - List Bookmarks\
   Show saved bookmarks in a listbox; navigate to the selected one.\
   Alt+Shift+B
@@ -1170,8 +1170,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Previous Window\
   Activate the previous open window.\
   Control+Shift+Tab
-- Query\
-  Control+Q
 - Query History\
   Alt+Shift+Q
 - Read Bookmarked Records\
@@ -1242,14 +1240,16 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Go to the nearest record before the current one that matches a regular expression.\
   Control+Shift+F3
 - Reverse Jump\
-  Go to the nearest record before the current one whose current field holds the text.\
+  Go to the previous record whose current field holds the text.\
   Control+Shift+J
 - Reverse Keywords\
-  Go to the nearest record before the current one whose fields hold the keywords.\
+  Go to the previous record with the keywords in its fields.\
   Control+Shift+K
 - Reverse Order\
   Reverse the order of the records.\
   Alt+Shift+O
+- Run Query\
+  Control+Q
 - Run Report\
   Render a saved report definition to a Markdown document. A report reads the whole physical table, not the grid view, so it comes out the same whatever your filter or order.\
   Alt+Shift+R
