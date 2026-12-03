@@ -2720,6 +2720,25 @@ def isTemplate(sDb):
     return os.path.normcase(os.path.abspath(sDb)) == os.path.normcase(templatePath())
 
 
+def repairNames(c, bTemplate, logLine):
+    """NAMES A LISTENER CAN USE (2 December 2026): repairs a name a catalog garbled with a fragment of its own code, and
+    in the template, finds a station whose name is too short to say anything with no letter in it -- "1" was the first
+    station every listener landed on, an unnamed stream at a bare address. A frequency such as 94.7 is a real name in
+    South Africa and Australia and stays. Returns how many names were repaired and the ids of unnamed stations."""
+    reGarbled = re.compile(r"""^\s*"?name"?\s*:\s*"?\s*'?undefined'?\s*->\s*'([^']+)'.*$""", re.I)
+    iRepaired, lsUnnamed = 0, []
+    for iId, sName, sSource in c.execute("select station_id, name, source from stations").fetchall():
+        if sSource == "mine": continue
+        sName = sName or ""
+        oMatch = reGarbled.match(sName)
+        if oMatch:
+            c.execute("update stations set name = ? where station_id = ?", (oMatch.group(1).strip(), iId))
+            logLine("names: %r repaired to %r" % (sName, oMatch.group(1).strip())); iRepaired += 1
+        elif bTemplate and len(sName.strip()) < 3 and not re.search(r"[^\W\d_]", sName):
+            lsUnnamed.append(iId); logLine("names: station %d, %r, has no name a listener can use" % (iId, sName))
+    return iRepaired, lsUnnamed
+
+
 def englishOnly(sDb, logLine, say):
     """Takes out of sDb every station englishVerdict leaves out, except a listener's own; returns 0, or 1 on failure."""
     c = sqlite3.connect(sDb)
@@ -2736,9 +2755,14 @@ def englishOnly(sDb, logLine, say):
             say("Duplicates: %d %s merged, each into the station that plays the same stream." % (iMerged, "row" if iMerged == 1 else "rows"))
         iTotal = c.execute("select count(*) from stations").fetchone()[0]
         bTemplate = isTemplate(sDb)
-        lsDrop, dWhy, dByCountry = [], {}, {}
+        iRepaired, lsUnnamed = repairNames(c, bTemplate, logLine)
+        if iRepaired: c.commit()
+        lsDrop, dWhy, dByCountry = list(lsUnnamed), {}, {}
+        if lsUnnamed: dWhy["left out: unnamed"] = len(lsUnnamed)
+        setUnnamed = set(lsUnnamed)
         for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall():
             dRow = dict(zip(lsRead, oRow[1:]))
+            if oRow[0] in setUnnamed: continue
             # A listener's own station, or one they rated, wrote about or gave a status beyond what the catalog sets. In
             # the template no listener has touched anything, and its notes hold what the catalog says of a station, so
             # every station there is judged (2 December 2026: 3,940 stations with catalog notes had gone unjudged).
@@ -2756,7 +2780,7 @@ def englishOnly(sDb, logLine, say):
         logLine("english only: %d stations, %d to leave out" % (iTotal, len(lsDrop)))
         logLine("english only, by reason: " + ", ".join("%s %d" % kv for kv in sorted(dWhy.items())))
         logLine("english only, left out by country: " + ", ".join("%s %d" % kv for kv in sorted(dByCountry.items(), key=lambda kv: -kv[1])[:60]))
-        if not lsDrop and not iMerged:
+        if not lsDrop and not iMerged and not iRepaired:
             say("English only: all %d stations are English; nothing to take out." % iTotal); return 0
         if not lsDrop: say("English only: all %d stations are English." % iTotal)
         if lsDrop: say("English only: taking out %d of %d stations that are not in English." % (len(lsDrop), iTotal))
