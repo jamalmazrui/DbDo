@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 4 December 2026 -- The Results box in a /default install
+
+- **Installed by the Homer Suite installer, it shows its Results box and then starts,** as pressing Enter on every screen would. The suite runs each app's setup with `/silent /default`, and a run like that now shows the box, since a person is watching it. Only `/verysilent` still keeps the box to the setup log.
+- **The Results box opens in front of other windows,** so it cannot hide behind the suite installer's window.
+- Needs HomerDev 1.377.0.
+
 ## 3 December 2026, late night -- Shift+F10 offers every command without a key
 
 - **Shift+F10, or the Applications key, opens the Homer Context Menu:** the commands that have no key, each with a letter to press where one can be had. Initial Change is Shift+F10 then I. DbDo has about sixty such commands, so they are grouped as on the menu bar (Edit, File, Help, Misc, Navigate, Query), each group under its usual letter: Shift+F10, F, then B is Backup Database. Pause on an item to hear its description. A right click on the grid opens it too. EdSharp and FileDir do the same.

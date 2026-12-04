@@ -1615,14 +1615,15 @@ begin
        starts DbDo as the person, not with the installer's elevated rights. *)
     if FileExists(ExpandConstant('{localappdata}\{#AppName}\logs\{#AppName}_launch.flag')) then
     begin
-      //  /defaults takes the Results box as read: no box, straight to the launch.
-      if not homerDefaults() then
+      //  THE BOX IN A /DEFAULT RUN (4 December 2026, kit 1.377.0): shown when a person is watching -- with screens,
+      //  or /silent /default -- and taken as read only under /verysilent; then the launch.
+      if homerResultsShown() then
         Exec(ExpandConstant('{cmd}'), '/s /c ""' + ExpandConstant('{app}\scripts\summarizeSetup.cmd') + '""',
              ExpandConstant('{app}\exec'), SW_HIDE, ewWaitUntilTerminated, iResult);
       DeleteFile(ExpandConstant('{localappdata}\{#AppName}\logs\{#AppName}_launch.flag'));
       ExecAsOriginalUser(ExpandConstant('{app}\exec\{#AppExeName}'), '', ExpandConstant('{app}\exec'), SW_SHOW, ewNoWait, iResult);
     end
-    else if not homerDefaults() then
+    else if homerResultsShown() then
       Exec(ExpandConstant('{cmd}'), '/s /c ""' + ExpandConstant('{app}\scripts\summarizeSetup.cmd') + '""',
            ExpandConstant('{app}\exec'), SW_HIDE, ewNoWait, iResult);
   except

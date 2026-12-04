@@ -129,8 +129,13 @@ try { Remove-Item -LiteralPath $sActionsFile -ErrorAction SilentlyContinue } cat
 try { Remove-Item -LiteralPath $sResultsFile -ErrorAction SilentlyContinue } catch { }
 if (-not $bQuiet) {
   Add-Type -AssemblyName System.Windows.Forms | Out-Null
-  [System.Windows.Forms.MessageBox]::Show(($lLines -join [Environment]::NewLine), "$sApp Setup Results",
+  # ON TOP OF EVERY OTHER WINDOW (4 December 2026). This box comes from a hidden PowerShell window; run by the Homer
+  # Suite installer with /silent /default, it could open behind the suite's own window, where nobody would find it. A
+  # form that is TopMost, never shown, owns it now, so it opens in front.
+  $oOwner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+  [System.Windows.Forms.MessageBox]::Show($oOwner, ($lLines -join [Environment]::NewLine), "$sApp Setup Results",
     [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
+  $oOwner.Dispose()
 }
 
 # The launch checkbox left a marker rather than starting the program, so that
