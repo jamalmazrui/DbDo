@@ -68,7 +68,7 @@ import makeBrailleForum as core
 
 core.sSource = "BrailleMonitor"
 core.sSite = "nfb.org"
-core.sVersion = "2026-12-04 version 5: bylines read past the title and captions, and only when they name a person"
+core.sVersion = "2026-12-04 version 6: bylines read past the title and captions; a short byline kept as printed"
 core.sUserAgent = "DbDo makeBrailleMonitor/2 (+https://github.com/JamalMazrui/DbDo; a searchable archive of the NFB Braille Monitor)"
 core.sFirstRun = "The first run reads about ten thousand pages, one a second, so it takes some hours; later runs ask only about recent issues."
 core.sTemplate = os.path.join(core.sProject, "templates", "BrailleMonitor")
@@ -375,8 +375,10 @@ def bylineOf(sPlain, sTitle=""):
         oBy = re.match(r"(?i)^(?:presented\s+|reviewed\s+|edited\s+|compiled\s+|written\s+)?by\s+(.+?)\s*$", sLine)
         if not oBy: continue
         sByline = oBy.group(1).strip().rstrip(",.")
-        if len(sByline) >= 150 or core.titleKey(sByline) == sTitleKey: continue
-        if core.authorNames(sByline): return sByline
+        # VERSION 6 (4 December 2026, the same day): version 5 kept only bylines naming a person, so the first repair
+        # dropped 'The Seeing Eye', 'Perkins School for the Blind' and 'The Honorable Pete Buttigieg'; a short byline
+        # is kept as printed, as the Forum's are (core.bylineLooksRight), and prose that begins "By the..." still is not.
+        if len(sByline) < 150 and core.bylineLooksRight(sByline, sTitle): return sByline
     return ""
 
 

@@ -471,6 +471,14 @@ def authorNames(sByline):
     "Cynthia Hawkins, Kim Charlson and Dan Spoone" (three). A part that does not look like a person's name -- a role, an
     office, a committee -- is left out, so an author row is always a person."""
     sByline = re.sub(r"(?i)^\s*(?:compiled\s+|edited\s+|written\s+)?by\s+", "", (sByline or "").strip()).strip(" .,;")
+    # NICKNAMES, ASIDES AND HONORIFICS (4 December 2026). The repair log's SUSPECT lines showed people the writers table
+    # left out: Pinalben "Pinky" Patel, William J. (Bill) Ferrell, Sara (Conrad) Alkmin, Seigo Sakamoto (Reuters), Bill
+    # Borner (he, him, his) and The Honorable Pete Buttigieg. A quoted nickname and anything in parentheses are set
+    # aside, and so is "The Honorable", so the person is found; the byline itself keeps every word as printed.
+    sByline = re.sub(r"\s*[\"\u201c][^\"\u201d]{1,30}[\"\u201d]\s*", " ", sByline)
+    sByline = re.sub(r"\s*\([^)]{0,40}\)\s*", " ", sByline)
+    sByline = re.sub(r"(?i)\b(?:the\s+)?honorable\s+", "", sByline)
+    sByline = re.sub(r"\s+", " ", sByline).strip(" .,;")
     if not sByline: return []
     lsNames = []
     for sPart in re.split(r"\s+and\s+|\s*&\s*|\s*;\s*|\s+with\s+", sByline):
@@ -1066,18 +1074,28 @@ def writeCoverage(lIssues, iArticles, sPorter, sPath):
     return True
 
 
+def bylineLooksRight(sByline, sTitle):
+    """A byline as a magazine prints one: it names a person (authorNames), or it is short -- eight words at most, as an
+    organization or committee is ("the Social Security Administration") -- and it is not the article's own title."""
+    if not (sByline or "").strip(): return False
+    if sTitle and titleKey(sByline) == titleKey(sTitle): return False
+    return bool(authorNames(sByline)) or len(sByline.split()) <= 8
+
+
 def logSuspectWriters(oDb):
-    """WRITERS THAT LOOK LIKE TITLES (4 December 2026): a writer that is some article's title, or that names no person,
-    is logged with examples at every build, so a byline the reader takes wrongly shows in the next cycle's log."""
-    setTitles = set(titleKey(r[0]) for r in oDb.execute("SELECT DISTINCT title FROM articles WHERE title IS NOT NULL"))
-    lSuspects = []
+    """WRITERS THAT LOOK WRONG (4 December 2026), logged with examples at every build, so a byline the reader takes
+    wrongly shows in the next cycle's log. VERSION 2, the same evening: version 1 also counted a writer that was SOME
+    article's title, and 527 Monitor writers were -- Jonathan Mosen and Curtis Chong write for it, and articles about
+    people are titled with their names -- so only a writer that is its OWN article's title is counted. A short byline
+    naming an organization is counted apart, as a byline, not a mistake."""
+    lSuspects, iOrganizations = [], 0
     for sTitle, sWriter, sKey in oDb.execute("SELECT title, writer, article_key FROM articles WHERE writer IS NOT NULL AND writer <> ''"):
-        if titleKey(sWriter) in setTitles: lSuspects.append(("a title", sKey, sTitle, sWriter))
-        elif not authorNames(sWriter): lSuspects.append(("no person", sKey, sTitle, sWriter))
-    log("SUSPECT %s: %s the same as some article's title, %s naming no person" % (plural(len(lSuspects), "writer"),
-        plural(sum(1 for t in lSuspects if t[0] == "a title"), "writer"), plural(sum(1 for t in lSuspects if t[0] == "no person"), "writer")))
-    for sWhy, sKey, sTitle, sWriter in lSuspects[:40]:
-        log("SUSPECT %s, %s: %s has writer %r" % (sWhy, sKey, sTitle, sWriter))
+        if not bylineLooksRight(sWriter, sTitle): lSuspects.append((sKey, sTitle, sWriter))
+        elif not authorNames(sWriter): iOrganizations += 1
+    log("SUSPECT %s that look wrong (prose, or the article's own title); %s naming no person, such as an organization" %
+        (plural(len(lSuspects), "writer"), plural(iOrganizations, "short byline")))
+    for sKey, sTitle, sWriter in lSuspects[:40]:
+        log("SUSPECT %s: %s has writer %r" % (sKey, sTitle, sWriter))
 
 
 def logBodyBulk(oDb):
@@ -1162,22 +1180,37 @@ def repairTemplate():
         # THE BYLINES MENDED (4 December 2026). Jamal found titles in BrailleMonitor's writer column. A builder with its
         # own byline reader (fnWriterOf) has it applied to every article's stored text, fetching nothing, and the writers
         # table is made again when any writer changes. Each change is logged, with examples, for the next cycle to learn from.
+        # A BYLINE THAT IS PROSE OR THE TITLE (4 December 2026, every magazine): the Forum's 1993 "Thirty Years Ago"
+        # had the writer "the time you read this, many of you will have returned", from a paragraph that began "By the
+        # time...". A writer that names no person and runs past eight words, or is its own article's title, is cleared.
+        # A short byline that names no person, such as "the ACB Auction Committee" or "Perkins School for the Blind",
+        # is a byline as printed and stays.
+        lChanges = []
         if fnWriterOf:
-            lChanges = []
             for iId, sTitle, sWriter, sText in oDb.execute("SELECT article_id, title, writer, search_text FROM articles"):
                 sNew = fnWriterOf(sText or "", sTitle or "") or None
                 if (sNew or "") != (sWriter or ""): lChanges.append((iId, sTitle, sWriter, sNew))
-            log("BYLINES %s of the articles read differently by this version" % plural(len(lChanges), "writer"))
-            for iId, sTitle, sWriter, sNew in lChanges[:60]:
-                log("BYLINE %s: %r became %r" % (sTitle, sWriter, sNew))
-            if lChanges:
-                oDb.execute("BEGIN")
-                for iId, sTitle, sWriter, sNew in lChanges: oDb.execute("UPDATE articles SET writer = ? WHERE article_id = ?", (sNew, iId))
-                oDb.execute("DELETE FROM maps WHERE kind = 'written_by'")
-                oDb.execute("DELETE FROM writers")
-                buildWriters(oDb, False)
-                oDb.execute("COMMIT")
-                lsMends.append("read the bylines again, changing %s" % plural(len(lChanges), "writer"))
+        else:
+            for iId, sTitle, sWriter in oDb.execute("SELECT article_id, title, writer FROM articles WHERE writer IS NOT NULL AND writer <> ''"):
+                if not bylineLooksRight(sWriter, sTitle): lChanges.append((iId, sTitle, sWriter, None))
+        log("BYLINES %s of the articles read differently by this version" % plural(len(lChanges), "writer"))
+        for iId, sTitle, sWriter, sNew in lChanges[:60]:
+            log("BYLINE %s: %r became %r" % (sTitle, sWriter, sNew))
+        # THE WRITERS TABLE IS MADE AGAIN when a byline changed, or when the people found in the bylines differ from
+        # its rows -- as when authorNames learns a nickname -- so it always matches the bylines.
+        setNames = set()
+        for (sByline,) in oDb.execute("SELECT writer FROM articles WHERE writer IS NOT NULL"):
+            for sName in authorNames(sByline): setNames.add(" ".join(w for w in sName.lower().split(" ") if not re.match(r"^[a-z]\.?$", w)))
+        setHave = set(" ".join(w for w in r[0].lower().split(" ") if not re.match(r"^[a-z]\.?$", w)) for r in oDb.execute("SELECT name FROM writers"))
+        if lChanges or setNames != setHave:
+            oDb.execute("BEGIN")
+            for iId, sTitle, sWriter, sNew in lChanges: oDb.execute("UPDATE articles SET writer = ? WHERE article_id = ?", (sNew, iId))
+            oDb.execute("DELETE FROM maps WHERE kind = 'written_by'")
+            oDb.execute("DELETE FROM writers")
+            buildWriters(oDb, False)
+            oDb.execute("COMMIT")
+            lsMends.append("read the bylines again, changing %s, and made the writers table again (%s)"
+                           % (plural(len(lChanges), "writer"), plural(len(setNames), "person", "people")))
         logSuspectWriters(oDb)
         if lsMends:
             oDb.execute("VACUUM")
