@@ -58,6 +58,12 @@ templates/WCAG/WCAG.db.building
 # is past GitHub's limit for a file, so the repository has its builder, settings and saved searches, not the database.
 templates/AccessICT/AccessICT.db
 templates/AccessICT/AccessICT.db.building
+# Beatles (3 December 2026): built here from pages fetched each month into data\Beatles, installed in your own
+# templates folder by the build, and offered by DbDo's library once approved; the repository has its builder,
+# settings, saved searches and reports, not the database or the pages.
+data/Beatles/
+templates/Beatles/Beatles.db
+templates/Beatles/Beatles.db.building
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.

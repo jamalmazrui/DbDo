@@ -42,6 +42,24 @@ license=Public guidance from government agencies and nonprofits, shared for thei
 source=Jamal Mazrui's Access ICT collection
 sourceUrl=https://github.com/JamalMazrui/AccessICT
 
+[Beatles]
+; ADDED 3 December 2026 (Jamal: "create Beatles.db as an optional download in the DbDoLibrary"). An extra, not shipped:
+; the build makes it with scripts\makeBeatles and installs it on Jamal's computer. SIDELINED until Jamal approves it:
+; the Beatles Bible, the main source, says its writing "should not be reproduced without explicit written permission
+; from the site owner" (beatlesbible.com/about, read 3 December 2026), and it is neither a government agency, a charitable
+; nonprofit nor Jamal's own work, so the standing authorization does not cover it. The database keeps only facts --
+; titles, dates, credits, catalogue numbers, track lists -- and links, with notes written by the builder; whether that
+; is enough, or the owner's permission is wanted first, is Jamal's call. Approving means the four approval keys here
+; and no sidelined key.
+title=Beatles
+kind=knowledge base
+offer=extra
+ship=
+summary=The Beatles' songs, releases in 44 markets, recordings and credits, people, and a dated history, all linked.
+sidelined=The Beatles Bible asks written permission to reproduce its writing; the database keeps only its facts and links, pending Jamal's approval
+source=The Beatles Bible, Wikipedia, thebeatles.com, Open Library, JPGR, YouTube and MusicBrainz
+sourceUrl=https://www.beatlesbible.com
+
 [BlindCreations]
 title=BlindCreations
 kind=knowledge base

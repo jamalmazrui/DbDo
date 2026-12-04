@@ -531,6 +531,21 @@ if exist "!sHere!scripts\makeAccessICT.py" (
   echo AccessICT: exit code !iAict!>> "!log!"
   if not "!iAict!"=="0" echo AccessICT.db was not built; its log in logs names why. The build goes on.
 )
+rem BEATLES (3 December 2026, Jamal: "create Beatles.db as an optional download in the DbDoLibrary. As a huge Beatles
+rem fan, of course, you can also install it locally for me. Include whatever scripts are needed in the build_release
+rem process to populate the database with accurate, free data"). makeBeatles fetches its pages into data\Beatles, one a
+rem second, when the last fetch is a month old (a week after one with failures), reads their facts with harvestBeatles,
+rem checks the releases against MusicBrainz, and builds templates\Beatles\Beatles.db; the install step below puts it
+rem in %LOCALAPPDATA%\DbDo\templates. --due returns at once when nothing is due. New facts that would shrink a table by
+rem more than a tenth are kept apart, so a site that refuses the fetch cannot empty the database. A failure is reported
+rem and logged but does not stop the build.
+if exist "!sHere!scripts\makeBeatles.py" (
+  echo Beatles: python scripts\makeBeatles.py --due>> "!log!"
+  python "!sHere!scripts\makeBeatles.py" --due
+  set "iBeatles=!errorlevel!"
+  echo Beatles: exit code !iBeatles!>> "!log!"
+  if not "!iBeatles!"=="0" echo Beatles.db was not built; its log in logs names why. The build goes on.
+)
 rem APP HELP GUIDES (27 November 2026, Jamal: "create AppHelpGuides.db as part of the build_release process, and like
 rem the Braille Forum/Monitor dbs, make it personal to me"). makeAppHelpGuides reads every guide in the AppHelpGuides
 rem folder into templates\AppHelpGuides\AppHelpGuides.db with a full-text index. LocalFiles.txt keeps the script and the
@@ -629,7 +644,7 @@ rem the shipped ones beside the program and %LOCALAPPDATA%\DbDo\templates, the p
 rem from the program. This puts the master copy there, only what is newer, leaving out the copy being built and any
 rem stray logs; the next time DbDo lists its templates, it seeds its own copy into the data folder as it does any other.
 rem robocopy's exit codes below 8 mean success.
-for %%M in (BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
+for %%M in (Beatles BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
   if exist "!sHere!templates\%%M\%%M.db" (
     set "sUserTemplates=%LOCALAPPDATA%\DbDo\templates\%%M"
     robocopy "!sHere!templates\%%M" "!sUserTemplates!" /E /XO /XD logs /XF *.building *.db-journal *.db-wal *.db-shm /R:2 /W:2 /NP /NJH /NJS /NDL >> "!log!" 2>&1

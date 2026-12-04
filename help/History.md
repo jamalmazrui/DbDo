@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 3 December 2026, evening -- the Beatles in a database
+
+- **A new knowledge base, Beatles,** holds the Beatles' 490 songs, their releases in 44 markets with over 8,000 tracks, recordings and their credits, 344 people, a dated history of some 4,000 sessions, concerts, broadcasts and releases, and the books and films about them, all linked. Alt+Right follows a song to its writers, recordings, sessions and releases; Play Media (Control+P) plays the songs that have an official recording on the band's YouTube channel. Its section in DbDo.md says more.
+- **The build keeps it current.** scripts\makeBeatles fetches its pages once a month, one a second, reads their facts, checks the releases against MusicBrainz, and rebuilds the database. New facts that would shrink a table are set aside, so a site that refuses the fetch cannot empty it.
+
 ## 3 December 2026, later -- menu descriptions heard from the keyboard
 
 - **Menu descriptions now speak when you arrow to an item,** not only when the mouse rests on it. The last release listened for the mouse alone, so with the keyboard nothing was said. DbDo now uses the same signal as EdSharp and FileDir, from the HomerDev kit.

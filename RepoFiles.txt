@@ -86,6 +86,12 @@ scripts/makeWCAGBook.py
 # docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
 scripts/makeAccessICT.cmd
 scripts/makeAccessICT.py
+# Beatles (3 December 2026): makeBeatles fetches its pages, harvestBeatles reads the facts from them, and
+# beatlesSources.json lists the pages. The database, about 24 MB, is built here and kept off GitHub: see LocalFiles.txt.
+scripts/beatlesSources.json
+scripts/harvestBeatles.py
+scripts/makeBeatles.cmd
+scripts/makeBeatles.py
 # menuCode (3 December 2026): the kit's menu rules, which check.py and recordWalk.py import.
 scripts/menuCode.py
 # probeOdbcFts (25 November 2026): every build tests FTS5 through DbDo's ODBC driver, and logs what it finds.

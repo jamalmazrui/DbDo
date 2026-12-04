@@ -74,6 +74,7 @@
 !/scripts/auditMacros.py
 !/scripts/auditPatterns.cmd
 !/scripts/auditPatterns.py
+!/scripts/beatlesSources.json
 !/scripts/buildBlindCreations.cmd
 !/scripts/buildBlindCreations.py
 !/scripts/buildTutorials.cmd
@@ -92,6 +93,7 @@
 !/scripts/finish.cmd
 !/scripts/fixEncoding.cmd
 !/scripts/fixEncoding.py
+!/scripts/harvestBeatles.py
 !/scripts/homerFetch.py
 !/scripts/homerFts.py
 !/scripts/homerWiki.py
@@ -105,6 +107,8 @@
 !/scripts/kind.py
 !/scripts/makeAccessICT.cmd
 !/scripts/makeAccessICT.py
+!/scripts/makeBeatles.cmd
+!/scripts/makeBeatles.py
 !/scripts/makeBlindSkills.cmd
 !/scripts/makeBlindSkills.py
 !/scripts/makeBrailleForum.cmd
@@ -209,6 +213,9 @@ templates/DisabilityEmployment/DisabilityEmployment.db.building
 templates/WCAG/WCAG.db.building
 templates/AccessICT/AccessICT.db
 templates/AccessICT/AccessICT.db.building
+data/Beatles/
+templates/Beatles/Beatles.db
+templates/Beatles/Beatles.db.building
 data/AppHelpGuides/
 templates/AppHelpGuides/
 scripts/makeAppHelpGuides.cmd

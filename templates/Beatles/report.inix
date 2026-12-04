@@ -1,0 +1,64 @@
+﻿; Report definitions for the Beatles template.
+;
+; Run them with Run Report (Alt+Shift+R). DbDo writes the chosen report and opens it in your editor, where it can be
+; read straight through or printed. Empty fields print nothing.
+
+FileTask = report
+
+; The Get Back month, day by day, from the Beatles Bible's dated history.
+[timeline]
+@table = events
+@filter = event_date >= '1969-01-01' AND event_date <= '1969-01-31'
+@sort = event_date, title
+header = """
+# January 1969, Day by Day
+"""
+detail = """
+## $event_date: $title
+
+- Kind: $category
+{{ $venue ? "- Where: " + $venue : "" }}
+- [Source]($url)
+"""
+footer = """
+**$count {{ $count == 1 ? "event" : "events" }}.**
+"""
+
+; The songs you have marked, with who wrote and sang them.
+[marked_songs]
+@table = songs
+@filter = marked = 1
+@sort = title
+header = """
+# My Marked Beatles Songs
+"""
+detail = """
+## $title
+
+{{ $writer ? "- Written by: " + $writer : "" }}
+{{ $lead_vocal ? "- Lead vocal: " + $lead_vocal : "" }}
+{{ $stream_url ? "- [Listen](" + $stream_url + ")" : "" }}
+- [Source]($url)
+"""
+footer = """
+**$count {{ $count == 1 ? "song" : "songs" }}.**
+"""
+
+; Books about the Beatles, oldest first.
+[reference_shelf]
+@table = books
+@filter = category IN ('Book', 'Reference book')
+@sort = published, title
+header = """
+# A Beatles Bookshelf
+"""
+detail = """
+## $title
+
+{{ $author ? "- By: " + $author : "" }}
+{{ $published ? "- Year: " + $published : "" }}
+- [Catalogue record]($url)
+"""
+footer = """
+**$count {{ $count == 1 ? "book" : "books" }}.**
+"""

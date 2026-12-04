@@ -1587,6 +1587,39 @@ publications; Checklists, every checklist, playbook, template and toolkit,
 shortest first; and Screen-Reader-Testing, the publications on testing with a
 screen reader, best matches first with the passage that matched.
 
+#### Beatles, the band's music and history
+
+**Beatles** holds the Beatles' songs, their releases in 44 markets with every
+track, the recordings and who made them, the people, a dated history of some
+4,000 sessions, concerts, broadcasts and releases, and the books and films about
+them. The facts come from the Beatles Bible, Wikipedia, the band's official
+site, Open Library and YouTube, and the releases are checked against
+MusicBrainz. Each record's url is its source, so Control+Shift+U opens it.
+
+DbDo opens on **songs**. Type the first letters of a title to land on it. Each
+row says the title, the writers and which catalogue the song is from. The
+question mark says a record's notes, and Control+Shift+H shows them as a web
+page with links.
+
+Everything is linked. Shift+W says a whole record, ending with what it is
+related to. Alt+Right goes from a song to its recordings, writers, sessions,
+videos and the tracks that carry it; from a track to its release; from a
+release to its tracks and the same release in other countries; and from a
+person to what they are credited on. Alt+Left comes back.
+
+Play Media (Control+P) plays a song with an official recording on the Beatles'
+own YouTube channel, and every record in **videos**. Dates are a day, a month or
+a year, as the source knows them, so a sort on **event_date** reads the history
+in order. F4 offers each category, market, country and role.
+
+Filter Records (Control+F) offers **Full-text match** on songs, recordings,
+people, events and books. The saved searches (Invoke Script, Alt+V) include
+Abbey-Road-Side-Order, George-Harrison-Songs, Playable-Songs,
+Search-Recording-Credits (every recording that credits George Martin, with the
+passage) and This-Week-in-History. January-1969 walks the Get Back sessions.
+Run Report (Alt+Shift+R) writes a January 1969 timeline, your marked songs or
+a bookshelf.
+
 #### WCAG, the accessibility guidelines
 
 **WCAG** holds WCAG 2.2, the latest official version of the Web Content

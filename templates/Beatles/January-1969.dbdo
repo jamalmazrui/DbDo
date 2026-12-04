@@ -1,0 +1,8 @@
+﻿; January-1969.dbdo -- the Get Back sessions.
+;
+; The recording sessions of January 1969, at Twickenham Film Studios and then Apple, in date order. Alt+Right on a
+; session goes to the songs worked on that day.
+
+table = events
+where = category = 'Recording session' AND event_date BETWEEN '1969-01-01' AND '1969-01-31'
+order = event_date, title

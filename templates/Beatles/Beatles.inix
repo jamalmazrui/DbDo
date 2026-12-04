@@ -1,0 +1,66 @@
+﻿; Beatles.inix -- how this database opens, and how each table is heard.
+;
+; THE BEATLES IN A DATABASE. Songs, their releases in every market and the tracks on each, recordings and their
+; credits, the people, a dated history of sessions, concerts, broadcasts and releases, books and films, and official
+; videos. Facts come from the Beatles Bible, Wikipedia, the Beatles' official site, Open Library, JPGR and YouTube, and
+; are checked against MusicBrainz. Every note is written for DbDo from those facts, and each record's url is its source.
+;
+; FIND ONE. The window opens on songs. Type the first letters of a title to land on it. Keywords (Control+K) and Filter
+; Records (Control+F) work on any table; Full-text match in Filter Records searches songs, recordings, people, events
+; and books, notes included.
+;
+; HEAR ONE. Shift+W says the whole record and ends with what it is related to. The question mark says its notes
+; without leaving DbDo; Control+Shift+H shows them as a web page with links. Control+Shift+U opens its source.
+;
+; FOLLOW ONE. Alt+Right (Enter Child Table) goes from a song to its recordings, writers, tracks, sessions and videos;
+; from a release to its tracks; from a track to its song; from a person to what they are credited on. Alt+Left comes
+; back.
+;
+; PLAY ONE. Play Media (Control+P) plays a song that has an official recording on the Beatles' own YouTube channel,
+; and any record in videos.
+;
+; SAVED SEARCHES AND REPORTS. Invoke Script (Alt+V) lists the saved searches and January-1969, a walk through the Get
+; Back sessions. Run Report (Alt+Shift+R) writes a timeline, your marked songs (mark with the semicolon) or a reference
+; shelf.
+;
+; scripts\makeBeatles in DbDo's development folder builds this database; the build runs it when the facts or the
+; script change, and fetches the pages again each month.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from its sources, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = songs
+
+[Table:songs]
+
+SelectFields = title, writer, category
+
+[Table:albums]
+
+SelectFields = title, market, release_date
+
+[Table:tracks]
+
+SelectFields = title, release, position
+
+[Table:recordings]
+
+SelectFields = title, version, recorded
+
+[Table:people]
+
+SelectFields = name, role
+
+[Table:events]
+
+SelectFields = title, event_date, category
+OrderFields = event_date, title
+
+[Table:books]
+
+SelectFields = title, author, published
+
+[Table:videos]
+
+SelectFields = title, publisher
