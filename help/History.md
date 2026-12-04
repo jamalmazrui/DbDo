@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 4 December 2026, afternoon -- RadioTrail's English rule, less broad
+
+- **Why RadioTrail shrank.** Before 2 December, the RadioTrail DbDo ships held about 52,000 stations from around the world. About 35,000 were in other languages, mostly German, French, Russian, Chinese, Greek and Spanish, and coded so by their own directories. Taking those out was right.
+- **What it took out wrongly is coming back.** Some English stations went too: stations in South Africa, Nigeria, Ghana and other countries where English is the main broadcast language, and stations whose tags held a stray "Spanish". The next build puts back, once, every station the revised rule keeps, from the RadioTrail in DbDo's own history, and then judges them all again. A test here brought South Africa from 55 stations to 167 and Nigeria from 24 to 61.
+- **The slogan and the home page now speak for a station with no language code.** Its slogan, description and name are read for twenty languages, not seven, and a short slogan can decide. When those say nothing, its home page is asked what language it is in. The first build asks about 8,000 pages, about ten minutes with a line every ten seconds; the answers are kept, so later builds take seconds.
+- **Fewer false alarms.** English words such as "a" and "do" no longer count as Portuguese, and the ".com" in a name no longer counts as anything.
+
 ## 4 December 2026, late morning -- One UAC question for the whole suite
 
 - **Installed by the Homer Suite installer, DbDo's setup no longer asks UAC itself.** The suite answers UAC once and runs each app's setup as administrator. DbDo's setup then waits for you to close its Results box, and the suite starts DbDo as you.

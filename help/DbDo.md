@@ -1829,12 +1829,21 @@ can carry their own codes, and Filter Records on languagecode finds them all,
 whatever words a source used.
 
 **English only in the copy DbDo ships.** The RadioTrail that comes with DbDo
-holds English-language stations only, about 17,400. DbDo's build takes the
-others out with `fetchStations --english-only`. A station stays when its
-language codes include English. With no codes, it stays when its name, genre or
-tags say English, or when it is in a country where English is the main broadcast
-language and nothing about it says otherwise. A station whose words name another
-language, such as Hindi or Spanish, goes, even if a directory coded it English.
+holds English-language stations only, more than 17,000. DbDo's build takes the
+others out with `fetchStations --english-only`, which asks, in this order:
+
+- **Language codes.** A station stays when its codes include English, and goes
+  when they do not. It also goes when its name names another language, such as
+  Hindi or Spanish, even if a directory coded it English. A word in its tags
+  alone does not count, since some directories tag English stations "Spanish".
+- **Its own words.** With no codes, its slogan, description and name are read
+  for twenty languages. "Tu música, tu radio" is enough to say Spanish.
+- **Its home page.** When that says nothing, its home page is asked what
+  language it is in. Each answer is kept, so a page is asked only once.
+- **Its country.** Last, a station stays in a country where English is the main
+  broadcast language, such as the United States, South Africa or Nigeria, and
+  goes elsewhere for want of evidence.
+
 Your own copy is yours: running fetchStations on it brings every language, and
 the English rule touches it only if you run `fetchStations --english-only` on it.
 notes are yours: the catalog's text goes into description, never into notes.

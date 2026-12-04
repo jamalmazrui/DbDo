@@ -4162,18 +4162,30 @@ table holds a station in any language, so stations you import can carry
 their own codes, and Filter Records on languagecode finds them all,
 whatever words a source used.</p>
 <p><strong>English only in the copy DbDo ships.</strong> The RadioTrail
-that comes with DbDo holds English-language stations only, about 17,400.
-DbDo’s build takes the others out with
-<code>fetchStations --english-only</code>. A station stays when its
-language codes include English. With no codes, it stays when its name,
-genre or tags say English, or when it is in a country where English is
-the main broadcast language and nothing about it says otherwise. A
-station whose words name another language, such as Hindi or Spanish,
-goes, even if a directory coded it English. Your own copy is yours:
-running fetchStations on it brings every language, and the English rule
-touches it only if you run <code>fetchStations --english-only</code> on
-it. notes are yours: the catalog’s text goes into description, never
-into notes.</p>
+that comes with DbDo holds English-language stations only, more than
+17,000. DbDo’s build takes the others out with
+<code>fetchStations --english-only</code>, which asks, in this
+order:</p>
+<ul>
+<li><strong>Language codes.</strong> A station stays when its codes
+include English, and goes when they do not. It also goes when its name
+names another language, such as Hindi or Spanish, even if a directory
+coded it English. A word in its tags alone does not count, since some
+directories tag English stations “Spanish”.</li>
+<li><strong>Its own words.</strong> With no codes, its slogan,
+description and name are read for twenty languages. “Tu música, tu
+radio” is enough to say Spanish.</li>
+<li><strong>Its home page.</strong> When that says nothing, its home
+page is asked what language it is in. Each answer is kept, so a page is
+asked only once.</li>
+<li><strong>Its country.</strong> Last, a station stays in a country
+where English is the main broadcast language, such as the United States,
+South Africa or Nigeria, and goes elsewhere for want of evidence.</li>
+</ul>
+<p>Your own copy is yours: running fetchStations on it brings every
+language, and the English rule touches it only if you run
+<code>fetchStations --english-only</code> on it. notes are yours: the
+catalog’s text goes into description, never into notes.</p>
 <p><strong>A page for every station.</strong> Every station has a
 <strong>profile</strong>: a page DbDo makes from the station’s other
 fields whenever you read it. It starts with the station’s name and

@@ -63,6 +63,8 @@
 #   fetchStations --world-due           the same, when the last reading is over thirty days old (the build runs this)
 #   fetchStations --english-only        take out every station not in English (the build runs this on the template;
 #                                       see English only in the shipped template below)
+#   fetchStations --restore-due         once, in the template: put back the English stations the first sweep took out,
+#                                       from the template at commit e3fb786 in git history (the build runs this)
 #   fetchStations --clean               repairs alone: wrong article matches, leaked markup, duplicate
 #                                       rows; for the shipped template, nobody's own stations or plays
 #   fetchStations --affiliations        the networks each matched article names
@@ -2152,6 +2154,7 @@ def mainCore(lsArgs):
     bSourcesOnly = False
     bWorld = False
     bEnglishOnly = False
+    bRestoreDue = False
     bWorldDue = False
     bTwins = False
     bTwinsDue = False
@@ -2187,6 +2190,7 @@ def mainCore(lsArgs):
         if sArg == "--sources-only": bSourcesOnly = True; i += 1; continue
         if sArg == "--world": bWorld = True; i += 1; continue
         if sArg == "--english-only": bEnglishOnly = True; i += 1; continue
+        if sArg == "--restore-due": bRestoreDue = True; i += 1; continue
         if sArg == "--world-due": bWorld = True; bWorldDue = True; i += 1; continue
         if sArg == "--twins": bTwins = True; i += 1; continue
         if sArg == "--twins-due": bTwins = True; bTwinsDue = True; i += 1; continue
@@ -2311,6 +2315,9 @@ def mainCore(lsArgs):
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bEnrichOnly:
         iCode = enrich(sDb, sCountry, iLimit, bAgain, logLine, say)
+        say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
+    if bRestoreDue:
+        iCode = restoreDue(sDb, logLine, say)
         say("The log is " + sLog); logLine("finished " + datetime.datetime.now().isoformat()); return iCode
     if bEnglishOnly:
         iCode = englishOnly(sDb, logLine, say)
@@ -2638,18 +2645,20 @@ def otherSources(sDb, logLine, say, bForce=False, sLog=""):
 # in any language, with its ISO 639 languagecode, and a listener's own copy keeps whatever its listener fetches or
 # imports. The template that DbDo's installer ships and the library publishes holds English stations only.
 #
-# HOW A STATION IS JUDGED, in this order; the first rule that applies decides (englishVerdict):
-#   1. Its language codes, where the source gave them: kept when they include en, dropped when they do not. A station
-#      coded en whose name, genre or tags name another language or a language-bound music (bollywood, bhajan, tamil,
-#      latino), and not English too, is dropped: the code is a submitter's guess, and the station's own words outweigh
-#      it; "Bol Punjabi Radio", coded English and Punjabi, is mostly Punjabi. So is one whose name is written only in a
-#      script other than Latin.
-#   2. No codes: the word "english" in its name, genre or tags keeps it; another language's word drops it; a name
-#      written only in a script other than Latin drops it.
-#   3. Still undecided: an internet station that names no country is kept when its own description reads as English.
-#      In a country where English is the main broadcast language (dMajorityEnglish), the station is
-#      kept unless its own description reads as another language; anywhere else it is dropped, for want of evidence.
-#      A Kenyan or Indian station with no language and no English word is as likely to be in Swahili or Hindi.
+# HOW A STATION IS JUDGED, in this order; the first rule that applies decides (englishVerdict; revised 4 December 2026):
+#   1. Its language codes, where the source gave them: dropped when they lack en. When they include en, a station is
+#      still dropped when its name names another language or a language-bound music (bollywood, bhajan, tamil,
+#      latino), or its name is written only in a script other than Latin; "Bol Punjabi Radio", coded English and
+#      Punjabi, is mostly Punjabi. Such a word in its genre drops it too, unless its own text reads English in a country
+#      where English is the main broadcast language. Such a word only in its tags does not drop it.
+#   2. No codes: the word "english" keeps it; another language's word in its name or genre drops it, as does a name in
+#      another script, or such a word in its tags outside the English-speaking countries.
+#   3. Still undecided: its own slogan, description and name, read by textLanguage for twenty languages, decide.
+#   4. Then its home page: the language its title and description read as, or else the one its html tag declares.
+#      A declared language other than English drops it; a declared English keeps it in an English-speaking country.
+#   5. Last, its country: kept in a country where English is the main broadcast language (dMajorityEnglish), dropped
+#      elsewhere for want of evidence. A Kenyan or Indian station with nothing else to go on is as likely to be in
+#      Swahili or Hindi.
 # What is never touched: a station of the listener's own (source "mine"), or one with a status, rating or note.
 #
 # WHEN. The build runs fetchStations --english-only on the development tree's template after the world sources and
@@ -2658,61 +2667,265 @@ def otherSources(sDb, logLine, say, bForce=False, sLog=""):
 # brings every language back; the next build takes the others out again. --english-only on another database applies
 # the same rule there, for a listener who wants it; it is never applied to anyone's copy otherwise.
 
+# WHAT THE 4 DECEMBER 2026 REVIEW CHANGED. Jamal asked why the template fell from about 53,700 stations to 17,377, and
+# whether the sweep was too broad. It was mostly right: of the 52,340 stations before it, about 35,000 were in German,
+# French, Russian, Chinese, Greek, Spanish and other languages, coded so by their own submitters. But three things
+# took out English stations that should have stayed:
+#   1. iHeartRadio tags hundreds of its American stations "Spanish", and a submitter tagged C-SPAN "spanish pop", so
+#      KPRC, WDAE and C-SPAN, coded English, were left out. A word in the tags alone no longer outweighs an English
+#      code; a word in the name still does, and one in the genre does unless the station's own text reads English in
+#      a country where English is the main broadcast language.
+#   2. textLanguage counted English "a", "as", "do" and "in" as Portuguese or Italian, so Bay Smooth Jazz read as
+#      Portuguese. Words a language shares with English are no longer counted for it.
+#   3. dMajorityEnglish lacked South Africa, Nigeria, Ghana and others, so 5FM, Heart FM and Cool FM Lagos were left
+#      out for want of evidence. They are added. Kenya, Uganda, Tanzania, the Philippines, Malaysia, Singapore,
+#      Pakistan and India are not: English is official there, but a sample of their uncoded stations was mostly in
+#      Swahili, Luganda, Tagalog, Malay, Mandarin, Urdu or Hindi, so those stay judged by their own words.
+# THE SLOGAN AS A PROXY (Jamal, 4 December 2026: "If no language tag can be found for a station, can you analyze its
+# official slogan and detect the language?"). textLanguage now reads the name, slogan and description for twenty
+# languages by words each uses and English does not, so a short slogan such as "Tu música, tu radio" can decide.
+# And where even that says nothing, the station's home page is asked what language it declares (homepageLanguages).
 dMajorityEnglish = set(("US GB IE AU NZ CA JM BB BS BM KY TT AG GD LC VC KN DM AI MS VG VI TC GY BZ FK SH GI IM JE GG "
-                        "GU MP").split())
+                        "GU MP ZA NG GH LR SL GM ZM ZW MW NA FJ PG SB").split())
 # Words in a name, genre or tags that name a language other than English, or a music bound to one.
 lsOtherLanguageWords = ("hindi tamil telugu marathi punjabi urdu bengali bangla malayalam kannada gujarati bhojpuri "
                         "bollywood tollywood kollywood desi filmi bhajan bhajans bhakti kirtan gurbani qawwali ghazal "
-                        "swahili kiswahili afrikaans zulu xhosa sotho tswana yoruba hausa igbo twi amharic somali tagalog "
-                        "filipino pinoy opm cebuano ilocano malay melayu chinese mandarin cantonese sinhala nepali arabic "
-                        "persian farsi spanish espanol español latino latina tejano mexicana french francais français "
-                        "québec quebec portuguese brasil german deutsch italian italiano greek polish russian ukrainian "
-                        "korean kpop k-pop japanese j-pop hebrew turkish vietnamese thai haitian kreyol creole").split()
-# Small words that say which language a description is in; two or more, and more than any other language's, decide.
+                        "swahili kiswahili afrikaans zulu isizulu xhosa isixhosa sotho sesotho sepedi tswana setswana "
+                        "venda tshivenda tsonga xitsonga ndebele shona luganda chichewa yoruba hausa haoussa igbo pidgin "
+                        "twi akan amharic somali tagalog filipino pinoy opm cebuano ilocano malay melayu chinese mandarin "
+                        "cantonese sinhala nepali arabic persian farsi spanish espanol español latino latina tejano "
+                        "mexicana french francais français québec quebec portuguese brasil german deutsch italian italiano "
+                        "greek polish russian ukrainian korean kpop k-pop japanese j-pop hebrew turkish vietnamese thai "
+                        "haitian kreyol creole").split()
+# Words that say which language a name, slogan or description is in. Each list holds words its language uses often
+# and English does not: "a", "as", "do", "in" and "on" are left out of every list but English's, since an English
+# sentence is full of them. "la" is Spanish, French and Italian alike, so it is in all three and decides nothing alone.
 dLanguageStopWords = {
-    "en": set("the and of to in for with on is you your our we are from this that at by be it as all live best".split()),
-    "es": set("el la los las de del y en con para por una un es su tu nuestra música noticias más que desde".split()),
-    "fr": set("le la les des du et en pour avec sur une un est votre notre musique actualités plus que depuis".split()),
-    "de": set("der die das und mit für von zu im ist ein eine dein unser musik nachrichten mehr aus auf".split()),
-    "pt": set("o a os as de do da e em com para por uma um é sua seu música notícias mais que".split()),
-    "it": set("il lo la i gli le di del e in con per una un è tua nostra musica notizie più che".split()),
-    "nl": set("de het een en van met voor op is jouw onze muziek nieuws meer uit".split()),
+    "en": set(("the and of to in for with on is you your our we are from this that at by be it as all live best music "
+               "news greatest hits station today's favorite favourite more home sound where only every great hottest latest songs "
+               "listen").split()),
+    "es": set(("el los las del y con para por una es su nuestra nuestro música musica noticias más mas que desde emisora "
+               "siempre mejor mejores tu tus estación estacion todo hoy aquí aqui vida amor la").split()),
+    "fr": set(("le les des du et pour avec sur une est votre notre musique actualités actualites depuis toujours tous "
+               "chez ici meilleure meilleurs la").split()),
+    "it": set(("il lo gli di della dello con per è tua tuo nostra musica notizie più sempre ogni tutti la").split()),
+    "pt": set(("os da das dos em com uma é sua seu música notícias noticias mais você voce sempre melhor rádio nossa "
+               "nosso").split()),
+    "de": set(("der die das und mit für fur von zu im ist ein eine dein unser musik nachrichten mehr aus auf nur immer "
+               "beste besten deine").split()),
+    "nl": set(("het een en van met voor jouw onze muziek nieuws meer uit altijd beste").split()),
+    "af": set(("vir jou ons nuus musiek altyd beste lekker baie nie wat ook hier stem gunsteling").split()),
+    "sw": set(("na ya wa kwa za habari muziki redio yetu yako sauti bora kila siku leo mpya pamoja nyumbani").split()),
+    "tl": set(("ang ng mga sa ay ito ating atin balita musika kayo tayo natin radyo himig kaibigan").split()),
+    "ms": set(("dan yang dari untuk dengan ini itu kami kita berita lagu muzik musik terbaik selalu anda hiburan "
+               "irama").split()),
+    "zu": set(("yethu wethu nathi umculo izindaba ezinhle kakhulu sawubona ngoma").split()),
+    "st": set(("rona ditaba mmino batho").split()),
+    "hi": set(("aur hai ka ki ke se mein hum aap tum dil gaana gaane geet sangeet khabar").split()),
+    "pl": set(("się jest dla muzyka wiadomości najlepsze zawsze nasze").split()),
+    "tr": set(("ve bir ile için müzik haber türkçe her").split()),
+    "sv": set(("och för är din vår nyheter alltid bästa").split()),
+    "da": set(("og til er din vores nyheder altid bedste").split()),
+    "ro": set(("și cu pentru din cea mai bună muzica știri").split()),
+    "ht": set(("nou ak pou yo sou mizik nouvèl").split()),
 }
 
 
-def textLanguage(sText):
-    """The language a short text reads as, by its small words: "en", "es" and so on, or "" when it does not say."""
-    lsWords = re.findall(r"[a-zà-ÿ]+", (sText or "").lower())
-    if len(lsWords) < 4: return ""
+def textLanguage(sText, bShort=True):
+    """The language a name, slogan or description reads as: "en", "es" and so on, or "" when it does not say. A
+    language decides with two of its own words and more than any other; a short slogan of six words or fewer decides
+    with one of three letters or more, when no other language, English included, has any, unless bShort is False:
+    a station's name alone needs two, since "VON Radio 860" is not German."""
+    # A web address says nothing of language, nor does the .com of a name such as EasyListening.com ("com" is Portuguese).
+    sText = re.sub(r"(?i)\b(?:https?://|www\.)\S+", " ", sText or "")
+    sText = re.sub(r"\.[A-Za-z]+", " ", sText)
+    lsWords = re.findall(r"[a-zà-ÿăâîșțşţ']+", sText.lower())
+    if len(lsWords) < 2: return ""
     dHits = {k: sum(1 for w in lsWords if w in v) for k, v in dLanguageStopWords.items()}
-    sBest = max(dHits, key=dHits.get)
-    lsSorted = sorted(dHits.values(), reverse=True)
-    return sBest if lsSorted[0] >= 2 and lsSorted[0] > lsSorted[1] else ""
+    lsRanked = sorted(dHits.items(), key=lambda kv: -kv[1])
+    (sBest, iBest), iNext = lsRanked[0], lsRanked[1][1]
+    if iBest >= 2 and iBest > iNext: return sBest
+    # One word decides only when it has three letters or more: "y" in "Triple Y" and "il" in "Galesburg, IL" do not.
+    lsOne = [w for w in lsWords if w in dLanguageStopWords[sBest]]
+    if bShort and iBest == 1 and iNext == 0 and len(lsWords) <= 6 and sBest != "en" and len(lsOne[0]) >= 3: return sBest
+    return ""
 
 
-def englishVerdict(dRow):
-    """(True, why) to keep a station as English, (False, why) to leave it out, by the rules above."""
+def wordHits(sText):
+    """The other-language words lsOtherLanguageWords finds in sText, in order."""
+    sText = (sText or "").lower()
+    return [w for w in lsOtherLanguageWords if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", sText)]
+
+
+def englishVerdict(dRow, sPage=""):
+    """(True, why) to keep a station as English, (False, why) to leave it out, by the rules above. sPage is what its
+    home page says of its language (homepageLanguages): "en" or "es" from the page's own words, "lang:en" or "lang:es"
+    from the language it declares, or "" when it was not asked or said nothing."""
     lsCodes = [s for s in str(dRow.get("languagecode") or "").split(",") if s]
-    sWords = " ".join(str(dRow.get(k) or "") for k in ("name", "genre", "tags")).lower()
-    lsHit = [w for w in lsOtherLanguageWords if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", sWords)]
-    bEnglish = re.search(r"(?<![a-z])english(?![a-z])", sWords) is not None
     sName = str(dRow.get("name") or "")
+    sGenre = str(dRow.get("genre") or "")
+    sTags = str(dRow.get("tags") or "")
+    lsName, lsGenre = wordHits(sName), wordHits(sGenre)
+    lsTagsOnly = [w for w in wordHits(sTags) if w not in lsName and w not in lsGenre]
+    bEnglish = re.search(r"(?<![a-z])english(?![a-z])", " ".join((sName, sGenre, sTags)).lower()) is not None
     bOtherScript = re.search(r"[^\W\d_]", sName) is not None and not re.search(r"[A-Za-z]", sName)
+    sCountry = str(dRow.get("countrycode") or "")
+    bMajority = sCountry in dMajorityEnglish
+    sOwn = textLanguage(str(dRow.get("slogan") or "") + " " + str(dRow.get("description") or ""))
     if lsCodes and "en" not in lsCodes: return False, "code " + ",".join(lsCodes)
     if "en" in lsCodes:
         if bOtherScript: return False, "script"
-        if bEnglish or not lsHit: return True, "code en"
-        return False, "word " + lsHit[0]
+        if bEnglish or not (lsName or lsGenre or lsTagsOnly): return True, "code en"
+        if lsName: return False, "word " + lsName[0]
+        if lsGenre: return (True, "code en, own text") if bMajority and sOwn == "en" else (False, "word " + lsGenre[0])
+        # A tag alone: iHeartRadio tags its English stations "Spanish". The code stands unless its own text says otherwise.
+        return (True, "code en") if sOwn in ("", "en") else (False, "text " + sOwn)
     if bEnglish: return True, "word english"
-    if lsHit: return False, "word " + lsHit[0]
+    if lsName or lsGenre: return False, "word " + (lsName or lsGenre)[0]
     if bOtherScript: return False, "script"
-    sCountry = str(dRow.get("countrycode") or "")
-    sText = textLanguage(str(dRow.get("description") or "") + " " + str(dRow.get("slogan") or ""))
-    # An internet station that names no country is judged by its own description alone.
-    if not sCountry: return (True, "text en") if sText == "en" else (False, "no evidence")
-    if sCountry not in dMajorityEnglish: return False, "no evidence"
-    if sText and sText != "en": return False, "text " + sText
+    if lsTagsOnly and not bMajority: return False, "word " + lsTagsOnly[0]
+    # No code and no word: the station's own name, slogan and description, then its home page, then its country.
+    # Text that reads English keeps a station in an English-speaking country, or an internet station that names no
+    # country, as before. Elsewhere it is not enough: a German dance stream called "Best of 80s" is no more English than its DJ (4 December 2026).
+    sOwn = sOwn or textLanguage(sName, False)
+    if sOwn and sOwn != "en": return False, "text " + sOwn
+    if sOwn == "en" and (bMajority or not sCountry): return True, "text en"
+    if sPage in ("en", "lang:en") and (bMajority or sPage == "en"): return True, "page en"
+    if sPage and sPage not in ("en", "lang:en"): return False, "page " + sPage.replace("lang:", "")
+    if not sCountry or not bMajority: return False, "no evidence"
     return True, "country"
+
+
+def needsPage(dRow):
+    """True when englishVerdict, without a home page, would rest on the station's country or on no evidence at all,
+    and the station has a home page to ask."""
+    if not str(dRow.get("homepage") or "").lower().startswith("http"): return False
+    return englishVerdict(dRow)[1] in ("country", "no evidence")
+
+
+def homepageLanguages(c, lsRows, logLine, say):
+    """HOME PAGE AS A PROXY (4 December 2026). For each station in lsRows (dicts with homepage) whose language nothing
+    else decides, what its home page says: its title and description read by textLanguage, else the language its
+    html tag declares. Answers are kept in the files table as "homepage languages", so each page is asked once, and a
+    later build asks only new ones. Returns {homepage: answer}."""
+    oHave = c.execute("select content from files where name = 'homepage languages'").fetchone()
+    try: dCache = json.loads(oHave[0]) if oHave and oHave[0] else {}
+    except Exception: dCache = {}
+    # A page that did not answer is kept as "?" and the date, and asked again after thirty days.
+    sStale = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
+    def due(sUrl): return sUrl not in dCache or (dCache[sUrl].startswith("?") and dCache[sUrl][2:] < sStale)
+    lsAsk = sorted({str(d.get("homepage")).strip() for d in lsRows if due(str(d.get("homepage") or "").strip())})
+    logLine("homepage languages: %d pages to judge, %d known, %d to ask" % (len({str(d.get('homepage')).strip() for d in lsRows}), len(dCache), len(lsAsk)))
+    if lsAsk:
+        say("Home pages: asking %d %s what language %s in; a line every ten seconds." % (len(lsAsk), "page" if len(lsAsk) == 1 else "pages", "it is" if len(lsAsk) == 1 else "they are"))
+        oLock, lsQueue, dDone = threading.Lock(), list(lsAsk), {}
+        def worker():
+            while True:
+                with oLock:
+                    if not lsQueue: return
+                    sUrl = lsQueue.pop()
+                sAnswer = ""
+                try:
+                    oReq = urllib.request.Request(sUrl, headers={"User-Agent": sAgent})
+                    with urllib.request.urlopen(oReq, timeout=iProbeSeconds) as oResp:
+                        sHtml = oResp.read(98304).decode("utf-8", "replace")
+                    lsText = re.findall(r"<title[^>]*>(.*?)</title>", sHtml, re.I | re.S)[:1]
+                    lsText += re.findall(r'<meta[^>]+(?:name|property)=["\'](?:description|og:description)["\'][^>]+content=["\']([^"\']{3,500})', sHtml, re.I)[:2]
+                    sRead = textLanguage(html.unescape(" ".join(lsText)))
+                    m = re.search(r'<html[^>]*\slang=["\']?([A-Za-z]{2,3})', sHtml, re.I) or re.search(r'og:locale["\'][^>]+content=["\']([A-Za-z]{2,3})', sHtml, re.I)
+                    sLang = m.group(1).lower() if m else ""
+                    # "en" means the page's own words read English and it declares no other language: enough to keep a
+                    # station anywhere. A declared language alone is "lang:xx", which keeps only in an English-speaking
+                    # country, since many a site keeps its template's lang="en-US".
+                    if sRead == "en" and sLang in ("", "en"): sAnswer = "en"
+                    elif sRead and sRead != "en": sAnswer = sRead
+                    elif sLang: sAnswer = "lang:" + sLang
+                except Exception as oError:
+                    sAnswer = "?:" + datetime.date.today().isoformat()
+                    logLine("homepage languages: %s: %s" % (sUrl, str(oError)[:120]))
+                with oLock: dDone[sUrl] = sAnswer
+        lsThreads = [threading.Thread(target=worker, daemon=True) for _ in range(min(32, len(lsAsk)))]
+        for oThread in lsThreads: oThread.start()
+        fNext = time.time() + 10
+        while any(t.is_alive() for t in lsThreads):
+            time.sleep(0.5)
+            if time.time() >= fNext:
+                fNext = time.time() + 10
+                with oLock: iDone = len(dDone)
+                say("Home pages: %d of %d asked." % (iDone, len(lsAsk)))
+        dCache.update(dDone)
+        c.execute("delete from files where name = 'homepage languages'")
+        c.execute("insert into files (name, kind, content) values ('homepage languages', 'json', ?)", (json.dumps(dCache, sort_keys=True),))
+        c.commit()
+        dCount = {}
+        for v in dDone.values():
+            sKey = "no answer" if v.startswith("?") else (v or "silent")
+            dCount[sKey] = dCount.get(sKey, 0) + 1
+        logLine("homepage languages, answers: " + ", ".join("%s %d" % kv for kv in sorted(dCount.items(), key=lambda kv: -kv[1])))
+    return {k: ("" if v.startswith("?") else v) for k, v in dCache.items()}
+
+
+def restoreDue(sDb, logLine, say):
+    """PUTTING BACK WHAT THE FIRST SWEEP TOOK (4 December 2026). The 2 December sweep deleted English stations its
+    rules wrongly judged. The template as it stood before, at commit e3fb786, is in DbDo's own git history, so this
+    reads it with git show and adds back every station the template lacks that the present rules keep, or that a
+    home page might decide; --english-only then judges them with the rest. It runs once: the files table records
+    "restored e3fb786". Returns 0 even when git cannot help, since the build goes on without it."""
+    sCommit = "e3fb786"
+    c = sqlite3.connect(sDb)
+    try:
+        if not isTemplate(sDb): return 0
+        if c.execute("select 1 from files where name = ?", ("restored " + sCommit,)).fetchone(): return 0
+        sProject = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        sOld = os.path.join(os.environ.get("TEMP") or os.path.dirname(sDb), "RadioTrail-" + sCommit + ".db")
+        say("RadioTrail: putting back English stations the first sweep took out, from the template at commit %s ..." % sCommit)
+        lsCmd = ["git", "-C", sProject, "show", sCommit + ":templates/RadioTrail/RadioTrail.db"]
+        logLine("restore: " + " ".join(lsCmd) + " > " + sOld)
+        import subprocess
+        with open(sOld, "wb") as fOut:
+            iExit = subprocess.call(lsCmd, stdout=fOut, stderr=subprocess.PIPE)
+        logLine("restore: git exit code %d, %d bytes" % (iExit, os.path.getsize(sOld)))
+        if iExit != 0 or os.path.getsize(sOld) < 1000000:
+            say("RadioTrail: git could not give the older template, so nothing was put back; the log says why."); return 0
+        cOld = sqlite3.connect(sOld)
+        lsOldCols = [r[1] for r in cOld.execute("pragma table_info(stations)") if r[1] != "station_id"]
+        lsNewInfo = list(c.execute("pragma table_xinfo(stations)"))
+        setWritable = {r[1] for r in lsNewInfo if r[6] == 0}
+        lsCols = [k for k in lsOldCols if k in setWritable and k != "station_id"]
+        setHave = {(str(n or "").strip().lower(), str(u or "").strip()) for n, u in c.execute("select name, stream_url from stations")}
+        # A stream already here, with or without https or a trailing slash (streamKey), is not put back: its twin would be
+        # merged with the station that has it, and the older record could win, with its older name (181.fm True RnB).
+        setStreams = {streamKey(str(u).strip()) for (u,) in c.execute("select stream_url from stations") if u}
+        lsAdd, dWhy = [], {}
+        for oRow in cOld.execute("select %s from stations" % ", ".join(quotedName(k) for k in lsCols)).fetchall():
+            d = dict(zip(lsCols, oRow))
+            if d.get("source") == "mine": continue
+            sStream = str(d.get("stream_url") or "").strip()
+            if (str(d.get("name") or "").strip().lower(), sStream) in setHave or (sStream and streamKey(sStream) in setStreams): continue
+            d["languagecode"] = d.get("languagecode") or languageCodesFrom(d.get("language"))
+            bKeep, sWhy = englishVerdict(d)
+            if not bKeep and not needsPage(d): continue
+            sKind = sWhy.split(" ")[0]; dWhy[sKind] = dWhy.get(sKind, 0) + 1
+            lsAdd.append(d)
+            if sStream: setStreams.add(streamKey(sStream))
+        cOld.close()
+        lsPut = [k for k in lsCols] + (["languagecode"] if "languagecode" in setWritable and "languagecode" not in lsCols else [])
+        for d in lsAdd:
+            c.execute("insert into stations (%s) values (%s)" % (", ".join(quotedName(k) for k in lsPut), ",".join("?" * len(lsPut))), [d.get(k) for k in lsPut])
+        c.execute("insert into files (name, kind, content) values (?, 'date', ?)", ("restored " + sCommit, datetime.date.today().isoformat()))
+        c.commit()
+        oFts = homerFtsModule()
+        if lsAdd and oFts and c.execute("select 1 from sqlite_master where name = 'stations_fts'").fetchone():
+            oFts.rebuild(c, "stations_fts"); c.commit(); logLine("restore: stations_fts rebuilt")
+        logLine("restore: %d stations put back; by reason: %s" % (len(lsAdd), ", ".join("%s %d" % kv for kv in sorted(dWhy.items()))))
+        say("RadioTrail: %d %s put back; the English-only step judges %s next." % (len(lsAdd), "station" if len(lsAdd) == 1 else "stations", "it" if len(lsAdd) == 1 else "them"))
+        try: os.remove(sOld)
+        except Exception: pass
+        return 0
+    except Exception as oError:
+        logLine("restore FAILED: %s" % oError); say("RadioTrail: stations could not be put back: %s" % oError); return 0
+    finally:
+        c.close()
 
 
 def isTemplate(sDb):
@@ -2744,7 +2957,7 @@ def englishOnly(sDb, logLine, say):
     c = sqlite3.connect(sDb)
     try:
         lsCols = [r[1] for r in c.execute("pragma table_info(stations)")]
-        lsRead = [k for k in ("name", "genre", "tags", "languagecode", "countrycode", "description", "slogan", "source", "status", "rating", "notes") if k in lsCols]
+        lsRead = [k for k in ("name", "genre", "tags", "languagecode", "countrycode", "description", "slogan", "homepage", "source", "status", "rating", "notes") if k in lsCols]
         if "languagecode" not in lsRead:
             say("This database has no languagecode field yet; run fetchStations --conventions on it first."); return 1
         # ONE STREAM, ONE STATION FIRST (2 December 2026): duplicates are merged before stations are judged, so a twin
@@ -2760,7 +2973,11 @@ def englishOnly(sDb, logLine, say):
         lsDrop, dWhy, dByCountry = list(lsUnnamed), {}, {}
         if lsUnnamed: dWhy["left out: unnamed"] = len(lsUnnamed)
         setUnnamed = set(lsUnnamed)
-        for oRow in c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall():
+        lsAll = c.execute("select station_id, %s from stations" % ", ".join(quotedName(k) for k in lsRead)).fetchall()
+        # THE HOME PAGE, WHERE NOTHING ELSE DECIDES (4 December 2026): asked once per page, and kept.
+        lsAsk = [d for d in (dict(zip(lsRead, o[1:])) for o in lsAll) if d.get("source") != "mine" and needsPage(d)]
+        dPages = homepageLanguages(c, lsAsk, logLine, say) if lsAsk else {}
+        for oRow in lsAll:
             dRow = dict(zip(lsRead, oRow[1:]))
             if oRow[0] in setUnnamed: continue
             # A listener's own station, or one they rated, wrote about or gave a status beyond what the catalog sets. In
@@ -2770,7 +2987,7 @@ def englishOnly(sDb, logLine, say):
             if not bTemplate and (str(dRow.get("rating") or "").strip() or str(dRow.get("notes") or "").strip()
                                   or str(dRow.get("status") or "").strip() not in ("", "untried", "dead")):
                 continue
-            bKeep, sWhy = englishVerdict(dRow)
+            bKeep, sWhy = englishVerdict(dRow, dPages.get(str(dRow.get("homepage") or "").strip(), ""))
             sKind = ("kept: " if bKeep else "left out: ") + sWhy.split(" ")[0]
             dWhy[sKind] = dWhy.get(sKind, 0) + 1
             if not bKeep:

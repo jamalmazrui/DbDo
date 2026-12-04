@@ -365,6 +365,16 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if not exist "!sHere!tem
   python "!sHere!templates\RadioTrail\fetchStations.py" --catalog-only >> "!log!" 2>&1
   echo RadioTrail catalog fetch: exit code !errorlevel!>> "!log!"
 )
+rem PUTTING BACK WHAT THE FIRST SWEEP TOOK, ONCE (4 December 2026). The 2 December English-only sweep left out English
+rem stations it should have kept: iHeartRadio stations tagged "Spanish", and stations in South Africa, Nigeria and Ghana.
+rem fetchStations --restore-due reads the template as it was at commit e3fb786 with git show, adds back each station
+rem the revised rules keep or a home page may decide, and records that it ran, so later builds skip it in a moment.
+rem It runs before the conventions, so they apply to what it adds; the English-only step below judges it all.
+if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
+  echo RadioTrail: fetchStations --restore-due >> "!log!"
+  python "!sHere!templates\RadioTrail\fetchStations.py" --restore-due "!sHere!templates\RadioTrail\RadioTrail.db"
+  echo RadioTrail restore: exit code !errorlevel!>> "!log!"
+)
 if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
   python "!sHere!templates\RadioTrail\fetchStations.py" --conventions "!sHere!templates\RadioTrail\RadioTrail.db" >> "!log!" 2>&1
   echo RadioTrail conventions: exit code !errorlevel!>> "!log!"
@@ -390,7 +400,9 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
 )
 rem ENGLISH ONLY (2 December 2026). The template DbDo ships holds English stations only; a listener's own copy can hold
 rem any language. fetchStations --english-only takes the others out of the template, by language code, then the
-rem station's own words, then its country, as fetchStations.py explains. Seconds when nothing changed. It runs after
+rem station's own words, then its slogan and description, then its home page, then its country, as fetchStations.py
+rem explains. The first run after 4 December 2026 asks about 9,000 home pages, about ten minutes with a line every ten
+rem seconds; their answers are kept in the database, so later runs take seconds. It runs after
 rem the world sources and before the histories, so no history is fetched for a station that goes.
 if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
   echo RadioTrail: fetchStations --english-only >> "!log!"
