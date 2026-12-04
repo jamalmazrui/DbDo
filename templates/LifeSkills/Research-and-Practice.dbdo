@@ -1,0 +1,5 @@
+﻿; Research-and-Practice.dbdo -- the research reviews and the techniques built on them, by topic.
+
+table = resources
+where = lens IN ('Research synthesis', 'Research-informed practice')
+order = topic, title

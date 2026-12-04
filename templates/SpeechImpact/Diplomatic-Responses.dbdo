@@ -1,0 +1,5 @@
+﻿; Diplomatic-Responses.dbdo -- the speeches another government answered.
+
+table = speeches
+where = impact_type = 'Diplomatic response'
+order = date

@@ -26,6 +26,11 @@ THE STEPS.
                 first release year differs from the original UK edition's, so a disagreement can be looked into.
     build       the database, beside the old one, swapped in only when it is whole.
 
+THE GROUP ONLY (3 December 2026, Jamal: "I only want data related to creations of two or more members of the group
+together, so for example, not with the solo careers of the Beatles afterward, unless they were doing something
+together"). A dated event or a book or film whose title names a single member, or another act such as Wings or Yoko
+Ono, is left out, with its links; one that names the Beatles, or two or more members, stays. The log counts them.
+
 FIELDS. Dates are TEXTDATE (a day, a month or a year, as the source knows it), so F2 checks them and a sort by date
 reads in time order. A song's stream_url is its official recording on the Beatles' own YouTube channel, when one is
 known, so Play Media (Control+P) plays the song from the Songs table itself. A track's length is minutes and seconds,
@@ -45,8 +50,10 @@ sys.path.insert(0, sHere)
 
 import kbCore
 
-iFailPercent, iRefreshDays, iRetryDays, iShrinkPercent, iTimeout, iTries = 5, 30, 7, 10, 40, 3
-nPause = 1.0
+iFailPercent, iRefreshDays, iRetryDays, iShrinkPercent, iTimeout, iTries = 5, 30, 7, 10, 40, 5
+# A LITTLE OVER A SECOND (4 December 2026): at exactly one a second MusicBrainz answered 503 about one request in
+# twenty on the first real run; it asks that clients stay under one a second, so the pause leaves a margin.
+nPause = 1.2
 sArtist = "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d"
 sAgent = "DbDo-makeBeatles/1.0 (+https://github.com/JamalMazrui/DbDo)"
 sBible = "https://www.beatlesbible.com"
@@ -82,6 +89,10 @@ dIds = {"songs": "song_id", "albums": "album_id", "tracks": "track_id", "recordi
         "events": "event_id", "books": "book_id", "videos": "video_id"}
 dTypes = {"album_id": "INTEGER NOT NULL REFERENCES albums(album_id) ON DELETE CASCADE", "event_date": "TEXTDATE", "position": "INTEGER",
           "published": "TEXTDATE", "recorded": "TEXTDATE", "release_date": "TEXTDATE", "released": "TEXTDATE", "track_count": "INTEGER"}
+dMembers = {s: re.compile(r"\b(?:%s)\b" % p) for s, p in (("John", r"John Lennon|Lennon"), ("Paul", r"Paul McCartney|McCartney"),
+            ("George", r"George Harrison|Harrison"), ("Ringo", r"Ringo Starr|Ringo|Starkey"), ("Pete", r"Pete Best"), ("Stuart", r"Stuart Sutcliffe|Sutcliffe"))}
+lsOtherActs = ["Black Dyke Mills Band", "Bob Dylan", "Cilla Black", "Cream", "Jackie Lomax", "John & Yoko", "John and Yoko", "Linda McCartney", "Mary Hopkin",
+               "Peter And Gordon", "Plastic Ono Band", "Radha Krshna Temple", "Wings", "Yoko Ono"]
 dAlbumKinds = {"Albums": "Album", "Discography": "Album", "EPs": "EP", "Singles": "Single"}
 dPicks = {"albums": ["category", "market"], "books": ["category"], "events": ["category", "nation"], "people": ["role"],
           "recordings": ["category"], "songs": ["category"], "videos": ["category", "publisher"]}
@@ -255,10 +266,17 @@ def getUrl(sUrl, oKb):
         except urllib.error.HTTPError as oError:
             sReason = "HTTP %d" % oError.code
             if oError.code not in (408, 429, 500, 502, 503, 504): break
+            # A BUSY SERVER SAYS WHEN TO COME BACK (4 December 2026): five tries, waiting as long as Retry-After asks,
+            # and never less than five seconds more each time, so a minute of MusicBrainz's 503s is waited out.
+            try: nAfter = float(oError.headers.get("Retry-After") or 0)
+            except (TypeError, ValueError): nAfter = 0
+            oKb.log("TRY %d of %d failed for %s: %s%s" % (iTry, iTries, sUrl, sReason, (", Retry-After %g" % nAfter) if nAfter else ""))
+            if iTry < iTries: time.sleep(min(max(nAfter, 5 * iTry), 60))
+            continue
         except Exception as oError:
             sReason = str(oError)
         oKb.log("TRY %d of %d failed for %s: %s" % (iTry, iTries, sUrl, sReason))
-        time.sleep(5 * iTry)
+        if iTry < iTries: time.sleep(5 * iTry)
     return None, sReason
 
 
@@ -293,6 +311,8 @@ def discover(dUrls, oKb):
     dNew = {}
     setKnown = set(dUrls.values())
     for sUrl, sSlug in re.findall(r'href="(' + re.escape(sBible) + r'/songs/([a-z0-9-]+)/)"', cachedText("biblesongs")):
+        # NOT A SONG (4 December 2026): the index also links its feed and its pages, which the first run fetched as songs.
+        if sSlug in ("feed", "page") or sSlug.startswith("page-"): continue
         if sUrl not in setKnown and "song_" + sSlug not in dUrls: dNew["song_" + sSlug] = sUrl
     for sKey in sorted(set(dUrls) | set(dNew)):
         if not sKey.startswith("song_"): continue
@@ -384,20 +404,48 @@ def shrinkage(dOld, dNew):
     return lShrunk
 
 
+def snapshotStale():
+    """True when the pages were fetched after the snapshot was written, so the snapshot is not what the cache holds.
+    WHY (4 December 2026). The first real run fetched 931 pages and found 261 official videos, and the next DbDo.zip
+    carried the older snapshot made elsewhere, which unzipping put over the new one: the build went back to 27 videos.
+    The zip no longer carries the snapshot, and a snapshot is made again from the cache unless it says it was made from
+    the last fetch. File times are not trusted, since unzipping can give a file any date."""
+    dStamp = readStamp()
+    if not dStamp.get("fetched") or not os.path.isdir(sCacheDir) or not os.listdir(sCacheDir): return False
+    return readJson(sSnapshot, {}).get("fromFetch") != dStamp["fetched"]
+
+
+def markWeighed():
+    """Judged once: a kept snapshot is marked as weighed against the last fetch, so the next build does not read the
+    pages again only to reach the same answer; the next fetch starts it over."""
+    dOld = readJson(sSnapshot, {})
+    if not dOld: return False
+    dOld["fromFetch"] = readStamp().get("fetched", "")
+    return writeJson(sSnapshot, dOld)
+
+
 def refreshSnapshot(lsArgs, oKb):
-    """Fetches and harvests when due, keeping the new snapshot only when it is as full as the old. Answers True when a
-    snapshot is there to build from."""
-    if not fetchDue(lsArgs): return os.path.isfile(sSnapshot)
+    """Fetches and harvests when due, or harvests the cache again when the snapshot is older than it, keeping the new
+    snapshot only when it is as full as the old. Answers True when a snapshot is there to build from."""
+    bFetch = fetchDue(lsArgs)
+    bStale = not bFetch and snapshotStale()
+    if not bFetch and not bStale: return os.path.isfile(sSnapshot)
     if not ensureLxml(oKb):
-        oKb.say("lxml could not be installed, so the pages were not fetched; Beatles.db is built from the facts already gathered.")
+        oKb.say("lxml could not be installed, so the pages were not read; Beatles.db is built from the facts already gathered.")
         return os.path.isfile(sSnapshot)
-    dUrls, iDone, lFailed = fetchAll(oKb)
-    if not iDone: return os.path.isfile(sSnapshot)
+    if bFetch:
+        dUrls, iDone, lFailed = fetchAll(oKb)
+        if not iDone: return os.path.isfile(sSnapshot)
+    else:
+        oKb.say("The facts are older than the pages last fetched, so they are read again from the pages kept on this computer.")
+        dUrls = readJson(sSources, {})
+        dUrls.update(readJson(sDiscovered, {}))
     try:
         dNew = harvest(dUrls, oKb)
     except Exception as oError:
         # A SITE THAT CHANGED ITS PAGES is not a reason to lose the database: the facts already gathered stay.
         oKb.say("The new pages could not be read (%s); Beatles.db is built from the facts already gathered." % oError)
+        markWeighed()
         return os.path.isfile(sSnapshot)
     dOld = readJson(sSnapshot, {})
     lShrunk = shrinkage(dOld, dNew)
@@ -406,10 +454,31 @@ def refreshSnapshot(lsArgs, oKb):
         sWhat = "; ".join("%s from %d to %d" % t for t in lShrunk)
         oKb.log("GUARD the new facts are kept apart, since tables shrank: " + sWhat)
         oKb.say("The new facts were not used, since some tables shrank (%s); Beatles.db keeps the facts it had." % sWhat)
+        markWeighed()
         return os.path.isfile(sSnapshot)
+    dNew["fromFetch"] = readStamp().get("fetched", "")
     writeJson(sSnapshot, dNew)
     oKb.log("SNAPSHOT %s: %s" % (sSnapshot, ", ".join("%s %d" % (t, len(r)) for t, r in sorted(dNew["tables"].items()))))
     return True
+
+
+def memberCount(sText):
+    """How many of the Beatles, early members included, a title names."""
+    return len({sMember for sMember, oPattern in dMembers.items() if oPattern.search(sText or "")})
+
+
+def outOfScope(sTitle):
+    """The reason a dated event or a screen or book title is about one member's own work, or another act's, and so
+    outside this database; "" when it is the group's. Jamal, 3 December 2026: "I only want data related to creations of
+    two or more members of the group together, so for example, not with the solo careers of the Beatles afterward,
+    unless they were doing something together." A title that names the Beatles, or two or more members, stays; one
+    that names a single member stays out; so does one about another act, such as Wings, Yoko Ono or Jackie Lomax."""
+    # The Ballad of John and Yoko is the Beatles' own single, though its title names a couple.
+    if re.search(r"(?i)\bbeatles\b|ballad of john and yoko", sTitle or ""): return ""
+    oAct = re.search(r"(?i)" + "|".join(re.escape(s) for s in lsOtherActs), sTitle or "")
+    if oAct and memberCount(sTitle) < 2: return "about " + oAct.group(0)
+    if memberCount(sTitle) == 1: return "names one member"
+    return ""
 
 
 def dateValue(sText):
@@ -447,14 +516,17 @@ def musicBrainzNotes(oDb, oKb):
     """A MusicBrainz link in the notes of each release whose title one release group has, and the years compared."""
     dGroups = {}
     for dGroup in readJson(sMusicBrainz, {}).get("groups", []): dGroups.setdefault(textKey(dGroup["title"]), []).append(dGroup)
+    # THE BEST MATCH, NOT THE ONLY ONE (4 December 2026): "The Beatles (White Album)" matched a 2000 release of that
+    # name rather than the 1968 album, which MusicBrainz calls "The Beatles". A title is tried whole and without what is
+    # in brackets, and among the groups found, a plain album or single (no secondary type) comes first, then the earliest.
     if not dGroups:
         oKb.log("MUSICBRAINZ no release groups saved yet, so none is linked")
         return 0
     iLinked, lDiffer = 0, []
     for iId, sTitle, sMarket, sDate, sNotes in oDb.execute("SELECT album_id, title, market, release_date, coalesce(notes, '') FROM albums").fetchall():
-        lMatch = dGroups.get(textKey(sTitle), [])
-        if len(lMatch) != 1: continue
-        dGroup = lMatch[0]
+        lMatch = dGroups.get(textKey(sTitle), []) + dGroups.get(textKey(re.sub(r"\s*[\(\[].*?[\)\]]", "", sTitle or "")), [])
+        if not lMatch: continue
+        dGroup = sorted(lMatch, key=lambda d: (bool(d["secondary"]), d["date"] or "9999"))[0]
         sKind = " ".join([dGroup["type"]] + dGroup["secondary"]).strip().lower() or "release"
         sLine = "- MusicBrainz: [%s](https://musicbrainz.org/release-group/%s), %s, first released %s" % (dGroup["title"], dGroup["id"], sKind, dGroup["date"] or "on an unknown date")
         oDb.execute("UPDATE albums SET notes = ? WHERE album_id = ?", (sNotes.rstrip() + "\n" + sLine, iId))
@@ -476,6 +548,13 @@ def build(oKb, dSnapshot):
         if t1 == "videos" and sKind == "presents" and t2 == "songs" and k1 in dRows.get("videos", {}): dVideoFor.setdefault(k2, dRows["videos"][k1].get("stream_url"))
     for sKey, sStream in dVideoFor.items():
         if sKey in dRows["songs"] and sStream: dRows["songs"][sKey]["stream_url"] = sStream
+    # THE GROUP ONLY (3 December 2026): see outOfScope. Their links go with them, as a link with a missing end is skipped.
+    for sTable in ("events", "books"):
+        dDropped = {k: outOfScope(d.get("title", "")) for k, d in dRows.get(sTable, {}).items()}
+        dDropped = {k: v for k, v in dDropped.items() if v}
+        for sKey in dDropped: del dRows[sTable][sKey]
+        oKb.log("SCOPE %s: %s left out as solo or another act's; for example %s" % (sTable, plural(len(dDropped), "record"),
+                "; ".join("%s (%s)" % (k.split("\t")[-1] if "\t" in k else k, v) for k, v in list(dDropped.items())[:8]) or "none"))
     dCounts = {}
     for dTrack in dRows["tracks"].values(): dCounts[dTrack["album"]] = dCounts.get(dTrack["album"], 0) + 1
     for sKey, dAlbum in dRows["albums"].items(): dAlbum["track_count"] = 0
@@ -569,7 +648,7 @@ def main(lsArgs):
     oKb.lsSources = [sSnapshot] + ([os.path.join(sTemplate, s) for s in os.listdir(sTemplate) if s.lower().endswith((".inix", ".sql", ".dbdo"))] if os.path.isdir(sTemplate) else [])
     lsExtra = [sHarvester, sSources]
     bFetch = fetchDue(lsArgs)
-    if "--due" in lsArgs and not bFetch and not oKb.isDue(lsExtra):
+    if "--due" in lsArgs and not bFetch and not snapshotStale() and not oKb.isDue(lsExtra):
         print("Beatles.db is current.")
         return 0
     oKb.startLog()

@@ -1,0 +1,40 @@
+﻿; Report definitions for the LifeSkills template. Run them with Run Report (Alt+Shift+R).
+
+FileTask = report
+
+; Every practice path, with its steps.
+[practice_paths]
+@table = paths
+@sort = title
+header = """
+# LifeSkills Practice Paths
+"""
+detail = """
+## $title
+
+$outcome
+
+$steps
+"""
+footer = """
+**$count {{ $count == 1 ? "path" : "paths" }}.**
+"""
+
+; The sources you have marked, with what to try.
+[marked_sources]
+@table = resources
+@filter = marked = 1
+@sort = topic, title
+header = """
+# My Marked Sources
+"""
+detail = """
+## $title
+
+- By: $creator, $publisher
+- Try: $exercise
+- [Open it]($url)
+"""
+footer = """
+**$count {{ $count == 1 ? "source" : "sources" }}.**
+"""

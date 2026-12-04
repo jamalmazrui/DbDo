@@ -546,6 +546,46 @@ if exist "!sHere!scripts\makeBeatles.py" (
   echo Beatles: exit code !iBeatles!>> "!log!"
   if not "!iBeatles!"=="0" echo Beatles.db was not built; its log in logs names why. The build goes on.
 )
+rem LIFESKILLS (3 December 2026, Jamal: "extend and offer this in DbDoLibrary"). makeLifeSkills builds
+rem templates\LifeSkills\LifeSkills.db from the curated lists in data\LifeSkills -- practice paths, free sources and the
+rem links between them -- with no network. --due returns at once when the database is newer than the lists and the
+rem script. It is pushed with DbDo and published in the library, not shipped by Setup. A failure is reported and logged
+rem but does not stop the build.
+if exist "!sHere!scripts\makeLifeSkills.py" (
+  echo LifeSkills: python scripts\makeLifeSkills.py --due>> "!log!"
+  python "!sHere!scripts\makeLifeSkills.py" --due
+  set "iLife=!errorlevel!"
+  echo LifeSkills: exit code !iLife!>> "!log!"
+  if not "!iLife!"=="0" echo LifeSkills.db was not built; its log in logs names why. The build goes on.
+)
+rem SPEECHIMPACT (3 December 2026, Jamal: "extend and incorporate this optional db from ChatGPT work"). makeSpeechImpact
+rem builds templates\SpeechImpact\SpeechImpact.db from the lists in data\SpeechImpact: speeches with a documented effect,
+rem their evidence, and each speech's whole text. --due returns at once unless the lists or the script changed, a speech
+rem still lacks its text, or a recording's check has aged; then it asks each such recording for its first bytes and
+rem fetches missing texts from the Miller Center's public archive, once. A speech whose recording never answers waits
+rem for the next build. It is pushed with DbDo and published in the library, not shipped by Setup. A failure is
+rem reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeSpeechImpact.py" (
+  echo SpeechImpact: python scripts\makeSpeechImpact.py --due>> "!log!"
+  python "!sHere!scripts\makeSpeechImpact.py" --due
+  set "iSpeech=!errorlevel!"
+  echo SpeechImpact: exit code !iSpeech!>> "!log!"
+  if not "!iSpeech!"=="0" echo SpeechImpact.db was not built; its log in logs names why. The build goes on.
+)
+rem MICHAEL JACKSON (3 December 2026, Jamal: "Now give me MichaelJackson.db and support files. In this case, I want data
+rem for his whole music career, including the Jackson 5 and beyond"). makeMichaelJackson asks MusicBrainz, whose core
+rem data is public domain, one request a second, about every official release of Michael Jackson, the Jackson 5 and the
+rem Jacksons; keeps each answer in data\MichaelJackson; asks again monthly; and writes the template's settings and saved
+rem searches beside the database, keeping a search only when it finds records. The first run takes about 20 minutes.
+rem The install step below puts it in %LOCALAPPDATA%\DbDo\templates. A failure leaves no half-made template folder, is
+rem reported and logged, and does not stop the build.
+if exist "!sHere!scripts\makeMichaelJackson.py" (
+  echo MichaelJackson: python scripts\makeMichaelJackson.py --due>> "!log!"
+  python "!sHere!scripts\makeMichaelJackson.py" --due
+  set "iJackson=!errorlevel!"
+  echo MichaelJackson: exit code !iJackson!>> "!log!"
+  if not "!iJackson!"=="0" echo MichaelJackson.db was not built; its log in logs names why. The build goes on.
+)
 rem APP HELP GUIDES (27 November 2026, Jamal: "create AppHelpGuides.db as part of the build_release process, and like
 rem the Braille Forum/Monitor dbs, make it personal to me"). makeAppHelpGuides reads every guide in the AppHelpGuides
 rem folder into templates\AppHelpGuides\AppHelpGuides.db with a full-text index. LocalFiles.txt keeps the script and the
@@ -644,7 +684,7 @@ rem the shipped ones beside the program and %LOCALAPPDATA%\DbDo\templates, the p
 rem from the program. This puts the master copy there, only what is newer, leaving out the copy being built and any
 rem stray logs; the next time DbDo lists its templates, it seeds its own copy into the data folder as it does any other.
 rem robocopy's exit codes below 8 mean success.
-for %%M in (Beatles BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
+for %%M in (Beatles MichaelJackson BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
   if exist "!sHere!templates\%%M\%%M.db" (
     set "sUserTemplates=%LOCALAPPDATA%\DbDo\templates\%%M"
     robocopy "!sHere!templates\%%M" "!sUserTemplates!" /E /XO /XD logs /XF *.building *.db-journal *.db-wal *.db-shm /R:2 /W:2 /NP /NJH /NJS /NDL >> "!log!" 2>&1

@@ -1,0 +1,195 @@
+﻿{
+  "bank": [
+    {
+      "url": "https://www.fdrlibrary.org/documents/356632/405112/afdr013.mp3/097bd699-7563-49a0-8191-0db3bf313d4b",
+      "status": 206,
+      "type": "audio/mp3",
+      "range": "bytes 0-8191/12520567",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9b/Fireside_Chat_1_On_the_Banking_Crisis_%28March_12%2C_1933%29_Franklin_Delano_Roosevelt.ogg/Fireside_Chat_1_On_the_Banking_Crisis_%28March_12%2C_1933%29_Franklin_Delano_Roosevelt.ogg.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/12446854",
+      "bytes": 8192,
+      "ok": true
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Fireside_Chat_1_On_the_Banking_Crisis_%28March_12%2C_1933%29_Franklin_Delano_Roosevelt.ogg",
+      "status": 206,
+      "type": "application/ogg",
+      "range": "bytes 0-8191/7501901",
+      "bytes": 8192,
+      "ok": true
+    }
+  ],
+  "freedoms": [
+    {
+      "url": "https://www.fdrlibrary.org/documents/356632/405112/afdr224.mp3/c07a0140-51a9-43ce-b192-a703f65c8f19",
+      "status": 206,
+      "type": "audio/mp3",
+      "range": "bytes 0-8191/35416744",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/43/FDR%27s_1941_State_of_the_Union_%28Four_Freedoms_speech%29.ogg/FDR%27s_1941_State_of_the_Union_%28Four_Freedoms_speech%29.ogg.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/31375849",
+      "bytes": 8192,
+      "ok": true
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/FDR%27s_1941_State_of_the_Union_%28Four_Freedoms_speech%29.ogg",
+      "status": 206,
+      "type": "application/ogg",
+      "range": "bytes 0-8191/27815952",
+      "bytes": 8192,
+      "ok": true
+    }
+  ],
+  "infamy": [
+    {
+      "url": "https://www.fdrlibrary.org/documents/356632/405112/afdr244.mp3/b37c9e47-9056-4932-b08b-d85cc22e586b",
+      "status": 206,
+      "type": "audio/mp3",
+      "range": "bytes 0-8191/21340297",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f4/FDR%27s_Speech_to_the_Congress_regarding_the_naval_attack_on_Pearl_Harbor.ogg/FDR%27s_Speech_to_the_Congress_regarding_the_naval_attack_on_Pearl_Harbor.ogg.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/4707190",
+      "bytes": 8192,
+      "ok": true
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/FDR%27s_Speech_to_the_Congress_regarding_the_naval_attack_on_Pearl_Harbor.ogg",
+      "status": 206,
+      "type": "application/ogg",
+      "range": "bytes 0-8191/2547642",
+      "bytes": 8192,
+      "ok": true
+    }
+  ],
+  "cuba": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a9/John_F_Kennedy_Address_on_the_Buildup_of_Arms_in_Cuba.ogg/John_F_Kennedy_Address_on_the_Buildup_of_Arms_in_Cuba.ogg.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/13821611",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/John_F_Kennedy_Address_on_the_Buildup_of_Arms_in_Cuba.ogg",
+      "status": 206,
+      "type": "application/ogg",
+      "range": "bytes 0-8191/4986049",
+      "bytes": 8192,
+      "ok": true
+    }
+  ],
+  "peace": [
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b5/Jfk_American_University_4654_06-10-63.ogg/Jfk_American_University_4654_06-10-63.ogg.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/24414218",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Jfk_American_University_4654_06-10-63.ogg",
+      "status": 206,
+      "type": "application/ogg",
+      "range": "bytes 0-8191/26061492",
+      "bytes": 8192,
+      "ok": true
+    }
+  ],
+  "truman": [
+    {
+      "url": "https://catalog.archives.gov/medialz/presidential-libraries/truman/sound-recordings/sound_recordings_files/sr64-47.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/18041207",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    }
+  ],
+  "vote": [
+    {
+      "url": "https://www.americanrhetoric.com/mp3clips/politicalspeeches/lbjweshallovercome2233.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/63784404",
+      "bytes": 8192,
+      "ok": true
+    },
+    {
+      "url": "https://history.house.gov/mediacontent/Video/LBJVRA/LBJ-VRA-Speech.mp4",
+      "status": 206,
+      "type": "video/mp4",
+      "range": "bytes 0-8191/330125611",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    }
+  ],
+  "marshall": [
+    {
+      "url": "https://catalog.archives.gov/medialz/presidential-libraries/truman/sound-recordings/2023-03/SR2000-4.mp3",
+      "status": 206,
+      "type": "audio/mpeg",
+      "range": "bytes 0-8191/17120705",
+      "bytes": 8192,
+      "ok": true,
+      "checked": "2026-12-03"
+    }
+  ],
+  "atoms": [
+    {
+      "url": "https://www.eisenhowerlibrary.gov/sites/default/files/audio/734622-24_25%20Atoms%20for%20Peace.mp3",
+      "checked": "2026-12-03",
+      "ok": true,
+      "status": 206,
+      "type": "audio/mpeg",
+      "bytes": 8192,
+      "range": "bytes 0-8191/62760925"
+    }
+  ],
+  "moon": [
+    {
+      "url": "https://archive.org/download/jfks19610525/jfk_1961_0525_moon.mp3",
+      "checked": "2026-12-03",
+      "ok": true,
+      "status": 206,
+      "type": "audio/mpeg",
+      "bytes": 8192,
+      "range": "bytes 0-8191/6987264"
+    }
+  ],
+  "civil": [
+    {
+      "url": "https://archive.org/download/jfks19630611/jfk_1963_0611_civilrights.mp3",
+      "checked": "2026-12-03",
+      "ok": true,
+      "status": 206,
+      "type": "audio/mpeg",
+      "bytes": 8192,
+      "range": "bytes 0-8191/10978816"
+    }
+  ]
+}

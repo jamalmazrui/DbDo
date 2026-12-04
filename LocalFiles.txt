@@ -64,6 +64,14 @@ templates/AccessICT/AccessICT.db.building
 data/Beatles/
 templates/Beatles/Beatles.db
 templates/Beatles/Beatles.db.building
+templates/LifeSkills/LifeSkills.db.building
+# SpeechImpact (3 December 2026): the Miller Center's archive of speeches, downloaded once for the speech texts.
+data/SpeechImpact/cache/
+templates/SpeechImpact/SpeechImpact.db.building
+# MichaelJackson (3 December 2026): MusicBrainz's answers in data\MichaelJackson, and the whole template folder, which
+# makeMichaelJackson writes, database, settings and saved searches alike.
+data/MichaelJackson/
+templates/MichaelJackson/
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.

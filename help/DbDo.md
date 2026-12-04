@@ -1326,19 +1326,21 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Ten more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Six are recommended, since they hold real data worth exploring:
+Twelve more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Seven are recommended, since they hold real data worth exploring:
 
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Alt+Right lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
+- **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Four are extras. ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; RecipeTrail is a small sample to fill in; and chinook and northwind are teaching databases:
+Five are extras. ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
+- **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
 
 **chinook** and **northwind** keep their usual names. They are the two databases
 most database tutorials use, so the names are how people recognise them.
@@ -1591,8 +1593,9 @@ screen reader, best matches first with the passage that matched.
 
 **Beatles** holds the Beatles' songs, their releases in 44 markets with every
 track, the recordings and who made them, the people, a dated history of some
-4,000 sessions, concerts, broadcasts and releases, and the books and films about
-them. The facts come from the Beatles Bible, Wikipedia, the band's official
+3,500 sessions, concerts, broadcasts and releases, and the books and films about
+them. It keeps to the group: what two or more of the Beatles made or did
+together. Their solo careers are left out. The facts come from the Beatles Bible, Wikipedia, the band's official
 site, Open Library and YouTube, and the releases are checked against
 MusicBrainz. Each record's url is its source, so Control+Shift+U opens it.
 
@@ -1619,6 +1622,86 @@ Search-Recording-Credits (every recording that credits George Martin, with the
 passage) and This-Week-in-History. January-1969 walks the Get Back sessions.
 Run Report (Alt+Shift+R) writes a January 1969 timeline, your marked songs or
 a bookshelf.
+
+#### LifeSkills, practice that costs nothing
+
+**LifeSkills** holds free, secular practice in planning, learning,
+communicating, deciding, money, stress and follow-through. It opens on
+**paths**, ten short practice sequences such as Plan one month, Set a money
+goal and Get through a stressful week, each a few numbered steps. Shift+W says a
+path whole and ends with its sources; Alt+Right goes to them.
+
+**resources** holds 42 free sources: classic books such as Franklin's
+Autobiography and Smiles's Self-Help, talks, open university courses, government
+fact sheets and tools, and research reviews. Each has a summary, an exercise
+that needs nothing bought, and its **lens**, the kind of evidence it is, from
+historical advice to a research synthesis; F4 on lens says what each means.
+Control+Shift+U opens a source, and Play Media (Control+P) plays one with a
+stream. Filter Records (Control+F) offers **Full-text match** on both tables.
+The saved searches (Invoke Script, Alt+V) are Compare-Planning,
+Find-Listening, Government-Guidance and With-Playback, and Research-and-Practice
+lists the research reviews and the techniques built on them.
+
+#### SpeechImpact, what a speech did
+
+**SpeechImpact** holds speeches with a documented effect on what happened next,
+from Roosevelt's first fireside chat in 1933 to Johnson's call for voting
+rights in 1965. A speech is in only when a record shows its effect: a named
+person's response, a government's recorded step, or a historian's account of
+what followed. Fame alone is not enough. Each claim comes with its limits and the
+other causes, so the database never says a speech did more than the sources
+show.
+
+DbDo opens on **speeches**, oldest first, each row saying the title, the
+speaker and the date. Play Media (Control+P) plays the original recording; mark
+several with Control+Space to hear them in turn. The question mark reads what
+the speech did, the limits of that claim, and then its whole text, so you can
+read the speech by ear or by touch without a connection. Control+Shift+H shows
+the same as a web page. Alt+Right goes to the evidence, in **citations**, and to
+the speeches worth comparing it with; Control+Shift+U opens the archive's page
+for the recording, or a source's own page.
+
+F4 on evidence_grade says what each kind of evidence means: documented uptake,
+documented contribution, or a documented institutional step. Filter Records
+(Control+F) offers **Full-text match**, which searches the speeches' words too.
+The saved searches (Invoke Script, Alt+V) are Find-Transcript, Impact-Index and
+Source-Trail, and Diplomatic-Responses lists the speeches another government
+answered. Run Report (Alt+Shift+R) writes every speech with what it did.
+
+The texts are public domain. The recordings are not included: each plays from
+the archive that offers it for free listening, such as a presidential library or
+the Internet Archive. A speech joins the database only after its recording has
+answered with sound when the build checked it.
+
+#### MichaelJackson, his whole music career
+
+**MichaelJackson** holds Michael Jackson's music career, from the Jackson 5
+and the Jacksons to his own releases: every official album, single and EP, the
+tracks on each, the recordings and who produced, wrote, sang and played on them,
+the songs and their writers, the people and groups, some 400 tour dates, award
+shows and television specials, his official videos, and his films, music
+videos and books with who made them. Most of it comes from MusicBrainz, the open
+music encyclopedia, whose data is free for anyone to share; the events, videos
+and films come from Wikipedia. After he left the Jacksons in 1984, only the
+Jacksons tracks he is on are kept: those credited to him, and those first released while he was a
+member. The Jackson 5's releases are kept whole. Each record's url is its source, so
+Control+Shift+U opens it.
+
+DbDo opens on **albums**, oldest first, each row saying the title, the artist
+and the release date. Shift+W says a whole record, ending with what it is
+related to. Alt+Right goes from an album to its tracks, producers and artist;
+from a track to its recording; from a recording to its song and its credits;
+and from a person to what they made. Alt+Left comes back. Play Media
+(Control+P) plays one of his official videos, in **videos**, or a song that has
+one or a free official stream.
+
+Filter Records (Control+F) offers **Full-text match** on albums, songs,
+recordings, people and works. The saved searches (Invoke Script, Alt+V) can include
+Studio-Albums, Jackson-5-Years, Songs-He-Wrote, Quincy-Jones-Productions,
+Most-Recorded-Songs, Playable-Songs, Longest-Tracks, Tour-Dates, Music-Videos
+and Official-Videos; a search is left out
+when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums or
+your marked songs.
 
 #### WCAG, the accessibility guidelines
 

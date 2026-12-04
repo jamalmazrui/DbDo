@@ -46,7 +46,9 @@
 !/data/air_quality_stations.csv
 !/data/defs.db
 !/data/iris.csv
+!/data/LifeSkills/
 !/data/pandas_data_LICENSE.txt
+!/data/SpeechImpact/
 !/data/titanic.csv
 !/DbDo.cmd
 !/DbDo.cs
@@ -120,8 +122,14 @@
 !/scripts/makeDisabilityEmployment.cmd
 !/scripts/makeDisabilityEmployment.py
 !/scripts/makeHotkeys.py
+!/scripts/makeLifeSkills.cmd
+!/scripts/makeLifeSkills.py
+!/scripts/makeMichaelJackson.cmd
+!/scripts/makeMichaelJackson.py
 !/scripts/makeMusicTrail.cmd
 !/scripts/makeMusicTrail.py
+!/scripts/makeSpeechImpact.cmd
+!/scripts/makeSpeechImpact.py
 !/scripts/makeTalkingBookTopics.cmd
 !/scripts/makeTalkingBookTopics.py
 !/scripts/makeTechTraining.cmd
@@ -216,6 +224,11 @@ templates/AccessICT/AccessICT.db.building
 data/Beatles/
 templates/Beatles/Beatles.db
 templates/Beatles/Beatles.db.building
+templates/LifeSkills/LifeSkills.db.building
+data/SpeechImpact/cache/
+templates/SpeechImpact/SpeechImpact.db.building
+data/MichaelJackson/
+templates/MichaelJackson/
 data/AppHelpGuides/
 templates/AppHelpGuides/
 scripts/makeAppHelpGuides.cmd

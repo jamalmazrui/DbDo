@@ -1,0 +1,389 @@
+﻿{
+ "carnegie": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Gutenberg catalogue confirms an unrestricted book. Automated direct access returned 503. The linked LibriVox edition is an alternate route.",
+  "page_title": "",
+  "status": null,
+  "url": "https://www.gutenberg.org/ebooks/16317"
+ },
+ "carnegieaudio": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "LibriVox catalogue was verified through its indexed complete-book page. Direct media playback was not checked. Choose a chapter at the public catalogue page.",
+  "page_title": "",
+  "status": null,
+  "url": "https://librivox.org/the-art-of-public-speaking-by-dale-carnegie-and-joseph-b-esenwein/"
+ },
+ "bennett": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Gutenberg and the University of Pennsylvania catalogue list the free ebook. Automated direct access returned 503. The linked LibriVox edition is an alternate route.",
+  "page_title": "",
+  "status": null,
+  "url": "https://www.gutenberg.org/ebooks/2274"
+ },
+ "bennettaudio": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "LibriVox catalogue and the archive MP3 range request were checked. The shortcut starts chapter 1. Use the page for the full chapter list.",
+  "page_title": "How to Live on Twenty-Four Hours a Day | LibriVox",
+  "status": null,
+  "url": "https://librivox.org/how-to-live-on-twenty-four-hours-a-day-by-arnold-bennett/",
+  "stream_url": "https://archive.org/download/twenty-four_hours_a_day_librivox/live_on_24_hours_01_bennett_64kb.mp3",
+  "seconds": null,
+  "media_status": 206,
+  "media_type": "audio/mpeg"
+ },
+ "hill": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "The named Foundation article was verified through its indexed text. A direct automated request received bot verification. The free in-database note and exercise cover the selected planning principle. The selected practice is secular.",
+  "page_title": "Bot Verification",
+  "status": 200,
+  "url": "https://www.naphill.org/tftd/thought_for_the_day_01-11-21/"
+ },
+ "covey1": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public overview verified. The publisher also sells training, which is separate.",
+  "page_title": "Habit 1: Be Proactive | The 7 Habits of Highly Effective People®",
+  "status": 200,
+  "url": "https://www.franklincovey.com/courses/the-7-habits/habit-1/"
+ },
+ "covey2": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public overview verified. The publisher also sells training, which is separate.",
+  "page_title": "Habit 2: Begin With the End in Mind | The 7 Habits of Highly Effective People®",
+  "status": 200,
+  "url": "https://www.franklincovey.com/courses/the-7-habits/habit-2/"
+ },
+ "covey3": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public overview verified. The publisher also sells training, which is separate.",
+  "page_title": "Habit 3: Put First Things First | The 7 Habits of Highly Effective People®",
+  "status": 200,
+  "url": "https://www.franklincovey.com/courses/the-7-habits/habit-3/"
+ },
+ "covey5": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public overview verified. The publisher also sells training, which is separate.",
+  "page_title": "Habit 5: Seek First to Understand, Then to Be Understood® | The 7 Habits of Highly Effective People",
+  "status": 200,
+  "url": "https://www.franklincovey.com/courses/the-7-habits/habit-5/"
+ },
+ "dalai": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public official text verified. The record uses the discussion of compassion as a human capacity. The surrounding essay includes religious references. The selected practice is secular.",
+  "page_title": "The Office of His Holiness The Dalai Lama | The 14th Dalai Lama",
+  "status": 200,
+  "url": "https://www.dalailama.com/messages/compassion-and-human-values/compassion"
+ },
+ "woop": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher content verified. Use the source page without enrolling or purchasing.",
+  "page_title": "Practice — WOOP my life",
+  "status": 200,
+  "url": "https://woopmylife.org/en/practice"
+ },
+ "woopmeta": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher content verified. Use the source page without enrolling or purchasing.",
+  "page_title": "Frontiers | A Meta-Analysis of the Effects of Mental Contrasting With Implementation Intentions on Goal Attainment",
+  "status": 200,
+  "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.565202/full"
+ },
+ "learningmeta": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher content verified. Use the source page without enrolling or purchasing.",
+  "page_title": "Frontiers | A Meta-Analysis of Ten Learning Techniques",
+  "status": 200,
+  "url": "https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2021.581216/full"
+ },
+ "learn": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public course material verified. A free account is optional for badges or progress tracking.",
+  "page_title": "Learning how to learn | OpenLearn - Open University",
+  "status": 200,
+  "url": "https://www.open.edu/openlearn/education-development/learning-how-learn/"
+ },
+ "work": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "OpenLearn identifies this as a free course. The page loaded on the initial check and later returned 403 to an automated request. Use the browser or the Career Resilience alternative.",
+  "page_title": "Succeed in the workplace | OpenLearn - Open University",
+  "status": null,
+  "url": "https://www.open.edu/openlearn/education-development/succeed-the-workplace/content-section-overview"
+ },
+ "resilience": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public course material verified. A free account is optional for badges or progress tracking.",
+  "page_title": "Developing career resilience: Developing Career Resilience: Introduction and guidance | OpenLearn - Open University",
+  "status": 200,
+  "url": "https://www.open.edu/openlearn/money-business/developing-career-resilience/content-section-"
+ },
+ "comm": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public course material verified. A free account is optional for badges or progress tracking.",
+  "page_title": "Effective communication in the workplace: Introduction and guidance | OpenLearn - Open University",
+  "status": 200,
+  "url": "https://www.open.edu/openlearn/mod/oucontent/view.php?id=98509"
+ },
+ "teams": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public course material verified. A free account is optional for badges or progress tracking.",
+  "page_title": "Working in teams: Introduction and guidance | OpenLearn - Open University",
+  "status": 200,
+  "url": "https://www.open.edu/openlearn/mod/oucontent/view.php?id=172078"
+ },
+ "urban": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Tim Urban: Inside the mind of a master procrastinator | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/25/85/002/products/2016-tim-urban-002-fallback-55735968f97a8eee68f728b8c2110631-1200k.mp4",
+  "seconds": 844,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator?view=transcript"
+ },
+ "headlee": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Celeste Headlee: 10 ways to have a better conversation | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/celeste_headlee_10_ways_to_have_a_better_conversation",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/25/74/015/products/2015x-celeste-headlee-015-fallback-5f6f720e1cc988074135377e5725fef8-1200k.mp4",
+  "seconds": 705,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/celeste_headlee_10_ways_to_have_a_better_conversation?view=transcript"
+ },
+ "treasure": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Julian Treasure: How to speak so that people want to listen | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/18/95/006/products/2013g-julian-treasure-006-fallback-ac29472c1ff8963e8846a172e4f27d3d-1200k.mp4",
+  "seconds": 599,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen?view=transcript"
+ },
+ "galef": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Julia Galef: Why you think you're right -- even if you're wrong | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/julia_galef_why_you_think_you_re_right_even_if_you_re_wrong",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/26/38/003/products/2016x-julia-galef-003-fallback-964b3765c9e779c4739ae327942435e8-1200k.mp4",
+  "seconds": 698,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/julia_galef_why_you_think_you_re_right_even_if_you_re_wrong?view=transcript"
+ },
+ "chang": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Ruth Chang: How to make hard choices | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/ruth_chang_how_to_make_hard_choices",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/23/49/003/products/2014s-ruth-chang-003-fallback-f4fbc79a47bed504c473193f63b1d64e-1200k.mp4",
+  "seconds": 882,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/ruth_chang_how_to_make_hard_choices?view=transcript"
+ },
+ "pink": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Dan Pink: The puzzle of motivation | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/dan_pink_the_puzzle_of_motivation",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/20/33/005/products/2009g-dan-pink-005-fallback-f1b96462359a7383b5bc217e250a6784-1200k.mp4",
+  "seconds": 1117,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/dan_pink_the_puzzle_of_motivation?view=transcript"
+ },
+ "heffernan": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Margaret Heffernan: Dare to disagree | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/margaret_heffernan_dare_to_disagree",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/09/77/005/products/2012g-margaret-heffernan-005-fallback-fed88ee6d1af1017a4e5fceca9116fc4-1200k.mp4",
+  "seconds": 776,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/margaret_heffernan_dare_to_disagree?view=transcript"
+ },
+ "cutts": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED-Ed lesson verified. Use the video and lesson controls on the publisher page.",
+  "page_title": "Try something new for 30 days - Matt Cutts | TED-Ed",
+  "status": 200,
+  "url": "https://ed.ted.com/lessons/try-something-new-for-30-days-matt-cutts"
+ },
+ "duhigg": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher content verified. Use the source page without enrolling or purchasing.",
+  "page_title": "6.1 What Is Learning? - Psychology 2e | OpenStax",
+  "status": 200,
+  "url": "https://openstax.org/books/psychology-2e/pages/6-1-what-is-learning"
+ },
+ "earl": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher transcript verified. This record uses the opening definition and the original in-database exercise. The larger transcript contains religious references and broader claims. The selected practice is secular.",
+  "page_title": "The Strangest Secret\n – Nightingale-Conant",
+  "status": 200,
+  "url": "https://www.nightingaleconant.com/blogs/articles/the-strangest-secret"
+ },
+ "lsvideos": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher page verified. Choose a video there; no direct media shortcut was established.",
+  "page_title": "Videos — The Learning Scientists",
+  "status": 200,
+  "url": "https://www.learningscientists.org/videos"
+ },
+ "lsposters": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher page verified. The publisher offers free PDFs; the individual PDFs were not tested with a screen reader.",
+  "page_title": "Posters — The Learning Scientists",
+  "status": 200,
+  "url": "https://www.learningscientists.org/posters"
+ },
+ "voicework": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "WorkLife with Adam Grant: Is it Safe to Speak Up at Work? | TED Talk",
+  "status": 200,
+  "url": "https://www.ted.com/talks/worklife_with_adam_grant_is_it_safe_to_speak_up_at_work",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/59/50/001/products/2021v-worklife-s004e009-is-it-safe-to-speak-up-at-work-001-fallback-2ddd9e6736db856eb1bc8890cad836cc-1200k.mp4",
+  "seconds": null,
+  "media_status": 206,
+  "media_type": "video/mp4"
+ },
+ "edgoal": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public publisher content verified. Use the source page without enrolling or purchasing.",
+  "page_title": "Healthy and fit on the go: Goal setting | UMN Extension",
+  "status": 200,
+  "url": "https://extension.umn.edu/community/family-and-wellness/mental-health/healthy-fit-on-the-go/healthy-and-fit-on-the-go-goal-setting"
+ },
+ "robbinsTED": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Public TED presentation verified. The direct media link returned playable-format bytes without sign-in. Use TED’s transcript control if available.",
+  "page_title": "Tony Robbins: Why we do what we do | TED Talk",
+  "status": null,
+  "url": "https://www.ted.com/talks/tony_robbins_why_we_do_what_we_do",
+  "stream_url": "https://py.tedcdn.com/consus/projects/00/12/47/001/products/2006-tony-robbins-001-fallback-35e927048a965ff4601f1c9efa931bc9-1200k.mp4",
+  "seconds": 1351,
+  "media_status": 206,
+  "media_type": "video/mp4",
+  "transcript_url": "https://www.ted.com/talks/tony_robbins_why_we_do_what_we_do?view=transcript"
+ },
+ "smiles": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Gutenberg catalogue page read on 3 December 2026: Self Help, by Samuel Smiles, an unrestricted public-domain book.",
+  "page_title": "Self-Help",
+  "status": 200,
+  "url": "https://www.gutenberg.org/ebooks/935"
+ },
+ "franklin": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Gutenberg catalogue page read on 3 December 2026: Autobiography of Benjamin Franklin, an unrestricted public-domain book.",
+  "page_title": "Autobiography of Benjamin Franklin",
+  "status": 200,
+  "url": "https://www.gutenberg.org/ebooks/20203"
+ },
+ "aurelius": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Gutenberg catalogue page read on 3 December 2026: Meditations, by Marcus Aurelius, an unrestricted public-domain book.",
+  "page_title": "Meditations",
+  "status": 200,
+  "url": "https://www.gutenberg.org/ebooks/2680"
+ },
+ "ymyg": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "Consumer Financial Protection Bureau page read on 3 December 2026. Printed copies are no longer sent; the materials download as PDFs, with no fee mentioned.",
+  "page_title": "Your Money, Your Goals",
+  "status": 200,
+  "url": "https://www.consumerfinance.gov/consumer-tools/educator-tools/your-money-your-goals/"
+ },
+ "nimhstress": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "National Institute of Mental Health page read on 3 December 2026; a public government fact sheet.",
+  "page_title": "I'm So Stressed Out! Fact Sheet",
+  "status": 200,
+  "url": "https://www.nimh.nih.gov/health/publications/so-stressed-out-fact-sheet"
+ },
+ "mcgonigal": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "TED page read on 3 December 2026: the talk, about 14 minutes, free to watch, with a transcript.",
+  "page_title": "How to Make Stress Your Friend",
+  "status": 200,
+  "url": "https://www.ted.com/talks/kelly_mcgonigal_how_to_make_stress_your_friend",
+  "seconds": 855
+ },
+ "duckworth": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "TED page read on 3 December 2026: the talk, about 6 minutes, free to watch, with a transcript.",
+  "page_title": "Grit: The Power of Passion and Perseverance",
+  "status": 200,
+  "url": "https://www.ted.com/talks/angela_lee_duckworth_grit_the_power_of_passion_and_perseverance",
+  "seconds": 359
+ },
+ "dweck": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "TED page read on 3 December 2026: the talk, about 10 minutes, free to watch, with a transcript.",
+  "page_title": "The Power of Believing That You Can Improve",
+  "status": 200,
+  "url": "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve",
+  "seconds": 610
+ },
+ "onet": {
+  "usable": true,
+  "date": "2026-12-03",
+  "access": "The Interest Profiler page answered on 3 December 2026 (My Next Move's address redirects to it). It needs JavaScript in the browser.",
+  "page_title": "O*NET Interest Profiler",
+  "status": 200,
+  "url": "https://onetinterestprofiler.org/"
+ }
+}

@@ -1,0 +1,23 @@
+﻿; Report definitions for the SpeechImpact template. Run them with Run Report (Alt+Shift+R).
+
+FileTask = report
+
+; Every speech, oldest first, with what it did and the limits of that claim.
+[speeches_by_date]
+@table = speeches
+@sort = date
+header = """
+# Speech Impact
+"""
+detail = """
+## $title -- $speaker, $date
+
+$impact_type: $evidence_grade
+
+$impact
+
+$qualification
+"""
+footer = """
+**$count {{ $count == 1 ? "speech" : "speeches" }}.**
+"""

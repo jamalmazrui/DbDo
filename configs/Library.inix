@@ -165,6 +165,42 @@ scope=The template and its sample records
 license=MIT License (DbDo)
 source=DbDo, by Jamal Mazrui
 
+[LifeSkills]
+; ADDED 3 December 2026 (Jamal: "extend and offer this in DbDoLibrary"). Made for Jamal, its paths, summaries and
+; exercises are his own work, and each source is only named and linked, so his standing authorization covers it.
+title=LifeSkills
+kind=knowledge base
+offer=recommended
+ship=
+summary=Free, secular practice in planning, learning, money, stress and more: 10 practice paths and 42 free sources.
+approved=2026-12-03
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
+scope=The LifeSkills paths, summaries and exercises, and the titles, credits and links of the sources they name
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Jamal Mazrui's LifeSkills catalogue
+
+[MichaelJackson]
+; ADDED 3 December 2026 (Jamal: "Now give me MichaelJackson.db and support files"). An extra, not shipped: the build makes
+; it with scripts\makeMichaelJackson and installs it on Jamal's computer. Its main source is MusicBrainz, whose core data
+; the MetaBrainz Foundation, a charitable nonprofit, puts in the public domain under CC0, so Jamal's standing
+; authorization covers it. Its events, videos and screen works are facts from Wikipedia, run by the Wikimedia
+; Foundation, a charitable nonprofit, shared under CC BY-SA 4.0, whose notice the database carries.
+title=MichaelJackson
+kind=knowledge base
+offer=extra
+ship=
+summary=Michael Jackson's whole music career, the Jackson 5 and the Jacksons included: releases, tracks, recordings, songs and credits.
+approved=2026-12-03
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged; MusicBrainz core data is CC0
+scope=The MusicBrainz data on Michael Jackson, the Jackson 5 and the Jacksons, and Wikipedia's facts on his events, videos and screen works, as the build gathers them
+license=CC0 1.0 for the MusicBrainz data; facts from Wikipedia under CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz, Wikipedia and YouTube
+sourceUrl=https://musicbrainz.org
+
 [MusicTrail]
 title=MusicTrail
 kind=trail
@@ -217,6 +253,24 @@ terms=Jamal Mazrui's own work, shared under DbDo's MIT License
 scope=The template and its sample records
 license=MIT License (DbDo)
 source=DbDo, by Jamal Mazrui
+
+[SpeechImpact]
+; ADDED 3 December 2026 (Jamal: "extend and incorporate this optional db from ChatGPT work"). Made for Jamal by ChatGPT
+; and extended by Claude: the summaries of each speech's effect are his own work, the speech texts are U.S. government
+; works in the public domain, and the evidence comes from government agencies, presidential libraries and nonprofits,
+; only named and linked. The recordings are linked, not included. So his standing authorization covers it.
+title=SpeechImpact
+kind=knowledge base
+offer=extra
+ship=
+summary=Speeches with a documented effect on what followed, from Roosevelt to Johnson: the recording, the whole text, what each did and the evidence.
+approved=2026-12-03
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0, with speech texts in the public domain; his standing authorization of 29 November 2026 covers the government and nonprofit sources it names
+scope=The summaries, qualifications and comparisons, the public-domain speech texts, and the titles, credits and links of the evidence and the recordings
+license=CC BY-SA 4.0 for the summaries; the speech texts are in the public domain
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Presidential libraries, the National Archives, the State Department's Office of the Historian, the Miller Center and the Internet Archive
 
 [TalkingBookTopics]
 title=TalkingBookTopics

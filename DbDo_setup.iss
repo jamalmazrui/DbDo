@@ -471,7 +471,7 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; only the six the tutorials walk -- BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG. BlindCreations,
 ; BlindSkills, chinook, ContactTrail, northwind, RecipeTrail and TechTraining joined the library-only list. The build's
 ; library measure checks that this line and Library.inix agree.
-Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\Beatles,\DescribedFilms,\DisabilityEmployment,\BlindCreations,\BlindSkills,\chinook,\ContactTrail,\northwind,\RecipeTrail,\TechTraining"
+Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\Beatles,\MichaelJackson,\DescribedFilms,\DisabilityEmployment,\LifeSkills,\SpeechImpact,\BlindCreations,\BlindSkills,\chinook,\ContactTrail,\northwind,\RecipeTrail,\TechTraining"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being
 ; described. A person's settings live in %LOCALAPPDATA%\DbDo\DbDo.inix, which this line never touches.
