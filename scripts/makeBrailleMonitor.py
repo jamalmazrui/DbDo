@@ -68,7 +68,7 @@ import makeBrailleForum as core
 
 core.sSource = "BrailleMonitor"
 core.sSite = "nfb.org"
-core.sVersion = "2026-11-26 version 4: the issues of 1987 to 1997 divided at the titles their own contents lists name"
+core.sVersion = "2026-12-04 version 5: bylines read past the title and captions, and only when they name a person"
 core.sUserAgent = "DbDo makeBrailleMonitor/2 (+https://github.com/JamalMazrui/DbDo; a searchable archive of the NFB Braille Monitor)"
 core.sFirstRun = "The first run reads about ten thousand pages, one a second, so it takes some hours; later runs ask only about recent issues."
 core.sTemplate = os.path.join(core.sProject, "templates", "BrailleMonitor")
@@ -353,12 +353,30 @@ def contentsSections(sHtml):
     return [(sTitle, sBody[iEnd:(lFound[i + 1][1] if i + 1 < len(lFound) else len(sBody))]) for i, (sTitle, iStart, iEnd) in enumerate(lFound)]
 
 
-def bylineOf(sPlain):
-    """The byline: the article's first line when it begins "by", "presented by", "reviewed by" or "edited by"."""
+def bylineOf(sPlain, sTitle=""):
+    """The byline: a line near the top that begins "by", "presented by", "reviewed by", "edited by", "compiled by" or
+    "written by" and names a person.
+
+    VERSION 5 (4 December 2026): Jamal found titles in the writer column. Version 4 took the first line alone, so a
+    title that begins "By" ("By Popular Demand"), kept as the article's first line, became its writer, and prose that
+    begins "By the end of..." could too, while a byline after the title or after a picture's caption was missed (7,438
+    of 13,000 articles had no writer). Now the first five lines are read, until the first paragraph: the article's own
+    title and lines about a picture are passed over, and a "by" line counts only when it names a person, as
+    authorNames judges, and is not the title. What the line says is kept as printed. """
+    sTitleKey = core.titleKey(sTitle)
+    iLines = 0
     for sLine in (sPlain or "").splitlines():
-        if not sLine.strip(): continue
-        oBy = re.match(r"(?i)^\s*(?:presented\s+|reviewed\s+|edited\s+|compiled\s+|written\s+)?by\s+(.+?)\s*$", sLine)
-        return oBy.group(1).strip().rstrip(",.") if oBy and len(oBy.group(1)) < 150 else ""
+        sLine = sLine.strip()
+        if not sLine: continue
+        iLines += 1
+        if iLines > 5 or len(sLine) > 300: break
+        if sTitleKey and core.titleKey(sLine) == sTitleKey: continue
+        if re.match(r"(?i)^[\[(]?\s*(photo|picture|image|caption|pictured|shown)\b", sLine): continue
+        oBy = re.match(r"(?i)^(?:presented\s+|reviewed\s+|edited\s+|compiled\s+|written\s+)?by\s+(.+?)\s*$", sLine)
+        if not oBy: continue
+        sByline = oBy.group(1).strip().rstrip(",.")
+        if len(sByline) >= 150 or core.titleKey(sByline) == sTitleKey: continue
+        if core.authorNames(sByline): return sByline
     return ""
 
 
@@ -434,7 +452,7 @@ def readIssue(oCache, dIssue, sPandoc, bTrust):
     if not sPandoc: raise RuntimeError("Pandoc is needed to convert the article pages, and none could be found or installed")
     for dWeb, sMarkdown, sPlain in zip(lWeb, core.toMarkdown(sPandoc, lsFragments), core.toMarkdown(sPandoc, lsFragments, "plain")):
         dWeb.update({"format": "web page", "body": sMarkdown, "text": None, "search_text": sPlain or core.htmlToPlain(sMarkdown)})
-        dWeb["author"] = bylineOf(sPlain)
+        dWeb["author"] = bylineOf(sPlain, dWeb["title"])
     dIssue["text_url"] = ""
     log("ISSUE %s: %s, %s from %s" % (dIssue["issue_key"], issueTitle(dIssue), plural(len(lWeb), "row"), sHow))
     for iPosition, dArticle in enumerate(lWeb, 1):
@@ -450,6 +468,7 @@ def stale(oDb):
 
 
 core.fnStale = stale
+core.fnWriterOf = bylineOf
 core.discoverIssues = discoverIssues
 core.readIssue = readIssue
 core.issueTitle = issueTitle

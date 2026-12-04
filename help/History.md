@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 4 December 2026, late morning -- One UAC question for the whole suite
+
+- **Installed by the Homer Suite installer, DbDo's setup no longer asks UAC itself.** The suite answers UAC once and runs each app's setup as administrator. DbDo's setup then waits for you to close its Results box, and the suite starts DbDo as you.
+- Needs HomerDev 1.378.0.
+
 ## 4 December 2026 -- The Results box in a /default install
 
 - **Installed by the Homer Suite installer, it shows its Results box and then starts,** as pressing Enter on every screen would. The suite runs each app's setup with `/silent /default`, and a run like that now shows the box, since a person is watching it. Only `/verysilent` still keeps the box to the setup log.

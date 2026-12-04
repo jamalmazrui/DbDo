@@ -486,6 +486,43 @@ def authorNames(sByline):
     return lsNames
 
 
+def buildWriters(oDb, bLookups):
+    """The writers table and its written_by maps, from articles.writer: in a build (bLookups, which also adds the maps
+    kind to the lookups), and again by repairTemplate after it mends the bylines (4 December 2026), so both make them
+    the same way. The caller holds the transaction."""
+    # THE WRITERS TABLE (26 November 2026, Jamal: "an authors table in addition, properly mapped"; named writers the same
+    # morning, since authors and articles share a first letter, so typing a did not reach one table). One row a person,
+    # found in every article's byline by authorNames, with how many articles they wrote and the first and last month.
+    # Each article is mapped to each of its writers by a maps row of kind written_by -- the way DbDo links records many
+    # to many, by prime, as MusicTrail maps performers to albums -- so an article by three people reaches all three, and
+    # a writer reaches every article. The byline stays in articles.writer as the magazine printed it (the column was
+    # named author until the evening of 26 November 2026, when Jamal noticed it; DbDo's word is writer, as in the writers table).
+    dAuthors = collections.OrderedDict()
+    lMaps = []
+    for sKey, sByline, sPublished in oDb.execute("SELECT article_key, writer, published FROM articles WHERE writer IS NOT NULL ORDER BY published, position"):
+        for sName in authorNames(sByline):
+            # ONE PERSON, ONE ROW: "Cynthia G. Hawkins" and "Cynthia Hawkins" are the same writer, so a middle initial is
+            # set aside in matching, and the row takes the form the bylines use most.
+            sMatch = " ".join(sWord for sWord in sName.lower().split(" ") if not re.match(r"^[a-z]\.?$", sWord))
+            dAuthor = dAuthors.setdefault(sMatch, {"name": sName, "variants": collections.Counter(), "articles": 0, "first_published": sPublished, "last_published": sPublished})
+            dAuthor["variants"][sName] += 1
+            dAuthor["articles"] += 1
+            dAuthor["last_published"] = sPublished
+            lMaps.append((sKey, sMatch))
+    for dAuthor in dAuthors.values(): dAuthor["name"] = dAuthor["variants"].most_common(1)[0][0]
+    # A maps row names each record by its prime, so the article's prime -- month, issue and place -- not its key.
+    dPrimes = dict(oDb.execute("SELECT article_key, prime FROM articles"))
+    lMaps = [("articles", dPrimes[sKey], "written_by", "writers", dAuthors[sMatch]["name"]) for sKey, sMatch in lMaps]
+    for dAuthor in sorted(dAuthors.values(), key=lambda d: d["name"].lower()):
+        oDb.execute("INSERT INTO writers (name, articles, first_published, last_published) VALUES (?, ?, ?, ?)",
+                    (dAuthor["name"], dAuthor["articles"], dAuthor["first_published"], dAuthor["last_published"]))
+    for tMap in lMaps: oDb.execute("INSERT INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES (?, ?, ?, ?, ?)", tMap)
+    if bLookups: trail.addLookups(oDb, "maps", "kind", {"written_by": "The article (subject) was written by the writer (object), as its byline names them."}, sSource)
+    iBylines = oDb.execute("SELECT count(*) FROM articles WHERE writer IS NOT NULL").fetchone()[0]
+    log("WRITERS %s from %s; %s" % (plural(len(dAuthors), "person", "people"), plural(iBylines, "byline"), plural(len(lMaps), "written_by map")))
+    say("Writers: %s, mapped to their articles by %s." % (plural(len(dAuthors), "person", "people"), plural(len(lMaps), "link")))
+
+
 def kindOf(sTitle, iIndex, bBeforeContents):
     sKey = titleKey(sTitle)
     if sKey == "table of contents": return "table of contents"
@@ -710,37 +747,7 @@ def build(lIssues, sPorter, sOut):
                         (d["title"], d["author"] or None, d["published"], sIssueTitle, iIssue, d["position"], d["kind"], d["format"], d["words"], d["body"], d["text"], d["search_text"],
                          d["article_key"], d["fingerprint"] or None, d["url"] or None))
             iArticles += 1
-    # THE WRITERS TABLE (26 November 2026, Jamal: "an authors table in addition, properly mapped"; named writers the same
-    # morning, since authors and articles share a first letter, so typing a did not reach one table). One row a person,
-    # found in every article's byline by authorNames, with how many articles they wrote and the first and last month.
-    # Each article is mapped to each of its writers by a maps row of kind written_by -- the way DbDo links records many
-    # to many, by prime, as MusicTrail maps performers to albums -- so an article by three people reaches all three, and
-    # a writer reaches every article. The byline stays in articles.writer as the magazine printed it (the column was
-    # named author until the evening of 26 November 2026, when Jamal noticed it; DbDo's word is writer, as in the writers table).
-    dAuthors = collections.OrderedDict()
-    lMaps = []
-    for sKey, sByline, sPublished in oDb.execute("SELECT article_key, writer, published FROM articles WHERE writer IS NOT NULL ORDER BY published, position"):
-        for sName in authorNames(sByline):
-            # ONE PERSON, ONE ROW: "Cynthia G. Hawkins" and "Cynthia Hawkins" are the same writer, so a middle initial is
-            # set aside in matching, and the row takes the form the bylines use most.
-            sMatch = " ".join(sWord for sWord in sName.lower().split(" ") if not re.match(r"^[a-z]\.?$", sWord))
-            dAuthor = dAuthors.setdefault(sMatch, {"name": sName, "variants": collections.Counter(), "articles": 0, "first_published": sPublished, "last_published": sPublished})
-            dAuthor["variants"][sName] += 1
-            dAuthor["articles"] += 1
-            dAuthor["last_published"] = sPublished
-            lMaps.append((sKey, sMatch))
-    for dAuthor in dAuthors.values(): dAuthor["name"] = dAuthor["variants"].most_common(1)[0][0]
-    # A maps row names each record by its prime, so the article's prime -- month, issue and place -- not its key.
-    dPrimes = dict(oDb.execute("SELECT article_key, prime FROM articles"))
-    lMaps = [("articles", dPrimes[sKey], "written_by", "writers", dAuthors[sMatch]["name"]) for sKey, sMatch in lMaps]
-    for dAuthor in sorted(dAuthors.values(), key=lambda d: d["name"].lower()):
-        oDb.execute("INSERT INTO writers (name, articles, first_published, last_published) VALUES (?, ?, ?, ?)",
-                    (dAuthor["name"], dAuthor["articles"], dAuthor["first_published"], dAuthor["last_published"]))
-    for tMap in lMaps: oDb.execute("INSERT INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES (?, ?, ?, ?, ?)", tMap)
-    trail.addLookups(oDb, "maps", "kind", {"written_by": "The article (subject) was written by the writer (object), as its byline names them."}, sSource)
-    iBylines = oDb.execute("SELECT count(*) FROM articles WHERE writer IS NOT NULL").fetchone()[0]
-    log("WRITERS %s from %s; %s" % (plural(len(dAuthors), "person", "people"), plural(iBylines, "byline"), plural(len(lMaps), "written_by map")))
-    say("Writers: %s, mapped to their articles by %s." % (plural(len(dAuthors), "person", "people"), plural(len(lMaps), "link")))
+    buildWriters(oDb, True)
     sTokenize = ("porter " if sPorter else "") + homerFts.sDefaultTokenize
     homerFts.createIndex(oDb, "articles", "article_id", ["title", "writer", "search_text", "text"], "articles_fts", sTokenize)
     oDb.execute("COMMIT")
@@ -1059,6 +1066,20 @@ def writeCoverage(lIssues, iArticles, sPorter, sPath):
     return True
 
 
+def logSuspectWriters(oDb):
+    """WRITERS THAT LOOK LIKE TITLES (4 December 2026): a writer that is some article's title, or that names no person,
+    is logged with examples at every build, so a byline the reader takes wrongly shows in the next cycle's log."""
+    setTitles = set(titleKey(r[0]) for r in oDb.execute("SELECT DISTINCT title FROM articles WHERE title IS NOT NULL"))
+    lSuspects = []
+    for sTitle, sWriter, sKey in oDb.execute("SELECT title, writer, article_key FROM articles WHERE writer IS NOT NULL AND writer <> ''"):
+        if titleKey(sWriter) in setTitles: lSuspects.append(("a title", sKey, sTitle, sWriter))
+        elif not authorNames(sWriter): lSuspects.append(("no person", sKey, sTitle, sWriter))
+    log("SUSPECT %s: %s the same as some article's title, %s naming no person" % (plural(len(lSuspects), "writer"),
+        plural(sum(1 for t in lSuspects if t[0] == "a title"), "writer"), plural(sum(1 for t in lSuspects if t[0] == "no person"), "writer")))
+    for sWhy, sKey, sTitle, sWriter in lSuspects[:40]:
+        log("SUSPECT %s, %s: %s has writer %r" % (sWhy, sKey, sTitle, sWriter))
+
+
 def logBodyBulk(oDb):
     """Where body's bulk comes from, in BODYBULK lines; run by the build and by every repair."""
     # WHERE BODY'S BULK COMES FROM (26 November 2026): the Markdown is seven times the plain words. Each build names
@@ -1075,6 +1096,7 @@ def logBodyBulk(oDb):
 
 
 fnStale = None   # a builder's own test of an existing template: returns why it must be rebuilt, else ""
+fnWriterOf = None   # a builder's own byline reader, (search_text, title) -> writer or "", which repair applies to every row
 bFromSaved = False   # set when a stale template is rebuilt from pages already saved
 sFromSaved = "Most pages are saved, so this takes half an hour to an hour."
 
@@ -1125,6 +1147,38 @@ def repairTemplate():
         if oDb.execute("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'views'").fetchone()[0]:
             oDb.execute("DROP TABLE views")
             lsMends.append("dropped the retired views table")
+        # ONE MAGAZINE'S PAGES ONLY (4 December 2026). Jamal: "It is critical not to mix up these databases", the ACB's
+        # Braille Forum and the NFB's Braille Monitor. Each builder reads its own site into its own folder, so they cannot
+        # mix; this proves it at every build, and stops the build if a page from another site is ever found.
+        iForeign = oDb.execute("SELECT count(*) FROM articles WHERE url IS NOT NULL AND url <> '' AND lower(url) NOT LIKE ?", ("%" + sSite.lower() + "%",)).fetchone()[0]
+        log("SITE %s of %s articles come from somewhere other than %s" % (plural(iForeign, "article"), sSource, sSite))
+        if iForeign:
+            for sTitle, sUrl in oDb.execute("SELECT title, url FROM articles WHERE url IS NOT NULL AND url <> '' AND lower(url) NOT LIKE ? LIMIT 20", ("%" + sSite.lower() + "%",)):
+                log("FOREIGN %s (%s)" % (sTitle, sUrl))
+            # Only the other organization's site stops the build; a page elsewhere (a mirror, say) is logged for a look.
+            sRival = {"acb.org": "nfb.org", "nfb.org": "acb.org"}.get(sSite.lower(), "")
+            iRival = oDb.execute("SELECT count(*) FROM articles WHERE lower(url) LIKE ?", ("%" + sRival + "%",)).fetchone()[0] if sRival else 0
+            if iRival: raise RuntimeError("%s.db holds %s from %s, the other magazine's site; the log names them" % (sSource, plural(iRival, "article"), sRival))
+        # THE BYLINES MENDED (4 December 2026). Jamal found titles in BrailleMonitor's writer column. A builder with its
+        # own byline reader (fnWriterOf) has it applied to every article's stored text, fetching nothing, and the writers
+        # table is made again when any writer changes. Each change is logged, with examples, for the next cycle to learn from.
+        if fnWriterOf:
+            lChanges = []
+            for iId, sTitle, sWriter, sText in oDb.execute("SELECT article_id, title, writer, search_text FROM articles"):
+                sNew = fnWriterOf(sText or "", sTitle or "") or None
+                if (sNew or "") != (sWriter or ""): lChanges.append((iId, sTitle, sWriter, sNew))
+            log("BYLINES %s of the articles read differently by this version" % plural(len(lChanges), "writer"))
+            for iId, sTitle, sWriter, sNew in lChanges[:60]:
+                log("BYLINE %s: %r became %r" % (sTitle, sWriter, sNew))
+            if lChanges:
+                oDb.execute("BEGIN")
+                for iId, sTitle, sWriter, sNew in lChanges: oDb.execute("UPDATE articles SET writer = ? WHERE article_id = ?", (sNew, iId))
+                oDb.execute("DELETE FROM maps WHERE kind = 'written_by'")
+                oDb.execute("DELETE FROM writers")
+                buildWriters(oDb, False)
+                oDb.execute("COMMIT")
+                lsMends.append("read the bylines again, changing %s" % plural(len(lChanges), "writer"))
+        logSuspectWriters(oDb)
         if lsMends:
             oDb.execute("VACUUM")
             sProblem = homerFts.integrityProblem(oDb, "articles_fts")

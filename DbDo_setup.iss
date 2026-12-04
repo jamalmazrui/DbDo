@@ -1604,6 +1604,7 @@ procedure showResultsSummary();
    thing that happens. *)
 var
   iResult: Integer;
+  oWait: TExecWait;
 begin
   try
     (* TWO pairs of quotes, not one. cmd /s strips the outermost pair and runs
@@ -1624,8 +1625,14 @@ begin
       ExecAsOriginalUser(ExpandConstant('{app}\exec\{#AppExeName}'), '', ExpandConstant('{app}\exec'), SW_SHOW, ewNoWait, iResult);
     end
     else if homerResultsShown() then
+    begin
+      { WAITING FOR THE BOX IN A SILENT RUN (4 December 2026): the Homer Suite installer runs this setup with /silent /default
+        /nolaunch and starts the app itself, as the person, once this setup ends -- so a silent run waits for its Results
+        box to be closed, or the app would start under the box. With screens, setup still does not wait. }
+      if WizardSilent then oWait := ewWaitUntilTerminated else oWait := ewNoWait;
       Exec(ExpandConstant('{cmd}'), '/s /c ""' + ExpandConstant('{app}\scripts\summarizeSetup.cmd') + '""',
-           ExpandConstant('{app}\exec'), SW_HIDE, ewNoWait, iResult);
+           ExpandConstant('{app}\exec'), SW_HIDE, oWait, iResult);
+    end;
   except
   end;
 end;
