@@ -193,6 +193,9 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Alternate Menu\
   Pick any command from one list, in menu, name or key order. F10 is menus: F10 the menu bar, Shift+F10 the context menu, Alt+F10 the alternate menu.\
   Alt+F10
+- Context Menu\
+  Pick from a menu of the commands that have no key.\
+  Shift+F10
 - Copy Log\
   Copy the session log to the clipboard as a file, ready to paste as an attachment.\
   Control+F12
@@ -881,6 +884,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Start Mark or Unmark
 - Shift+F1\
   What This Does
+- Shift+F10\
+  Pick from a menu of the commands that have no key.\
+  Context Menu
 - Shift+F12\
   Chat about Table
 - Shift+F3\
@@ -1006,6 +1012,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Complete Unmark\
   Unmark every row from the F8 start to the current row.\
   Alt+Shift+F8
+- Context Menu\
+  Pick from a menu of the commands that have no key.\
+  Shift+F10
 - Copy Append\
   Append the value of the cell under the virtual cursor to the clipboard.\
   Alt+C

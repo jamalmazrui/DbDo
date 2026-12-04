@@ -1,0 +1,32 @@
+﻿; AliMazrui.inix -- how this database opens, and how its tables are heard.
+;
+; ALI MAZRUI. The Ali Mazrui Sharable Collection, which his son Jamal shares on GitHub: writings by and about Ali
+; Al'Amin Mazrui (1933-2014) -- his essays and lectures on Africa, Islam, culture and politics, his annual family
+; newsletters from 1979 to 2010, his centers' newsletters, a few poems, and biographies and tributes by others -- one a
+; row in pubs.
+;
+; READ ONE. The question mark reads a document by ear or by touch without leaving DbDo; Control+Shift+H, Browse HTML,
+; shows it as a web page with its headings, made from whichever of its PDF, .htm and .txt kept them best.
+; Control+Shift+U opens the PDF as published.
+;
+; FIND ONE. The row speaks title and kind. kind comes from the title: essay, family newsletter, center newsletter, poem,
+; or life and legacy, for the documents on him and his family. tags name the leaders and thinkers each one mentions.
+; Full-text match in Filter Records uses the index on title, tags and every word.
+;
+; BY TOPIC. topics holds his recurring subjects, such as the triple heritage, Islam and Pan-Africanism. maps links each
+; topic to the documents about it (the title says so) and to those that name it at least three times (mentions), and
+; links two documents that share half or more of their text. By-Topic lists them.
+;
+; scripts\makeAliMazrui in DbDo's development folder builds this database from a clone of the AliMazrui repository.
+
+[Database]
+FollowTemplate = yes
+InitialTable = pubs
+
+[Table:pubs]
+SelectFields = title, kind
+OrderFields = title
+
+[Table:topics]
+SelectFields = name, category, pubs
+OrderFields = name

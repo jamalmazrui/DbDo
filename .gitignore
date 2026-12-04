@@ -109,6 +109,8 @@
 !/scripts/kind.py
 !/scripts/makeAccessICT.cmd
 !/scripts/makeAccessICT.py
+!/scripts/makeAliMazrui.cmd
+!/scripts/makeAliMazrui.py
 !/scripts/makeBeatles.cmd
 !/scripts/makeBeatles.py
 !/scripts/makeBlindSkills.cmd
@@ -225,6 +227,9 @@ data/Beatles/
 templates/Beatles/Beatles.db
 templates/Beatles/Beatles.db.building
 templates/LifeSkills/LifeSkills.db.building
+data/AliMazrui/
+templates/AliMazrui/AliMazrui.db
+templates/AliMazrui/AliMazrui.db.building
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
 data/MichaelJackson/

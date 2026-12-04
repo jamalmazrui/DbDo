@@ -65,6 +65,13 @@ data/Beatles/
 templates/Beatles/Beatles.db
 templates/Beatles/Beatles.db.building
 templates/LifeSkills/LifeSkills.db.building
+# AliMazrui (3 December 2026): the clone of the collection makeAliMazrui makes when none is on this computer.
+data/AliMazrui/
+# THE DATABASE STAYS HERE TOO (3 December 2026): at 17 MB it passed push's 10 MB guard, which refused the commit and
+# with it the whole day's DbDo changes. Like BrailleForum.db, it reaches people as a DbDoLibrary download, which
+# publishLibrary prepares from this copy; its settings and saved searches are still pushed.
+templates/AliMazrui/AliMazrui.db
+templates/AliMazrui/AliMazrui.db.building
 # SpeechImpact (3 December 2026): the Miller Center's archive of speeches, downloaded once for the speech texts.
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building

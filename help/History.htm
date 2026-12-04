@@ -258,10 +258,15 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
-href="#december-2026-night-speechimpact-and-fuller-music-databases-after-the-first-real-builds"
-id="toc-december-2026-night-speechimpact-and-fuller-music-databases-after-the-first-real-builds">3
-December 2026, night – SpeechImpact, and fuller music databases after
-the first real builds</a></li>
+href="#december-2026-late-night-shiftf10-offers-every-command-without-a-key"
+id="toc-december-2026-late-night-shiftf10-offers-every-command-without-a-key">3
+December 2026, late night – Shift+F10 offers every command without a
+key</a></li>
+<li><a
+href="#december-2026-night-alimazrui-speechimpact-and-fuller-music-databases"
+id="toc-december-2026-night-alimazrui-speechimpact-and-fuller-music-databases">3
+December 2026, night – AliMazrui, SpeechImpact, and fuller music
+databases</a></li>
 <li><a
 href="#december-2026-evening-the-beatles-michael-jackson-and-lifeskills-in-databases"
 id="toc-december-2026-evening-the-beatles-michael-jackson-and-lifeskills-in-databases">3
@@ -1259,10 +1264,49 @@ reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
 <h2
-id="december-2026-night-speechimpact-and-fuller-music-databases-after-the-first-real-builds">3
-December 2026, night – SpeechImpact, and fuller music databases after
-the first real builds</h2>
+id="december-2026-late-night-shiftf10-offers-every-command-without-a-key">3
+December 2026, late night – Shift+F10 offers every command without a
+key</h2>
 <ul>
+<li><strong>Shift+F10, or the Applications key, opens the Homer Context
+Menu:</strong> the commands that have no key, each with a letter to
+press where one can be had. Initial Change is Shift+F10 then I. DbDo has
+about sixty such commands, so they are grouped as on the menu bar (Edit,
+File, Help, Misc, Navigate, Query), each group under its usual letter:
+Shift+F10, F, then B is Backup Database. Pause on an item to hear its
+description. A right click on the grid opens it too. EdSharp and FileDir
+do the same.</li>
+<li><strong>The grid’s old context menu is gone.</strong> It repeated
+commands that all had keys, such as Edit Record and Delete Record.</li>
+<li>Needs HomerDev 1.376.0.</li>
+</ul>
+<h2
+id="december-2026-night-alimazrui-speechimpact-and-fuller-music-databases">3
+December 2026, night – AliMazrui, SpeechImpact, and fuller music
+databases</h2>
+<ul>
+<li><strong>A new database in the library, AliMazrui,</strong> holds the
+writings by and about Ali Mazrui that his son shares on GitHub: essays
+and lectures, thirty years of family newsletters, his centers’
+newsletters, poems, and biographies and tributes. Each document’s body
+is the best Markdown its PDF, web page or text file gives. Every word is
+searched by full text, and topics such as the triple heritage, Islam and
+Pan-Africanism lead to the documents on them. The build installs it in
+your own DbDo too. It clones the collection once if it is not on your
+computer, and the first build that reads every document can take half an
+hour.</li>
+<li><strong>A large document is named before it is converted.</strong>
+AmericanCivics holds the 2010 CIA World Factbook, 1.8 million words,
+which takes about three minutes to convert. The build said nothing in
+that time, so it seemed frozen. Any document over 5 MB is now named,
+with its size, before its conversion starts.</li>
+<li><strong>Beatles builds again.</strong> The fuller facts include a UK
+release with no date, and the check against MusicBrainz stopped on it.
+Such a release is now skipped in that check.</li>
+<li><strong>MichaelJackson keeps the Jackson 5’s collections.</strong>
+MusicBrainz files the Jackson 5 and the Jacksons as one group, so the
+earlier fix never applied. A release credited to the Jackson 5 is now
+kept whole.</li>
 <li><strong>A new database in the library, SpeechImpact,</strong> holds
 speeches with a documented effect on what followed, from Roosevelt’s
 first fireside chat to Johnson on voting rights. Each has its original

@@ -207,6 +207,11 @@ def build(oKb, dSpec, sDescriptor="publications"):
     iPublic, iLocal, iNoLink = 0, 0, 0
     for iPub, (sStem, lsFiles) in enumerate(lPubs, 1):
         sTitle, sAuthor = splitAuthor(titleOf(sStem, lsFiles))
+        # A LARGE ONE IS NAMED FIRST (4 December 2026). AmericanCivics' 2010 CIA World Factbook, 1.8 million words, takes three
+        # minutes to convert, and the build said nothing in that time, so it seemed to have frozen and was stopped. A
+        # publication with a file over 5 MB is now named before its conversion starts.
+        iLargest = max([os.path.getsize(s) for s in lsFiles if os.path.isfile(s)] or [0])
+        if iLargest > 5 * 1024 * 1024: oKb.say("  %s: converting %s, %d MB; a large one can take a few minutes." % (oKb.sName, sTitle, iLargest // (1024 * 1024)))
         dBest = bestMarkdown.pick(lsFiles, fnLog=oKb.log, sCacheDir=cacheFolder(), sPandoc=sPandoc)
         sBody = dBest["markdown"]
         sFrom = conversion.typeOf(dBest["path"]) if dBest["path"] else "none"
@@ -215,7 +220,9 @@ def build(oKb, dSpec, sDescriptor="publications"):
         if not iHeadings: iFlat += 1
         if not sBody: iEmpty += 1
         sPlain = bestMarkdown.plainWords(sBody)
-        lsAgencies = sorted({sShort for sAgency, sShort in dAgencies.items() if sAgency.lower() in sPlain.lower()}, key=str.lower)
+        # A COLLECTION'S OWN TAGS (3 December 2026, AliMazrui): a builder's dSpec may give dTags, the names to look for and
+        # the tag each gives, in place of the federal agencies, with sTagsSentence saying what the tags are.
+        lsAgencies = sorted({sShort for sAgency, sShort in dSpec.get("dTags", dAgencies).items() if sAgency.lower() in sPlain.lower()}, key=str.lower)
         iPubWords = len(sPlain.split())
         sMedia = published(lsFiles)
         sUrl = None
@@ -232,7 +239,7 @@ def build(oKb, dSpec, sDescriptor="publications"):
         lCandidates.append({"stem": sStem, "title": sTitle, "words": iPubWords, "print": textPrint(sPlain), "agencies": lsAgencies,
                             "row": {"title": sTitle, "author": sAuthor or None, "kind": sKind, "headings": iHeadings, "words": iPubWords, "body": sBody or None,
                                     "plain_text": sPlain or None, "tags": "\n".join(lsAgencies) or None, "url": sUrl},
-                            "log": "PUB %s%s: body from .%s; %s, %s, agencies %s%s%s" % (sTitle, (" by " + sAuthor) if sAuthor else "", sFrom,
+                            "log": "PUB %s%s: body from .%s; %s, %s, tags %s%s%s" % (sTitle, (" by " + sAuthor) if sAuthor else "", sFrom,
                                    kbCore.plural(iPubWords, "word"), kbCore.plural(iHeadings, "heading"), ", ".join(lsAgencies) or "none named",
                                    "" if sMedia else "; no PDF, Word document or EPUB, so no url", "; NO BODY: " + dBest["why"] if not sBody else "")})
         sName = stemTitle(sStem)
@@ -250,6 +257,10 @@ def build(oKb, dSpec, sDescriptor="publications"):
     oKb.log("BOILERPLATE %s of %s sampled five-word runs are in four or more publications, and are left out when texts are compared"
             % ("{:,}".format(len(setCommon)), "{:,}".format(len(dSeen))))
     lsInsert = lsFields + ["tags", "url"]
+    # WHICH COPY STAYS (3 December 2026, AliMazrui): of two documents with the same text, the first in order stays. A
+    # builder's dSpec may give fnFirst(title), a sort key, so the copy that belongs to a series is the one kept: Newsletter
+    # 32 was left out as a repeat of the essay In the Shadow of Barack Obama, leaving a gap in the newsletters.
+    if dSpec.get("fnFirst"): lCandidates.sort(key=lambda d: dSpec["fnFirst"](d["title"]))
     for d in lCandidates:
         setPrint = d["print"] - setCommon
         tSame = next((t for t in lKept if len(setPrint) >= 10 and sharedShare(setPrint, t[3]) >= nSameText and 0.8 <= (d["words"] + 1.0) / (t[2] + 1.0) <= 1.25), None)
@@ -275,7 +286,7 @@ def build(oKb, dSpec, sDescriptor="publications"):
     if dSpec.get("lTopics"): addTopics(oKb, oDb, dSpec["lTopics"])
     if dSpec.get("fnExtend"): dSpec["fnExtend"](oKb, oDb)
     oKb.log("BODIES " + "; ".join("%s from .%s" % (kbCore.plural(n, "body", "bodies"), s) for s, n in sorted(dFrom.items(), key=lambda t: -t[1])))
-    oKb.log("AGENCIES " + ("; ".join("%s %d" % t for t in sorted(dAgencyCounts.items(), key=lambda t: -t[1])) or "none named"))
+    oKb.log(("TAGS " if dSpec.get("dTags") else "AGENCIES ") + ("; ".join("%s %d" % t for t in sorted(dAgencyCounts.items(), key=lambda t: -t[1])) or "none named"))
     oKb.log("LINKS %s open from the public repository, %s from this computer only, %s" % (kbCore.plural(iPublic, "publication"),
             kbCore.plural(iLocal, "publication"), kbCore.plural(iNoLink, "publication") + " with no published copy to open"))
     oKb.log("STRUCTURE %s with no heading; %s with no body; %s left out as repeats" % (kbCore.plural(iFlat, "publication"),
@@ -292,12 +303,14 @@ def build(oKb, dSpec, sDescriptor="publications"):
         ("pubs", "body"): "The publication as Markdown, from whichever of its files gave the best: its headings, lists and tables, without the look of the page. Browse HTML shows it.",
         ("pubs", "headings"): "How many headings the publication has, a measure of how much structure it kept.",
         ("pubs", "plain_text"): "The publication's words alone, without Markdown, which the full-text index reads.",
-        ("pubs", "tags"): "The federal agencies the publication's text names, by their short names, one a line.",
+        ("pubs", "tags"): dSpec.get("sTagsSentence", "The federal agencies the publication's text names, by their short names, one a line."),
         ("pubs", "title"): "The publication's title.",
         ("pubs", "url"): "The publication as published, a PDF, Word document or EPUB: from its public repository, so a shared copy opens it too.",
         ("pubs", "words"): "How many words the publication holds."}
     dAll.update(dDescriptions)
     oKb.describe(oDb, dAll)
+    # A COLLECTION'S LICENSE (3 December 2026, AliMazrui): dFacts in a builder's dSpec become the database's facts.
+    if dSpec.get("dFacts"): oKb.facts(oDb, dSpec["dFacts"])
     oKb.index(oDb, "pubs", "pub_id", ["title", "author", "tags", "plain_text"], "bm25(10.0, 5.0, 3.0, 1.0)", dSpec["samples"], ["title"])
     return oKb.finish(oDb, "%s, %s" % (kbCore.plural(iKept, "publication"), kbCore.plural(iWords, "word")))
 

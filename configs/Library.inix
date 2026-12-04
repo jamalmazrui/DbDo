@@ -42,6 +42,24 @@ license=Public guidance from government agencies and nonprofits, shared for thei
 source=Jamal Mazrui's Access ICT collection
 sourceUrl=https://github.com/JamalMazrui/AccessICT
 
+[AliMazrui]
+; ADDED 3 December 2026 (Jamal: "Create AliMazrui.db, containing a knowledge base of material by and about Ali Mazrui (my
+; father)"). The Ali Mazrui Sharable Collection is Jamal's own, distributed by him under CC BY-ND 4.0; the database changes
+; only the documents' format, which that license allows, and carries its notice.
+title=AliMazrui
+kind=knowledge base
+offer=recommended
+ship=
+summary=Writings by and about Ali Mazrui, political scientist: essays, family newsletters, poems and tributes, searched by full text.
+approved=2026-12-03
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own collection, shared under CC BY-ND 4.0
+scope=The documents of the Ali Mazrui Sharable Collection, converted to Markdown, with topics and links between them
+license=CC BY-ND 4.0
+licenseUrl=https://creativecommons.org/licenses/by-nd/4.0/
+source=The Ali Mazrui Sharable Collection, by Jamal Mazrui
+sourceUrl=https://github.com/JamalMazrui/AliMazrui
+
 [Beatles]
 ; ADDED 3 December 2026 (Jamal: "create Beatles.db as an optional download in the DbDoLibrary"). An extra, not shipped:
 ; the build makes it with scripts\makeBeatles and installs it on Jamal's computer. SIDELINED until Jamal approves it:

@@ -14107,7 +14107,6 @@ namespace DbDo
         private StatusStrip statusBar;
         private ToolStripStatusLabel lblStatus;
         private ToolStripStatusLabel lblTable;
-        private ContextMenuStrip ctxGrid;
 
         // Note: an older DataGridView build of DbDo carried a
         // private 'oCurrentData' DataTable here as its data source.
@@ -14408,6 +14407,7 @@ namespace DbDo
         private ToolStripMenuItem miHelpHotkeysDoc;
         private ToolStripMenuItem miHelpFaq;
         private ToolStripMenuItem miHelpShowCommand;
+        private ToolStripMenuItem miHelpContextMenu;
         private ToolStripMenuItem miHelpStatus;
         private ToolStripMenuItem miHelpEmailLog;
         private ToolStripMenuItem miHelpTutorials;
@@ -16353,6 +16353,10 @@ namespace DbDo
             // be placed under it to remain on the list.)
             addSep(miHelp);
             miHelpShowCommand  = addItem(miHelp, "Alternate Menu",                           "Alternate Menu",    Keys.Alt | Keys.F10,                helpShowCommandClicked);
+            // CONTEXT MENU (3 December 2026, kit 1.376.0): the commands that have no key, each with a trigger letter, the
+            // same in EdSharp and FileDir; the Applications key opens it too.
+            miHelpContextMenu  = addItem(miHelp, "Context Menu",                             "Context Menu",      Keys.Shift | Keys.F10,              helpContextMenuClicked);
+            registerLocalAlias(Keys.Apps, miHelpContextMenu);
             // Control+F1 = Key Help toggle: announce on/off via the screen reader,
             // and when on, intercept hotkeys to announce them rather
             // than execute them.
@@ -16746,6 +16750,8 @@ namespace DbDo
                 "When the Key Describer is on, pressing ANY key announces what it does -- its command, chord, and summary when one is bound, or just the key name otherwise -- instead of running it or moving the grid. Ctrl+F1 is the one key that still acts: press it again to turn the describer off (announced as \"No Key Describer\"). Because every other key is only described, this is also the safe way to explore the keyboard.");
             add("Alternate Menu",     "Pick any command from one list, in menu, name or key order",
                 "Single alphabetized list of every command with its hotkey and one-line description. Type to filter, arrow to navigate, Enter to run.");
+            add("Context Menu",       "Pick from a menu of the commands that have no key",
+                "Shift+F10 or the Applications key. The commands with no key, grouped as on the menu bar when they will not all fit, each with a letter to press where one can be had: Initial Change is I. A right click on the grid opens it too.");
             add("Show Log Location",           "Open the DbDo session log", "");
             add("File GitHub Issue",   "Open the DbDo issue form on GitHub to report a bug or comment",
                 "Opens https://github.com/JamalMazrui/DbDo/issues/new in the browser. GitHub may ask you to sign in first if it does not already recognize you.");
@@ -17125,7 +17131,10 @@ namespace DbDo
             grid.LabelEdit = false;
             grid.UseCompatibleStateImageBehavior = false;
             grid.ShowItemToolTips = false;
-            grid.ContextMenuStrip = buildGridContextMenu();
+            // THE HOMER CONTEXT MENU (3 December 2026, kit 1.376.0): Shift+F10 and the Applications key are DbDo's Context
+            // Menu command, routed like any key, so the grid carries no menu of its own; a right click opens the same one.
+            grid.ContextMenuStrip = null;
+            grid.MouseUp += (s, e) => { if (e.Button == MouseButtons.Right) helpContextMenuClicked(grid, EventArgs.Empty); };
 
             // Virtual mode: never materialize ListViewItems for the
             // whole table. The ListView calls RetrieveVirtualItem(N)
@@ -17177,13 +17186,6 @@ namespace DbDo
                     e.IsInputKey = true;
             };
 
-            ctxGrid = new ContextMenuStrip();
-            ctxGrid.Items.Add("Show Record", null, recShowClicked);
-            ctxGrid.Items.Add("Set-Record...", null, recSetClicked);
-            ctxGrid.Items.Add("Delete Record", null, recRemoveClicked);
-            ctxGrid.Items.Add("-");
-            ctxGrid.Items.Add("Copy Record", null, recCopyClicked);
-            grid.ContextMenuStrip = ctxGrid;
 
             this.Controls.Add(grid);
         }
@@ -33765,48 +33767,10 @@ namespace DbDo
         // virtual cell cursor is currently on, or "" if no virtual
         // column is selected. Falls back to the first visible column
         // if the cursor is off.
-        // buildGridContextMenu: the data list's Shift+F10 / Apps-key
-        // menu. The design follows the platform guidance: only
-        // contextually relevant commands, kept inside the 5-10 item
-        // comfort range; every item mirrors an existing command with
-        // its shortcut displayed (nothing lives ONLY here); related
-        // commands grouped by separators; the default action (Edit
-        // Record) first and bold. WinForms positions and dispatches
-        // the menu for keyboard (Shift+F10 / Applications key) and
-        // mouse alike, and menu mode is natively screen-reader
-        // friendly -- arrow keys, mnemonics, and Escape all work.
-        private ContextMenuStrip buildGridContextMenu()
-        {
-            ContextMenuStrip cms = new ContextMenuStrip();
-            addContextItem(cms, "&Edit Record...", "Control+E", recSetClicked, true);
-            addContextItem(cms, "&New Record...", "Control+N", recNewClicked, false);
-            addContextItem(cms, "Copy &Record as New...", "Control+Shift+N", recNewCopyClicked, false);
-            addContextItem(cms, "&Delete Record", "Control+D", recRemoveClicked, false);
-            cms.Items.Add(new ToolStripSeparator());
-            addContextItem(cms, "&Toggle Mark", "Control+Space", recToggleMarkClicked, false);
-            addContextItem(cms, "Null &Value", "Control+Shift+Backspace",
-                delegate(object o, EventArgs e) { nullCurrentCell(); }, false);
-            addContextItem(cms, "&Say Cell", "Shift+C", saySayCell, false);
-            cms.Items.Add(new ToolStripSeparator());
-            addContextItem(cms, "Enter &Child Table...", "Alt+RightArrow", recEnterChildClicked, false);
-            addContextItem(cms, "Table &Properties...", "Alt+Enter", schemaPropertiesClicked, false);
-            return cms;
-        }
-
-        // addContextItem: one context-menu entry -- label with
-        // mnemonic, the mirrored shortcut shown beside it (JAWS
-        // reads both), the existing command handler, and bold for
-        // the default action.
-        private void addContextItem(ContextMenuStrip cms, string sText,
-            string sKeyDisplay, EventHandler onClick, bool bDefault)
-        {
-            ToolStripMenuItem item = new ToolStripMenuItem(sText);
-            item.ShortcutKeyDisplayString = sKeyDisplay;
-            item.Click += onClick;
-            if (bDefault)
-                item.Font = new System.Drawing.Font(item.Font, System.Drawing.FontStyle.Bold);
-            cms.Items.Add(item);
-        }
+        // THE GRID'S OWN MENU IS RETIRED (3 December 2026, kit 1.376.0). buildGridContextMenu listed nine commands that
+        // all had keys, and an older menu assigned after it (Show Record, Set-Record, Delete Record, Copy Record) was the
+        // one actually shown. Shift+F10 now opens the suite's Homer Context Menu (helpContextMenuClicked): the commands
+        // that have no key, which no other way reaches in two keys.
 
         // Direct edits of the common non-administrative columns, so
         // the user reaches a single field without opening the full
@@ -37265,6 +37229,27 @@ namespace DbDo
         // keys, and Menu, Name and Key order buttons. DbDo supplies its commands' keys and summaries from its table.
         private void helpShowCommandClicked(object sender, EventArgs evArgs)
         {
+            Homer.SuiteCommands.runAlternateEntry(Homer.SuiteCommands.showAlternateMenu(this, menuEntries(miHelpShowCommand)));
+        }
+
+        // helpContextMenuClicked: Shift+F10 or the Applications key (3 December 2026, kit 1.376.0). Every command without
+        // a key, from the kit's SuiteCommands.showContextMenu, each with a trigger letter where one can be had; Initial
+        // Change is pinned to I, as in FileDir. DbDo has some sixty such commands, more than the letters, so they are
+        // grouped as on the menu bar -- File F, Edit E, Navigate N, Query Q, Misc M, Help H -- each with letters of its
+        // own; the simulation before this was written left 7 of some 60 without one, reached by the arrows. It shows at the grid, or wherever
+        // the focus is.
+        private void helpContextMenuClicked(object sender, EventArgs evArgs)
+        {
+            Dictionary<string, char> dPinned = new Dictionary<string, char>(StringComparer.OrdinalIgnoreCase);
+            dPinned["Initial Change"] = 'I';
+            Homer.SuiteCommands.showContextMenu(Homer.SuiteCommands.focusedControl(this),
+                Homer.SuiteCommands.keylessEntries(menuEntries(miHelpContextMenu)), dPinned);
+        }
+
+        // menuEntries: every command on the menus, with its summary and its key as DbDo binds it, for the Alternate Menu
+        // and the Context Menu; miSkip, the command that asks, is left out.
+        private List<Homer.AlternateEntry> menuEntries(ToolStripMenuItem miSkip)
+        {
             Dictionary<string, string> dCaptionToCommand = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<ToolStripMenuItem, string> kv in KeyMap.dMenuToCommand)
             {
@@ -37279,13 +37264,13 @@ namespace DbDo
             };
             List<Homer.AlternateEntry> lEntries = Homer.SuiteCommands.alternateEntries(this.MainMenuStrip,
                 delegate(ToolStripMenuItem mi) { string sCmd = fCommand(mi); return sCmd.Length > 0 ? KeyMap.summaryFor(sCmd) : ""; },
-                miHelpShowCommand);
+                miSkip);
             foreach (Homer.AlternateEntry oEntry in lEntries)
             {
                 string sCmd = fCommand((ToolStripMenuItem) oEntry.oItem);
                 if (sCmd.Length > 0 && KeyMap.dCommandToKey.ContainsKey(sCmd)) oEntry.sKeys = KeyMap.friendlyKey(KeyMap.dCommandToKey[sCmd]);
             }
-            Homer.SuiteCommands.runAlternateEntry(Homer.SuiteCommands.showAlternateMenu(this, lEntries));
+            return lEntries;
         }
 
         // Show-Status / Where am I: speak the current database file,

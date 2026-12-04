@@ -207,6 +207,8 @@ Each pairs with a Say key: Shift+B says the bookmark, Shift+J the Jump text and 
 
 **Key Describer Toggle** (Control+F1) turns on a learning mode: while it is on, pressing a command chord **announces** what that command is and does **instead of running it**. Press Control+F1 again to turn it off. This lets you explore the keyboard safely. **Where Am I** (Control+Slash, pressed twice) lists every command with its key, and the **Alternate Menu** (Alt+F10) gives you one list of all commands to search and run, in menu, name or key order.
 
+The **Context Menu** (Shift+F10, or the Applications key) offers the commands that have no key of their own, each with a letter to press. Initial Change is I. DbDo has about sixty such commands, more than there are letters, so they are grouped as on the menu bar: Shift+F10, F, then B is Backup Database on the File group, and Shift+F10, Q, then F is Filter with Regex on the Query group. A few commands in a crowded group have no letter, and you arrow to them. A command you give a key leaves the menu by itself. A right click on the grid opens it too, and EdSharp and FileDir have the same menu.
+
 ---
 
 ## Part 2 — Working with data
@@ -639,7 +641,7 @@ How the three kinds of script divide the work, and how to run them, is in Part 3
 
 ### Command reference by menu
 
-Chords use screen-reader-canonical key names. A command with no chord is reachable through its menu or through Alternate Menu (Alt+F10).
+Chords use screen-reader-canonical key names. A command with no chord is reachable through its menu, the Context Menu (Shift+F10) or the Alternate Menu (Alt+F10).
 
 #### File menu
 
@@ -1326,9 +1328,10 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Twelve more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Seven are recommended, since they hold real data worth exploring:
+Thirteen more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
 
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
+- **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Alt+Right lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
@@ -1641,6 +1644,31 @@ stream. Filter Records (Control+F) offers **Full-text match** on both tables.
 The saved searches (Invoke Script, Alt+V) are Compare-Planning,
 Find-Listening, Government-Guidance and With-Playback, and Research-and-Practice
 lists the research reviews and the techniques built on them.
+
+#### AliMazrui, the writings of a scholar
+
+**AliMazrui** holds the Ali Mazrui Sharable Collection, which his son, DbDo's
+author, shares on GitHub: writings by and about Ali Al'Amin Mazrui
+(1933-2014), who wrote and lectured on Africa, Islam, culture and politics for
+half a century. It has his essays and lectures, the family newsletters he wrote
+each year from Ann Arbor and Binghamton from 1979 to 2010, the newsletters of
+his centers, a few personal poems, and biographies, tributes and studies by
+others.
+
+DbDo opens on **pubs**, one document a row. Each one's body is the best
+Markdown its PDF, web page or text file gives, so Control+Shift+H shows it with
+its headings, and the question mark reads it by ear or by touch without leaving
+DbDo. Control+Shift+U opens the PDF as published. F4 on kind lists the kinds:
+essay, family newsletter, center newsletter, poem, and life and legacy, for the
+documents on him and his family. The tags name the leaders and thinkers each
+document mentions, such as Nkrumah, Nyerere or Obote.
+
+**topics** holds his recurring subjects, such as the triple heritage, Islam,
+Pan-Africanism, language and Uganda. Alt+Right goes from a topic to the
+documents about it or that name it often, and from a document to its topics.
+Filter Records (Control+F) offers **Full-text match** on every word of the
+collection. The saved searches (Invoke Script, Alt+V) are By-Topic,
+Family-Newsletters and Triple-Heritage, and Poems lists his poems.
 
 #### SpeechImpact, what a speech did
 

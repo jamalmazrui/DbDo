@@ -565,8 +565,12 @@ def gather(lArtists, oKb):
         # MusicBrainz credits the group, not him. Every Jackson 5 recording has him, so the Jackson 5's releases are kept
         # whole; for the Jacksons, a track also stays when its recording first came out by 1984, when he was a member, and
         # dKeepTracks names the few later ones he is on without a credit.
-        bOnlyHis = dArtist.get("type") == "Group" and (dGroup.get("first-release-date") or "") > "1984-12-31" and bool(sHim) \
-            and "jackson 5" not in (dArtist.get("name") or "").lower()
+        # THE JACKSON 5 BY ITS CREDIT (4 December 2026, from the first real run). MusicBrainz keeps the Jackson 5 and the
+        # Jacksons as one artist, The Jacksons, so the search for the Jackson 5 found nothing and the rule above never
+        # applied: Soul Legends (1995) kept 0 of 24 tracks. A release credited to the Jackson 5 (or Jackson Five) is now
+        # kept whole.
+        bJackson5 = bool(re.search(r"(?i)jackson\s*(5|five)", sArtistCredit or "")) or "jackson 5" in (dArtist.get("name") or "").lower()
+        bOnlyHis = dArtist.get("type") == "Group" and (dGroup.get("first-release-date") or "") > "1984-12-31" and bool(sHim) and not bJackson5
         lsKeepTitles = [kbKey(t) for t in dKeepTracks.get(dGroup.get("title") or "", [])]
         iLeftOut = 0
         sEdition = " / ".join(s for s in (sArtistCredit, dRelease.get("country"), dRelease.get("date"), dRows["albums"][dGroup["id"]]["catalogue"]) if s)

@@ -1,0 +1,5 @@
+﻿; Poems.dbdo -- his personal poems.
+
+table = pubs
+where = kind = 'poem'
+order = title

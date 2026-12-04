@@ -5,8 +5,18 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
-## 3 December 2026, night -- SpeechImpact, and fuller music databases after the first real builds
+## 3 December 2026, late night -- Shift+F10 offers every command without a key
 
+- **Shift+F10, or the Applications key, opens the Homer Context Menu:** the commands that have no key, each with a letter to press where one can be had. Initial Change is Shift+F10 then I. DbDo has about sixty such commands, so they are grouped as on the menu bar (Edit, File, Help, Misc, Navigate, Query), each group under its usual letter: Shift+F10, F, then B is Backup Database. Pause on an item to hear its description. A right click on the grid opens it too. EdSharp and FileDir do the same.
+- **The grid's old context menu is gone.** It repeated commands that all had keys, such as Edit Record and Delete Record.
+- Needs HomerDev 1.376.0.
+
+## 3 December 2026, night -- AliMazrui, SpeechImpact, and fuller music databases
+
+- **A new database in the library, AliMazrui,** holds the writings by and about Ali Mazrui that his son shares on GitHub: essays and lectures, thirty years of family newsletters, his centers' newsletters, poems, and biographies and tributes. Each document's body is the best Markdown its PDF, web page or text file gives. Every word is searched by full text, and topics such as the triple heritage, Islam and Pan-Africanism lead to the documents on them. The build installs it in your own DbDo too. It clones the collection once if it is not on your computer, and the first build that reads every document can take half an hour.
+- **A large document is named before it is converted.** AmericanCivics holds the 2010 CIA World Factbook, 1.8 million words, which takes about three minutes to convert. The build said nothing in that time, so it seemed frozen. Any document over 5 MB is now named, with its size, before its conversion starts.
+- **Beatles builds again.** The fuller facts include a UK release with no date, and the check against MusicBrainz stopped on it. Such a release is now skipped in that check.
+- **MichaelJackson keeps the Jackson 5's collections.** MusicBrainz files the Jackson 5 and the Jacksons as one group, so the earlier fix never applied. A release credited to the Jackson 5 is now kept whole.
 - **A new database in the library, SpeechImpact,** holds speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text to read offline, what it can fairly be said to have done, the limits of that claim, and the evidence. Eight speeches come from a first version made with ChatGPT. Three more are added: Eisenhower's Atoms for Peace, Kennedy's Moon message to Congress, and his report on civil rights. The build checks each recording again every month, and a speech joins only once its recording answers and its text is found. It is an extra in DbDo's library; its section in DbDo.md says more.
 - **Beatles gets back what the first fetch found.** The first real fetch found 261 official videos, but the next download put an older set of facts over the new ones, and the build fell back to 27. The download no longer carries those facts. When the facts are older than the pages last fetched, the build reads them again from the pages kept on your computer.
 - **Beatles matches MusicBrainz better.** The White Album was matched to a 2000 release named The Beatles. A title is now also tried without the words in brackets, and the original album or single comes before a compilation, the earliest first. The song index's feed page is no longer fetched as a song.

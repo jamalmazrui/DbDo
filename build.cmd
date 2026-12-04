@@ -495,6 +495,19 @@ if exist "!sHere!scripts\makeDisabilityEmployment.py" (
   echo DisabilityEmployment: exit code !iDe!>> "!log!"
   if not "!iDe!"=="0" echo DisabilityEmployment.db was not built; its log in logs names why. The build goes on.
 )
+rem ALI MAZRUI (3 December 2026, Jamal: "Create AliMazrui.db, containing a knowledge base of material by and about Ali
+rem Mazrui (my father). Find the best Markdown, use FTS"). makeAliMazrui builds templates\AliMazrui\AliMazrui.db from a
+rem clone of github.com/JamalMazrui/AliMazrui (the AliMazrui environment variable, AliMazrui at a drive's root, or the
+rem clone it makes once in data\AliMazrui and pulls after), each document's best Markdown from its PDF, .htm and .txt,
+rem with topics and full-text search. --due returns at once when nothing changed; the first build reads all 144
+rem documents and can take half an hour or more. A failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeAliMazrui.py" (
+  echo AliMazrui: python scripts\makeAliMazrui.py --due>> "!log!"
+  python "!sHere!scripts\makeAliMazrui.py" --due
+  set "iAli=!errorlevel!"
+  echo AliMazrui: exit code !iAli!>> "!log!"
+  if not "!iAli!"=="0" echo AliMazrui.db was not built; its log in logs names why. The build goes on.
+)
 rem WCAG (29 November 2026, Jamal: "Add public WCAG.md with fts"; later, "I only want WCAG material included that relates
 rem to the latest official version ... I do want related support docs to WCAG if also published by the W3C"). makeWCAG
 rem builds templates\WCAG\WCAG.db from the W3C's WCAG repository (the wcag environment variable, wcag or wcag-main at a
@@ -684,7 +697,7 @@ rem the shipped ones beside the program and %LOCALAPPDATA%\DbDo\templates, the p
 rem from the program. This puts the master copy there, only what is newer, leaving out the copy being built and any
 rem stray logs; the next time DbDo lists its templates, it seeds its own copy into the data folder as it does any other.
 rem robocopy's exit codes below 8 mean success.
-for %%M in (Beatles MichaelJackson BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
+for %%M in (AliMazrui Beatles MichaelJackson BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
   if exist "!sHere!templates\%%M\%%M.db" (
     set "sUserTemplates=%LOCALAPPDATA%\DbDo\templates\%%M"
     robocopy "!sHere!templates\%%M" "!sUserTemplates!" /E /XO /XD logs /XF *.building *.db-journal *.db-wal *.db-shm /R:2 /W:2 /NP /NJH /NJS /NDL >> "!log!" 2>&1

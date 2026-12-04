@@ -132,7 +132,10 @@ def keyName(sExpr):
             # as DbDo's own friendlyKey and the kit's KeyName say it.
             "Oem2": "Slash", "Oem3": "GraveAccent", "Oem4": "LeftBracket", "Oem5": "Backslash",
             "Oem6": "RightBracket", "Oem7": "Apostrophe",
-            "Multiply": "NumPadStar"}
+            "Multiply": "NumPadStar",
+            # THE APPLICATIONS KEY (3 December 2026): Keys.Apps is the key the kit's KeyName calls Applications, the name
+            # FileDir's and EdSharp's key files use; spelled "Apps" here, Context Menu's line failed the inix keys audit.
+            "Apps": "Applications"}
     lsParts = [("D" + p[1:] if False else p) for p in lsParts]
     lsParts = [(p[1:] if re.match(r"^D\d$", p) else p) for p in lsParts]
     lsMods = sorted(p for p in lsParts if p in ("Alt", "Control", "Shift"))

@@ -101,6 +101,10 @@ scripts/makeMichaelJackson.py
 data/LifeSkills/
 scripts/makeLifeSkills.cmd
 scripts/makeLifeSkills.py
+# AliMazrui (3 December 2026): makeAliMazrui builds the template from a clone of github.com/JamalMazrui/AliMazrui;
+# the clone it makes in data\AliMazrui stays here: see LocalFiles.txt.
+scripts/makeAliMazrui.cmd
+scripts/makeAliMazrui.py
 # SpeechImpact (3 December 2026): makeSpeechImpact builds the template from the lists, texts and playback checks in
 # data/SpeechImpact, which travel with it; the Miller Center archive it downloads stays here: see LocalFiles.txt.
 data/SpeechImpact/

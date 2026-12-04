@@ -531,7 +531,10 @@ def musicBrainzNotes(oDb, oKb):
         sLine = "- MusicBrainz: [%s](https://musicbrainz.org/release-group/%s), %s, first released %s" % (dGroup["title"], dGroup["id"], sKind, dGroup["date"] or "on an unknown date")
         oDb.execute("UPDATE albums SET notes = ? WHERE album_id = ?", (sNotes.rstrip() + "\n" + sLine, iId))
         iLinked += 1
-        if sMarket == "United Kingdom" and sDate[:4] and dGroup["date"][:4] and sDate[:4] != dGroup["date"][:4]:
+        # A RELEASE WITH NO DATE (4 December 2026): the first build with the fuller facts stopped here on a UK release
+        # whose date the source does not give; such a release, or a group with no date, is simply not compared.
+        sOurs, sTheirs = (sDate or "")[:4], (dGroup["date"] or "")[:4]
+        if sMarket == "United Kingdom" and sOurs and sTheirs and sOurs != sTheirs:
             lDiffer.append("%s: UK edition %s, MusicBrainz %s" % (sTitle, sDate, dGroup["date"]))
     oKb.log("MUSICBRAINZ %s linked; %s whose UK year differs: %s" % (plural(iLinked, "release"), plural(len(lDiffer), "title"), "; ".join(lDiffer) or "none"))
     if lDiffer: oKb.say("MusicBrainz gives another first year for %s; the log names them." % plural(len(lDiffer), "UK release"))
