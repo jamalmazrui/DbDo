@@ -731,17 +731,9 @@ iHistoryMax = 6000
 iHistoryBuildSeconds = 0
 
 def sparqlKept(oCache, oWiki, sQuery, iDays=30):
-    """A Wikidata query's rows, asked again only when the kept answer is older than iDays."""
-    import urllib.parse as up
-    sUrl = oWiki.sWikidataSparql + "?" + up.urlencode({"query": sQuery, "format": "json"})
-    sFetched = oCache.known(sUrl).get("fetched", "")
-    bFresh = False
-    try: bFresh = bool(sFetched) and (datetime.datetime.now() - datetime.datetime.strptime(sFetched, "%Y-%m-%d %H:%M:%S")).days < iDays
-    except Exception: bFresh = False
-    bWas = oCache.bTrustKept
-    oCache.bTrustKept = bFresh
-    try: return oWiki.sparqlRows(oCache, sQuery)
-    finally: oCache.bTrustKept = bWas
+    """A Wikidata query's rows, asked again only when the kept answer is older than iDays: the kit's homerWiki.sparqlKept
+    since kit 1.383.0, which the award databases share."""
+    return oWiki.sparqlKept(oCache, sQuery, iDays)
 
 def wikidataStations(oCache, oWiki, logLine, say):
     """Radio stations on Wikidata that have an English Wikipedia article: {article title: facts}, and

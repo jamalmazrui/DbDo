@@ -1328,7 +1328,7 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Thirteen more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
+Nineteen more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
 
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
@@ -1339,11 +1339,17 @@ Thirteen more are in **DbDo's library**. Open Template Database lists them too, 
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Five are extras. ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Eleven are extras. ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; MichaelJackson is one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
+- **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
+- **BookAwards** -- English-language books that won a top book prize, from the Booker and the Pulitzer to the Hugo and the Newbery; its own section below says more.
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
+- **FilmAwards** -- English-language films that won Best Picture or another top film prize; its own section below says more.
+- **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
+- **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
+- **SportsAwards** -- athletes who won a most valuable player award or another top sports prize; its own section below says more.
 
 **chinook** and **northwind** keep their usual names. They are the two databases
 most database tutorials use, so the names are how people recognise them.
@@ -1700,6 +1706,45 @@ The texts are public domain. The recordings are not included: each plays from
 the archive that offers it for free listening, such as a presidential library or
 the Internet Archive. A speech joins the database only after its recording has
 answered with sound when the build checked it.
+
+#### ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, the winners
+
+Five databases in the library hold the winners of top prizes, one field each,
+and they work alike. Only a win counts: a nomination, a shortlist, a runner-up,
+an honor book or a place on a best-seller list does not.
+
+- **ArtAwards** -- artists who won a prize in painting, sculpture, craft,
+  photography, illustration, cartooning or architecture, such as the Archibald,
+  the Turner, the Nasher, the Pritzker and the Pulitzer Prizes for photography.
+- **BookAwards** -- English-language books that won the Booker, a Pulitzer, a
+  National Book Award, the Hugo, the Newbery or one of some thirty more.
+- **FilmAwards** -- English-language films that won Best Picture at the Oscars,
+  the BAFTAs or the Golden Globes, or one of about twenty other film prizes.
+- **MusicAwards** -- English-language songs, recordings and albums that won a
+  Grammy, an Oscar or Golden Globe for a song, a CMA award or another top prize.
+- **SportsAwards** -- athletes who won a most valuable player award, the Ballon
+  d'Or, the Heisman or another top sports prize.
+
+A book, film or recording is here only when it is in English: by its own
+records, or, for a prize such as the Booker or the Pulitzer that takes only
+English-language works, by the prize's rules. Artists and athletes have no
+language, so any of them can be here.
+
+Each database has the same three tables. The first holds the winners, by title
+or name: **books**, **films**, **recordings**, **artists** or **athletes**.
+**wins** holds each win, with the prize and the year, and **prizes** each prize,
+with who presents it, what it covers and how English is decided. DbDo opens on
+the winners. The question mark reads a winner's wins; Control+Shift+H shows the
+same as a web page. Alt+Right goes from a winner to its wins and from a win to
+its prize. Control+Shift+U opens the winner's Wikipedia article, or a prize's
+official list. Filter Records (Control+F) offers **Full-text match**. The saved
+searches (Invoke Script, Alt+V) are the same in all five: Multiple-Wins,
+Prize-Counts, Wins-by-Year, a Find search by word, and Recent-Wins, the wins of
+2020 and later. Run Report (Alt+Shift+R) writes every win, newest first.
+
+The facts come from Wikipedia's lists of winners and from Wikidata, each record
+linked to its source. None of the five holds the works themselves, pictures,
+recordings, summaries or reviews.
 
 #### MichaelJackson, his whole music career
 

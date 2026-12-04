@@ -60,6 +60,26 @@ licenseUrl=https://creativecommons.org/licenses/by-nd/4.0/
 source=The Ali Mazrui Sharable Collection, by Jamal Mazrui
 sourceUrl=https://github.com/JamalMazrui/AliMazrui
 
+[ArtAwards]
+; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal
+; by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it, as it
+; builds the other four award databases, with the same tables, saved searches and report. Wins only -- never a
+; nomination, a shortlist, a runner-up or a best-seller list. It holds facts and links, no works, pictures, recordings or
+; reviews: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it in the library, which is his approval.
+title=ArtAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=Artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture, each win linked to its prize.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Names, years, media and prize results of prize-winning artists, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Wikipedia's lists of prize winners and Wikidata
+sourceUrl=https://www.wikidata.org/
+
 [Beatles]
 ; ADDED 3 December 2026 (Jamal: "create Beatles.db as an optional download in the DbDoLibrary"). An extra, not shipped:
 ; the build makes it with scripts\makeBeatles and installs it on Jamal's computer. SIDELINED until Jamal approves it:
@@ -105,6 +125,26 @@ scope=The entries of Jamal Mazrui's Blind Skills directory
 license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's Blind Skills directory
+
+[BookAwards]
+; ADDED 4 December 2026 (Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary"). Made for
+; Jamal by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it.
+; Wins only -- never a nomination, a shortlist, a runner-up or a best-seller list -- of works in English. It holds facts
+; and links, no works, synopses or reviews: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it
+; in the library, which is his approval.
+title=BookAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=English-language books that won the Booker, the Pulitzer, the Hugo, the Newbery, the National Book Award or another top book prize, each win linked to its prize.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Titles, years, credits, catalog numbers and award results of English-language award-winning books, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Wikipedia's lists of award winners and Wikidata
+sourceUrl=https://www.wikidata.org/
 
 [BookTrail]
 title=BookTrail
@@ -170,6 +210,26 @@ scope=The publications of the Disability Employment collection, as the build con
 license=Public documents from government agencies and nonprofits, shared for their educational purposes
 source=Jamal Mazrui's Disability Employment collection
 
+[FilmAwards]
+; ADDED 4 December 2026 (Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary"). Made for
+; Jamal by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it.
+; Wins only -- never a nomination, a shortlist, a runner-up or a best-seller list -- of works in English. It holds facts
+; and links, no works, synopses or reviews: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it
+; in the library, which is his approval.
+title=FilmAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=English-language films that won Best Picture at the Oscars, the BAFTAs or the Golden Globes, or another top film prize, each win linked to its prize.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Titles, years, credits and award results of English-language award-winning films, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Wikipedia's lists of award winners and Wikidata
+sourceUrl=https://www.wikidata.org/
+
 [JobTrail]
 title=JobTrail
 kind=trail
@@ -218,6 +278,26 @@ license=CC0 1.0 for the MusicBrainz data; facts from Wikipedia under CC BY-SA 4.
 licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
 source=MusicBrainz, Wikipedia and YouTube
 sourceUrl=https://musicbrainz.org
+
+[MusicAwards]
+; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal
+; by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it, as it
+; builds the other four award databases, with the same tables, saved searches and report. Wins only -- never a
+; nomination, a shortlist, a runner-up or a best-seller list. It holds facts and links, no works, pictures, recordings or
+; reviews: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it in the library, which is his approval.
+title=MusicAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=English-language songs, recordings and albums that won a Grammy or another top music prize, each win linked to its prize.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Titles, artists, years, credits and prize results of English-language prize-winning recordings, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Wikipedia's lists of prize winners and Wikidata
+sourceUrl=https://www.wikidata.org/
 
 [MusicTrail]
 title=MusicTrail
@@ -289,6 +369,26 @@ scope=The summaries, qualifications and comparisons, the public-domain speech te
 license=CC BY-SA 4.0 for the summaries; the speech texts are in the public domain
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Presidential libraries, the National Archives, the State Department's Office of the Historian, the Miller Center and the Internet Archive
+
+[SportsAwards]
+; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal
+; by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it, as it
+; builds the other four award databases, with the same tables, saved searches and report. Wins only -- never a
+; nomination, a shortlist, a runner-up or a best-seller list. It holds facts and links, no works, pictures, recordings or
+; reviews: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it in the library, which is his approval.
+title=SportsAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=Athletes who won a most valuable player award or another top sports prize, from the NBA and the NFL to the Ballon d'Or, each win linked.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Names, sports, years, teams and prize results of prize-winning athletes, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Wikipedia's lists of prize winners and Wikidata
+sourceUrl=https://www.wikidata.org/
 
 [TalkingBookTopics]
 title=TalkingBookTopics

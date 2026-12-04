@@ -1,0 +1,5 @@
+﻿; Recent-Wins.dbdo -- the wins of 2020 and later.
+
+table = wins
+where = year >= 2020
+order = year DESC, prize, name

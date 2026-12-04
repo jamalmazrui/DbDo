@@ -597,6 +597,21 @@ if exist "!sHere!scripts\makeSpeechImpact.py" (
   echo SpeechImpact: exit code !iSpeech!>> "!log!"
   if not "!iSpeech!"=="0" echo SpeechImpact.db was not built; its log in logs names why. The build goes on.
 )
+rem AWARDS (4 December 2026, Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary").
+rem makeAwards builds the five award databases -- ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, alike
+rem in tables, saved searches and report -- in templates\<name> from ChatGPT's lists in data\Awards and from Wikidata:
+rem every winner of each prize in data\Awards\<name>\prizes.tsv, a win only, of a work in English or of a person.
+rem Wikidata's answers are kept in data\Awards\cache and asked again monthly; the first run asks some hundreds of
+rem questions, one a second, about ten minutes in all, with a line every ten seconds. --due returns at once otherwise.
+rem They are pushed with DbDo and published in the library, not shipped by Setup. A failure is reported and logged but
+rem does not stop the build.
+if exist "!sHere!scripts\makeAwards.py" (
+  echo Awards: python scripts\makeAwards.py --due>> "!log!"
+  python "!sHere!scripts\makeAwards.py" --due
+  set "iAwards=!errorlevel!"
+  echo Awards: exit code !iAwards!>> "!log!"
+  if not "!iAwards!"=="0" echo An award database was not built; its log in logs names why. The build goes on.
+)
 rem MICHAEL JACKSON (3 December 2026, Jamal: "Now give me MichaelJackson.db and support files. In this case, I want data
 rem for his whole music career, including the Jackson 5 and beyond"). makeMichaelJackson asks MusicBrainz, whose core
 rem data is public domain, one request a second, about every official release of Michael Jackson, the Jackson 5 and the

@@ -44,6 +44,7 @@
 !/data/air_quality_parameters.csv
 !/data/air_quality_pm25_long.csv
 !/data/air_quality_stations.csv
+!/data/Awards/
 !/data/defs.db
 !/data/iris.csv
 !/data/LifeSkills/
@@ -111,6 +112,8 @@
 !/scripts/makeAccessICT.py
 !/scripts/makeAliMazrui.cmd
 !/scripts/makeAliMazrui.py
+!/scripts/makeAwards.cmd
+!/scripts/makeAwards.py
 !/scripts/makeBeatles.cmd
 !/scripts/makeBeatles.py
 !/scripts/makeBlindSkills.cmd
@@ -232,6 +235,12 @@ templates/AliMazrui/AliMazrui.db
 templates/AliMazrui/AliMazrui.db.building
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
+data/Awards/cache/
+templates/BookAwards/BookAwards.db.building
+templates/FilmAwards/FilmAwards.db.building
+templates/ArtAwards/ArtAwards.db.building
+templates/MusicAwards/MusicAwards.db.building
+templates/SportsAwards/SportsAwards.db.building
 data/MichaelJackson/
 templates/MichaelJackson/
 data/AppHelpGuides/

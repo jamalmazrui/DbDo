@@ -110,6 +110,12 @@ scripts/makeAliMazrui.py
 data/SpeechImpact/
 scripts/makeSpeechImpact.cmd
 scripts/makeSpeechImpact.py
+# Awards (4 December 2026): makeAwards builds ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards from the
+# source lists in data/Awards,
+# which travel with it; the Wikidata answers it keeps in data/Awards/cache stay here: see LocalFiles.txt.
+data/Awards/
+scripts/makeAwards.cmd
+scripts/makeAwards.py
 # menuCode (3 December 2026): the kit's menu rules, which check.py and recordWalk.py import.
 scripts/menuCode.py
 # probeOdbcFts (25 November 2026): every build tests FTS5 through DbDo's ODBC driver, and logs what it finds.

@@ -75,6 +75,13 @@ templates/AliMazrui/AliMazrui.db.building
 # SpeechImpact (3 December 2026): the Miller Center's archive of speeches, downloaded once for the speech texts.
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
+# Awards (4 December 2026): Wikidata's answers, kept 30 days, and the half-built databases.
+data/Awards/cache/
+templates/BookAwards/BookAwards.db.building
+templates/FilmAwards/FilmAwards.db.building
+templates/ArtAwards/ArtAwards.db.building
+templates/MusicAwards/MusicAwards.db.building
+templates/SportsAwards/SportsAwards.db.building
 # MichaelJackson (3 December 2026): MusicBrainz's answers in data\MichaelJackson, and the whole template folder, which
 # makeMichaelJackson writes, database, settings and saved searches alike.
 data/MichaelJackson/

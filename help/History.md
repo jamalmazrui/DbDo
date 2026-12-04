@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 4 December 2026, late afternoon -- Five prize databases in the library
+
+- **ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, new in DbDo's library.** They hold the winners of top prizes in art, books, film, music and sports. Only a win counts, never a nomination, a shortlist, a runner-up or a best-seller list. A book, film or recording is here only when it is in English; artists and athletes can be from anywhere. Each is an extra in Get Database (Control+Shift+G), not part of the installer.
+- **The five work alike.** Each has its winners, a wins table and a prizes table, and the same saved searches and report. Alt+Right goes from a winner to its wins and from a win to its prize.
+- **ArtAwards covers every art but music,** including sculpture, craft and architecture: the Nasher, the Hepworth, the Loewe Craft Prize and the Pritzker beside the Archibald, the Turner and the Pulitzer Prizes for photography. One record is one artist, and each win names the winning piece.
+- **Many more winners than the first editions.** ChatGPT made the first editions from Wikipedia's lists. The build adds every winner Wikidata records for those prizes and for about 80 more, and fills empty fields such as genre, director, cast, sport and year of birth.
+- **English decided more fairly.** A work counts as English when English is the first language its records list, so a film with a few lines in another language can be in. A book with no stated language counts when its prize takes only English-language books, as the Pulitzer does; the first edition had left out 78 of the Pulitzer Prize for Biography's winners for that alone.
+- Needs HomerDev 1.383.0.
+
 ## 4 December 2026, afternoon -- RadioTrail's English rule, less broad
 
 - **Why RadioTrail shrank.** Before 2 December, the RadioTrail DbDo ships held about 52,000 stations from around the world. About 35,000 were in other languages, mostly German, French, Russian, Chinese, Greek and Spanish, and coded so by their own directories. Taking those out was right.
