@@ -23,10 +23,16 @@ Listen = 8
 ; Any list or dialog left open is closed first, so the first key reaches the grid.
 Press Escape twice
 
-; 1. OPEN THE DATABASE: the Windows Open dialog takes a whole path in its File name box.
+; 1. OPEN THE DATABASE, FOLDER FIRST (5 December 2026, from the second play). Typing the whole path lost one letter:
+; the Open dialog said "File ...\DbDo-scratch-jobTrailWalk\obTrail.db does not exist". Its autocomplete list opens as
+; a backslash ends a folder's name, and the key after it went to the list. So the folder is typed and opened first, and
+; the file name is typed after, with no backslash for the list to open on.
 Open Database
 Expect window Open Database
-Type "{scratch}\JobTrail.db"
+Type "{scratch}"
+Press Enter
+Wait 1
+Type "JobTrail.db"
 Press Enter
 Wait 3
 ; JobTrail opens on its actions table, as JobTrail.inix says.
