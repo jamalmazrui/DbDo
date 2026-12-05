@@ -86,15 +86,21 @@ sourceUrl=https://www.wikidata.org/
 ; the Beatles Bible, the main source, says its writing "should not be reproduced without explicit written permission
 ; from the site owner" (beatlesbible.com/about, read 3 December 2026), and it is neither a government agency, a charitable
 ; nonprofit nor Jamal's own work, so the standing authorization does not cover it. The database keeps only facts --
-; titles, dates, credits, catalogue numbers, track lists -- and links, with notes written by the builder; whether that
-; is enough, or the owner's permission is wanted first, is Jamal's call. Approving means the four approval keys here
-; and no sidelined key.
+; titles, dates, credits, catalogue numbers, track lists -- and links, with notes written by the builder.
+; APPROVED 5 December 2026 (Jamal: "I approve. ... I definitely want DbDoLibrary to offer Beatles.db"). Facts and links
+; only, as built: the Beatles Bible is one of seven sources, with Wikipedia, thebeatles.com, Open Library, JPGR, YouTube
+; and MusicBrainz, and no source's writing is copied.
 title=Beatles
 kind=knowledge base
 offer=extra
 ship=
 summary=The Beatles' songs, releases in 44 markets, recordings and credits, people, and a dated history, all linked.
-sidelined=The Beatles Bible asks written permission to reproduce its writing; the database keeps only its facts and links, pending Jamal's approval
+approved=2026-12-05
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's approval of 5 December 2026; facts and links only, with notes written for DbDo; Wikipedia's facts under CC BY-SA 4.0 and MusicBrainz's data CC0
+scope=Titles, dates, credits, catalogue numbers, places, track lists and links for the Beatles' songs, releases, recordings, people, events and books
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=The Beatles Bible, Wikipedia, thebeatles.com, Open Library, JPGR, YouTube and MusicBrainz
 sourceUrl=https://www.beatlesbible.com
 

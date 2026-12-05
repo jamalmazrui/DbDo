@@ -12,6 +12,14 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
 - **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
 
+## 5 December 2026, morning -- Beatles joins the DbDoLibrary
+
+- **Beatles is approved for the library.** It was held back because one of its sources, the Beatles Bible, asks permission to reproduce its writing. The database keeps only facts and links, with its own notes, from seven sources: the Beatles Bible, Wikipedia, thebeatles.com, Open Library, JPGR, YouTube and MusicBrainz. The next build publishes it with the other library databases.
+
+## 5 December 2026, early morning -- Undated wins get a year where Wikidata has one
+
+- **A win with a start time counts.** Some of Wikidata's prize statements give a start time rather than a point in time. Where two prizes share one Wikidata item, such as Editorial Cartooning and Illustrated Reporting and Commentary, a win with no year can't be placed, so last night's build left out 44 such wins in ArtAwards and 67 in JournalismAwards. Now a statement's start time serves as its year when it has no point in time.
+
 ## 4 December 2026, night -- The prize databases, filled from Wikidata
 
 - **All seven filled in 14 minutes.** The faster questions worked: no question took more than nine seconds. The seven prize databases now hold 9,686 winners and 12,510 wins, up from 3,933 winners and 4,540 wins.

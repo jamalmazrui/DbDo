@@ -344,14 +344,16 @@ class Wikidata:
 
     def winners(self, sPrize):
         """[(winner Q-id, year, roles, rationale, shared with)] from every "award received" statement for the prize, on the
-        winner or on its maker. The statement's qualifiers are Wikidata's model of a win, which the wins table follows: point
+        winner or on its maker. A statement with no point in time takes its start time (P580) as its year: 111 undated
+        statements on Jamal's build of 4 December could not be told between two prizes that share one item, such as
+        Editorial Cartooning and Illustrated Reporting and Commentary, and were left out. The statement's qualifiers are Wikidata's model of a win, which the wins table follows: point
         in time (P585) is the year, for work (P1686) the work, award rationale (P6208) the citation, and together with
         (P1706) the others it was shared with, which go in credits."""
         sQuery = ("SELECT ?work ?time (GROUP_CONCAT(DISTINCT ?roleLabel; separator='; ') AS ?roles) (SAMPLE(?why) AS ?rationale) "
                   "(GROUP_CONCAT(DISTINCT ?withLabel; separator='; ') AS ?shared) WHERE { "
                   "{ ?work p:P166 ?st . ?st ps:P166 wd:%s . } UNION { ?maker p:P166 ?st . ?st ps:P166 wd:%s ; pq:P1686 ?work . } "
                   "?st wikibase:rank ?rank . FILTER(?rank != wikibase:DeprecatedRank) "
-                  "OPTIONAL { ?st pq:P585 ?time } "
+                  "OPTIONAL { ?st pq:P585 ?when } OPTIONAL { ?st pq:P580 ?began } BIND(COALESCE(?when, ?began) AS ?time) "
                   "OPTIONAL { ?st pq:P3831|pq:P1552|pq:P2868 ?role . ?role rdfs:label ?roleLabel . FILTER(lang(?roleLabel) = 'en') } "
                   "OPTIONAL { ?st pq:P6208 ?why . FILTER(lang(?why) = 'en') } "
                   "OPTIONAL { ?st pq:P1706 ?with . ?with rdfs:label ?withLabel . FILTER(lang(?withLabel) = 'en') } "
