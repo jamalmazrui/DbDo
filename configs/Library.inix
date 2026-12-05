@@ -243,6 +243,27 @@ scope=The template and its sample records
 license=MIT License (DbDo)
 source=DbDo, by Jamal Mazrui
 
+[JournalismAwards]
+; ADDED 4 December 2026 (Jamal: "Add one more", with ChatGPT's JournalismAward). Made for Jamal by ChatGPT from the
+; Pulitzer Prize Board's winners and Wikipedia's lists, and extended by Claude from Wikidata; scripts\makeAwards builds
+; it, as it builds the other six award databases, with the same tables, saved searches and report. Wins only -- never a
+; nomination, a finalist or a runner-up -- and English-language journalism only. It holds facts, citations and links, no
+; articles, photographs or recordings: Wikipedia's under CC BY-SA 4.0, Wikidata's public domain. Jamal asked for it in
+; the library, which is his approval.
+title=JournalismAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=Journalists and newsrooms that won a Pulitzer Prize or another top prize for English-language journalism, each win with its outlet and citation.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Names, outlets, years, works, citations and prize results of prize-winning journalists and news organizations, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=The Pulitzer Prize Board's winners, Wikipedia's lists of prize winners and Wikidata
+sourceUrl=https://www.pulitzer.org/
+
 [LifeSkills]
 ; ADDED 3 December 2026 (Jamal: "extend and offer this in DbDoLibrary"). Made for Jamal, its paths, summaries and
 ; exercises are his own work, and each source is only named and linked, so his standing authorization covers it.
@@ -330,7 +351,7 @@ title=RadioTrail
 kind=trail
 offer=recommended
 ship=yes
-summary=About 17,400 English-language internet radio stations to find by name, place or genre and play.
+summary=About 18,700 English-language internet radio stations to find by name, place or genre and play.
 approved=2026-11-29
 approvedBy=Jamal Mazrui
 terms=Radio Browser releases its station data to the public domain; Wikidata's data is CC0; BlindRadio's network list and IPRD's directory are under the MIT license, whose notices the database carries as credits.md
@@ -369,6 +390,27 @@ scope=The summaries, qualifications and comparisons, the public-domain speech te
 license=CC BY-SA 4.0 for the summaries; the speech texts are in the public domain
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Presidential libraries, the National Archives, the State Department's Office of the Historian, the Miller Center and the Internet Archive
+
+[ScienceAwards]
+; ADDED 4 December 2026 (Jamal: "Another addition to process", with ChatGPT's ScienceAward). Made for Jamal by ChatGPT
+; from the Nobel Prize's open data and the official winners' lists of the other prizes, and extended by Claude from
+; Wikidata; scripts\makeAwards builds it, as it builds the other five award databases, with the same tables, saved
+; searches and report. Wins only -- never a nomination, a shortlist or a runner-up. It holds facts and links, no works,
+; pictures or reviews: the Nobel Prize's open data is free to reuse, Wikipedia's under CC BY-SA 4.0, Wikidata's public
+; domain. Jamal asked for it in the library, which is his approval.
+title=ScienceAwards
+kind=knowledge base
+offer=extra
+ship=
+summary=Scientists who won a Nobel Prize, the Fields Medal, the Turing Award or another top prize in the natural or social sciences, mathematics, medicine or computing, each win with its citation.
+approved=2026-12-04
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 4 December 2026; the Nobel Prize's open data, Wikipedia's facts under CC BY-SA 4.0 and Wikidata's in the public domain
+scope=Names, fields, years, citations, institutions and prize results of prize-winning scientists, with links to their sources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=The Nobel Prize's open data, the prizes' official winners' lists, Wikipedia and Wikidata
+sourceUrl=https://www.nobelprize.org/
 
 [SportsAwards]
 ; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal

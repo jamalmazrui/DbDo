@@ -733,7 +733,10 @@ iHistoryBuildSeconds = 0
 def sparqlKept(oCache, oWiki, sQuery, iDays=30):
     """A Wikidata query's rows, asked again only when the kept answer is older than iDays: the kit's homerWiki.sparqlKept
     since kit 1.383.0, which the award databases share."""
-    return oWiki.sparqlKept(oCache, sQuery, iDays)
+    # A KIT OLDER THAN 1.383.0 (4 December 2026): DbDo's build copies the kit's homerWiki over its own, so a computer whose
+    # kit is older has no sparqlKept, and the history step stopped on it. That kit's sparqlRows serves, asking every time.
+    if hasattr(oWiki, "sparqlKept"): return oWiki.sparqlKept(oCache, sQuery, iDays)
+    return oWiki.sparqlRows(oCache, sQuery)
 
 def wikidataStations(oCache, oWiki, logLine, say):
     """Radio stations on Wikidata that have an English Wikipedia article: {article title: facts}, and
@@ -2838,13 +2841,29 @@ def homepageLanguages(c, lsRows, logLine, say):
                 with oLock: dDone[sUrl] = sAnswer
         lsThreads = [threading.Thread(target=worker, daemon=True) for _ in range(min(32, len(lsAsk)))]
         for oThread in lsThreads: oThread.start()
-        fNext = time.time() + 10
+        # A PAGE THAT NEVER FINISHES DOES NOT HOLD THE RUN (4 December 2026): Jamal's first run stood at "7449 of 7450 asked"
+        # for minutes, one server sending its page a trickle at a time, which a socket timeout never ends. When no answer
+        # has come for iStallSeconds, the pages still out are recorded as unanswered, to be asked again in 30 days, and the
+        # run goes on; their threads are daemons, so they cannot keep the program open.
+        iStallSeconds = 90
+        fNext, fLastAnswer, iLastDone = time.time() + 10, time.time(), 0
         while any(t.is_alive() for t in lsThreads):
             time.sleep(0.5)
+            with oLock: iDone = len(dDone)
+            if iDone != iLastDone: iLastDone, fLastAnswer = iDone, time.time()
+            if time.time() - fLastAnswer >= iStallSeconds:
+                with oLock:
+                    lsOut = [s for s in lsAsk if s not in dDone and s not in lsQueue]
+                    for sUrl in lsOut: dDone[sUrl] = "?:" + datetime.date.today().isoformat()
+                    del lsQueue[:]
+                logLine("homepage languages: no answer for %d seconds, so %d still out are left unanswered: %s" % (iStallSeconds, len(lsOut), "; ".join(lsOut[:20])))
+                say("Home pages: %s gave no answer in %d seconds, so %s left for another day." % (
+                    "%d page" % len(lsOut) if len(lsOut) == 1 else "%d pages" % len(lsOut), iStallSeconds, "it is" if len(lsOut) == 1 else "they are"))
+                break
             if time.time() >= fNext:
                 fNext = time.time() + 10
-                with oLock: iDone = len(dDone)
                 say("Home pages: %d of %d asked." % (iDone, len(lsAsk)))
+        with oLock: dDone = dict(dDone)
         dCache.update(dDone)
         c.execute("delete from files where name = 'homepage languages'")
         c.execute("insert into files (name, kind, content) values ('homepage languages', 'json', ?)", (json.dumps(dCache, sort_keys=True),))
@@ -2920,6 +2939,52 @@ def restoreDue(sDb, logLine, say):
         c.close()
 
 
+def syncTutorials(c, logLine, say):
+    r"""THE WALKS FOLLOW THE CATALOG (4 December 2026). Tutorials 0, 2 and 3 speak RadioTrail's station count, its number of
+    countries, and the rows of ACB Media 1, KEXP and 99.3 KDRM. Putting back the stations the first sweep took out made
+    the walks say 17377 where DbDo now says 18662, and only a person could set them right. Now each run sets them: in
+    help\Tutorial_*.inix under the project, a Hear line that names one of those stations gets its row, and the old total
+    becomes the new one wherever the walks say it. The tutorials step that follows in the build then speaks again only
+    the walks that changed. Rows are counted in DbDo's order, by prime without regard to case. Returns the walks changed."""
+    sHelp = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "help")
+    lsWalks = [os.path.join(sHelp, s) for s in sorted(os.listdir(sHelp)) if re.match(r"(?i)^Tutorial_\d+_.*\.inix$", s)] if os.path.isdir(sHelp) else []
+    if not lsWalks: return 0
+    iTotal = c.execute("select count(*) from stations").fetchone()[0]
+    iCountries = c.execute("select count(distinct country) from stations where coalesce(country, '') <> ''").fetchone()[0]
+    dRows = {}
+    for sName in ("ACB Media 1", "KEXP", "99.3 KDRM"):
+        oRank = c.execute("select count(*) + 1 from stations where lower(prime) < (select lower(prime) from stations where name = ? order by station_id limit 1)", (sName,)).fetchone()
+        if c.execute("select 1 from stations where name = ?", (sName,)).fetchone(): dRows[sName] = oRank[0]
+    logLine("tutorial numbers: %d stations, %d countries; rows %s" % (iTotal, iCountries, ", ".join("%s %d" % kv for kv in dRows.items())))
+    sOld = ""
+    for sPath in lsWalks:
+        oMatch = re.search(r"Hear=(\d+) stations from (\d+) countries", open(sPath, encoding="utf-8-sig").read())
+        if oMatch: sOld = oMatch.group(1); break
+    if not sOld:
+        logLine("tutorial numbers: no walk says how many stations there are, so the walks were left as they are"); return 0
+    iChanged = 0
+    for sPath in lsWalks:
+        sText = open(sPath, encoding="utf-8-sig", newline="").read()
+        lsLines = sText.split("\n")
+        for i, sLine in enumerate(lsLines):
+            if not sLine.startswith("Hear="): continue
+            sNew = re.sub(r"\b\d+ stations from \d+ countries", "%d stations from %d countries" % (iTotal, iCountries), sLine)
+            sNew = re.sub(r"\bFilter cleared\. %s records\." % sOld, "Filter cleared. %d records." % iTotal, sNew)
+            for sName, iRow in dRows.items():
+                if ("Hear=" + sName + ",") in sNew or (", " + sName + ",") in sNew or (", " + sName + ", Row") in sNew:
+                    sNew = re.sub(r"\bRow \d+ of %s\b" % sOld, "Row %d of %d" % (iRow, iTotal), sNew)
+                    sNew = re.sub(r"(Records list view, %s, )\d+ of %s\b" % (re.escape(sName), sOld), r"\g<1>%d of %d" % (iRow, iTotal), sNew)
+            sNew = re.sub(r"\b(\d+) of %s\b" % sOld, r"\1 of %d" % iTotal, sNew)
+            lsLines[i] = sNew
+        sNewText = "\n".join(lsLines)
+        if sNewText != sText:
+            open(sPath, "w", encoding="utf-8-sig", newline="").write(sNewText)
+            iChanged += 1
+            logLine("tutorial numbers: %s set to %d stations" % (os.path.basename(sPath), iTotal))
+    if iChanged: say("Tutorials: %d %s now %s RadioTrail's %d stations." % (iChanged, "walk" if iChanged == 1 else "walks", "says" if iChanged == 1 else "say", iTotal))
+    return iChanged
+
+
 def isTemplate(sDb):
     """True when sDb is the template DbDo's installer ships, the one beside this script."""
     return os.path.normcase(os.path.abspath(sDb)) == os.path.normcase(templatePath())
@@ -2990,7 +3055,9 @@ def englishOnly(sDb, logLine, say):
         logLine("english only, by reason: " + ", ".join("%s %d" % kv for kv in sorted(dWhy.items())))
         logLine("english only, left out by country: " + ", ".join("%s %d" % kv for kv in sorted(dByCountry.items(), key=lambda kv: -kv[1])[:60]))
         if not lsDrop and not iMerged and not iRepaired:
-            say("English only: all %d stations are English; nothing to take out." % iTotal); return 0
+            say("English only: all %d stations are English; nothing to take out." % iTotal)
+            if bTemplate: syncTutorials(c, logLine, say)
+            return 0
         if not lsDrop: say("English only: all %d stations are English." % iTotal)
         if lsDrop: say("English only: taking out %d of %d stations that are not in English." % (len(lsDrop), iTotal))
         for iAt in range(0, len(lsDrop), 500):
@@ -3022,6 +3089,7 @@ def englishOnly(sDb, logLine, say):
                 logLine("tutorial numbers: %s is row %s ordered by %s" % (sName, oRank[0] if oRank else "?", sOrder))
         say("English only: %d %s left, from %d %s; the database is now %.1f MB." % (iLeft, "station" if iLeft == 1 else "stations",
             iCountries, "country" if iCountries == 1 else "countries", iAfter / 1048576.0))
+        if bTemplate: syncTutorials(c, logLine, say)
         return 0
     except Exception as oError:
         logLine("english only FAILED: %s" % oError); say("English only could not finish: %s" % oError); return 1

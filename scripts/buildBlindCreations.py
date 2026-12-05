@@ -159,7 +159,7 @@ def createTable(c, sTable, sId, lData, lsLook, lsPrime, bUrl=True):
     lCols = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId,
              "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
     lCols += ["%s %s" % (n, t) for n, t in lData]
-    if bUrl: lCols.append("url TEXTLINE")
+    if bUrl: lCols.append("url TEXTURL")
     lCols += ["notes TEXTMARKDOWN", "tags TEXTMEMO",
               "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookSql(lsLook),
               "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeSql(lsPrime),

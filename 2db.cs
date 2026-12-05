@@ -541,7 +541,7 @@ namespace TwoDb
             lLkFields.Add(new string[] { "val", "TEXTLINE" });
             lLkFields.Add(new string[] { "ordinal", "INTEGER" });
             lLkFields.Add(new string[] { "descrip", "TEXTMEMO" });
-            lLkFields.Add(new string[] { "url", "TEXTLINE" });
+            lLkFields.Add(new string[] { "url", "TEXTURL" });
             lDdl.AddRange(lStandardTableDdl("defs", lLkFields));
 
             int iOrd = 0;

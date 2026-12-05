@@ -1,0 +1,30 @@
+﻿; ScienceAwards.inix -- how this database opens, and how each table is heard.
+;
+; Science Awards. Scientists that won a prize in the natural and social sciences, mathematics, medicine and computing: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
+; The window opens on scientists, by name. The question mark reads a scientist's wins; Control+Shift+H shows the same as a web page.
+; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the scientist's
+; Wikipedia article, or a prize's official list. The seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards -- have the
+; same tables, saved searches and report.
+;
+; scripts\makeAwards in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from its lists, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = scientists
+
+[Table:scientists]
+
+SelectFields = name, field
+OrderFields = name
+
+[Table:wins]
+
+SelectFields = name, prize, year
+OrderFields = year DESC, prize
+
+[Table:prizes]
+
+SelectFields = name, ceremony
+OrderFields = name

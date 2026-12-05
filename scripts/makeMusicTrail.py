@@ -217,7 +217,7 @@ def tableDdl(sTable, sId, lsFields, lsLook, lsPrime, dTypes=None):
     lsColumns = ["\"%s\" INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
     lsColumns += ["\"%s\" %s" % (s, dTypes[s]) for s in lsFields]
     # notes, tags, url (24 November 2026): the standard order after the main fields.
-    lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO", "url TEXTLINE", "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsLook),
+    lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO", "url TEXTURL", "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsLook),
                   "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGERBOOL NOT NULL DEFAULT 0"]
     lsWatched = lsFields + ["url", "notes", "tags"]
     lsDdl = ["CREATE TABLE \"%s\" (\n  %s\n)" % (sTable, ",\n  ".join(lsColumns)),
@@ -246,7 +246,7 @@ def systemDdl():
                                          ("maps", "map_id", ["tbl1 TEXTLINE", "prime1 TEXTLINE", "kind TEXTLINE", "tbl2 TEXTLINE", "prime2 TEXTLINE"], lsMaps)):
         lsColumns = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"] + lsData
         # defs has a url after notes and tags (24 November 2026); maps, a link, has none.
-        lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO"] + (["url TEXTLINE"] if sTable == "defs" else []) + ["look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsPrime),
+        lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO"] + (["url TEXTURL"] if sTable == "defs" else []) + ["look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsPrime),
                       "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGERBOOL NOT NULL DEFAULT 0"]
         lsWatched = [s.split()[0] for s in lsData] + ["notes", "tags"] + (["url"] if sTable == "defs" else [])
         lsDdl += ["CREATE TABLE \"%s\" (\n  %s\n)" % (sTable, ",\n  ".join(lsColumns)),

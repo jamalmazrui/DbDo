@@ -63,7 +63,7 @@ Hear=DbDo ready
 
 Say=The first time, DbDo opens RadioTrail: internet radio stations in English, one to a row, in order by name. Alt plus Delete, Say Position, says where I am and how many.
 Key=Alt+Delete
-Hear=1 of 17377|0 percent
+Hear=1 of 18662|0 percent
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -77,7 +77,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
 Key=Enter
-Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2819 of 17377
+Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18662
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -107,7 +107,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Escape closes the player. Jump again for another: Control plus J, K E X P, and Enter. Jump looks forward from where I am.
 Key=Enter
-Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 8806 of 17377
+Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9406 of 18662
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

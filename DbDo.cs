@@ -3312,7 +3312,7 @@ namespace DbDo
         // own column, order and filter choices are still written only beside their copy, never into the .db.
         public const string sFilesTableSql = "CREATE TABLE IF NOT EXISTS \"files\" (file_id INTEGER PRIMARY KEY AUTOINCREMENT, "
             + "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
-            + "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTLINE, "
+            + "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTURL, "
             + "look TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, "
             + "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGERBOOL NOT NULL DEFAULT 0)";
         public static readonly string[] aFilesTableExtras = new string[] {
@@ -23404,7 +23404,8 @@ namespace DbDo
             foreach (string[] aF in lFieldDefs)
                 sbCreate.Append("\"" + aF[0] + "\" " + aF[1] + ", ");
             // notes, tags, url, look, prime, marked (24 November 2026): the order Metadata.StandardTrail names.
-            sbCreate.Append("notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTLINE, ");
+            // url is TEXTURL (4 December 2026), as every other web address field: a single address, browsed by Open url.
+            sbCreate.Append("notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTURL, ");
             sbCreate.Append("look TEXT GENERATED ALWAYS AS (" + sbLook + ") STORED, ");
             sbCreate.Append("prime TEXT GENERATED ALWAYS AS (" + sbPrm + ") STORED, ");
             sbCreate.Append("marked INTEGERBOOL NOT NULL DEFAULT 0)");
@@ -28471,12 +28472,25 @@ namespace DbDo
                 if (string.Equals(sType, "TEXTMARKDOWN", StringComparison.OrdinalIgnoreCase)) lMarkdown.Add(sOne);
             }
             if (lMarkdown.Count == 0) { Say.say("This table has no Markdown field."); return null; }
-            // ONLY FIELDS WITH WORDS IN THEM (27 November 2026, Jamal: "if notes is empty, then just open the article
-            // directly"). The record's empty Markdown fields are left out before anything is asked: one left opens at once,
-            // two or more are offered in the list, and none left is said, with nothing opened.
+            return chooseFilledField(sTitle, lMarkdown, "Markdown", "MarkdownField", out sValue);
+        }
+
+        // chooseFilledField: of the fields given, the one the command acts on in the current record, or null when none
+        // has a value (said) or the pick list is cancelled. sValue is its value. Browse HTML and Say What Content use it
+        // for Markdown fields, and Open url for web addresses.
+        // ONLY FIELDS WITH WORDS IN THEM (27 November 2026, Jamal: "if notes is empty, then just open the article
+        // directly"). The record's empty fields are left out before anything is asked: one left is used at once, two or
+        // more are offered in the list, and none left is said, with nothing done.
+        // THE LIST REMEMBERS (1 December 2026, by Jamal's rule that a pick list opens on the item last chosen there, even
+        // across sessions): it opens on the field picked last in this table of this database, so Enter is enough after
+        // the first time. Kept in DbDo.inix, in a section for each command family ([MarkdownField], [UrlField]), one key
+        // a table, named by the database's file name and the table (RadioTrail.stations), so no path characters reach a key.
+        private string chooseFilledField(string sTitle, List<string> lFields, string sNoun, string sSection, out string sValue)
+        {
+            sValue = "";
             Dictionary<string, string> dValues = new Dictionary<string, string>();
             List<string> lFilled = new List<string>();
-            foreach (string sOne in lMarkdown)
+            foreach (string sOne in lFields)
             {
                 string sOneValue = "";
                 try { sOneValue = db.getFieldValue(sOne) ?? ""; } catch { }
@@ -28486,25 +28500,46 @@ namespace DbDo
             }
             if (lFilled.Count == 0)
             {
-                Say.say(lMarkdown.Count == 1 ? "The " + lMarkdown[0] + " field is empty." : "Every Markdown field of this record is empty.");
+                Say.say(lFields.Count == 1 ? "The " + lFields[0] + " field is empty." : "Every " + sNoun + " field of this record is empty.");
                 return null;
             }
             string sField = lFilled[0];
             if (lFilled.Count > 1)
             {
-                // THE LIST REMEMBERS (1 December 2026, by Jamal's rule that a pick list opens on the item last chosen
-                // there, even across sessions): it opens on the field picked last in this table of this database, so
-                // Enter is enough after the first time. Kept in DbDo.inix's [MarkdownField] section, one key a table,
-                // named by the database's file name and the table (RadioTrail.stations), so no path characters reach a key.
-                string sKey = System.Text.RegularExpressions.Regex.Replace(Path.GetFileNameWithoutExtension(db.filePath ?? "") + "." + (db.currentTable ?? ""), @"[^A-Za-z0-9_.-]", "_");
-                string sLast = "";
-                try { sLast = IniSession.read("MarkdownField", sKey) ?? ""; } catch { }
-                sField = promptListChoice(sTitle, "Markdown field:", lFilled, lFilled.Contains(sLast) ? sLast : null);
+                sField = pickRemembered(sTitle, sNoun + " field:", lFilled, sSection);
                 if (string.IsNullOrEmpty(sField)) return null;
-                try { IniSession.write("MarkdownField", sKey, sField); } catch { }
             }
             sValue = dValues[sField];
             return sField;
+        }
+
+        // pickRemembered: a pick list that opens on the item chosen last for this table of this database, and remembers
+        // the new choice; null on Cancel.
+        private string pickRemembered(string sTitle, string sPrompt, List<string> lItems, string sSection)
+        {
+            string sKey = System.Text.RegularExpressions.Regex.Replace(Path.GetFileNameWithoutExtension(db.filePath ?? "") + "." + (db.currentTable ?? ""), @"[^A-Za-z0-9_.-]", "_");
+            string sLast = "";
+            try { sLast = IniSession.read(sSection, sKey) ?? ""; } catch { }
+            string sChosen = promptListChoice(sTitle, sPrompt, lItems, lItems.Contains(sLast) ? sLast : null);
+            if (string.IsNullOrEmpty(sChosen)) return null;
+            try { IniSession.write(sSection, sKey, sChosen); } catch { }
+            return sChosen;
+        }
+
+        // urlFields: the current table's fields that hold a web address, in table order. A field declared TEXTURL is one;
+        // so is one named url, homepage, or ending in _url, since a database made before 4 December 2026 declares those
+        // TEXTLINE (or TEXT), and its records should open the same way.
+        private List<string> urlFields()
+        {
+            List<string> lUrls = new List<string>();
+            foreach (string sOne in db.getFieldNames())
+            {
+                string sType = "", sLower = (sOne ?? "").ToLowerInvariant();
+                try { sType = db.getColumnDeclaredType(db.currentTable, sOne) ?? ""; } catch { }
+                if (string.Equals(sType, "TEXTURL", StringComparison.OrdinalIgnoreCase) || sLower == "url" || sLower == "homepage" || sLower.EndsWith("_url"))
+                    lUrls.Add(sOne);
+            }
+            return lUrls;
         }
 
         private void recOpenCellClicked(object sender, EventArgs evArgs)
@@ -29865,10 +29900,10 @@ namespace DbDo
                     bool bHomer = lCols.Exists(c => string.Equals(c, "prime", StringComparison.OrdinalIgnoreCase));
                     bool bHasUrl = lCols.Exists(c => string.Equals(c, "url", StringComparison.OrdinalIgnoreCase));
                     if (!bHomer || bHasUrl) continue;
-                    Schema.Column oUrl = new Schema.Column(); oUrl.sName = "url"; oUrl.sType = "TEXTLINE";
+                    Schema.Column oUrl = new Schema.Column(); oUrl.sName = "url"; oUrl.sType = "TEXTURL";
                     db.invokeSql(Schema.sAddColumnSql(sTable, oUrl), null);
                     rewriteEditedTrigger(sTable);
-                    DbDoLog.write("Upgrade without loss: added " + sTable + ".url TEXTLINE");
+                    DbDoLog.write("Upgrade without loss: added " + sTable + ".url TEXTURL");
                 }
             }
             catch (Exception exU) { DbDoLog.write("Upgrade without loss: url not added: " + exU.Message); }
@@ -31742,30 +31777,32 @@ namespace DbDo
             }
         }
 
-        // --- Open Url (Ctrl+Shift+U) ---
-        // Open the current row's 'url' column with the system default
-        // handler. Convenience chord -- saves the user from having to
-        // navigate the virtual cursor onto the url cell first. If the
-        // current table has no url column or the cell is empty, say
-        // so via the live region.
+        // --- Open url (Control+Shift+U) ---
+        // EVERY WEB ADDRESS, AS CONTROL+SHIFT+H DOES MARKDOWN (4 December 2026, Jamal: "I want the U hotkey to behave
+        // similarly"). Open url looks at all the record's web address fields (urlFields: TEXTURL, or named url, homepage or
+        // *_url), not url alone: one with a value opens at once in the default browser; two or more are offered in a pick
+        // list that opens on the field chosen last in this table; none says so. A prize winner's url, wikidata and
+        // lookup_url, or a station's url, homepage and stream_url, are each a choice. This replaces the rule of 26
+        // November that opened homepage when a table had no url: homepage is now one of the choices.
+        // MARKED OR CURRENT (22 November 2026): each marked record's address, or the current one's. For marked records the
+        // field is chosen once, from all the table's web address fields, and each record's value in it opens; more than
+        // ten pages asks first.
         private void recOpenUrlClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0)
             { Say.say("No record selected"); return; }
-            // THE HOME PAGE WHEN THERE IS NO url (26 November 2026): RadioTrail's stations keep a station's web site in
-            // homepage and its stream in stream_url, so Open url opens homepage in a table with no url -- a network such
-            // as Westwood One Sports, with no stream of its own, is reached at its web site.
-            string sUrlField = db.hasField("url") ? "url" : (db.hasField("homepage") ? "homepage" : "");
-            if (sUrlField.Length == 0)
-            { Say.say("This table has no url column"); return; }
-            // MARKED OR CURRENT (22 November 2026): each marked record's url, or the current one's. More than ten pages asks first.
+            List<string> lUrlFields = urlFields();
+            if (lUrlFields.Count == 0)
+            { Say.say("This table has no web address field"); return; }
             List<int> lOpen = scopePositions("Open url");
             if (lOpen == null) return;
             if (lOpen.Count > 1 || (lOpen.Count == 1 && lOpen[0] != db.absolutePosition))
             {
+                string sUrlField = lUrlFields.Count == 1 ? lUrlFields[0] : pickRemembered("Open url", "Web address field:", lUrlFields, "UrlField");
+                if (string.IsNullOrEmpty(sUrlField)) return;
                 List<string> lUrls = new List<string>();
                 forEachPosition(lOpen, delegate { string sOne = (db.getFieldValue(sUrlField) ?? "").Trim(); if (sOne.Length > 0) lUrls.Add(sOne); });
-                if (lUrls.Count == 0) { Say.say("The marked records have no url"); return; }
+                if (lUrls.Count == 0) { Say.say("The marked records have no " + sUrlField); return; }
                 if (lUrls.Count > 10 && LbcMessage.show(this, "Open " + lUrls.Count + " pages, one for each marked record?", "Open url",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 int iOpened = 0;
@@ -31777,16 +31814,19 @@ namespace DbDo
                 Say.say("Opening " + iOpened + (iOpened == 1 ? " page" : " pages"));
                 return;
             }
-            string sUrl = db.getFieldValue(sUrlField) ?? "";
-            if (sUrl.Length == 0) { Say.say("Url is empty"); return; }
+            string sUrl;
+            string sField = chooseFilledField("Open url", lUrlFields, "web address", "UrlField", out sUrl);
+            if (sField == null) return;
+            sUrl = sUrl.Trim();
+            DbDoLog.write("Open url: " + sField + " of " + lUrlFields.Count + " web address fields, " + sUrl);
             try
             {
                 System.Diagnostics.Process.Start(sUrl);
-                Say.say("Opening " + sUrl);
+                Say.say("Opening " + sField);
             }
             catch (Exception ex)
             {
-                ErrorDialog.show(this, "Open Url", "Could not open url: " + ex.Message);
+                ErrorDialog.show(this, "Open url", "Could not open " + sField + ": " + ex.Message);
             }
         }
 

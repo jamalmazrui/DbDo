@@ -1,0 +1,21 @@
+﻿; Report definitions for ScienceAwards. Run them with Run Report (Alt+Shift+R).
+
+FileTask = report
+
+; Every win, newest first.
+[wins_by_year]
+@table = wins
+@sort = year DESC, prize, name
+header = """
+# Science Awards, newest first
+"""
+detail = """
+## $name
+
+$prize, $year
+
+$credits
+"""
+footer = """
+**$count {{ $count == 1 ? "win" : "wins" }}.**
+"""

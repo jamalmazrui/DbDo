@@ -598,7 +598,8 @@ if exist "!sHere!scripts\makeSpeechImpact.py" (
   if not "!iSpeech!"=="0" echo SpeechImpact.db was not built; its log in logs names why. The build goes on.
 )
 rem AWARDS (4 December 2026, Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary").
-rem makeAwards builds the five award databases -- ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, alike
+rem makeAwards builds the seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards
+rem and SportsAwards, alike
 rem in tables, saved searches and report -- in templates\<name> from ChatGPT's lists in data\Awards and from Wikidata:
 rem every winner of each prize in data\Awards\<name>\prizes.tsv, a win only, of a work in English or of a person.
 rem Wikidata's answers are kept in data\Awards\cache and asked again monthly; the first run asks some hundreds of

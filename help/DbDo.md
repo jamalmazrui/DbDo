@@ -125,7 +125,7 @@ DbDo recognizes certain field **names** and maintains or exposes them for you. A
 - **marked** (INTEGERBOOL) — whether the record is currently marked for a batch operation. This is what the marking commands set and clear.
 - **notes** (TEXTMARKDOWN) — a free-form Markdown note attached to the record. Edit it with Edit Notes (Alt+Shift+N); speak it with Say Notes (Shift+N).
 - **tags** (TEXTMEMO) — free-form tags or keywords. Edit with Edit Tags (Alt+Shift+T); speak with Say Tags (Shift+T).
-- **url** (TEXTLINE) — an associated link. Edit with Edit url (Alt+Shift+U); open it with Open url (Control+Shift+U); speak with Say url (Shift+U).
+- **url** (TEXTURL) — an associated link, a single web address like every other web address field. Edit with Edit url (Alt+Shift+U); open it with Open url (Control+Shift+U); speak with Say url (Shift+U).
 - **look** — how a record is said when it is mentioned somewhere else: just enough to know it, such as first and last name. Its fields are the columns a table opens with. Speak it with Say Look (Shift+L).
 - **prime** — short for primary key: the fields that together make a record one of a kind, such as name and zip code. Its fields set the order a table opens in. Speak it with Say Prime (Shift+P).
 
@@ -317,7 +317,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 ### Editing records
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
-- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
+- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
 - **Pick Value** (Control+F2) offers the legal values for a field whose choices are in defs.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old. One dialog asks what to find and what to put in its place, then where: **Columns** -- the current column, the shown columns, or all columns, hidden ones too -- and **Which records** -- all records in view, the marked records, or the current record. It starts on the current column, and on the marked records when some are marked, else all records in view; changing more than one record asks once, naming how many. Check **Use regex pattern** to find by regular expression, with $1 and $2 putting back the parts in parentheses; **Replace with Regex** (Control+Shift+R) opens the same dialog with it checked. **Dry run** counts what would change and changes nothing. Replace never writes the fields DbDo keeps itself: look, prime, added, edited, marked and the id.
@@ -863,7 +863,7 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | marked | INTEGERBOOL | batch-operation state you toggle | Shift+M |
 | notes | TEXTMARKDOWN | free-form Markdown note | Shift+N |
 | tags | TEXTMEMO | keywords | Shift+T |
-| url | TEXTLINE | associated link | Shift+U |
+| url | TEXTURL | associated link | Shift+U |
 | look | derived | display label for the record | Shift+L |
 | prime | derived | prime human-facing identity | Shift+P |
 
@@ -1324,11 +1324,11 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **BookTrail** -- books read, reading, and meant to be read. It comes with six sample books; bookFido fills your copy from your Audible, Kindle, Goodreads, Bookshare and BARD libraries, and removes the samples you have not touched once your own books are in. Reading-List shows what is next, series in order, and the reading_log report writes up what you have finished.
 - **JobTrail** -- a job search: applications, contacts, and what you did, with the work search record an unemployment office asks for. Built for a job seeker who is blind or has low vision, it keeps accommodation requests, disclosure to each employer and the commute, and searches postings and stories by full text.
 - **MusicTrail** -- 100 great albums and 200 great musicians across ten genres, from two books by DbDo's author, with who recorded what and who played in which band. Top-5-By-Genre lists each genre's best, Albums-By-Decade counts them by decade, and the listening_list report writes up the albums you mark.
-- **RadioTrail** -- Internet radio, some 17,400 working stations in English, with a script that refreshes the catalog. Most-Voted gives the 100 stations listeners like best, and News-and-Talk the news and talk stations of the United States.
+- **RadioTrail** -- Internet radio, some 18,700 working stations in English, with a script that refreshes the catalog. Most-Voted gives the 100 stations listeners like best, and News-and-Talk the news and talk stations of the United States.
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Nineteen more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
+Twenty-one more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
 
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
@@ -1339,16 +1339,18 @@ Nineteen more are in **DbDo's library**. Open Template Database lists them too, 
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Eleven are extras. ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; MichaelJackson is one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Thirteen are extras. ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; MichaelJackson is one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
 - **BookAwards** -- English-language books that won a top book prize, from the Booker and the Pulitzer to the Hugo and the Newbery; its own section below says more.
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
 - **FilmAwards** -- English-language films that won Best Picture or another top film prize; its own section below says more.
+- **JournalismAwards** -- journalists and newsrooms that won a Pulitzer Prize or another top prize for English-language journalism; its own section below says more.
 - **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
 - **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
+- **ScienceAwards** -- scientists who won a Nobel Prize, the Fields Medal, the Turing Award or another top prize in the natural or social sciences, mathematics, medicine or computing; its own section below says more.
 - **SportsAwards** -- athletes who won a most valuable player award or another top sports prize; its own section below says more.
 
 **chinook** and **northwind** keep their usual names. They are the two databases
@@ -1707,9 +1709,9 @@ the archive that offers it for free listening, such as a presidential library or
 the Internet Archive. A speech joins the database only after its recording has
 answered with sound when the build checked it.
 
-#### ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, the winners
+#### ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards, the winners
 
-Five databases in the library hold the winners of top prizes, one field each,
+Seven databases in the library hold the winners of top prizes, one field each,
 and they work alike. Only a win counts: a nomination, a shortlist, a runner-up,
 an honor book or a place on a best-seller list does not.
 
@@ -1720,30 +1722,49 @@ an honor book or a place on a best-seller list does not.
   National Book Award, the Hugo, the Newbery or one of some thirty more.
 - **FilmAwards** -- English-language films that won Best Picture at the Oscars,
   the BAFTAs or the Golden Globes, or one of about twenty other film prizes.
+- **JournalismAwards** -- journalists and news organizations that won a
+  Pulitzer Prize for reporting, writing, photography or audio, or a Polk,
+  duPont, Murrow, Loeb or another top prize for English-language journalism. A
+  newsroom that won as a staff is a record of its own. Each win gives the
+  outlet, the work where the prize names one, and the citation where there is
+  one.
 - **MusicAwards** -- English-language songs, recordings and albums that won a
   Grammy, an Oscar or Golden Globe for a song, a CMA award or another top prize.
+- **ScienceAwards** -- scientists who won a Nobel Prize in physics, chemistry,
+  medicine or economics, the Fields Medal, the Abel Prize, the Turing Award, a
+  Kavli, Wolf, Lasker or Breakthrough Prize, or one of some thirty more. The
+  social sciences are here too: economics, political science, anthropology,
+  criminology, geography and cognitive science, with prizes such as the Skytte,
+  Holberg and Kluge Prizes. Each
+  win gives the prize committee's citation, what the prize was for, and where
+  the winner worked at the time.
 - **SportsAwards** -- athletes who won a most valuable player award, the Ballon
   d'Or, the Heisman or another top sports prize.
 
 A book, film or recording is here only when it is in English: by its own
 records, or, for a prize such as the Booker or the Pulitzer that takes only
-English-language works, by the prize's rules. Artists and athletes have no
-language, so any of them can be here.
+English-language works, by the prize's rules. Journalism is here when it ran in
+English. Artists, scientists and athletes have no language, so any of them can
+be here.
 
 Each database has the same three tables. The first holds the winners, by title
-or name: **books**, **films**, **recordings**, **artists** or **athletes**.
+or name: **books**, **films**, **recordings**, **artists**, **journalists**,
+**scientists** or **athletes**.
 **wins** holds each win, with the prize and the year, and **prizes** each prize,
 with who presents it, what it covers and how English is decided. DbDo opens on
 the winners. The question mark reads a winner's wins; Control+Shift+H shows the
 same as a web page. Alt+Right goes from a winner to its wins and from a win to
 its prize. Control+Shift+U opens the winner's Wikipedia article, or a prize's
 official list. Filter Records (Control+F) offers **Full-text match**. The saved
-searches (Invoke Script, Alt+V) are the same in all five: Multiple-Wins,
+searches (Invoke Script, Alt+V) are the same in all seven: Multiple-Wins,
 Prize-Counts, Wins-by-Year, a Find search by word, and Recent-Wins, the wins of
 2020 and later. Run Report (Alt+Shift+R) writes every win, newest first.
 
 The facts come from Wikipedia's lists of winners and from Wikidata, each record
-linked to its source. None of the five holds the works themselves, pictures,
+linked to its source. The fields follow two public
+standards, schema.org's names for books, films, recordings and people, and
+Wikidata's record of a prize won, so they say the same thing the same way in
+every database: duration, released, writer, country, citation. None of the seven holds the works themselves, pictures,
 recordings, summaries or reviews.
 
 #### MichaelJackson, his whole music career

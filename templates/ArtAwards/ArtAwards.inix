@@ -3,8 +3,8 @@
 ; Art Awards. Artists that won a prize in the visual and tactile arts: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
 ; The window opens on artists, by name. The question mark reads a artist's wins; Control+Shift+H shows the same as a web page.
 ; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the artist's
-; Wikipedia article, or a prize's official list. The five award databases -- ArtAwards, BookAwards, FilmAwards,
-; MusicAwards and SportsAwards -- have the same tables, saved searches and report.
+; Wikipedia article, or a prize's official list. The seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards -- have the
+; same tables, saved searches and report.
 ;
 ; scripts\makeAwards in DbDo's development folder builds this database and writes this file.
 

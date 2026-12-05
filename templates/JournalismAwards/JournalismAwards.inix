@@ -1,0 +1,30 @@
+﻿; JournalismAwards.inix -- how this database opens, and how each table is heard.
+;
+; Journalism Awards. English-language journalists and news organizations that won a prize in journalism: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
+; The window opens on journalists, by name. The question mark reads a journalist's wins; Control+Shift+H shows the same as a web page.
+; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the journalist's
+; Wikipedia article, or a prize's official list. The seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards -- have the
+; same tables, saved searches and report.
+;
+; scripts\makeAwards in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from its lists, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = journalists
+
+[Table:journalists]
+
+SelectFields = name, kind
+OrderFields = name
+
+[Table:wins]
+
+SelectFields = name, prize, year
+OrderFields = year DESC, prize
+
+[Table:prizes]
+
+SelectFields = name, ceremony
+OrderFields = name

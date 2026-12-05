@@ -47,7 +47,7 @@ Hear=
 
 Say=Radio comes first: RadioTrail, internet radio stations in English from around the world, each one a key press from playing.
 Key=
-Hear=17377 stations from 156 countries.
+Hear=18662 stations from 174 countries.
 
 [step]
 
@@ -95,14 +95,14 @@ Hear=
 
 Say=You know your screen reader's own keys already, and three of them are worth remembering whenever you feel lost. Insert plus Up Arrow says the line you are on again.
 Key=Insert+Up Arrow
-Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2819 of 17377
+Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18662
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Insert plus Tab says what has the focus: its name, its role, and its value or state.
 Key=Insert+Tab
-Hear=Records list view, ACB Media 1, 2819 of 17377
+Hear=Records list view, ACB Media 1, 2877 of 18662
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

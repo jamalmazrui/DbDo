@@ -24,6 +24,8 @@ fields the kit's more specific types, listed in lRules:
 - marked, in every table, INTEGER to INTEGERBOOL: a yes or no, stored as 1 or 0. Both have INTEGER affinity, and the
   SQLite ODBC driver reports both to ADO as an integer, so nothing stored or read changes.
 - Fields that hold a date alone, TEXTLINE to TEXTDATE: both TEXT, so nothing stored changes.
+- The standard url field and every other field holding one web address (homepage, stream_url, transcript_url and the
+  like), TEXTLINE to TEXTURL (4 December 2026): both TEXT, so nothing stored changes.
 - RadioTrail's votes and clicks, TEXTLINE to INTEGER. They were stored as text, so sorting by clicks put 792 after
   1516. Here the affinity does change, so after the declaration each text value that is a whole number is made one,
   and an empty one empty (NULL). Both are fields the edited trigger leaves alone, so no record's edited time moves;
@@ -76,6 +78,16 @@ lRules = [
     ("RadioTrail", "stations", "last_seen", "TEXTLINE", "TEXTDATE"),
     ("RadioTrail", "stations", "votes", "TEXTLINE", "INTEGER"),
     ("RadioTrail", "stations", "clicks", "TEXTLINE", "INTEGER"),
+    # WEB ADDRESSES ARE TEXTURL (4 December 2026, Jamal: "If other urls use texturl, the url field of a standard DbDo table
+    # should do the same"). The standard url field, in every table, and the other fields that hold one web address.
+    # TEXTLINE, TEXT and TEXTURL all have TEXT affinity, so no stored value changes.
+    ("*", "*", "url", "TEXTLINE", "TEXTURL"),
+    ("*", "*", "url", "TEXT", "TEXTURL"),
+    ("*", "*", "homepage", "TEXTLINE", "TEXTURL"),
+    ("*", "*", "playlist_url", "TEXTLINE", "TEXTURL"),
+    ("*", "*", "source_url", "TEXTLINE", "TEXTURL"),
+    ("*", "*", "stream_url", "TEXTLINE", "TEXTURL"),
+    ("*", "*", "transcript_url", "TEXTLINE", "TEXTURL"),
 ]
 iShortAverage = 500
 nStructuredShare = 0.1

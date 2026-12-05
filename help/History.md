@@ -5,6 +5,42 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 4 December 2026, evening -- Builds that finish on an older kit
+
+- **The prize databases no longer stop on an older HomerDev.** DbDo's build copies HomerDev's Wikipedia helper over its own. One older than 1.383.0 cannot keep Wikidata answers, so all five prize databases failed. Now each is built from its source lists, and the console says to update HomerDev.
+- **RadioTrail's history step works on an older kit too.** It falls back to the older way of asking Wikidata.
+- **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
+- **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
+
+## 4 December 2026, late night -- Prize databases ask Wikidata much faster
+
+- **The slow question is gone.** To learn whether a winner was a film, a person or a newspaper, the build asked Wikidata a question that its engine could answer by walking down from "film" or "organization" through millions of items, past its 60-second limit, then asked again. Now it asks each winner's own types, then what each type is a kind of, walking up. Both are small questions.
+- **No more waiting on a question that already failed.** A question is tried twice, not three times, and the wait for an answer is 70 seconds, just past Wikidata's limit. When Wikidata says to slow down, the build waits as long as it asks, up to five minutes.
+- **A stopped build keeps what it learned.** What Wikidata has answered is saved every 20 questions, so the next build starts where the last one stopped.
+- **The log times every question.** Each one is logged with what it asked, how many rows came back and how many seconds it took.
+
+## 4 December 2026, night -- Open url offers every web address
+
+- **Open url (Control+Shift+U) works like Browse HTML.** It looks at all of the record's web address fields, not url alone. When only one has an address, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table. A prize winner's Wikipedia article, Wikidata page and catalog page, or a station's web site and stream, are each a choice. With records marked, it asks once which field, then opens each record's address in it.
+- **url is TEXTURL.** Every table's url field is now declared a web address, as wikidata, homepage, stream_url, transcript_url and the other address fields are. New tables are made that way, and the build retypes the templates; nothing stored changes. A database of your own made before today keeps its declaration, and Open url treats its url, homepage and *_url fields as addresses all the same.
+
+## 4 December 2026, evening -- JournalismAwards, and fields that follow the standards
+
+- **JournalismAwards, new in DbDo's library.** It holds about 900 journalists and news organizations that won a Pulitzer Prize for English-language journalism, from Public Service and Investigative Reporting to Feature Photography and Audio Reporting. The Polk, duPont, Murrow, Loeb, Bingham, Hillman, Lovejoy, Livingston, Chancellor, Walkley and British Press Awards and the National Magazine Awards get their winners from Wikidata.
+- **One record a journalist.** ChatGPT kept a credit as written, such as "Staff", a list of names with roles, or a citation in quotation marks. Each person is now a record, a newsroom that won as a staff is a news organization, and each win names the outlet, the work and the citation. Those who shared a prize are in credits.
+- **The Pulitzer's renamed prizes stay apart.** Local General or Spot News Reporting, General News Reporting and Spot News Reporting each keep their own name and years. Wikidata's winners of the one prize they became are sorted to the right name by year.
+- **Fields that follow the standards.** All seven prize databases were checked against schema.org's types for books, films, recordings, artworks, people and news organizations, and against Wikidata's record of a prize won. A film's runtime is now its duration and its release dates are when it was released, as a recording's are. Its US rating is its rating. A song's writers is its writer, as a film's is.
+- **More from Wikidata.** A win from Wikidata now brings the prize's citation and the names of those it was shared with. A win already listed gets Wikidata's citation when it has none.
+
+## 4 December 2026, evening -- ScienceAwards, a sixth prize database
+
+- **ScienceAwards, new in DbDo's library.** It holds scientists who won a top prize in the natural or social sciences, mathematics, medicine or computing: the Nobel Prizes in physics, chemistry, medicine and economics, the Fields and Abacus Medals, the Abel Prize, the Turing Award and the Kavli Prizes, about 1,000 in all.
+- **It works like the other five.** Its tables are scientists, wins and prizes, with the same saved searches and report.
+- **Each win says what it was for.** A win gives the prize committee's citation and where the winner worked at the time. A Nobel Prize split two or three ways gives the share.
+- **More prizes from Wikidata.** Thirty more prizes in the natural sciences, among them the Wolf, Lasker, Breakthrough, Crafoord, Shaw, Kyoto and Japan Prizes, the Copley Medal and the US National Medals of Science and of Technology, get their winners from Wikidata on a build with HomerDev 1.383.0.
+- **The social sciences count as science.** Beside the Nobel economics prize, ten prizes in the social sciences get their winners from Wikidata: the Skytte Prize in political science, the Holberg and Kluge Prizes, the Princess of Asturias Award for Social Sciences, the John Bates Clark Medal in economics, the Stockholm Prize in Criminology, the Huxley Medal in anthropology, the Vautrin Lud Prize in geography, the Talcott Parsons Prize and the Rumelhart Prize in cognitive science.
+- **One person, one record.** John Nash and Gregory Margulis, each listed twice under different names, are one record each. Grigori Perelman is here: the Fields Medal was awarded to him in 2006, and he declined it.
+
 ## 4 December 2026, late afternoon -- Five prize databases in the library
 
 - **ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards, new in DbDo's library.** They hold the winners of top prizes in art, books, film, music and sports. Only a win counts, never a nomination, a shortlist, a runner-up or a best-seller list. A book, film or recording is here only when it is in English; artists and athletes can be from anywhere. Each is an extra in Get Database (Control+Shift+G), not part of the installer.
