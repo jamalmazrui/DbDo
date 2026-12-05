@@ -333,6 +333,15 @@ class Wikidata:
                 if dPages.get(sTitle): dIds[sArticle] = dPages[sTitle]
         return dIds
 
+    def itemByLabel(self, sLabel):
+        """The Wikidata item whose English label or alias is exactly sLabel (case aside), or "" when none or more than one is.
+        For a prize with no English Wikipedia article of its own, such as the Nasher Prize or the Talcott Parsons Prize."""
+        dDoc = self.json("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "wbsearchentities", "search": sLabel, "language": "en", "type": "item", "limit": "10", "format": "json"}), "the item named " + sLabel)
+        lsExact = [d.get("id", "") for d in dDoc.get("search", [])
+                   if sLabel.lower() in (str(d.get("label", "")).lower(), str(d.get("match", {}).get("text", "")).lower())]
+        return lsExact[0] if len(lsExact) == 1 else ""
+
     def winners(self, sPrize):
         """[(winner Q-id, year, roles, rationale, shared with)] from every "award received" statement for the prize, on the
         winner or on its maker. The statement's qualifiers are Wikidata's model of a win, which the wins table follows: point
@@ -457,6 +466,14 @@ def extend(sDb, dKind, lPrizes, dWinners, lWins, bOffline, oKb):
     for d in lPrizes:
         if not d["article"]: oKb.log("PRIZE NOT ASKED %s: it has no Wikipedia article of its own" % d["key"])
     dPrizeIds = oWd.prizeIds(sorted({d["article"] for d in lWithArticle}))
+    # NO ARTICLE, BUT AN ITEM (4 December 2026: the Nasher Prize, the Talcott Parsons Prize and the Princess of Asturias
+    # Award for Social Sciences have no English Wikipedia article). Then Wikidata is searched for an item with exactly the
+    # prize's name, and one match is taken; none, or more than one, leaves it not found.
+    for sArticle in sorted({d["article"] for d in lWithArticle if d["article"] not in dPrizeIds}):
+        sItem = oWd.itemByLabel(sArticle)
+        if sItem:
+            dPrizeIds[sArticle] = sItem
+            oKb.log("PRIZE BY NAME %s: Wikidata's %s, since Wikipedia has no article by that name" % (sArticle, sItem))
     lsMissing = sorted({d["article"] for d in lWithArticle if d["article"] not in dPrizeIds})
     for sArticle in lsMissing: oKb.log("PRIZE NOT FOUND on Wikipedia or Wikidata: %s" % sArticle)
     # ONE WIKIDATA ITEM, SEVERAL PRIZES (4 December 2026). The Pulitzer for Breaking News Reporting was the Local

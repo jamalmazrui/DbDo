@@ -12,6 +12,14 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
 - **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
 
+## 4 December 2026, night -- The prize databases, filled from Wikidata
+
+- **All seven filled in 14 minutes.** The faster questions worked: no question took more than nine seconds. The seven prize databases now hold 9,686 winners and 12,510 wins, up from 3,933 winners and 4,540 wins.
+- **Prizes with no Wikipedia article are found by name.** The Nasher Prize for sculpture, the Talcott Parsons Prize and the Princess of Asturias Award for Social Sciences have no English Wikipedia article. Now Wikidata is searched for an item with exactly the prize's name.
+- **A Grammy found.** The audio book Grammy's Wikipedia article spells "Narration & Storytelling" with an ampersand; its name in the list now matches.
+- **More prizes told apart by year.** Editorial Cartooning (to 2021) and Illustrated Reporting and Commentary (from 2022) in ArtAwards, Specialized Reporting (1985 to 1990) and Beat Reporting (from 1991) in JournalismAwards, and the Rolf Nevanlinna Prize (to 2018) and the IMU Abacus Medal (from 2022) in ScienceAwards share one Wikidata item each, and now take their winners by year. The Kavli Prizes, the Carnegie Medals and baseball's two MVP awards are given in the same years, so their lists stay as they were.
+- **No more retyping every build.** BlindCreations and BlindSkills were made with fields of the wrong type, and the build fixed them each time. Now they are made right.
+
 ## 4 December 2026, late night -- Prize databases ask Wikidata much faster
 
 - **The slow question is gone.** To learn whether a winner was a film, a person or a newspaper, the build asked Wikidata a question that its engine could answer by walking down from "film" or "organization" through millions of items, past its 60-second limit, then asked again. Now it asks each winner's own types, then what each type is a kind of, walking up. Both are small questions.

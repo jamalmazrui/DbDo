@@ -203,10 +203,10 @@ def main():
     createTable(c, "maps", "map_id", [("kind", "TEXTLINE"), ("tbl1", "TEXTLINE"), ("prime1", "TEXTLINE"), ("tbl2", "TEXTLINE"), ("prime2", "TEXTLINE")], ["kind", "prime1", "prime2"], ["tbl1", "prime1", "kind", "tbl2", "prime2"], bUrl=False)
     c.execute("CREATE TABLE views (tbl TEXTLINE NOT NULL, fld TEXTLINE NOT NULL, val TEXTLINE, PRIMARY KEY (tbl, fld))")
     # The four tables, data fields in the order a person would fill them in.
-    createTable(c, "apps", "app_id", [("name", "TEXTLINE"), ("by", "TEXTLINE"), ("category", "TEXTLINE"), ("platform", "TEXTLINE"), ("tech", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMARKDOWN")], ["name", "by"], ["name", "by"])
-    createTable(c, "books", "book_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("year", "TEXTLINE"), ("category", "TEXTLINE"), ("format", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMARKDOWN")], ["title", "by"], ["title", "by"])
-    createTable(c, "creators", "creator_id", [("last_name", "TEXTLINE"), ("first_name", "TEXTLINE"), ("roles", "TEXTLINE"), ("summary", "TEXTMARKDOWN")], ["first_name", "last_name"], ["last_name", "first_name"])  # look says first name first; prime sorts by last name (5 November 2026)
-    createTable(c, "presentations", "presentation_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("kind", "TEXTLINE"), ("summary", "TEXTMARKDOWN")], ["title", "by"], ["title", "by"])
+    createTable(c, "apps", "app_id", [("name", "TEXTLINE"), ("by", "TEXTLINE"), ("category", "TEXTLINE"), ("platform", "TEXTLINE"), ("tech", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMEMO")], ["name", "by"], ["name", "by"])
+    createTable(c, "books", "book_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("year", "TEXTLINE"), ("category", "TEXTLINE"), ("format", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMEMO")], ["title", "by"], ["title", "by"])
+    createTable(c, "creators", "creator_id", [("last_name", "TEXTLINE"), ("first_name", "TEXTLINE"), ("roles", "TEXTLINE"), ("summary", "TEXTMEMO")], ["first_name", "last_name"], ["last_name", "first_name"])  # look says first name first; prime sorts by last name (5 November 2026)
+    createTable(c, "presentations", "presentation_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("kind", "TEXTLINE"), ("summary", "TEXTMEMO")], ["title", "by"], ["title", "by"])
 
     dPrime = {}   # creator name key -> prime
     for p in lPeople:

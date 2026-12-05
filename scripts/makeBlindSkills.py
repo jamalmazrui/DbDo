@@ -32,8 +32,8 @@ sVersion = "2026-10-15 version 4: reads the shared directory entry shape (unlabe
 lsFields = ["title", "skill", "category", "year", "minutes", "medium", "audience", "presenter", "series", "source", "structured_discovery",
             "summary", "source_url", "transcript_url"]
 dColumnTypes = {"audience": "TEXTLINE", "category": "TEXTLINE", "medium": "TEXTLINE", "minutes": "INTEGER", "presenter": "TEXTLINE",
-            "series": "TEXTLINE", "skill": "TEXTLINE", "source": "TEXTLINE", "source_url": "TEXTLINE", "structured_discovery": "TEXTLINE",
-            "summary": "TEXTMARKDOWN", "title": "TEXTLINE", "transcript_url": "TEXTLINE", "year": "TEXTLINE"}
+            "series": "TEXTLINE", "skill": "TEXTLINE", "source": "TEXTLINE", "source_url": "TEXTURL", "structured_discovery": "TEXTLINE",
+            "summary": "TEXTMEMO", "title": "TEXTLINE", "transcript_url": "TEXTURL", "year": "TEXTLINE"}
 # NO STARTER MARKS (14 October 2026): with any record marked, Play Media plays the marked list rather than the lesson
 # the cursor is on, so marks made for a demonstration would hijack the first Alt+Shift+P a person presses. TechTraining
 # marks three; here the play list is a person's own, and the whole directory is a play list already (BlindSkills.m3u).
