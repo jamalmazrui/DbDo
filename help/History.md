@@ -12,6 +12,16 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
 - **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
 
+## 5 December 2026, afternoon -- The documents agree on twenty-eight databases
+
+- **Every document now counts the library the same way:** six databases come with DbDo and twenty-two more are in its library, twenty-eight in all. The ReadMe, the questions and answers, the guide and the first tutorial still said ten more and sixteen in all.
+- **The announcement is rewritten** for this release: Distinct Rows, Replace's test before it changes anything, and the twenty-eight databases, among them the prize winners' lists.
+
+## 5 December 2026, afternoon -- A live test walks through JobTrail
+
+- **A new live test, jobTrailWalk, plays after each build.** It opens DbDo, opens JobTrail, opens the jobs table, finds a job by a word, goes to that job's actions, adds an action and closes DbDo, recording every key and what the screen reader said. It works on a fresh copy of the JobTrail template in the logs folder, so no one's own database and not the template itself is changed.
+- **Replace keeps the suite's shared one-line description,** so the push check passes; the help still says what DbDo's Replace does.
+
 ## 5 December 2026, afternoon -- Distinct rows, and Replace with a test first
 
 - **Distinct Rows (Alt+D) is new.** It shows each different set of values in the shown columns once, with a records column counting how many records have it. Alt+D again returns to the records. Show Columns has a Distinct rows box to do both steps at once.

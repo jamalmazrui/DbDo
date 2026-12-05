@@ -62,10 +62,12 @@ Seven things to try:
   every template database, each with a sentence on what it holds. Six come with
   DbDo: JobTrail for a job search, BookTrail for books, MusicTrail, RadioTrail,
   and two knowledge bases searched by whole words -- TalkingBookTopics, sixty
-  thousand talking books, and WCAG, the web accessibility guidelines. Ten more,
-  marked not installed, wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary) -- among them AccessICT,
+  thousand talking books, and WCAG, the web accessibility guidelines. Twenty-two
+  more, marked not installed, wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary) -- among them AccessICT,
   free guides on accessible technology; DisabilityEmployment, on work and
-  disability; and DescribedFilms, ten thousand movies with audio description.
+  disability; DescribedFilms, ten thousand movies with audio description; and
+  lists of the winners of top prizes in books, film, music, art, science,
+  journalism and sports.
   Choose one, and DbDo downloads it and opens it. Control+O, Open Database,
   opens your own files, spreadsheets and text files included.
 - **Share a database.** A DbDo database is one file that can carry its saved

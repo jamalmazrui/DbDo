@@ -123,7 +123,7 @@ Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty 
 
 ### Step 11
 
-Ten more wait in DbDo's library, such as AccessICT, DescribedFilms and TechTraining. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
+Twenty-two more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining and the winners of top prizes. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
 
 ### Step 12: Control+Shift+G
 
