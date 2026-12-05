@@ -130,9 +130,9 @@ scripts/walks/pilot.inix
 # scripts\tests holds the live tests tidy plays with it.
 scripts/runMacro.cmd
 scripts/runMacro.py
-scripts/tests/contactCard.vcf
-scripts/tests/jobPosting.htm
-scripts/tests/sayBasics.inix
+# THE WHOLE FOLDER (5 December 2026): tidy moved a new live test, jobTrailWalk.inix, to notes\other as a stray
+# because only the tests by name were listed; every file in scripts\tests is a live test or its data.
+scripts/tests/
 # testSay (9 November 2026; the kit's since 17 November 2026): every Say command run once, twice and described.
 scripts/testSay.cmd
 scripts/testSay.py

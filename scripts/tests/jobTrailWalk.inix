@@ -1,0 +1,77 @@
+﻿; jobTrailWalk.inix -- a live test of DbDo's everyday path through a database, played by tidy after a build.
+;
+; WHY (5 December 2026, Jamal: "add a script to the next DbDo build_release process that opens DbDo; opens the
+; JobTrail database; opens a table; searches for a record; goes to a related record; adds a record; closes DbDo. Of
+; course, record all interactions. Then we can learn from this testing.")
+;
+; It changes a database, so it works on a scratch copy: runMacro copies templates\JobTrail afresh to
+; logs\DbDo-scratch-jobTrailWalk before each play, and the steps type that copy's path. Neither the template DbDo
+; ships nor anyone's own JobTrail is touched. recordWalk writes down every key, what the reader said after it and the
+; window in front, in logs\DbDo-recordWalk-<stamp>.md and .log; DbDo's own log says what each command did.
+;
+; The Expect lines are what a person should hear or see at each step. A first play is expected to teach us where a
+; step needs a different key or a longer wait; that is what this test is for.
+; Play it by hand with: scripts\runMacro scripts\tests\jobTrailWalk.inix
+
+FileTask = macroScript
+App = DbDo
+Name = Open JobTrail, find a job, go to its actions, add one, and close
+Scratch = templates\JobTrail
+Listen = 8
+
+[steps]
+; Any list or dialog left open is closed first, so the first key reaches the grid.
+Press Escape twice
+
+; 1. OPEN THE DATABASE: the Windows Open dialog takes a whole path in its File name box.
+Open Database
+Expect window Open Database
+Type "{scratch}\JobTrail.db"
+Press Enter
+Wait 3
+; JobTrail opens on its actions table, as JobTrail.inix says.
+Expect window JobTrail
+Say Filter and Order
+Expect speech actions
+
+; 2. OPEN A TABLE: Open Table lists the tables; J lands on jobs.
+Open Table
+Expect window Open Table
+Type "j"
+Press Enter
+Wait 2
+Expect window jobs
+
+; 3. SEARCH FOR A RECORD: Forward Keywords finds the first record holding the words, in any field. The box opens on
+; the current cell's value, so it is cleared first.
+Forward Keywords
+Press Home
+Press Shift+End
+Type "library"
+Press Enter
+Expect speech library
+
+; 4. GO TO A RELATED RECORD: Enter Child Table goes into the records related to this job. With more than one kind of
+; related record it asks which; the first, actions, is chosen.
+Enter Child Table
+Wait 2
+Say Window Title
+Expect speech actions | Enter Child Table
+Press Enter
+Wait 2
+Say Filter and Order
+Expect speech actions
+
+; 5. ADD A RECORD: New Record opens a field-by-field dialog, its job filled from the job we came from; the first field
+; is method, and email is one of its values. Control+Enter is OK in every Homer dialog.
+New Record
+Expect window New Record
+Type "email"
+Press Control+Enter
+Wait 2
+Say Position
+Expect speech percent
+
+; 6. CLOSE DBDO.
+Exit DbDo
+Wait 3

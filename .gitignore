@@ -22,8 +22,6 @@
 /scripts/jaws/*
 !/scripts/nvda/
 /scripts/nvda/*
-!/scripts/tests/
-/scripts/tests/*
 !/scripts/walks/
 /scripts/walks/*
 !/scripts/nvda/appModules/
@@ -169,9 +167,7 @@
 !/scripts/runMacro.py
 !/scripts/summarizeSetup.cmd
 !/scripts/summarizeSetup.ps1
-!/scripts/tests/contactCard.vcf
-!/scripts/tests/jobPosting.htm
-!/scripts/tests/sayBasics.inix
+!/scripts/tests/
 !/scripts/testSay.cmd
 !/scripts/testSay.py
 !/scripts/tidy.cmd

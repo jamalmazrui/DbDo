@@ -19,6 +19,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 5 December 2026, afternoon -- A live test walks through JobTrail
 
+- **The JobTrail live test is kept now.** The first build after it arrived moved it aside as a file DbDo does not ship, because only the tests by name were on the list of files DbDo keeps; the whole tests folder is on it now.
 - **A new live test, jobTrailWalk, plays after each build.** It opens DbDo, opens JobTrail, opens the jobs table, finds a job by a word, goes to that job's actions, adds an action and closes DbDo, recording every key and what the screen reader said. It works on a fresh copy of the JobTrail template in the logs folder, so no one's own database and not the template itself is changed.
 - **Replace keeps the suite's shared one-line description,** so the push check passes; the help still says what DbDo's Replace does.
 
