@@ -3358,7 +3358,14 @@ namespace DbDo
                 // keeps its subfolder (audio/intro.mp3); a binary kind's content is its bytes in base64 (carriedPath and
                 // carriedBytes say why).
                 if (Directory.Exists(sDir)) foreach (string sOldDir in Directory.GetDirectories(sDir)) { try { Directory.Delete(sOldDir, true); } catch { } }
-                foreach (string[] a in queryRowsSql("SELECT name, coalesce(content, ''), coalesce(kind, '') FROM files WHERE coalesce(name, '') <> ''", 100000, out iFound))
+                // THE COLUMNS AS DECLARED, LONGEST FIRST (5 December 2026). Every build's self-test of RadioTrail logged
+                // "queryRowsSql failed: Unspecified error" here, so its 8 carried files (its saved searches, report and
+                // settings) were never unpacked, while BrailleMonitor's and ContactTrail's were. RadioTrail's first file is
+                // a 10-character date. The likely cause: the SQLite ODBC driver may size a column with no declared type, as coalesce(content, '')
+                // has, from what it meets first, so a longer value after it fails the fetch. content now keeps its
+                // declared type (TEXTMEMO, a long text), and the longest file comes first all the same; an empty content
+                // still reads as "".
+                foreach (string[] a in queryRowsSql("SELECT name, content, kind FROM files WHERE coalesce(name, '') <> '' ORDER BY length(content) DESC", 100000, out iFound))
                 {
                     string sRel = carriedPath(a[0]);
                     if (sRel == null) { DbDoLog.write("Carried files: skipped unsafe name " + (a[0] ?? "")); continue; }

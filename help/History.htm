@@ -260,6 +260,9 @@ id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <li><a href="#december-2026-evening-builds-that-finish-on-an-older-kit"
 id="toc-december-2026-evening-builds-that-finish-on-an-older-kit">4
 December 2026, evening – Builds that finish on an older kit</a></li>
+<li><a href="#december-2026-morning-radiotrails-saved-searches"
+id="toc-december-2026-morning-radiotrails-saved-searches">5 December
+2026, morning – RadioTrail’s saved searches</a></li>
 <li><a href="#december-2026-morning-beatles-joins-the-dbdolibrary"
 id="toc-december-2026-morning-beatles-joins-the-dbdolibrary">5 December
 2026, morning – Beatles joins the DbDoLibrary</a></li>
@@ -1330,6 +1333,18 @@ build goes on. They are asked again next time.</li>
 <li><strong>The walks follow the count.</strong> The RadioTrail
 tutorials now say how many stations the database holds after each
 refresh, about 18,700 today, rather than an old count.</li>
+</ul>
+<h2 id="december-2026-morning-radiotrails-saved-searches">5 December
+2026, morning – RadioTrail’s saved searches</h2>
+<ul>
+<li><strong>RadioTrail’s carried files should now unpack.</strong> A
+database carries its saved searches, report and settings inside it, and
+DbDo unpacks them when it opens the database. Every build’s test of
+RadioTrail logged an “Unspecified error” there, so its 8 carried files
+were never unpacked, while other databases’ were. The likely cause was
+the way the files were read, which let a short first file set the size
+for the longer ones. DbDo now reads them in a way that avoids that. The
+next build’s log will show whether all 8 unpack.</li>
 </ul>
 <h2 id="december-2026-morning-beatles-joins-the-dbdolibrary">5 December
 2026, morning – Beatles joins the DbDoLibrary</h2>

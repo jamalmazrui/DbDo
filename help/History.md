@@ -12,6 +12,10 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
 - **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
 
+## 5 December 2026, morning -- RadioTrail's saved searches
+
+- **RadioTrail's carried files should now unpack.** A database carries its saved searches, report and settings inside it, and DbDo unpacks them when it opens the database. Every build's test of RadioTrail logged an "Unspecified error" there, so its 8 carried files were never unpacked, while other databases' were. The likely cause was the way the files were read, which let a short first file set the size for the longer ones. DbDo now reads them in a way that avoids that. The next build's log will show whether all 8 unpack.
+
 ## 5 December 2026, morning -- Beatles joins the DbDoLibrary
 
 - **Beatles is approved for the library.** It was held back because one of its sources, the Beatles Bible, asks permission to reproduce its writing. The database keeps only facts and links, with its own notes, from seven sources: the Beatles Bible, Wikipedia, thebeatles.com, Open Library, JPGR, YouTube and MusicBrainz. The next build publishes it with the other library databases.
