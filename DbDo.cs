@@ -36197,9 +36197,22 @@ namespace DbDo
             HelpDialog.show(this, "Hotkey Summary", KeyMap.hotkeySummary());
         }
 
+        // describeTableClicked: Field Statistics.
+        // SAID BEFORE IT COUNTS (5 December 2026). exploreUi tried Field Statistics on BrailleMonitor's 113,000-record
+        // table: DbDo said "Field Statistics", then went silent while it scanned each field four times, and Windows
+        // called it Not Responding; its window opened only after the next command's try had begun. A person heard
+        // nothing between the command and the window. DbDo now says it is counting and shows the wait cursor, and its
+        // log says how long the counting took, so the next run tells whether the scan needs to be made faster.
         private void describeTableClicked(object sender, EventArgs evArgs)
         {
-            HelpDialog.show(this, "Field Statistics", db.describeTable());
+            Say.say("Counting the fields' values");
+            DateTime dtStart = DateTime.Now;
+            string sReport;
+            Cursor = Cursors.WaitCursor;
+            try { sReport = db.describeTable(); }
+            finally { Cursor = Cursors.Default; }
+            try { Homer.Log.info("Field Statistics took " + (DateTime.Now - dtStart).TotalSeconds.ToString("0.0") + " seconds"); } catch { }
+            HelpDialog.show(this, "Field Statistics", sReport);
         }
 
         // facetColumnClicked: Datasette-style faceting for the column

@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 5 December 2026, evening -- The JobTrail walk and Field Statistics
+
+- **The JobTrail walk can open its database.** Three runs lost the J of "JobTrail.db" in the Open dialog, so Windows said the file did not exist, and every later step went to that message. HomerDev 1.394.0 reads typed text back and puts it in whole when a letter is lost, and stops a walk at a wrong turn.
+- **Field Statistics says it is counting.** On a large table it took a long time with nothing said, and Windows called DbDo Not Responding. Now DbDo says "Counting the fields' values", shows the wait cursor, and logs how long the count took.
+
 ## 4 December 2026, evening -- Builds that finish on an older kit
 
 - **The prize databases no longer stop on an older HomerDev.** DbDo's build copies HomerDev's Wikipedia helper over its own. One older than 1.383.0 cannot keep Wikidata answers, so all five prize databases failed. Now each is built from its source lists, and the console says to update HomerDev.
