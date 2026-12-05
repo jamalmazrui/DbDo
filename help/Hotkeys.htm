@@ -333,10 +333,13 @@ Control+P</li>
 P for Playback.<br />
 Control+Shift+P</li>
 <li>Replace<br />
-R for Replace.<br />
+Replace text in the current field of the current or marked records,
+after a test that shows every change. R for Replace.<br />
 Control+R</li>
 <li>Replace with Regex<br />
-R for Replace.<br />
+Replace a regular expression’s matches in every field of the current or
+marked records, after a test that shows every change. R for
+Replace.<br />
 Control+Shift+R</li>
 <li>Save Bookmark<br />
 Save the current row position as a session bookmark. B for
@@ -514,6 +517,10 @@ Control+C</li>
 Copy the whole grid to the clipboard, with a header row and the
 separators Edit Settings names.<br />
 Control+F8</li>
+<li>Distinct Rows<br />
+Show each different set of values in the shown columns once, with how
+many records have it. D for Distinct.<br />
+Alt+D</li>
 <li>Edit Settings<br />
 Edit DbDo’s settings file. E for Edit.<br />
 Alt+Shift+E</li>
@@ -866,6 +873,10 @@ Open in Explorer</li>
 Append the value of the cell under the virtual cursor to the
 clipboard.<br />
 Copy Append</li>
+<li>Alt+D<br />
+Show each different set of values in the shown columns once, with how
+many records have it.<br />
+Distinct Rows</li>
 <li>Alt+Delete<br />
 Say the current position: the record’s number, the count and the
 percent.<br />
@@ -1059,6 +1070,8 @@ Play Media</li>
 <li>Control+Q<br />
 Run Query</li>
 <li>Control+R<br />
+Replace text in the current field of the current or marked records,
+after a test that shows every change.<br />
 Replace</li>
 <li>Control+S<br />
 Save changes to disk (writes an open workbook back to its .xlsx; a .db
@@ -1140,6 +1153,8 @@ Open Template Database</li>
 <li>Control+Shift+P<br />
 Record Playback</li>
 <li>Control+Shift+R<br />
+Replace a regular expression’s matches in every field of the current or
+marked records, after a test that shows every change.<br />
 Replace with Regex</li>
 <li>Control+Shift+S<br />
 Save a copy to another path or file format.<br />
@@ -1420,6 +1435,10 @@ Control+Shift+D</li>
 Build or change this database: add a table, table properties, or DbDo’s
 own defs, files and maps tables.<br />
 Alt+Shift+D</li>
+<li>Distinct Rows<br />
+Show each different set of values in the shown columns once, with how
+many records have it.<br />
+Alt+D</li>
 <li>Documentation<br />
 Open the documentation in the default browser.<br />
 F1</li>
@@ -1645,8 +1664,12 @@ Control+Shift+P</li>
 Refresh the records’ values from the database.<br />
 F5</li>
 <li>Replace<br />
+Replace text in the current field of the current or marked records,
+after a test that shows every change.<br />
 Control+R</li>
 <li>Replace with Regex<br />
+Replace a regular expression’s matches in every field of the current or
+marked records, after a test that shows every change.<br />
 Control+Shift+R</li>
 <li>Reverse Find with Regex<br />
 Go to the nearest record before the current one that matches a regular

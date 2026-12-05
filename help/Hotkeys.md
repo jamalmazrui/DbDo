@@ -87,10 +87,10 @@ section says why each key is the one it is.
   P for Playback.\
   Control+Shift+P
 - Replace\
-  R for Replace.\
+  Replace text in the current field of the current or marked records, after a test that shows every change. R for Replace.\
   Control+R
 - Replace with Regex\
-  R for Replace.\
+  Replace a regular expression's matches in every field of the current or marked records, after a test that shows every change. R for Replace.\
   Control+Shift+R
 - Save Bookmark\
   Save the current row position as a session bookmark. B for Bookmark.\
@@ -234,6 +234,9 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Copy Grid\
   Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names.\
   Control+F8
+- Distinct Rows\
+  Show each different set of values in the shown columns once, with how many records have it. D for Distinct.\
+  Alt+D
 - Edit Settings\
   Edit DbDo's settings file. E for Edit.\
   Alt+Shift+E
@@ -538,6 +541,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+C\
   Append the value of the cell under the virtual cursor to the clipboard.\
   Copy Append
+- Alt+D\
+  Show each different set of values in the shown columns once, with how many records have it.\
+  Distinct Rows
 - Alt+Delete\
   Say the current position: the record's number, the count and the percent.\
   Say Position
@@ -711,6 +717,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Q\
   Run Query
 - Control+R\
+  Replace text in the current field of the current or marked records, after a test that shows every change.\
   Replace
 - Control+S\
   Save changes to disk (writes an open workbook back to its .xlsx; a .db is already saved as you go).\
@@ -784,6 +791,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Shift+P\
   Record Playback
 - Control+Shift+R\
+  Replace a regular expression's matches in every field of the current or marked records, after a test that shows every change.\
   Replace with Regex
 - Control+Shift+S\
   Save a copy to another path or file format.\
@@ -1043,6 +1051,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Design Database\
   Build or change this database: add a table, table properties, or DbDo's own defs, files and maps tables.\
   Alt+Shift+D
+- Distinct Rows\
+  Show each different set of values in the shown columns once, with how many records have it.\
+  Alt+D
 - Documentation\
   Open the documentation in the default browser.\
   F1
@@ -1242,8 +1253,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Refresh the records' values from the database.\
   F5
 - Replace\
+  Replace text in the current field of the current or marked records, after a test that shows every change.\
   Control+R
 - Replace with Regex\
+  Replace a regular expression's matches in every field of the current or marked records, after a test that shows every change.\
   Control+Shift+R
 - Reverse Find with Regex\
   Go to the nearest record before the current one that matches a regular expression.\

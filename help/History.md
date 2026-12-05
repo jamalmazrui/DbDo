@@ -12,6 +12,13 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 - **The home page check no longer hangs.** If no page answers for 90 seconds, pages still out are marked unanswered and the build goes on. They are asked again next time.
 - **The walks follow the count.** The RadioTrail tutorials now say how many stations the database holds after each refresh, about 18,700 today, rather than an old count.
 
+## 5 December 2026, afternoon -- Distinct rows, and Replace with a test first
+
+- **Distinct Rows (Alt+D) is new.** It shows each different set of values in the shown columns once, with a records column counting how many records have it. Alt+D again returns to the records. Show Columns has a Distinct rows box to do both steps at once.
+- **Replace (Control+R) works in the current column.** It finds text whether or not capitals match. With records marked, it asks Marked or Current; with none, it works on the current record.
+- **Replace with Regex (Control+Shift+R) works in every field you can type in**, with the same Marked or Current question. Computed columns and the fields DbDo keeps are left alone.
+- **Both test before they change anything.** A list says how many replacements there would be and shows each field before and after. Replace makes exactly those changes; Cancel makes none.
+
 ## 5 December 2026, morning -- RadioTrail's saved searches
 
 - **RadioTrail's carried files should now unpack.** A database carries its saved searches, report and settings inside it, and DbDo unpacks them when it opens the database. Every build's test of RadioTrail logged an "Unspecified error" there, so its 8 carried files were never unpacked, while other databases' were. The likely cause was the way the files were read, which let a short first file set the size for the longer ones. DbDo now reads them in a way that avoids that. The next build's log will show whether all 8 unpack.

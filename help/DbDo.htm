@@ -1151,19 +1151,24 @@ Tags</strong> (Alt+Shift+T), and <strong>Edit url</strong> (Alt+Shift+U)
 each open one standard field in a focused single-field dialog with OK
 and Cancel — the quick way to touch a note, tags, or a link without
 opening the whole record.</li>
-<li><strong>Replace</strong> (Control+R) puts new text in place of old.
-One dialog asks what to find and what to put in its place, then where:
-<strong>Columns</strong> – the current column, the shown columns, or all
-columns, hidden ones too – and <strong>Which records</strong> – all
-records in view, the marked records, or the current record. It starts on
-the current column, and on the marked records when some are marked, else
-all records in view; changing more than one record asks once, naming how
-many. Check <strong>Use regex pattern</strong> to find by regular
-expression, with $1 and $2 putting back the parts in parentheses;
-<strong>Replace with Regex</strong> (Control+Shift+R) opens the same
-dialog with it checked. <strong>Dry run</strong> counts what would
-change and changes nothing. Replace never writes the fields DbDo keeps
-itself: look, prime, added, edited, marked and the id.</li>
+<li><strong>Replace</strong> (Control+R) puts new text in place of old
+in the current column. With records marked, it first asks
+<strong>Marked</strong> or <strong>Current</strong>; with none marked,
+it works on the current record. Type what to find – capitals or not, it
+is found anywhere in the field – and what to put in its place.</li>
+<li><strong>Replace with Regex</strong> (Control+Shift+R) does the same
+with a regular expression, in every field you can type in: look, prime,
+added, edited, marked, the id and other computed columns are left alone.
+In the replacement, $1 and $2 put back the parts of the match in
+parentheses; start the pattern with (?i) to ignore capitals.</li>
+<li><strong>The test before the change.</strong> Neither command changes
+anything at first. Each one counts what it would do and shows the list:
+how many replacements, in how many fields of how many records, and each
+field before and after. Choose <strong>Replace</strong> to make exactly
+those changes, or <strong>Cancel</strong> to make none. So you can try a
+bold pattern safely: read the test, then decide. To replace in many
+records, mark them first; Mark All (Control+A) marks every record in
+view.</li>
 <li><strong>Calculate Column</strong> (Edit menu, no key) adds a column
 whose values come from a formula over the others, as pandas does with
 <code>df["ratio"] = df["a"] / df["b"]</code>. It asks for the new
@@ -1397,6 +1402,18 @@ Prime order.</li>
 <li><strong>Type columns</strong> takes the column names separated by
 commas.</li>
 </ul>
+<p>Check <strong>Distinct rows</strong> before choosing, to see the
+distinct rows of the columns you choose, as Distinct Rows does
+below.</p>
+<p><strong>Distinct Rows</strong> (Alt+D) shows each different set of
+values in the shown columns once. It is SQL’s SELECT DISTINCT for the
+grid. For example, show only country and press Alt+D to hear each
+country once. A last column, <strong>records</strong>, says how many
+records have each set of values, so the list also counts. The filter in
+force still applies, and the rows follow the order in force. The rows
+are read-only, since each stands for many records, but you can move,
+find, filter and export as usual. Press Alt+D again to return to the
+records, with their filter, order, columns and place as they were.</p>
 <p><strong>Where am I, and what does this do?</strong> Control+Slash,
 Control and the question mark, says where you are: in a dialog, the
 dialog, what it is for, the control with focus, every control and the

@@ -14521,6 +14521,10 @@ namespace DbDo
         private ToolStripMenuItem miJumpNextInitial;
         private ToolStripMenuItem miDescribeColumn;
         private ToolStripMenuItem miSelectColumns;
+        private ToolStripMenuItem miDistinctRows;
+        // DISTINCT ROWS (5 December 2026): the table the grid showed before Distinct Rows replaced it with its distinct rows,
+        // or "" when the grid shows a table. Distinct Rows (Alt+D) again, or Show Columns, returns to it.
+        private string sDistinctTable = "";
         private ToolStripMenuItem miPlotColumn;
         private ToolStripMenuItem miExtractRegex;
 
@@ -16179,6 +16183,10 @@ namespace DbDo
             // family, to select is to highlight, so "Select Columns" sounded like marking a block of columns. The
             // dialog's own list was already "Columns shown". Alt+S is unchanged; the old name stays findable.
             miSelectColumns = addItem(miMisc, "&Show Columns...",  "Show Columns",   Keys.Alt | Keys.S,                  selectColumnsClicked);
+            // DISTINCT ROWS, ALT+D (5 December 2026): beside Show Columns and Order Records, Alt+S and Alt+O, the other keys
+            // that change what the grid shows without changing the data; D for Distinct. Alt+D opened a template
+            // database until that moved to Control+Shift+O, so it was free.
+            miDistinctRows = addItem(miMisc, "&Distinct Rows", "Distinct Rows", Keys.Alt | Keys.D, distinctRowsClicked);
             miDescribeColumn = addItem(miMisc, "Statistics from Column",     "Statistics from Column", Keys.None, describeColumnClicked); miDescribeColumn.Visible = false;  // in Generate from Grid, Statistics report (5 November 2026)
             // FREQUENCY BY COLUMNS, ALT+SHIFT+F (5 November 2026): Count by Columns sat on Alt+Shift+B, whose B began no
             // word of its name but "by"; F begins Frequency, which is what it reports, as Generate from Grid's frequency table.
@@ -16709,6 +16717,8 @@ namespace DbDo
                 "Alt+Shift+S. Type-aware: numeric columns get count/populated/min/max/mean/median/stdev/variance/CV/quartiles/IQR/outliers; date columns get range and modal year; boolean columns get true/false splits; text columns get cardinality and top-N most-frequent values. Shown in a read-only memo dialog (Control+C copies it).");
             add("Frequency by Columns", "Count the records with each combination of values in the columns shown",
                 "Alt+Shift+B. Within the filter in force, over the columns the grid shows apart from the standard ones (the id, added, edited and marked), lists each combination of values with how many records have it, most common first, in a read-only window to review and copy. With State and City shown: how many contacts in each state and city.");
+            add("Distinct Rows",       "Show each different set of values in the shown columns once, with how many records have it",
+                "Alt+D. Within the filter in force, the grid's shown columns become one row for each different set of their values, as SQL's SELECT DISTINCT gives them, and a last column, records, says how many records each row stands for. The rows are read-only; every reading, finding, filtering and export command works on them. Alt+D again returns to the records, with their filter, order, columns and place. Show Columns (Alt+S) has a Distinct rows box, to choose the columns and see their distinct rows in one step.");
             add("Show Columns",        "Choose the columns the grid shows and their order",
                 "Alt+S. It offers Look columns (the default columns), Prime columns (the primary key), Main columns, Standard columns, All columns, Choose columns and Type columns. The choice is remembered with the table. Formerly Select Columns.");
             add("Say Shown",           "Say the columns the grid shows", "Shift+S. The answer to Show Columns, as Say Order answers Order Records.");
@@ -16765,18 +16775,18 @@ namespace DbDo
             add("Read Only Toggle",
                 "Flip the database between read-write and read-only at runtime",
                 "When ON, the database is opened read-only and edit commands fail with a clear error message. Use this to browse data without risk of accidental edits. Control+Shift+Z to toggle in the GUI; at the dot prompt type 'toggle-readonly', 'read-only', or 'readonly' (with optional 'on'/'off' argument). Also exposed as a checkbox in the Settings dialog and as the -readonly command-line flag at launch.");
-            add("Replace Column",
-                "Substring find-and-replace within the current virtual column, over visible rows",
-                "Opens a dialog prompting for find text, replacement text, case-sensitivity, and an optional dry-run mode. Operates only on the currently filtered rows; clear the filter (Control+Shift+F) to apply across the whole table. Ctrl+R is the GUI chord; menu label 'Replace Column'.");
+            add("Replace",
+                "Replace text in the current field of the current or marked records, after a test that shows every change",
+                "Control+R. With records marked, asks Marked or Current; with none, the current record. Finds the text you type in the current column, capitals or not, and puts the new text in its place. Before anything changes, a test lists how many replacements there would be, in how many fields of how many records, and each field before and after; Replace makes exactly those changes, Cancel makes none.");
             add("Calculate Column",
                 "Add a column whose values come from a formula over the other columns",
                 "In the Edit menu, without a key. Give the new column a name, pick a kind of formula -- arithmetic, text before or after a comma, the year, month, weekday or hour of a date, values mapped to others, a value from another table -- or type your own in SQL, and choose all records or those in view or marked. The formula is tried first; the column is then added, filled and shown last.");
             add("Rename Column",
                 "Give a column of the open table a new name, keeping its values",
                 "In the Edit menu, without a key. The columns DbDo keeps itself -- look, prime, added, edited, marked, url, notes, tags and the id -- keep their names. The order, filter and shown columns follow the new name.");
-            add("Regex Replace",
-                "Regex find-and-replace within the current virtual column, over visible rows",
-                "Same as Update Column but interprets the find text as a .NET regex pattern and supports $1, $2 back-references in the replacement. Ctrl+Shift+R is the GUI chord ('power version' of Ctrl+R).");
+            add("Replace with Regex",
+                "Replace a regular expression's matches in every field of the current or marked records, after a test that shows every change",
+                "Control+Shift+R. With records marked, asks Marked or Current; with none, the current record. A .NET regular expression is matched in every field a person can type in -- not look, prime, added, edited, marked, the id or another computed column -- and the replacement can put back its parts as $1, $2 and so on; (?i) at the pattern's start ignores capitals. The same test as Replace comes first, and nothing changes until you choose Replace.");
             add("Extract Regex",
                 "Extract all regex matches in the current virtual column to the clipboard",
                 "Opens a dialog for the regex pattern; produces a newline-separated list of matches across all visible rows and copies to the clipboard. Ctrl+Shift+X for 'eXtract'. Does not modify any data.");
@@ -21110,6 +21120,10 @@ namespace DbDo
                 Say.say("No database open.");
                 return;
             }
+            // From distinct rows, the table's own columns are chosen: the grid goes back to the table first, and the
+            // Distinct rows box starts checked, so OK on the same choice gives the distinct rows of the new columns.
+            bool bWasDistinct = inDistinctRows();
+            if (bWasDistinct && !leaveDistinctRows(false)) return;
             string sTable = db.currentTable;
             if (string.IsNullOrEmpty(sTable))
             {
@@ -21137,6 +21151,7 @@ namespace DbDo
             // says, and Say Shown Columns (Shift+S) gives the current columns whenever they are wanted.
 
             string sButton;
+            CheckBox cbDistinct = null;
             using (LbcDialog dlg = new LbcDialog("Show Columns", this))
             {
                 dlg.helpNote = (sameFieldList(lLook, lPrime) ? "Look and prime hold the same fields here, so Look columns stands for both: the default columns for select and for order. " : "")
@@ -21147,10 +21162,20 @@ namespace DbDo
                     + "The choice is remembered with the table. Shift+F1 on a button says what it does; Shift+S, back in the grid, says the columns shown now.";
                 // Each group lists its columns (23 November 2026); with no look, Look columns is every main column.
                 Dictionary<string, Button> dChoices = addColumnSetChoices(dlg, lLook, lPrime, lMain, lStandard, lGroupAll, lMain, false, false);
+                // DISTINCT ROWS IN SHOW COLUMNS (5 December 2026, Jamal: "perhaps a checkbox in the show-columns dialog").
+                // Choosing the columns and asking for their distinct rows is one step here; Alt+D does it for the columns
+                // already shown. D is free in this dialog: its buttons take L, P, M, S, A, C and T.
+                cbDistinct = dlg.addCheckBox("&Distinct rows", bWasDistinct,
+                    "Show each different set of values in the chosen columns once, with how many records have it. Read-only; Alt+D returns to the records.");
                 dlg.form.AcceptButton = dChoices["Look columns"];
                 sButton = dlg.runWithButtons(new string[] { "Cancel" });
             }
-            if (string.IsNullOrEmpty(sButton) || sButton == "Cancel") return;
+            bool bDistinctWanted = cbDistinct != null && cbDistinct.Checked;
+            if (string.IsNullOrEmpty(sButton) || sButton == "Cancel")
+            {
+                if (bWasDistinct) enterDistinctRows();
+                return;
+            }
 
             string sStored;
             if (sButton == "Look columns") sStored = applySelectList(sTable, "");
@@ -21186,9 +21211,119 @@ namespace DbDo
             }
             List<string> lAfter = db.getDisplayFieldNames();
             string sCount = lAfter.Count + (lAfter.Count == 1 ? " column" : " columns");
+            if (bDistinctWanted) { enterDistinctRows(); return; }
             // THE COLUMNS, NOT THE BUTTON'S NAME AGAIN (23 November 2026, from recordWalk): the button just pressed already
             // said which choice it was, so the answer is only what is now shown.
             Say.sayForced(sCount + ": " + string.Join(", ", lAfter.ToArray()));
+        }
+
+        // =====================================================================
+        // DISTINCT ROWS (Alt+D, 5 December 2026). Jamal: "a hotkey ... which when activated, turned the current grid into
+        // the version as if the SQL "select" command were "select distinct" so that each row in the grid, for the columns
+        // shown, was unique or distinct ... perhaps a checkbox in the show-columns dialog. Please research, evaluate,
+        // compare, optimize, and implement."
+        //
+        // WHAT IT DOES. The grid's shown columns, within the filter in force, become one row for each different set of
+        // their values: SELECT DISTINCT, written as GROUP BY so that one more column, records, can say how many records
+        // each row stands for. The rows are the same as SELECT DISTINCT's; records is last, so reading the shown columns
+        // is unchanged, and it answers the next question a person asks of a distinct list ("how many?"). The order
+        // follows the sort in force where its columns are shown, then the rest of the shown columns, capitals aside.
+        // It opens as a query window does: read-only, every reading, finding and filtering command working, Generate
+        // from Grid and Export Table (Control+Shift+X) taking it as it is. Alt+D again returns to the table, its
+        // filter, order, columns and place as they were.
+        //
+        // WHY A VIEW AND NOT A SETTING (the alternatives weighed). (1) A Show Columns checkbox alone would keep
+        // "distinct" with the table's columns, so the table could open read-only next time without a word: a surprise.
+        // The checkbox is there, but as a one-time step -- choose the columns and see their distinct rows -- and
+        // nothing about it is saved. (2) Hiding duplicate rows inside the table's own grid would leave each shown row
+        // standing for one record of several, so an edit there would change one record and not the others it looks
+        // like: wrong. A read-only window of its own says plainly that these rows are not records. (3) Frequency in
+        // Generate from Grid already counts the combinations, but in a report to read; Distinct Rows is a grid to
+        // move through, filter, find in and export. The two answer the same question in the two ways people want it.
+        // =====================================================================
+        private bool inDistinctRows()
+        {
+            if (sDistinctTable.Length == 0) return false;
+            if (db == null || !db.hasRecordset() || !db.currentIsCustomQuery) { sDistinctTable = ""; return false; }
+            return true;
+        }
+
+        private void distinctRowsClicked(object sender, EventArgs evArgs)
+        {
+            if (inDistinctRows()) { leaveDistinctRows(true); return; }
+            enterDistinctRows();
+        }
+
+        private bool enterDistinctRows()
+        {
+            if (db == null || !db.hasRecordset()) { Say.say("No database open."); return false; }
+            if (db.currentIsCustomQuery)
+            {
+                Say.sayForced("Distinct Rows works on a table or a view. Open one, then press Alt+D.");
+                return false;
+            }
+            string sTable = db.currentTable ?? "";
+            List<string> lColumns = db.getDisplayFieldNames();
+            if (sTable.Length == 0 || lColumns.Count == 0) { Say.say("No columns shown."); return false; }
+            int iRecords = db.recordCount;
+            Func<string, string> quote = delegate (string s) { return "\"" + s.Replace("\"", "\"\"") + "\""; };
+            List<string> lQuoted = new List<string>();
+            foreach (string sOne in lColumns) lQuoted.Add(quote(sOne));
+            string sCountName = lColumns.Exists(s => string.Equals(s, "records", StringComparison.OrdinalIgnoreCase)) ? "record_count" : "records";
+            // The order: the sort's columns that are shown, in the sort's directions, then the other shown columns.
+            List<string> lOrder = new List<string>();
+            HashSet<string> hOrdered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string sPart in (db.sort ?? "").Split(','))
+            {
+                string sItem = sPart.Trim();
+                if (sItem.Length == 0) continue;
+                bool bDesc = System.Text.RegularExpressions.Regex.IsMatch(sItem, @"(?i)\s+desc$");
+                string sName = System.Text.RegularExpressions.Regex.Replace(sItem, @"(?i)\s+(asc|desc)$", "").Trim().Trim('"', '[', ']', '`');
+                string sShown = lColumns.Find(s => string.Equals(s, sName, StringComparison.OrdinalIgnoreCase));
+                if (sShown == null || !hOrdered.Add(sShown)) continue;
+                lOrder.Add(quote(sShown) + " COLLATE NOCASE" + (bDesc ? " DESC" : ""));
+            }
+            foreach (string sOne in lColumns) if (hOrdered.Add(sOne)) lOrder.Add(quote(sOne) + " COLLATE NOCASE");
+            string sColumns = string.Join(", ", lQuoted.ToArray());
+            string sWhere = db.sqlFilter ?? "";
+            string sSql = "SELECT " + sColumns + ", count(*) AS " + quote(sCountName) + " FROM " + quote(sTable)
+                + (sWhere.Trim().Length > 0 ? " WHERE " + sWhere : "") + " GROUP BY " + sColumns + " ORDER BY " + string.Join(", ", lOrder.ToArray());
+            try
+            {
+                db.openSqlRecordset(sSql);
+                sDistinctTable = sTable;
+                invokeRefresh();
+                DbDoLog.write("Distinct Rows: " + sTable + ", " + db.recordCount + " rows from " + iRecords + " records; " + sSql);
+                int iRows = db.recordCount;
+                Say.sayForced("Distinct rows: " + iRows + " of " + iRecords + (iRecords == 1 ? " record" : " records") + ", by "
+                    + string.Join(", ", lColumns.ToArray()) + ". Read-only. Alt+D returns.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorDialog.show(this, "Distinct Rows", "Could not show the distinct rows: " + ex.Message);
+                try { db.selectTable(sTable); invokeRefresh(); } catch { }
+                return false;
+            }
+        }
+
+        private bool leaveDistinctRows(bool bSay)
+        {
+            string sTable = sDistinctTable;
+            sDistinctTable = "";
+            if (sTable.Length == 0) return false;
+            try
+            {
+                db.selectTable(sTable);
+                invokeRefresh();
+                if (bSay) Say.sayForced("Records of " + sTable + ", " + db.recordCount + ".");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorDialog.show(this, "Distinct Rows", "Could not return to " + sTable + ": " + ex.Message);
+                return false;
+            }
         }
 
         // applySelectList: save a table's select list (empty = the default rule),
@@ -27576,8 +27711,17 @@ namespace DbDo
         // the current record alone; null on Cancel. The cursor is left where it was.
         private List<int> scopePositions(string sCommandName)
         {
+            bool bMarked;
+            return scopePositions(sCommandName, out bMarked);
+        }
+
+        // scopePositions with bMarked: also says whether the marked records were chosen, so a command can name its scope.
+        private List<int> scopePositions(string sCommandName, out bool bMarked)
+        {
+            bMarked = false;
             ScopeChoice scope = promptScope(sCommandName);
             if (scope == ScopeChoice.Cancel) return null;
+            bMarked = scope != ScopeChoice.Current;
             List<int> lPositions = new List<int>();
             if (scope == ScopeChoice.Current) { lPositions.Add(db.absolutePosition); return lPositions; }
             object oOriginal = null;
@@ -33383,155 +33527,242 @@ namespace DbDo
         // .NET regex pattern.
         private void recReplaceCommon(bool bIsRegex)
         {
-            if (db == null || !db.hasRecordset())
-            {
-                Say.sayForced("No database open.");
-                return;
-            }
+            // REPLACE AND REPLACE WITH REGEX, RULED AGAIN (5 December 2026, Jamal: "I want to make sure that Control+R and
+            // Control+Shift+R invoke a marked-items refinement dialog just like other commands that can work on a batch
+            // of records. If none are marked, they pertain only to the current record. Control+R should only replace in
+            // the current db column ... based on a case insensitive substring for the search. Control+Shift+R should use
+            // regex patterns for both the match and replacement strings, applying to all non-computed fields ... I want
+            // there to be a way to simulate or test the number of replacements for either command.")
+            //   Which records: the suite's one pattern for a batch -- with records marked, Marked or Current is asked
+            //     (promptScope, through scopePositions); with none marked, the current record alone.
+            //   Which fields: Replace, the current column only, its text found as written, capitals or not. Replace with
+            //     Regex, every field a person enters: not look, prime, added, edited, marked, the id, nor any other column
+            //     SQLite computes. Its pattern is a .NET regular expression, and its replacement may put back the parts in
+            //     parentheses with $1, $2 and so on; (?i) at the pattern's start makes it ignore capitals.
+            //   The test before the change: every run first works out every change without making one, then shows them
+            //     -- how many replacements, in how many fields of how many records, then each field before and after --
+            //     with Replace and Cancel. Nothing is written until Replace, and what is written is exactly what was shown,
+            //     not worked out a second time. No match says so and changes nothing. This replaces the old Dry run box:
+            //     the count is always given, so a large or clever replacement can be made with confidence.
+            //   A pattern that runs too long (a regular expression can) stops after two seconds a field and says so.
+            string sTitle = bIsRegex ? "Replace with Regex" : "Replace";
+            if (db == null || !db.hasRecordset() || db.recordCount == 0) { Say.sayForced("No record selected."); return; }
             if (db.readOnly)
             {
                 Say.sayForced("Database is read-only. Press Control+Shift+Z to turn read-only off, then try again.");
                 return;
             }
-            if (db.currentIsView)
+            if (db.currentIsView || db.currentIsCustomQuery)
             {
-                LbcMessage.show(this, "Cannot update cells of a view (read-only).",
-                    bIsRegex ? "Regex Replace" : "Replace Column",
+                LbcMessage.show(this, "A view or a query's results cannot be changed; open the table itself.", sTitle,
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            string sColumn = currentVirtualColumnName();
-            if (string.IsNullOrEmpty(sColumn))
+            List<string> lFields;
+            string sFieldsSaid;
+            if (bIsRegex)
             {
-                Say.sayForced("No virtual column selected.");
-                return;
-            }
-
-            // REPLACE, ONE DIALOG (5 November 2026). Replace Column and Regex Replace were two dialogs that worked two
-            // ways: since v1.0.111 both asked first for the current record or the marked ones, so with nothing marked
-            // Replace Column changed one cell, not the column its name promised; and Regex Replace searched every shown
-            // column though its title named one. Now one dialog, alike for both keys, says where it works and lets you
-            // choose: Find text, Replace with, Use regex pattern, Case sensitive, then Columns (the current column, the
-            // shown columns, or all columns, hidden ones too) and Records (all records in view, the marked ones, or the
-            // current record), then Dry run. Control+R opens it as plain text; Control+Shift+R with Use regex pattern
-            // checked. Records starts on the marked records when some are marked, else on all records in view; changing
-            // more than one record asks once, naming how many. The fields DbDo keeps itself -- look, prime, added, edited,
-            // marked and the id -- are never written.
-            string sTitle = bIsRegex ? "Replace with Regex" : "Replace";
-            int iMarkedNow = countMarkedInFilter();
-            using (LbcDialog dlg = new LbcDialog(sTitle, this))
-            {
-                TextBox tbFind = dlg.addInputBox("&Find text:", SearchHistory.lastText(SearchHistory.SectionReplace),
-                    "The text to look for, or with Use regex pattern checked, a .NET regular expression.");
-                TextBox tbRepl = dlg.addInputBox("Replace &with:", SearchHistory.lastText(SearchHistory.SectionReplaceWith),
-                    "The text to put in place of each match; with a regex pattern, $1, $2 and so on put back the parts in parentheses.");
-                CheckBox cbRegex = dlg.addCheckBox("&Use regex pattern", bIsRegex, "Read the find text as a .NET regular expression rather than as plain text.");
-                CheckBox cbCase = dlg.addCheckBox("Case &sensitive", false, "Match capital and small letters exactly.");
-                ComboBox cbColumns, cbRecords;
-                addScopeChoices(dlg, sColumn, false, iMarkedNow, out cbColumns, out cbRecords);
-                CheckBox cbDry  = dlg.addCheckBox("&Dry run (count only, no changes)", false,
-                    "Count what would change, and change nothing.");
-                string sBtn = dlg.runWithButtons(new string[] { "OK", "Cancel" });
-                if (!string.Equals(sBtn, "OK", StringComparison.OrdinalIgnoreCase)) return;
-
-                string sFind = tbFind.Text ?? "";
-                string sRepl = tbRepl.Text ?? "";
-                if (sFind.Length == 0)
+                lFields = new List<string>();
+                foreach (string sOne in writableColumns(new List<string>(db.getFieldNames())))
                 {
-                    Say.sayForced("Find text empty. Nothing to do.");
+                    bool bComputed = false;
+                    try { bComputed = db.isCalculatedColumn(db.currentTable, sOne); } catch { }
+                    if (!bComputed) lFields.Add(sOne);
+                }
+                sFieldsSaid = "all fields";
+            }
+            else
+            {
+                string sColumn = currentVirtualColumnName();
+                if (string.IsNullOrEmpty(sColumn)) { Say.sayForced("No column selected."); return; }
+                lFields = writableColumns(new List<string> { sColumn });
+                bool bComputed = false;
+                try { bComputed = db.isCalculatedColumn(db.currentTable, sColumn); } catch { }
+                if (lFields.Count == 0 || bComputed)
+                {
+                    Say.sayForced("DbDo or SQLite keeps the " + sColumn + " field, so Replace does not change it.");
                     return;
                 }
-                bool bRegex = cbRegex.Checked, bCase = cbCase.Checked, bDry = cbDry.Checked;
-                List<string> lScanFields = writableColumns(scopeColumns(cbColumns, sColumn));
-                int iRecordScope = scopeRecords(cbRecords);
-                string sColumnsSaid = columnsSaid(cbColumns, sColumn);
-                if (lScanFields.Count == 0) { Say.sayForced("None of those columns can be changed."); return; }
-                if (!bDry && iRecordScope != 2)
+                sFieldsSaid = "the " + sColumn + " field";
+            }
+            if (lFields.Count == 0) { Say.sayForced("This table has no field that can be changed."); return; }
+            bool bMarkedChosen;
+            List<int> lPositions = scopePositions(sTitle, out bMarkedChosen);
+            if (lPositions == null || lPositions.Count == 0) return;
+            string sRecordsSaid = !bMarkedChosen ? "the current record"
+                : lPositions.Count + (lPositions.Count == 1 ? " marked record" : " marked records");
+
+            string sFind, sRepl;
+            using (LbcDialog dlg = new LbcDialog(sTitle, this))
+            {
+                dlg.helpNote = bIsRegex
+                    ? "Replaces every match of a .NET regular expression in every field you can type in, of " + sRecordsSaid + ". "
+                      + "The replacement can put back the pattern's parts in parentheses as $1, $2 and so on, and $0 is the whole match. "
+                      + "Capitals count unless the pattern starts with (?i). Before anything changes, you hear how many replacements "
+                      + "there would be and can read each one, then choose Replace or Cancel."
+                    : "Replaces the text you type wherever it appears in " + sFieldsSaid + " of " + sRecordsSaid + ", capitals or not. "
+                      + "Before anything changes, you hear how many replacements there would be and can read each one, then choose Replace or Cancel.";
+                TextBox tbFind = dlg.addInputBox(bIsRegex ? "&Pattern:" : "&Find text:",
+                    bIsRegex ? (sLastPattern ?? "") : SearchHistory.lastText(SearchHistory.SectionReplace),
+                    bIsRegex ? "A .NET regular expression to match." : "The text to find, capitals or not.");
+                TextBox tbRepl = dlg.addInputBox(bIsRegex ? "&Replacement:" : "Replace &with:",
+                    bIsRegex ? (sLastSubstitute ?? "") : SearchHistory.lastText(SearchHistory.SectionReplaceWith),
+                    bIsRegex ? "What each match becomes; $1, $2 and so on put back the parts in parentheses." : "The text to put in its place.");
+                if (!dlg.runOkCancel()) return;
+                sFind = tbFind.Text ?? "";
+                sRepl = tbRepl.Text ?? "";
+            }
+            if (sFind.Length == 0) { Say.sayForced("Nothing to find, so nothing changed."); return; }
+            SearchHistory.record(SearchHistory.SectionReplace, sFind, false);
+            if (sRepl.Length > 0) SearchHistory.record(SearchHistory.SectionReplaceWith, sRepl, false);
+            if (bIsRegex) { sLastPattern = sFind; sLastSubstitute = sRepl; } else { sLastMatch = sFind; sLastReplace = sRepl; }
+            sLastReplaceHow = (bIsRegex ? "regex, " : "") + "in " + sFieldsSaid + ", " + sRecordsSaid;
+
+            System.Text.RegularExpressions.Regex rx = null;
+            if (bIsRegex)
+            {
+                try { rx = new System.Text.RegularExpressions.Regex(sFind, System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(2)); }
+                catch (ArgumentException exPattern) { ErrorDialog.show(this, sTitle, "That pattern is not a valid regular expression: " + exPattern.Message); return; }
+            }
+
+            // THE TEST: every change worked out, none made.
+            List<ReplacePlan> lPlan = new List<ReplacePlan>();
+            int iMatches = 0;
+            string sStopped = null;
+            forEachPosition(lPositions, delegate
+            {
+                if (sStopped != null) return;
+                string sLook = "";
+                try { if (db.hasField("look")) sLook = db.getFieldValue("look") ?? ""; } catch { }
+                foreach (string sField in lFields)
                 {
-                    int iHowMany = (iRecordScope == 1) ? iMarkedNow : db.recordCount;
-                    if (iHowMany > 1 && LbcMessage.show(this, "Replace \"" + sFind + "\" with \"" + sRepl + "\" in " + sColumnsSaid + " of "
-                            + iHowMany + (iRecordScope == 1 ? " marked records?" : " records in view?"), sTitle,
-                            MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-                }
-                // Like every search command, the inputs persist in DbDo.inix for prefill and cross-session recall;
-                // Shift+V says the whole setting back.
-                SearchHistory.record(SearchHistory.SectionReplace, sFind, bCase);
-                if (sRepl.Length > 0)
-                    SearchHistory.record(SearchHistory.SectionReplaceWith, sRepl, false);
-                if (bRegex) { sLastPattern = sFind; sLastSubstitute = sRepl; } else { sLastMatch = sFind; sLastReplace = sRepl; }
-                sLastReplaceHow = (bRegex ? "regex, " : "") + (bCase ? "case sensitive, " : "") + "in " + sColumnsSaid
-                    + ", " + (iRecordScope == 1 ? "marked records" : iRecordScope == 2 ? "the current record" : "all records in view");
-                int iChanged = 0;
-                int iScanned = 0, iRowsChanged = 0;
-                try
-                {
-                    System.Text.RegularExpressions.Regex regex = null;
-                    if (bRegex)
+                    string sBefore = db.getFieldValue(sField) ?? "";
+                    if (sBefore.Length == 0) continue;
+                    int iHere;
+                    string sAfter;
+                    try
                     {
-                        System.Text.RegularExpressions.RegexOptions opts =
-                            System.Text.RegularExpressions.RegexOptions.None;
-                        if (!bCase) opts |= System.Text.RegularExpressions.RegexOptions.IgnoreCase;
-                        regex = new System.Text.RegularExpressions.Regex(sFind, opts);
-                    }
-                    StringComparison scFind = bCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-                    int iSavePos = db.absolutePosition;
-                    db.moveFirst();
-                    while (!db.eof)
-                    {
-                        // Scope gate: skip rows outside the records chosen.
-                        if (iRecordScope == 2 && db.absolutePosition != iSavePos)
-                        { db.moveNext(); continue; }
-                        if (iRecordScope == 1 && !isMarkedTrue(db.getFieldValue(Metadata.MarkedColumn)))
-                        { db.moveNext(); continue; }
-                        iScanned++;
-                        bool bRowChanged = false;
-                        foreach (string sScanCol in lScanFields)
+                        if (bIsRegex)
                         {
-                            string sCur = db.getFieldValue(sScanCol) ?? "";
-                            string sNew;
-                            bool bMatch;
-                            if (bRegex)
-                            {
-                                bMatch = regex.IsMatch(sCur);
-                                sNew = bMatch ? regex.Replace(sCur, sRepl) : sCur;
-                            }
-                            else
-                            {
-                                bMatch = sCur.IndexOf(sFind, scFind) >= 0;
-                                sNew = bMatch ? stringReplace(sCur, sFind, sRepl, scFind) : sCur;
-                            }
-                            if (bMatch && sNew != sCur)
-                            {
-                                iChanged++;
-                                bRowChanged = true;
-                                if (!bDry) db.setFieldValue(sScanCol, sNew);
-                            }
+                            iHere = rx.Matches(sBefore).Count;
+                            sAfter = iHere > 0 ? rx.Replace(sBefore, sRepl) : sBefore;
                         }
-                        if (bRowChanged) { iRowsChanged++; if (!bDry) db.update(); }
-                        db.moveNext();
+                        else
+                        {
+                            iHere = countOccurrences(sBefore, sFind, StringComparison.OrdinalIgnoreCase);
+                            sAfter = iHere > 0 ? stringReplace(sBefore, sFind, sRepl, StringComparison.OrdinalIgnoreCase) : sBefore;
+                        }
                     }
-                    if (iSavePos >= 0) db.absolutePosition = iSavePos;
-                    invokeRefresh();
-                    string sResult = (bDry ? "Dry run: " : "")
-                        + iChanged + (iChanged == 1 ? " cell " : " cells ") + (bDry ? "would change" : "changed")
-                        + " in " + iRowsChanged + (iRowsChanged == 1 ? " record" : " records")
-                        + ", of " + iScanned + (iScanned == 1 ? " record" : " records") + " searched.";
-                    Say.sayForced(sResult);
-                    LbcMessage.show(this, sResult, sTitle,
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+                    {
+                        sStopped = "The pattern took too long on the " + sField + " field of record " + db.absolutePosition + ", so nothing was changed. A simpler pattern may work.";
+                        return;
+                    }
+                    if (iHere == 0 || sAfter == sBefore) continue;
+                    object oMark = null;
+                    try { oMark = db.bookmark; } catch { }
+                    lPlan.Add(new ReplacePlan { iPosition = db.absolutePosition, oBookmark = oMark, sLook = sLook, sField = sField, sBefore = sBefore, sAfter = sAfter, iMatches = iHere });
+                    iMatches += iHere;
                 }
-                catch (ArgumentException exRx)
+            });
+            if (sStopped != null) { ErrorDialog.show(this, sTitle, sStopped); return; }
+            if (lPlan.Count == 0)
+            {
+                string sNone = "No match in " + sFieldsSaid + " of " + sRecordsSaid + ", so nothing changed.";
+                Say.sayForced(sNone);
+                DbDoLog.write(sTitle + ": " + sNone + " Find: " + sFind);
+                return;
+            }
+            HashSet<int> hRecords = new HashSet<int>();
+            foreach (ReplacePlan oPlan in lPlan) hRecords.Add(oPlan.iPosition);
+            string sSummary = iMatches + (iMatches == 1 ? " replacement" : " replacements") + " in "
+                + lPlan.Count + (lPlan.Count == 1 ? " field" : " fields") + " of "
+                + hRecords.Count + (hRecords.Count == 1 ? " record" : " records") + ".";
+            System.Text.StringBuilder sbShow = new System.Text.StringBuilder();
+            sbShow.Append(sSummary).Append("\r\n\r\n");
+            int iShown = 0;
+            foreach (ReplacePlan oPlan in lPlan)
+            {
+                if (++iShown > 1000) { sbShow.Append("And " + (lPlan.Count - 1000) + " more.\r\n"); break; }
+                sbShow.Append("Record " + oPlan.iPosition + (oPlan.sLook.Length > 0 ? ", " + oPlan.sLook : "") + ", " + oPlan.sField
+                    + (oPlan.iMatches > 1 ? ", " + oPlan.iMatches + " replacements" : "") + "\r\n");
+                sbShow.Append("Before: " + clipForShow(oPlan.sBefore) + "\r\n");
+                sbShow.Append("After: " + clipForShow(oPlan.sAfter) + "\r\n\r\n");
+            }
+            string sChoice;
+            using (LbcDialog dlg = new LbcDialog(sTitle + ", the test", this))
+            {
+                dlg.helpNote = "Nothing has changed yet. Replace makes exactly the changes listed; Cancel makes none. Control+C copies the list.";
+                TextBox tbShow = dlg.addMemoBox("&Changes:", sbShow.ToString().TrimEnd(), "Each change, before and after.");
+                tbShow.ReadOnly = true;
+                tbShow.SelectionStart = 0; tbShow.SelectionLength = 0;
+                sChoice = dlg.runWithButtons(new string[] { "Replace", "Cancel" }, true, "Replace");
+            }
+            DbDoLog.write(sTitle + " test: " + sSummary + " Find: " + sFind + " Replace: " + sRepl + "; " + sLastReplaceHow + "; chose " + (sChoice ?? "Cancel"));
+            if (!string.Equals(sChoice, "Replace", StringComparison.OrdinalIgnoreCase)) { Say.say("Nothing changed."); return; }
+
+            // THE CHANGE: exactly what was shown, a record at a time.
+            int iRecordsDone = 0, iFieldsDone = 0;
+            object oOriginal = null;
+            try { oOriginal = db.bookmark; } catch { }
+            try
+            {
+                int iAt = 0;
+                while (iAt < lPlan.Count)
                 {
-                    // ArgumentException covers regex parse failures
-                    // in .NET Framework 4.8 (RegexParseException was
-                    // not added until .NET 7).
-                    ErrorDialog.show(this, sTitle, "Invalid regex: " + exRx.Message);
-                }
-                catch (Exception ex)
-                {
-                    ErrorDialog.show(this, sTitle, ex.Message);
+                    int iPosition = lPlan[iAt].iPosition;
+                    // By bookmark where the driver gives one, so a record moved by an earlier change in the sort is still found.
+                    if (lPlan[iAt].oBookmark != null) db.bookmark = lPlan[iAt].oBookmark; else db.absolutePosition = iPosition;
+                    while (iAt < lPlan.Count && lPlan[iAt].iPosition == iPosition)
+                    {
+                        db.setFieldValue(lPlan[iAt].sField, lPlan[iAt].sAfter);
+                        iFieldsDone++;
+                        iAt++;
+                    }
+                    db.update();
+                    iRecordsDone++;
                 }
             }
+            catch (Exception ex)
+            {
+                try { db.cancelUpdate(); } catch { }
+                ErrorDialog.show(this, sTitle, "Stopped after " + iRecordsDone + (iRecordsDone == 1 ? " record" : " records") + ": " + ex.Message);
+            }
+            finally { if (oOriginal != null) try { db.bookmark = oOriginal; } catch { } }
+            invokeRefresh();
+            string sDone = (iRecordsDone == hRecords.Count ? sSummary.Replace(" in ", " made in ") : iFieldsDone + " fields changed in " + iRecordsDone + " records.");
+            DbDoLog.write(sTitle + ": " + sDone);
+            Say.sayForced(sDone);
+        }
+
+        // ReplacePlan: one field's change, worked out by the test and made, unchanged, by Replace.
+        private sealed class ReplacePlan
+        {
+            public int iPosition;
+            public object oBookmark;
+            public string sLook = "", sField = "", sBefore = "", sAfter = "";
+            public int iMatches;
+        }
+
+        // countOccurrences: how many times sFind appears in sIn, not overlapping, as stringReplace replaces them.
+        private static int countOccurrences(string sIn, string sFind, StringComparison sc)
+        {
+            if (string.IsNullOrEmpty(sIn) || string.IsNullOrEmpty(sFind)) return 0;
+            int iCount = 0, iStart = 0;
+            while (true)
+            {
+                int i = sIn.IndexOf(sFind, iStart, sc);
+                if (i < 0) return iCount;
+                iCount++;
+                iStart = i + sFind.Length;
+            }
+        }
+
+        // clipForShow: a value on one line for the test's list, long ones cut at 300 characters.
+        private static string clipForShow(string sValue)
+        {
+            string s = (sValue ?? "").Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ");
+            return s.Length > 300 ? s.Substring(0, 300) + "..." : s;
         }
 
         // SCOPE CHOICES, SHARED BY REPLACE AND EXTRACT WITH REGEX (5 November 2026): two combo boxes, alike in both
