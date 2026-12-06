@@ -399,7 +399,7 @@ Check **Distinct rows** before choosing, to see the distinct rows of the columns
 
 **What each table is for.** A defs row with tbl naming a table, and fld and val both empty, describes the table in one sentence. Shift+F1 says it in Open Table, Say Database prints it, and Where Am I pressed twice says it for the table open.
 
-**Patterns for fields.** A field's own row in defs -- tbl and fld naming the field, val empty -- has a pattern column beside descrip. Put a .NET regular expression there, and the field's value must match it when you press OK in a record form; the first field that does not is said and takes focus, with its text selected. An empty value is tested too, so a pattern can make a field required: `^\s*\S` refuses a blank, and `^$|` in front of any pattern lets the field stay blank. What DbDo says on a failure is the field's description, so write the form a value takes into descrip, such as "starting with `http://` or `https://`". Filter Records checks no patterns. To set them without editing defs, use Settings, then Field Validation for This Table: one box per field, saved into defs. In a record or new-record form, **Alt+Shift+P** (P for pattern) edits the pattern of the field you are on: a small dialog shows it under the field's description, OK saves it and puts it in force at once, and an empty pattern removes it.
+**Patterns for fields.** A field's own row in defs -- tbl and fld naming the field, val empty -- has a pattern column beside descrip. Put a .NET regular expression there, and the field's value must match it when you press OK in a record form. OK checks every field at once. If any do not fit, a message box lists each one and says why; when you close it, the first of them takes focus with its text selected, so typing replaces it. An empty value is tested too, so a pattern can make a field required: `^\s*\S` refuses a blank, and `^$|` in front of any pattern lets the field stay blank. What DbDo says on a failure is the field's description, so write the form a value takes into descrip, such as "starting with `http://` or `https://`". A field with no pattern of its own is checked against its type: a whole number, a number, a date, a yes or no, and, for a TEXTURL field such as url, a web address that begins with `https://` or `http://` and has no spaces. Filter Records checks no patterns. To set them without editing defs, use Settings, then Field Validation for This Table: one box per field, saved into defs. In a record or new-record form, **Alt+Shift+P** (P for pattern) edits the pattern of the field you are on: a small dialog shows it under the field's description, OK saves it and puts it in force at once, and an empty pattern removes it.
 
 **Why descrip, not desc.** the defs table's column names are short so they cannot be mistaken for SQL words: tbl, fld, val. AccAudit, where this table began under the name lookups, called its description column desc, the commonest short form; but DESC is SQL's word for descending order, reserved in Access, SQL Server, MySQL and PostgreSQL, where a column of that name must be quoted in every query, and "ORDER BY desc DESC" reads as a riddle. So the column is descrip, by decision of 3 November 2026.
 
@@ -1627,7 +1627,10 @@ release to its tracks and the same release in other countries; and from a
 person to what they are credited on. Alt+Left comes back.
 
 Play Media (Control+P) plays a song with an official recording on the Beatles'
-own YouTube channel, and every record in **videos**. Dates are a day, a month or
+own YouTube channel, and every record in **videos**. Every other song, track and
+recording holds a YouTube search for it, so Play Media plays the search's top
+match, which is usually the song itself; Open url (Control+Shift+U) shows the
+whole list of results in your browser. Dates are a day, a month or
 a year, as the source knows them, so a sort on **event_date** reads the history
 in order. F4 offers each category, market, country and role.
 
@@ -1792,7 +1795,9 @@ related to. Alt+Right goes from an album to its tracks, producers and artist;
 from a track to its recording; from a recording to its song and its credits;
 and from a person to what they made. Alt+Left comes back. Play Media
 (Control+P) plays one of his official videos, in **videos**, or a song that has
-one or a free official stream.
+one or a free official stream. Every other song, track and recording holds a
+YouTube search for it by its artist, so Play Media plays the search's top match;
+Open url (Control+Shift+U) shows the whole list of results in your browser.
 
 Filter Records (Control+F) offers **Full-text match** on albums, songs,
 recordings, people and works. The saved searches (Invoke Script, Alt+V) can include

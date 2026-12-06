@@ -184,7 +184,9 @@ rem 1.362.0 (2 December 2026): Homer.Timing and ProgressPacer, the kit's one dou
 rem 1.363.0 (3 December 2026): Search.literal, the current cell as a search, and Hints.inix See lines.
 rem 1.370.0 (3 December 2026): homerLaunchWanted, for setup's /nolaunch, which HomerSuite_setup.exe gives.
 rem 1.371.0 (3 December 2026): MenuSpeech.watchItem, so menu descriptions are said for the keyboard too.
-set "kitNeeded=1.371.0"
+rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each failure in one message box.
+rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
+set "kitNeeded=1.402.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

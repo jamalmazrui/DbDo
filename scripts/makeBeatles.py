@@ -43,7 +43,7 @@ The build runs it with --due: nothing is done, and nothing said but one line, wh
 goes to logs\DbDo-makeBeatles-<stamp>.log. Exit code 0, or 1 when the database could not be built.
 """
 
-import datetime, io, json, os, re, sqlite3, subprocess, sys, time, traceback, unicodedata, urllib.error, urllib.request
+import datetime, io, json, os, re, sqlite3, subprocess, sys, time, traceback, unicodedata, urllib.error, urllib.parse, urllib.request
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -74,9 +74,9 @@ dSpecs = {
     "songs": (["title", "writer", "lead_vocal", "category", "stream_url"], ["title", "writer", "category"], ["title"]),
     "albums": (["title", "market", "release_date", "catalogue", "category", "source", "track_count"], ["title", "market", "release_date"],
                ["title", "market", "release_date", "catalogue", "category"]),
-    "tracks": (["title", "release", "edition", "medium_part", "position", "length", "album_id"], ["title", "release", "position"],
+    "tracks": (["title", "release", "edition", "medium_part", "position", "length", "album_id", "stream_url"], ["title", "release", "position"],
                ["release", "edition", "medium_part", "position"]),
-    "recordings": (["title", "version", "category", "recorded", "released", "source"], ["title", "version", "recorded"],
+    "recordings": (["title", "version", "category", "recorded", "released", "source", "stream_url"], ["title", "version", "recorded"],
                    ["title", "version", "category", "recorded", "released", "source"]),
     "people": (["name", "role", "first_name", "middle_name", "last_name"], ["name", "role"], ["first_name", "middle_name", "last_name"]),
     "events": (["title", "event_date", "category", "place", "nation", "venue", "source"], ["title", "event_date", "category"],
@@ -123,7 +123,9 @@ dDescriptions = {
     ("songs", "writer"): "The published writing credit, such as Lennon-McCartney, which can differ from who wrote which part.",
     ("songs", "lead_vocal"): "Who sang lead, as published.",
     ("songs", "category"): "Which catalogue the song is from, such as Core catalogue or Archive release. F4 lists them.",
-    ("songs", "stream_url"): "The song's official recording on the Beatles' YouTube channel, when one is known. Play Media (Control+P) plays it.",
+    ("songs", "stream_url"): "The song's official recording on the Beatles' YouTube channel when one is known, else a YouTube search for the song. Play Media (Control+P) plays it, or the search's top match.",
+    ("tracks", "stream_url"): "A YouTube search for the song. Play Media (Control+P) plays the top match; Open url shows the results.",
+    ("recordings", "stream_url"): "A YouTube search for the song. Play Media (Control+P) plays the top match; Open url shows the results.",
     ("albums", "title"): "The release's title in this market.",
     ("albums", "market"): "The country it was released in, or Official catalogue, or a catalogue reference. F4 lists them.",
     ("albums", "release_date"): "When this edition came out: a day, a month or a year, as the source knows it.",
@@ -487,6 +489,29 @@ def dateValue(sText):
     return "-".join(s for s in oMatch.groups() if s) if oMatch else ""
 
 
+def youtubeSearchUrl(sArtist, sTitle):
+    """THE ADDRESS OF A YOUTUBE SEARCH FOR A SONG (5 December 2026, Jamal: "I would like Beatles.db and MichaelJackson.db
+    to use the YouTube url syntax that searches for a track based on parameters in the url"). For a song with no known
+    official recording, https://www.youtube.com/results?search_query=<artist> <title> is the best address there is: Open
+    url shows the results in a browser, the address never goes stale as one video's can, and the kit's player plays
+    the top match, which for a well-known recording is usually the official one (kit 1.402.0, Mpv.playableTarget).
+    A version note in brackets, such as "(Take 2)" or "[Live]", is left out of the search, since it narrows it to
+    nothing more often than it helps. Empty when there is no title.
+
+    HERE, NOT IN KBCORE: kbCore's code is part of every knowledge base's fingerprint, so a change there rebuilds them
+    all, TalkingBookTopics and AppHelpGuides among them. makeMichaelJackson already imports this script and counts it in
+    its own fingerprint, so the two music databases share this and nothing else is rebuilt."""
+    sTitle = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]\s*", " ", sTitle or "").strip()
+    if not sTitle: return ""
+    sQuery = " ".join(s for s in ((sArtist or "").strip(), sTitle) if s)
+    return "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(sQuery)
+
+
+def isYoutubeSearch(sUrl):
+    """True for an address youtubeSearchUrl makes, so a saved search can tell a search from an official recording."""
+    return "youtube.com/results?search_query=" in (sUrl or "")
+
+
 def rowFor(sTable, dRow):
     """The row's values for its table, mending what the fields expect."""
     dOut = {s: dRow.get(s) for s in dSpecs[sTable][0] + ["notes", "tags", "url"] if s != "album_id" and dRow.get(s) not in (None, "")}
@@ -551,6 +576,19 @@ def build(oKb, dSnapshot):
         if t1 == "videos" and sKind == "presents" and t2 == "songs" and k1 in dRows.get("videos", {}): dVideoFor.setdefault(k2, dRows["videos"][k1].get("stream_url"))
     for sKey, sStream in dVideoFor.items():
         if sKey in dRows["songs"] and sStream: dRows["songs"][sKey]["stream_url"] = sStream
+    # A YOUTUBE SEARCH WHERE NO OFFICIAL RECORDING IS KNOWN (5 December 2026, Jamal: "use the YouTube url syntax that
+    # searches for a track based on parameters in the url ... so Control+P plays a YouTube music video of the current
+    # record track"). A song without an official video, and every track and recording, gets the address of a YouTube
+    # search for the Beatles and its title (youtubeSearchUrl, above). Play Media plays the search's top match through the
+    # kit's player; Open url shows the results. An official address is never replaced, so Playable-Songs still lists
+    # only those.
+    dSearches = {}
+    for sTable in ("songs", "tracks", "recordings"):
+        for dRow in dRows.get(sTable, {}).values():
+            if dRow.get("stream_url") or not dRow.get("title"): continue
+            dRow["stream_url"] = youtubeSearchUrl("The Beatles", dRow["title"])
+            dSearches[sTable] = dSearches.get(sTable, 0) + 1
+    oKb.log("SEARCHES YouTube search addresses given: %s" % (", ".join("%s %d" % t for t in dSearches.items()) or "none"))
     # THE GROUP ONLY (3 December 2026): see outOfScope. Their links go with them, as a link with a missing end is skipped.
     for sTable in ("events", "books"):
         dDropped = {k: outOfScope(d.get("title", "")) for k, d in dRows.get(sTable, {}).items()}
@@ -633,8 +671,8 @@ def build(oKb, dSnapshot):
     if oDb.execute("PRAGMA foreign_key_check").fetchall(): lsAudit.append("a track names no release")
     if lsAudit: raise ValueError("; ".join(lsAudit))
     dTotals = {s: oDb.execute('SELECT count(*) FROM "%s"' % s).fetchone()[0] for s in dSpecs}
-    iPlayable = oDb.execute("SELECT count(*) FROM songs WHERE coalesce(stream_url, '') <> ''").fetchone()[0]
-    oKb.log("TOTALS " + ", ".join("%s %d" % t for t in dTotals.items()) + "; %d songs playable" % iPlayable)
+    iPlayable = oDb.execute("SELECT count(*) FROM songs WHERE coalesce(stream_url, '') <> '' AND stream_url NOT LIKE '%youtube.com/results?%'").fetchone()[0]
+    oKb.log("TOTALS " + ", ".join("%s %d" % t for t in dTotals.items()) + "; %d songs with an official recording" % iPlayable)
     sSummary = "%s, %s, %s, %s and %s" % (plural(dTotals["songs"], "song"), plural(dTotals["albums"], "release"), plural(dTotals["tracks"], "track"),
                                           plural(dTotals["events"], "dated event"), plural(dTotals["people"], "person", "people"))
     return oKb.finish(oDb, sSummary)

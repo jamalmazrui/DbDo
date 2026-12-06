@@ -73,9 +73,9 @@ dSpecs = {
     "songs": (["title", "writer", "performer", "first_released", "stream_url"], ["title", "writer", "first_released"], ["title", "writer"]),
     "albums": (["title", "artist", "kind", "release_date", "country", "label", "catalogue", "track_count"], ["title", "artist", "release_date"],
                ["title", "artist", "kind", "release_date"]),
-    "tracks": (["title", "release", "edition", "medium_part", "position", "length", "album_id"], ["title", "release", "position"],
+    "tracks": (["title", "release", "edition", "medium_part", "position", "length", "album_id", "stream_url"], ["title", "release", "position"],
                ["release", "edition", "medium_part", "position"]),
-    "recordings": (["title", "artist", "version", "length", "first_released"], ["title", "artist", "version"],
+    "recordings": (["title", "artist", "version", "length", "first_released", "stream_url"], ["title", "artist", "version"],
                    ["title", "artist", "version", "length", "first_released"]),
     "people": (["name", "kind", "role", "born", "died", "nation"], ["name", "role"], ["name", "kind", "born"]),
     "events": (["title", "event_date", "category", "artist", "venue", "place"], ["title", "event_date", "place"], ["title", "event_date", "venue", "place"]),
@@ -143,7 +143,9 @@ dDescriptions = {
     ("songs", "writer"): "Who wrote it: composers, lyricists and writers.",
     ("songs", "performer"): "Who first released a recording of it.",
     ("songs", "first_released"): "The earliest release date of a recording of it.",
-    ("songs", "stream_url"): "A free official stream of a recording of it. Play Media (Control+P) plays it.",
+    ("songs", "stream_url"): "A free official stream of a recording of it when one is known, else a YouTube search for the song. Play Media (Control+P) plays it, or the search's top match.",
+    ("tracks", "stream_url"): "A YouTube search for the song by the release's artist. Play Media (Control+P) plays the top match; Open url shows the results.",
+    ("recordings", "stream_url"): "A YouTube search for the song by its artist. Play Media (Control+P) plays the top match; Open url shows the results.",
     ("people", "name"): "The person's or group's name.",
     ("people", "kind"): "Person or group. F4 lists them.",
     ("people", "role"): "The main way they appear here: artist, member, writer, producer, engineer or musician. F4 lists them.",
@@ -322,11 +324,12 @@ FROM videos
 WHERE coalesce(stream_url, '') <> ''
 ORDER BY title;
 """,
-    "Playable-Songs.sql": """-- Playable-Songs.sql -- songs that Play Media (Control+P) plays from a free official stream.
+    "Playable-Songs.sql": """-- Playable-Songs.sql -- songs that Play Media (Control+P) plays from a free official stream. Every other song
+-- plays the top match of a YouTube search for it, whose address begins https://www.youtube.com/results.
 
 SELECT title, performer, stream_url
 FROM songs
-WHERE coalesce(stream_url, '') <> ''
+WHERE coalesce(stream_url, '') <> '' AND stream_url NOT LIKE '%youtube.com/results?%'
 ORDER BY title;
 """,
     "Longest-Tracks.sql": """-- Longest-Tracks.sql -- the longest recordings, longest first.
@@ -757,6 +760,22 @@ def insertRow(oDb, sTable, dValues):
 
 
 def build(oKb, dRows, lLinks, dTrackRelease):
+    # A YOUTUBE SEARCH WHERE NO OFFICIAL STREAM IS KNOWN (5 December 2026, Jamal: "use the YouTube url syntax that
+    # searches for a track based on parameters in the url ... so Control+P plays a YouTube music video of the current
+    # record track"). A song without a free official stream, and every track and recording, gets the address of a
+    # YouTube search for its artist and title (makeBeatles' youtubeSearchUrl): a song's first performer, a recording's artist,
+    # a track's release's artist, else Michael Jackson. Play Media plays the top match through the kit's player; Open url
+    # shows the results. An official address is never replaced, so Playable-Songs still lists only those.
+    dSearches = {}
+    for sTable in ("songs", "tracks", "recordings"):
+        for sKey, dRow in dRows.get(sTable, {}).items():
+            if dRow.get("stream_url") or not dRow.get("title"): continue
+            sArtist = dRow.get("performer") or dRow.get("artist") or ""
+            if sTable == "tracks" and not sArtist:
+                sArtist = (dRows.get("albums", {}).get(dTrackRelease.get(sKey), {}) or {}).get("artist") or ""
+            dRow["stream_url"] = web.youtubeSearchUrl(sArtist or "Michael Jackson", dRow["title"])
+            dSearches[sTable] = dSearches.get(sTable, 0) + 1
+    oKb.log("SEARCHES YouTube search addresses given: %s" % (", ".join("%s %d" % t for t in dSearches.items()) or "none"))
     dRefs = {}
     oDb = oKb.newDatabase()
     oDb.execute("PRAGMA foreign_keys = ON")

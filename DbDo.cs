@@ -12287,16 +12287,15 @@ namespace DbDo
                         dValues[lColumnNames[i]] = convertForStorage(linkIdFor(i, lTextBoxes[i].Text), lDeclaredTypes[i]);
                     return DialogResult.OK;
                 }
-                // Least-intrusive correction (v1.0.108): no modal
-                // box. The offending field gets focus with its text
-                // selected (one keystroke replaces it), the dialog's
-                // status line shows the message (the focus-tip line
-                // the user already knows), and the message is spoken
-                // once, forced so it cuts through. The user is never
-                // more than typing-a-correct-value away from retrying
-                // OK; Escape still cancels unconditionally.
-                Say.sayForced(sErr);
-                try { dlg.setStatusText(sErr); } catch { }
+                // A MESSAGE BOX, THEN THE FIRST BAD FIELD (5 December 2026, Jamal: "in the case of a failure, there should
+                // be an explanatory messagebox and then focus should be moved automatically to the first field that
+                // violated"). This replaces v1.0.108's spoken sentence with no box. The kit's Lbc does the same for
+                // patterns before this point; here, the same for a value that is not its field's type or names no
+                // linked record. Every such field is listed; the first takes focus with its text selected, so one
+                // keystroke replaces it. Escape still cancels at any time.
+                try { LbcMessage.show(frm, sErr, "Check the fields", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch { Say.sayForced(sErr); }
+                try { dlg.setStatusText(sErr.Split('\n')[0]); } catch { }
                 if (iOffending >= 0 && iOffending < lTextBoxes.Count)
                 {
                     try { lTextBoxes[iOffending].Focus(); lTextBoxes[iOffending].SelectAll(); }
@@ -12317,6 +12316,7 @@ namespace DbDo
         {
             sErr = null;
             iOffending = -1;
+            List<string> lsProblems = new List<string>();
             for (int i = 0; i < lTextBoxes.Count; i++)
             {
                 if (lTextBoxes[i].ReadOnly) continue;
@@ -12328,28 +12328,31 @@ namespace DbDo
                 // database layer decides if NULL is acceptable).
                 if (sVal.Length == 0) continue;
 
+                string sProblem = null;
                 // A link field takes a linked record's look (or prime), or its id.
                 if (i < lLinkIds.Count && lLinkIds[i] != null)
                 {
-                    if (linkIdFor(i, sVal) != null) continue;
-                    sErr = "Field '" + sCol + "': no linked record reads " + sVal.Trim() + ". F4 picks one.";
-                    iOffending = i;
-                    return false;
+                    if (linkIdFor(i, sVal) == null) sProblem = "no linked record reads " + sVal.Trim() + ". F4 picks one.";
                 }
-
-                // Type-aware parse check.
-                string sTypeErr = checkTypeParse(sVal, sDeclared);
-                if (sTypeErr != null)
+                else
                 {
-                    sErr = "Field '" + sCol + "': " + sTypeErr;
-                    iOffending = i;
-                    return false;
+                    // Type-aware parse check.
+                    sProblem = checkTypeParse(sVal, sDeclared);
                 }
+                if (sProblem == null) continue;
+                lsProblems.Add(sCol + ": " + sProblem);
+                if (iOffending < 0) iOffending = i;
 
                 // Patterns are Lbc's now (3 November 2026): each field's pattern is registered with the dialog when the
                 // field is built and checked when OK is pressed, with a sentence of its own; see addPattern above.
             }
-            return true;
+            if (lsProblems.Count == 0) return true;
+            // EVERY FIELD THAT DOES NOT FIT IS NAMED (5 December 2026), not only the first, so one message says all
+            // that needs a change.
+            sErr = lsProblems.Count == 1 ? lsProblems[0]
+                : lsProblems.Count + " fields need a change:\n\n" + string.Join("\n", lsProblems.ToArray())
+                  + "\n\nAfter OK, the focus goes to the first of them.";
+            return false;
         }
 
         // checkTypeParse: returns null if sValue parses cleanly for
@@ -12586,6 +12589,7 @@ namespace DbDo
                 case "REAL":     return "Type a number, such as 3.5.";
                 case "NUMERIC":  return "Type a number, such as 3.5.";
                 case "TEXTTIME": return "Type a date as year-month-day, such as 2026-11-03, with a time after it if you like.";
+                case "TEXTURL":  return "Type a web address that begins with https:// or http://, with no spaces.";
                 default:         return "";
             }
         }
@@ -12612,6 +12616,14 @@ namespace DbDo
                 case "REAL":     return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$";
                 case "NUMERIC":  return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$";
                 case "TEXTTIME": return @"^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$";
+                // TEXTURL (5 December 2026, Jamal: "Evaluate whether the url field should have such a regex"). Yes: the
+                // type says "a web address", Open url hands the value to Windows as it is, and a typo -- a space, a
+                // missing https://, "htps:/" -- would open nothing, or something else, with no word why. Every url field in
+                // the shipped templates already holds http or https addresses only (about 18,700 of them, checked
+                // 5 December 2026), and the templates' own defs give their url fields this same pattern, so the type's
+                // default adds nothing they would refuse. A field that should take mailto: or a file path says so with a
+                // pattern of its own in defs, which wins over this one.
+                case "TEXTURL":  return @"^https?://[^\s/?#]+[^\s]*$";
                 default:         return null;
             }
         }

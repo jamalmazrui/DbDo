@@ -1436,13 +1436,18 @@ pressed twice says it for the table open.</p>
 <p><strong>Patterns for fields.</strong> A field’s own row in defs – tbl
 and fld naming the field, val empty – has a pattern column beside
 descrip. Put a .NET regular expression there, and the field’s value must
-match it when you press OK in a record form; the first field that does
-not is said and takes focus, with its text selected. An empty value is
-tested too, so a pattern can make a field required: <code>^\s*\S</code>
-refuses a blank, and <code>^$|</code> in front of any pattern lets the
-field stay blank. What DbDo says on a failure is the field’s
-description, so write the form a value takes into descrip, such as
-“starting with <code>http://</code> or <code>https://</code>”. Filter
+match it when you press OK in a record form. OK checks every field at
+once. If any do not fit, a message box lists each one and says why; when
+you close it, the first of them takes focus with its text selected, so
+typing replaces it. An empty value is tested too, so a pattern can make
+a field required: <code>^\s*\S</code> refuses a blank, and
+<code>^$|</code> in front of any pattern lets the field stay blank. What
+DbDo says on a failure is the field’s description, so write the form a
+value takes into descrip, such as “starting with <code>http://</code> or
+<code>https://</code>”. A field with no pattern of its own is checked
+against its type: a whole number, a number, a date, a yes or no, and,
+for a TEXTURL field such as url, a web address that begins with
+<code>https://</code> or <code>http://</code> and has no spaces. Filter
 Records checks no patterns. To set them without editing defs, use
 Settings, then Field Validation for This Table: one box per field, saved
 into defs. In a record or new-record form, <strong>Alt+Shift+P</strong>
@@ -3983,9 +3988,13 @@ countries; and from a person to what they are credited on. Alt+Left
 comes back.</p>
 <p>Play Media (Control+P) plays a song with an official recording on the
 Beatles’ own YouTube channel, and every record in
-<strong>videos</strong>. Dates are a day, a month or a year, as the
-source knows them, so a sort on <strong>event_date</strong> reads the
-history in order. F4 offers each category, market, country and role.</p>
+<strong>videos</strong>. Every other song, track and recording holds a
+YouTube search for it, so Play Media plays the search’s top match, which
+is usually the song itself; Open url (Control+Shift+U) shows the whole
+list of results in your browser. Dates are a day, a month or a year, as
+the source knows them, so a sort on <strong>event_date</strong> reads
+the history in order. F4 offers each category, market, country and
+role.</p>
 <p>Filter Records (Control+F) offers <strong>Full-text match</strong> on
 songs, recordings, people, events and books. The saved searches (Invoke
 Script, Alt+V) include Abbey-Road-Side-Order, George-Harrison-Songs,
@@ -4157,7 +4166,10 @@ tracks, producers and artist; from a track to its recording; from a
 recording to its song and its credits; and from a person to what they
 made. Alt+Left comes back. Play Media (Control+P) plays one of his
 official videos, in <strong>videos</strong>, or a song that has one or a
-free official stream.</p>
+free official stream. Every other song, track and recording holds a
+YouTube search for it by its artist, so Play Media plays the search’s
+top match; Open url (Control+Shift+U) shows the whole list of results in
+your browser.</p>
 <p>Filter Records (Control+F) offers <strong>Full-text match</strong> on
 albums, songs, recordings, people and works. The saved searches (Invoke
 Script, Alt+V) can include Studio-Albums, Jackson-5-Years,
