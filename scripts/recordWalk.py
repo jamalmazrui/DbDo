@@ -446,7 +446,7 @@ def readWalk(sPath, bAll=False):
             sLine = sRaw.strip()
             if sLine.startswith(";") or not sLine: continue
             if sLine.lower() == "[step]":
-                dStep = {"sKey": "", "sType": "", "iWait": 0, "iPress": 1, "sSay": "", "lHear": [], "lWindow": [], "lFocus": [], "nPause": 0.0}
+                dStep = {"sKey": "", "sType": "", "bKeys": False, "iWait": 0, "iPress": 1, "sSay": "", "lHear": [], "lWindow": [], "lFocus": [], "nPause": 0.0}
                 lSteps.append(dStep)
                 continue
             if sLine.startswith("["):
@@ -457,6 +457,7 @@ def readWalk(sPath, bAll=False):
             sName = sName.lower()
             if sName == "key": dStep["sKey"] = sValue
             elif sName == "type": dStep["sType"] = sValue
+            elif sName == "typekeys": dStep["sType"], dStep["bKeys"] = sValue, True
             elif sName == "say": dStep["sSay"] = sValue
             elif sName == "hear" and sValue: dStep["lHear"].append(sValue)
             # WHAT WINDOWS SHOWS, BESIDE WHAT WAS HEARD (17 November 2026, for runMacro): Window= is text the title of
@@ -822,6 +823,66 @@ def dialogTextNow():
         return "(the dialog's text could not be read: " + str(exceptionError) + ")"
 
 
+def setFocusedText(sText):
+    """Puts sText into the focused edit box whole: through UI Automation's Value pattern when the box offers it and is
+    not read-only, else with WM_SETTEXT for a Win32 or Windows Forms edit box; the caret is left at the end, as after
+    typing. Answers how it was done ("through UI Automation" or "with WM_SETTEXT"), or "" when no edit box has focus
+    or neither way worked, so the caller presses the keys instead."""
+    c_iEditType, c_iValuePattern = 50004, 10002   # UIA_EditControlTypeId, UIA_ValuePatternId
+    try:
+        from pywinauto.uia_defines import IUIA
+        oUia = IUIA()
+        oElement = oUia.iuia.GetFocusedElement()
+        if oElement is not None and oElement.CurrentControlType == c_iEditType:
+            oPattern = oElement.GetCurrentPattern(c_iValuePattern)
+            if oPattern:
+                oValue = oPattern.QueryInterface(oUia.UIA_dll.IUIAutomationValuePattern)
+                if not oValue.CurrentIsReadOnly:
+                    oValue.SetValue(sText)
+                    try:
+                        import ctypes
+                        hFocus = focusedHandle()
+                        if hFocus: ctypes.windll.user32.SendMessageW(hFocus, 0x00B1, len(sText), len(sText))   # EM_SETSEL
+                    except Exception:
+                        pass
+                    return "through UI Automation"
+    except Exception as exceptionError:
+        logLine("  UI Automation could not set the text (" + str(exceptionError) + "); WM_SETTEXT is tried")
+    try:
+        import ctypes
+        from ctypes import wintypes
+        hFocus = focusedHandle()
+        if not hFocus: return ""
+        aClass = ctypes.create_unicode_buffer(64)
+        ctypes.windll.user32.GetClassNameW(hFocus, aClass, 64)
+        if "edit" not in aClass.value.lower(): return ""
+        oUser = ctypes.windll.user32
+        oUser.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        oUser.SendMessageW.restype = ctypes.c_ssize_t
+        if oUser.GetWindowLongW(hFocus, -16) & 0x0800: return ""   # ES_READONLY
+        aNew = ctypes.create_unicode_buffer(sText)
+        oUser.SendMessageW(hFocus, 0x000C, 0, ctypes.cast(aNew, ctypes.c_void_p).value)   # WM_SETTEXT
+        oUser.SendMessageW(hFocus, 0x00B1, len(sText), len(sText))
+        return "with WM_SETTEXT"
+    except Exception as exceptionError:
+        logLine("  WM_SETTEXT could not set the text: " + str(exceptionError))
+        return ""
+
+
+def focusedHandle():
+    """The window handle with the keyboard focus, in whichever program is in front, or 0."""
+    import ctypes
+    from ctypes import wintypes
+    class GuiThreadInfo(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
+                    ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
+                    ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
+    oInfo = GuiThreadInfo()
+    oInfo.cbSize = ctypes.sizeof(GuiThreadInfo)
+    if not ctypes.windll.user32.GetGUIThreadInfo(0, ctypes.byref(oInfo)): return 0
+    return oInfo.hwndFocus or 0
+
+
 def checkTypedText(sTyped):
     """After a Type= step, the text of the focused edit box, read back through Windows, and set right when a letter
     was lost. Returns a note for the log and report, or "" when the box holds what was typed or no edit box has focus.
@@ -840,7 +901,7 @@ def checkTypedText(sTyped):
             _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
                         ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
                         ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
-        iGetText, iGetTextLength, iSetText = 0x000D, 0x000E, 0x000C
+        c_iGetText, c_iGetTextLength, c_iSetText = 0x000D, 0x000E, 0x000C
         oUser = ctypes.windll.user32
         oInfo = GuiThreadInfo()
         oInfo.cbSize = ctypes.sizeof(GuiThreadInfo)
@@ -851,13 +912,13 @@ def checkTypedText(sTyped):
         if "edit" not in aClass.value.lower(): return ""
         oUser.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         oUser.SendMessageW.restype = ctypes.c_ssize_t
-        iLength = oUser.SendMessageW(hFocus, iGetTextLength, 0, 0)
+        iLength = oUser.SendMessageW(hFocus, c_iGetTextLength, 0, 0)
         aText = ctypes.create_unicode_buffer(iLength + 2)
-        oUser.SendMessageW(hFocus, iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, c_iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
         sHeld = aText.value
         if sHeld.endswith(sTyped): return ""
         aNew = ctypes.create_unicode_buffer(sTyped)
-        oUser.SendMessageW(hFocus, iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, c_iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
         oUser.SendMessageW(hFocus, 0x00B1, len(sTyped), len(sTyped))   # EM_SETSEL: caret at the end, as after typing
         return "the " + aClass.value + " box held " + repr(sHeld) + " after typing " + repr(sTyped) + "; the typed text was put in whole"
     except Exception as exceptionError:
@@ -1351,7 +1412,25 @@ def main():
                 send_keys("{ESC}", pause=0.05, vk_packet=False)
                 time.sleep(0.8)
             if dStep["sType"]:
-                send_keys(escapeText(dStep["sType"]), with_spaces=True, pause=0.05)
+                # TEXT IS PUT IN, NOT TYPED, WHERE AN EDIT BOX HAS FOCUS (5 December 2026, Jamal: "investigate all ways
+                # that pywinauto or other available APIs might be used, e.g., setting the value of a textbox via an
+                # API rather than typing individual characters"). Typing a letter at a time raced the Open dialog's
+                # autocomplete list and lost the J of "JobTrail.db" in six plays running. Where the focused control
+                # is an edit box that takes a value, the text now goes in whole through UI Automation's Value
+                # pattern, which is how Windows' own automation and a screen reader set a box's text: the app gets
+                # the same change notice as from typing, and no list can steal a key. Where there is no such box --
+                # a list's or grid's type-ahead search -- the characters are pressed. A walk that means to test
+                # keystrokes, such as an autocomplete list itself, says TypeKeys=, and its characters are pressed
+                # with a longer pause after the first, when an autocomplete list opens.
+                sHow = "" if dStep.get("bKeys") else setFocusedText(dStep["sType"])
+                if sHow:
+                    logLine("  the text was put in whole, " + sHow)
+                else:
+                    sFirst, sRest = dStep["sType"][:1], dStep["sType"][1:]
+                    send_keys(escapeText(sFirst), with_spaces=True, pause=0.05)
+                    time.sleep(0.25)
+                    if sRest: send_keys(escapeText(sRest), with_spaces=True, pause=0.08)
+                    logLine("  the text was typed a key at a time")
                 time.sleep(0.3)
                 sTypedNote = checkTypedText(dStep["sType"])
                 if sTypedNote:

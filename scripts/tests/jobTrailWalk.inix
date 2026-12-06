@@ -5,7 +5,7 @@
 ; course, record all interactions. Then we can learn from this testing.")
 ;
 ; It changes a database, so it works on a scratch copy: runMacro copies templates\JobTrail afresh to
-; logs\DbDo-scratch-jobTrailWalk before each play, and the steps type that copy's path. Neither the template DbDo
+; a new logs\DbDo-scratch-jobTrailWalk-<time> folder before each play, and the steps type that copy's path. Neither the template DbDo
 ; ships nor anyone's own JobTrail is touched. recordWalk writes down every key, what the reader said after it and the
 ; window in front, in logs\DbDo-recordWalk-<stamp>.md and .log; DbDo's own log says what each command did.
 ;
@@ -23,21 +23,14 @@ Listen = 8
 ; Any list or dialog left open is closed first, so the first key reaches the grid.
 Press Escape twice
 
-; 1. OPEN THE DATABASE, FOLDER FIRST (5 December 2026, from the second play). Typing the whole path lost one letter:
-; the Open dialog said "File ...\DbDo-scratch-jobTrailWalk\obTrail.db does not exist". Its autocomplete list opens as
-; a backslash ends a folder's name, and the key after it went to the list. So the folder is typed and opened first, and
-; the file name is typed after, with no backslash for the list to open on.
-; THE FIRST LETTER AFTER A FOLDER CHANGE (5 December 2026, from the third play). Typed alone after the folder opened,
-; "JobTrail.db" still lost its J: the list also opens as the dialog changes folders, and takes the next key. Kit 1.394.0's
-; recordWalk now reads the File name box back after every Type step and, when a letter is missing, puts the typed text
-; in whole, as a person would retype it; the report says so at the top. A wrong turn now also stops the walk, so a
-; "does not exist" box no longer swallows the steps after it.
+; 1. OPEN THE DATABASE. Typing the path a letter at a time lost a letter in six plays running: the Open dialog's
+; autocomplete list opens after a backslash and as the dialog changes folders, and takes the key that comes next
+; ("obTrail.db does not exist"). Kit 1.398.0 puts a Type step's text into an edit box whole, through UI Automation, as
+; Windows' own automation does, so the whole path goes in one step again. (Open Template Database, Control+Shift+O,
+; also reaches JobTrail, but it opens the template itself, and this walk adds a record: so the walk opens its own copy.)
 Open Database
 Expect window Open Database
-Type "{scratch}"
-Press Enter
-Wait 1
-Type "JobTrail.db"
+Type "{scratch}\JobTrail.db"
 Press Enter
 Wait 3
 ; JobTrail opens on its actions table, as JobTrail.inix says, and DbDo says so: "actions, 8 rows".

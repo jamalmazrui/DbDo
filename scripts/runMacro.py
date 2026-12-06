@@ -278,9 +278,9 @@ def translate(lSteps, dCommands, dReader, sApp):
     """([walk step dictionaries], [problems]). Each step: sKey, sType, iPress, sSay, lHear, lWindow, lFocus, nPause."""
     lWalk, lsProblems = [], []
     nPause = 0.0
-    def addStep(sSay, sKey="", sType="", iPress=1):
+    def addStep(sSay, sKey="", sType="", iPress=1, bKeys=False):
         nonlocal nPause
-        lWalk.append({"sKey": sKey, "sType": sType, "iPress": iPress, "sSay": sSay, "lHear": [], "lWindow": [], "lFocus": [], "nPause": nPause})
+        lWalk.append({"sKey": sKey, "sType": sType, "bKeys": bKeys, "iPress": iPress, "sSay": sSay, "lHear": [], "lWindow": [], "lFocus": [], "nPause": nPause})
         nPause = 0.0
     def expect(iLine, sKind, sText):
         if not lWalk:
@@ -335,6 +335,15 @@ def translate(lSteps, dCommands, dReader, sApp):
         elif sVerb == "start":
             if sArg and sArg.lower() != sApp.lower(): lsProblems.append("line %d: this macro plays in %s, not %s" % (iLine, sApp, sArg))
         elif sVerb == "type":
+            # TYPE PUTS TEXT IN; TYPE KEYS PRESSES IT (5 December 2026). Type sets an edit box's text whole, as
+            # recordWalk decides; "Type keys" presses each character, for a walk that tests what keystrokes do,
+            # such as an autocomplete list or a grid's type-ahead search.
+            oKeys = re.match(r'^keys\s+(.+)$', sRest, re.I)
+            if oKeys:
+                sKeysArg = oKeys.group(1).strip()
+                sKeysArg = sKeysArg[1:-1] if len(sKeysArg) >= 2 and sKeysArg[0] == sKeysArg[-1] == '"' else sKeysArg
+                addStep(sText, sType=sKeysArg, bKeys=True)
+                continue
             if not sArg: lsProblems.append("line %d: Type needs text" % iLine); continue
             addStep(sText, sType=sArg)
         elif sVerb == "wait":
@@ -351,7 +360,7 @@ def writeWalk(sPath, lWalk, sMacro, iListen):
     lsLines = ["; written by runMacro from " + sMacro + ", " + sStamp, ""]
     for dStep in lWalk:
         lsLines += ["[step]", "Say=" + dStep["sSay"]]
-        if dStep["sType"]: lsLines.append("Type=" + dStep["sType"])
+        if dStep["sType"]: lsLines.append(("TypeKeys=" if dStep.get("bKeys") else "Type=") + dStep["sType"])
         if dStep["sKey"]: lsLines.append("Key=" + dStep["sKey"])
         if dStep["iPress"] > 1: lsLines.append("Press=" + str(dStep["iPress"]))
         if dStep["nPause"]: lsLines.append("Pause=" + str(dStep["nPause"]))
@@ -526,12 +535,12 @@ def liveTests(sProject, fnLog=None, fnSay=None):
         liveUnlock(oLock, fnLog)
 
 
-iLiveWaitSeconds = 1200
+c_iLiveWaitSeconds = 1200
 
 
 def liveLock(sProject, fnLog, fnSay):
     """The machine-wide live-test lock, held through an open file; "" where there are no live tests to guard (not
-    Windows), or None when another app held it for iLiveWaitSeconds."""
+    Windows), or None when another app held it for c_iLiveWaitSeconds."""
     if os.name != "nt": return ""
     import msvcrt, tempfile
     sDir = os.path.join(os.environ.get("LOCALAPPDATA", "") or tempfile.gettempdir(), "HomerDev")
@@ -550,9 +559,9 @@ def liveLock(sProject, fnLog, fnSay):
             if fnLog: fnLog("live-test lock taken by %s after %.0f s" % (sApp, time.time() - nStart))
             return fLock
         except OSError:
-            if time.time() - nStart >= iLiveWaitSeconds:
+            if time.time() - nStart >= c_iLiveWaitSeconds:
                 fLock.close()
-                if fnLog: fnLog("live-test lock not had in %d s; the live tests are left for the next tidy" % iLiveWaitSeconds)
+                if fnLog: fnLog("live-test lock not had in %d s; the live tests are left for the next tidy" % c_iLiveWaitSeconds)
                 fnSay("%s's live tests waited twenty minutes for another app's and are left for the next tidy." % sApp)
                 return None
             if time.time() - nSaid >= 60:
