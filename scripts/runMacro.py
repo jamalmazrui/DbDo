@@ -297,6 +297,7 @@ def translate(lSteps, dCommands, dReader, sApp):
         lWalk[-1]["lWindow"].append("Alternate Menu")
         addStep(sText + ": filter the list", sKey="Control+F")
         addStep(sText + ": its name", sType=sShown + ",", sKey="Enter")
+        lWalk[-1]["lStopIf"] = ["0 matches"]   # not in the menu now: stop, rather than run whatever is selected
         addStep(sText + ": run it", sKey="Enter", iPress=iPress)
     def runReader(iLine, sName, sText, iPress):
         sScript = re.sub(r"\s+", "", sName).lower()
@@ -366,7 +367,8 @@ def writeWalk(sPath, lWalk, sMacro, iListen):
         if dStep["nPause"]: lsLines.append("Pause=" + str(dStep["nPause"]))
         lsLines.append("Wait=" + str(iListen + (2 if dStep["iPress"] > 1 else 0)))
         lsLines += ["Hear=" + s for s in dStep["lHear"]]
-        lsLines += ["Window=" + s for s in dStep["lWindow"]] + ["Focus=" + s for s in dStep["lFocus"]] + [""]
+        lsLines += ["Window=" + s for s in dStep["lWindow"]] + ["Focus=" + s for s in dStep["lFocus"]]
+        lsLines += ["StopIf=" + s for s in dStep.get("lStopIf", [])] + [""]
     with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as fOut:
         fOut.write("\n".join(lsLines))
     return sPath

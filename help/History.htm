@@ -258,9 +258,10 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
-href="#december-2026-evening-the-jobtrail-walk-and-field-statistics"
-id="toc-december-2026-evening-the-jobtrail-walk-and-field-statistics">5
-December 2026, evening – The JobTrail walk and Field Statistics</a></li>
+href="#december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired"
+id="toc-december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired">5
+December 2026, evening – The JobTrail walk, New Record, and two commands
+retired</a></li>
 <li><a href="#december-2026-evening-builds-that-finish-on-an-older-kit"
 id="toc-december-2026-evening-builds-that-finish-on-an-older-kit">4
 December 2026, evening – Builds that finish on an older kit</a></li>
@@ -1335,14 +1336,28 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
-<h2 id="december-2026-evening-the-jobtrail-walk-and-field-statistics">5
-December 2026, evening – The JobTrail walk and Field Statistics</h2>
+<h2
+id="december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired">5
+December 2026, evening – The JobTrail walk, New Record, and two commands
+retired</h2>
 <ul>
 <li><strong>The JobTrail walk can open its database.</strong> Three runs
 lost the J of “JobTrail.db” in the Open dialog, so Windows said the file
 did not exist, and every later step went to that message. HomerDev
 1.394.0 reads typed text back and puts it in whole when a letter is
 lost, and stops a walk at a wrong turn.</li>
+<li><strong>Compare Database and Test Integrity are gone.</strong>
+Compare Database was never built, and Test Integrity’s check is one a
+person seldom needs. The console’s Test-Database went with it; Run Query
+can still run PRAGMA integrity_check.</li>
+<li><strong>New Record lands on the record it added and says “Record
+added” with its place.</strong> Before, DbDo said nothing and the cursor
+stayed where it was, so the JobTrail walk’s Say Position named the old
+record. Edit Record now says “Record saved” when OK keeps a change.</li>
+<li><strong>The JobTrail walk searches, adds, edits and
+queries.</strong> After adding an action, it edits the new record’s
+summary with Edit Cell, hears it back with Say Row, and runs a query for
+the jobs not rejected.</li>
 <li><strong>The JobTrail walk now runs to the end.</strong> Its fifth
 play opened the database, opened the jobs table, found the library job,
 went to its related action, added a record (1 of 2) and closed DbDo. Its

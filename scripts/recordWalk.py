@@ -446,7 +446,7 @@ def readWalk(sPath, bAll=False):
             sLine = sRaw.strip()
             if sLine.startswith(";") or not sLine: continue
             if sLine.lower() == "[step]":
-                dStep = {"sKey": "", "sType": "", "bKeys": False, "iWait": 0, "iPress": 1, "sSay": "", "lHear": [], "lWindow": [], "lFocus": [], "nPause": 0.0}
+                dStep = {"sKey": "", "sType": "", "bKeys": False, "iWait": 0, "iPress": 1, "sSay": "", "lHear": [], "lWindow": [], "lFocus": [], "nPause": 0.0, "lStopIf": []}
                 lSteps.append(dStep)
                 continue
             if sLine.startswith("["):
@@ -465,6 +465,7 @@ def readWalk(sPath, bAll=False):
             # must hold, and Pause= seconds to wait before the key, for a macro's Wait line.
             elif sName == "window" and sValue: dStep["lWindow"].append(sValue)
             elif sName == "focus" and sValue: dStep["lFocus"].append(sValue)
+            elif sName == "stopif" and sValue: dStep.setdefault("lStopIf", []).append(sValue)
             elif sName == "pause":
                 try: dStep["nPause"] = max(0.0, min(600.0, float(sValue)))
                 except ValueError: logLine("Pause is not a number of seconds: " + sValue)
@@ -1598,6 +1599,18 @@ def main():
         # one is a Windows dialog with words of its own -- a message box -- the steps after it were written for the
         # expected window. The JobTrail walk's later twelve steps all went to a "file does not exist" box, and their
         # reports said nothing useful. The walk stops here; the report keeps the dialog's words, which say what went wrong.
+        # STOP IF THE APP SAYS SO (5 December 2026). runMacro reaches a command with no key through the Alternate Menu,
+        # filtering it to the command's name. When the command is not there -- DbDo lists only what can run now, so Next
+        # Table or View is absent with one table open -- DbDo says "0 matches", and the next Enter ran Test Integrity,
+        # which happened to be selected. A step's StopIf= text, heard in the app's words after it, ends the walk there.
+        sStopWord = next((sStop for sStop in dStep.get("lStopIf", []) if sStop.lower() in (sApp or "").lower()), "")
+        if sStopWord:
+            sayLine("Stopped after step " + str(iIndex) + ": " + oArgs.app + " said " + sApp[:160])
+            logLine("stopped: the app said " + repr(sStopWord) + " after the step: " + sApp)
+            dStopped = {"step": iIndex + 1, "exe": sExeAfter, "title": sTitleAfterStep, "appRunning": bool(windowsOf(oArgs.app + ".exe")),
+                        "dialog": oArgs.app + " said: " + sApp}
+            send_keys("{ESC}", pause=0.05, vk_packet=False)
+            break
         if bWindowMissed and sDialog:
             sayLine("Stopped after step " + str(iIndex) + ": a dialog says " + sDialog[:160])
             logLine("stopped: an expected window did not open, and a dialog is in front: " + sDialog)

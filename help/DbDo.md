@@ -225,7 +225,7 @@ The **Context Menu** (Shift+F10, or the Applications key) offers the commands th
 - **Open Table** (Control+T) opens a table or view in a new window, or goes to the window it is already in.
 - **Import Data** (Control+Shift+I) makes a new DbDo database from a spreadsheet, Access, dBASE, CSV or other file, with every worksheet a table.
 - **Recent Databases** (Alt+R) reopens something you used lately.
-- **Close Database** closes the current database; **Backup Database** writes a copy; **Compare Database** compares two.
+- **Close Database** closes the current database; **Backup Database** writes a copy.
 
 When a database has several tables, **Open Table** (Control+T) gives each its own window, and Control+Tab moves among them. Open Table lists a database's views beside its tables, so a view opens the same way.
 
@@ -665,7 +665,6 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Save As | Control+Shift+S |
 | Close Database | — |
 | Backup Database | — |
-| Compare Database | — |
 | Run Report | Alt+Shift+R |
 | Export Data | Control+Shift+X |
 | Print | — |
@@ -819,7 +818,6 @@ The Query menu holds record inspection and the Say-X status family.
 | Initial Change | — |
 | Run Query | Control+Q |
 | Query History | Alt+Shift+Q |
-| Test Integrity | — |
 | Hotkey Summary | Help menu; Control+Slash pressed twice |
 | Field Statistics | — |
 | Open in Explorer | Alt+Pipe |

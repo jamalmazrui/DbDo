@@ -14274,7 +14274,6 @@ namespace DbDo
         private ToolStripMenuItem miFileSaveAs;
         private ToolStripMenuItem miFileClose;
         private ToolStripMenuItem miFileBackup;
-        private ToolStripMenuItem miFileCompare;
         private ToolStripMenuItem miFileImport;
         private ToolStripMenuItem miFileMerge;
         private ToolStripMenuItem miFileSampleDb;
@@ -14364,7 +14363,6 @@ namespace DbDo
         private ToolStripMenuItem miSchemaShow;
         private ToolStripMenuItem miSchemaProperties;
 
-        private ToolStripMenuItem miToolsTest;
         private ToolStripMenuItem miToolsMeasure;
         private ToolStripMenuItem miToolsChart;
         // miToolsLock removed in v1.0.91 along with the Lock-Database
@@ -15486,11 +15484,10 @@ namespace DbDo
             miFileClose   = addItem(miFile, "&Close Database",            "Close Database",   Keys.None,                            fileCloseClicked);
             addSep(miFile);
             miFileBackup  = addItem(miFile, "&Backup Database...",        "Backup Database",  Keys.None,                            fileBackupClicked);
-            // No letter (10 October 2026): D belongs to Open Template Database, whose hotkey is Alt+Shift+D, and C to
-            // Close Database, so Compare Database, with both its initials taken, goes without one, by the Homer rule.
-            miFileCompare = addItem(miFile, "Compare Database...",       "Compare Database", Keys.None,                            fileCompareClicked);
-            // OFF THE MENU (10 November 2026): it only says it is not yet implemented, and a menu should not offer what does not work. It stays reachable by name, for scripts.
-            miFileCompare.Visible = false;
+            // COMPARE DATABASE AND TEST INTEGRITY ARE GONE (5 December 2026, Jamal: "drop the compare-database and
+            // test-integrity commands, as I do not think they add value at this time"). Compare Database was never
+            // built, and exploreUi still reached it by name; Test Integrity ran PRAGMA integrity_check, which a person
+            // seldom needs and the Query command can still run.
             addSep(miFile);
             // Alt+I = Import (build a new DbDo shell from another file),
             // Alt+M = Merge (rows into the current table), Alt+E = Export
@@ -16227,7 +16224,6 @@ namespace DbDo
             addSep(miQuery);
             miToolsInvokeSql = addItem(miQuery, "Run &Query...",                          "Run Query",             Keys.Control | Keys.Q,              toolsInvokeSqlClicked);
             miToolsSqlHistory= addItem(miQuery, "Query History...",                      "Query History",     Keys.Alt | Keys.Shift | Keys.Q,     sqlHistoryClicked);
-            miToolsTest      = addItem(miMisc, "Test &Integrity",                        "Test Integrity",     Keys.None,                          toolsTestClicked);
             // RETIRED (25 November 2026): Open Database (Control+O) now opens every file that is not a database as a
             // working copy, and Save As (Control+Shift+S) keeps any database as a copy, so a managed copy of a database
             // is a third way to one end.
@@ -18541,7 +18537,6 @@ namespace DbDo
             miFileSaveAs.Enabled = bOpen;
             miFileClose.Enabled = bOpen;
             miFileBackup.Enabled = bOpen;
-            miFileCompare.Enabled = bOpen;
             miFileMerge.Enabled = bWritable;
             miFileExport.Enabled = bHasTable;
             miFilePrint.Enabled = bHasTable;
@@ -18618,7 +18613,6 @@ namespace DbDo
             miSchemaSwitchAllPrev.Enabled = bOpen;
             miSchemaShow.Enabled = bOpen;
 
-            miToolsTest.Enabled = bOpen;
             miToolsMeasure.Enabled = bHasTable;
             miToolsChart.Enabled = bHasTable;
             if (miGenerateStatistics != null) miGenerateStatistics.Enabled = bHasTable;
@@ -26149,12 +26143,6 @@ namespace DbDo
             IniSession.lastTable    = "";
         }
 
-        private void fileCompareClicked(object sender, EventArgs evArgs)
-        {
-            LbcMessage.show(this, "Compare Database is not yet implemented.",
-                "Compare Database", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private void mergeClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset())
@@ -27246,8 +27234,29 @@ namespace DbDo
                             if (!string.IsNullOrEmpty(kv.Value))
                                 db.setFieldValue(kv.Key, kv.Value);
                         db.update();
+                        // THE NEW RECORD IS WHERE YOU LAND, AND DBDO SAYS SO (5 December 2026, from the JobTrail walk). The
+                        // walk added an action, and DbDo said nothing; Say Position then said "1 of 2", the record the
+                        // cursor had been on before. A person who adds a record expects to be on it. Its key (action_id in
+                        // JobTrail's actions) is read before the refresh, and the cursor goes to it after; DbDo then says "Record added" with its place. A
+                        // table without a key, or a record the filter hides, keeps the old place, and DbDo still says it
+                        // was added.
+                        string sNewId = "", sKeyName = "";
+                        try
+                        {
+                            sKeyName = computePrimaryKeyColumn(db.currentTable, db.getFieldNames()) ?? "";
+                            if (sKeyName.Length > 0) sNewId = db.getFieldValue(sKeyName) ?? "";
+                        }
+                        catch { sNewId = ""; }
                         relateNewRecord(dlg.dValues);
                         invokeRefresh();
+                        int iLanded = 0;
+                        try { if (sNewId.Length > 0) iLanded = db.findPosition(sKeyName, sNewId); } catch { iLanded = 0; }
+                        if (iLanded > 0)
+                        {
+                            finalizeSearchLanding(iLanded);
+                            Say.say("Record added, " + iLanded + " of " + db.recordCount);
+                        }
+                        else Say.say("Record added");
                         return;
                     }
                     catch (Exception ex)
@@ -27379,6 +27388,10 @@ namespace DbDo
                             }
                             db.update();
                             invokeRefresh();
+                            // SAID WHEN SAVED (5 December 2026, with New Record's "Record added"): OK closed the view in
+                            // silence, so a listener could not tell the change was kept. Moving to the next or previous
+                            // record says where it lands instead.
+                            if (iNav == 0 && iVS == 0) Say.say("Record saved");
                         }
                         catch (Exception ex)
                         {
@@ -34487,40 +34500,8 @@ namespace DbDo
             }
         }
 
-        // Test-Database integrity. Runs PRAGMA integrity_check (SQLite)
-        // or a driver-equivalent. The result is "ok" on a healthy
-        // database (one line, typically), or a list of corruption
-        // findings. We pick the presentation by size:
-        //
-        //   - Short result (under ~10 lines, under ~400 chars): a
-        //     standard MessageBox is sufficient and dismissable with
-        //     Enter / Escape / OK.
-        //   - Long result: HelpDialog with a read-only multi-line
-        //     TextBox and an OK button.
-        //
-        // This pattern is the project-wide rule: short feedback uses
-        // MessageBox, extensive output uses HelpDialog. Both have a
-        // dismiss button so the user knows how to close them.
-        private void toolsTestClicked(object sender, EventArgs evArgs)
-        {
-            if (db == null || !db.isOpen()) return;
-            try
-            {
-                StringWriter sbOut = new StringWriter();
-                db.invokeSql("PRAGMA integrity_check", sbOut);
-                string sResult = sbOut.ToString();
-                if (isShortResult(sResult))
-                    LbcMessage.show(this, sResult.Trim(), "Test Integrity",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                else
-                    HelpDialog.show(this, "Test Integrity", sResult);
-            }
-            catch (Exception ex)
-            {
-                ErrorDialog.show(this, "Test Integrity", ex.Message);
-            }
-        }
-
+        // Short feedback uses a message box, and extensive output HelpDialog's read-only text; both have a button
+        // that closes them. isShortResult decides between them.
         // True if a result string is brief enough that a MessageBox
         // suffices. Threshold tuned for typical Windows MessageBox
         // legibility: roughly 10 lines or 400 characters.
@@ -39117,7 +39098,7 @@ namespace DbDo
             "step-record", "step-record-first", "step-record-last",
             "step-record-next", "step-record-prev",
             "switch-focus", "toggle-keyhelp", "toggle-readonly", "sync-session",
-            "test-database", "test-driver",
+            "test-driver",
             "unmark-range", "replace-column", "update-view",
             "select-window",
             "set-location", "get-location", "invoke-item", "clear-host",
@@ -39762,7 +39743,6 @@ namespace DbDo
                 case "statistics-maximum":  cmdMeasureExtreme(sRest, true); break;
                 case "statistics-minimum":  cmdMeasureExtreme(sRest, false); break;
                 case "get-fieldname":    cmdGetFieldNames();       break;
-                case "test-database":    cmdTestDatabase();        break;
                 case "test-driver":      cmdTestDriver();          break;
                 case "update-view":      cmdUpdateView();          break;
                 case "save-database":  cmdSaveAs(sRest);         break;
@@ -40477,7 +40457,6 @@ namespace DbDo
                 case "average":                      return "statistics-field"; // dbDot AVERAGE
                 case "fields":                       return "get-fieldname";
                 // File / driver
-                case "test":                         return "test-database";
                 case "drivers":                      return "test-driver";
                 case "requery": case "refresh":      return "update-view"; // dbDot REQUERY
                 case "backup":                       return "backup-database";
@@ -40520,7 +40499,6 @@ namespace DbDo
                 case "new":                          return "new-database";
                 case "save":                         return "save-database";
                 case "import": case "in":            return "import-data";
-                case "compare": case "diff":         return "compare-database";
                 case "print":                        return "out-printer";
                 case "chart":                        return "graphics-grid";
                 case "config": case "settings":      return "edit-settings";
@@ -41929,13 +41907,6 @@ namespace DbDo
                 Console.WriteLine(sName);
         }
 
-        private static void cmdTestDatabase()
-        {
-            if (!requireOpen()) return;
-            try { db.invokeSql("PRAGMA integrity_check", Console.Out); }
-            catch (Exception ex) { Console.WriteLine("Error: " + ex.Message); }
-        }
-
         private static void cmdTestDriver()
         {
             Console.WriteLine("=== ODBC drivers ===");
@@ -42334,7 +42305,6 @@ namespace DbDo
             Console.WriteLine("    Measure-Maximum field             (max)");
             Console.WriteLine("    Measure-Minimum field             (min)");
             Console.WriteLine("    Get-FieldName                     (fields)");
-            Console.WriteLine("    Test-Database                    (test)");
             Console.WriteLine("    Test-Driver                      (drivers)");
             Console.WriteLine("    Update-View                      (refresh)");
             Console.WriteLine("    Save-DatabaseAs path             (save-as)");
@@ -42606,13 +42576,6 @@ namespace DbDo
                          + "Useful before Measure-Maximum or similar when you don't\n"
                          + "remember the exact column name. Mirrors dbDot's 'fields'\n"
                          + "command.";
-                case "test-database":
-                    return "Test-Database - run an integrity check on the current\n"
-                         + "database file. For SQLite this is PRAGMA integrity_check;\n"
-                         + "for ACE / Jet, a connection-level test.\n\n"
-                         + "  Test-Database          (alias: test)\n\n"
-                         + "Result is 'ok' on a healthy database, or a list of\n"
-                         + "corruption findings.";
                 case "test-driver":
                     return "Test-Driver - probe the system for ODBC and OLE DB providers\n"
                          + "DbDo can use, and report which file formats are accessible.\n\n"

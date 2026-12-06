@@ -15,7 +15,7 @@
 
 FileTask = macroScript
 App = DbDo
-Name = Open JobTrail, find a job, go to its actions, add one, and close
+Name = Open JobTrail, search for a job, go to its actions, add one, edit it, run a query, and close
 Scratch = templates\JobTrail
 Listen = 8
 
@@ -75,9 +75,34 @@ Expect window New Record
 Type "2026-12-01"
 Press Control+Enter
 Wait 2
+; (Sixth play: DbDo said nothing here, and Say Position said "1 of 2", the old record. DbDo 1.0.564 lands on the record
+; added and says so.)
+Expect speech Record added
 Say Position
-Expect speech percent
+Expect speech 2 of 2
 
-; 6. CLOSE DBDO.
+; 6. EDIT THE NEW RECORD (5 December 2026, Jamal: "I want it to include a search, an add, and an edit. You can add
+; other stuff as well, like a query."). The actions grid shows action_date, summary and outcome. Cell Left twice makes
+; sure the cursor is in the first column, whatever column it was in; Cell Right moves to summary; Edit Cell (F2) opens
+; the cell; the text goes in, and Enter keeps it. Say Row then reads the record's shown fields, the new summary among
+; them.
+Cell Left twice
+Cell Right
+Edit Cell
+Type "Emailed the hiring manager"
+Press Enter
+Wait 2
+Say Row
+Expect speech hiring manager
+
+; 7. RUN A QUERY: Run Query (Control+Q) takes an SQL statement and opens what a SELECT finds in a window of its own.
+; Three of JobTrail's four jobs are not rejected.
+Run Query
+Type "SELECT employer, status FROM jobs WHERE status <> 'rejected' ORDER BY employer"
+Press Control+Enter
+Wait 3
+Expect speech Query opened: 3 rows
+
+; 8. CLOSE DBDO.
 Exit DbDo
 Wait 3
