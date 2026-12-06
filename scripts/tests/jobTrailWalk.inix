@@ -101,7 +101,8 @@ Run Query
 Type "SELECT employer, status FROM jobs WHERE status <> 'rejected' ORDER BY employer"
 Press Control+Enter
 Wait 3
-Expect speech Query opened: 3 rows
+; (Seventh play: DbDo said "Query opened: 3 rows", and the recognizer heard half of it; the count is the part that matters.)
+Expect speech 3 rows
 
 ; 8. CLOSE DBDO.
 Exit DbDo

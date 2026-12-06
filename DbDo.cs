@@ -27255,12 +27255,31 @@ namespace DbDo
                         string sNewId = "", sKeyName = "";
                         try
                         {
-                            sKeyName = computePrimaryKeyColumn(db.currentTable, db.getFieldNames()) ?? "";
+                            // The table's declared key first: getFieldNames gives the shown columns, and actions shows
+                            // action_date, summary and outcome, not action_id (eighth play, 5 December 2026).
+                            sKeyName = db.actualPrimaryKey(db.currentTable) ?? "";
+                            if (sKeyName.Length == 0) sKeyName = computePrimaryKeyColumn(db.currentTable, db.getColumnsOfTable(db.currentTable)) ?? "";
                             if (sKeyName.Length > 0) sNewId = db.getFieldValue(sKeyName) ?? "";
                         }
                         catch { sNewId = ""; }
                         relateNewRecord(dlg.dValues);
                         invokeRefresh();
+                        // THE KEY THE DATABASE GAVE IT (5 December 2026, the walk's seventh play). SQLite's ODBC driver does
+                        // not hand back a key it numbered itself, so the read above came back empty, DbDo said "Record
+                        // added" and stayed on the old record, and the walk's edit went to that one. With no key read, the
+                        // table's largest key is the record just added, since SQLite numbers a new row past every other.
+                        if (sNewId.Length == 0 && sKeyName.Length > 0)
+                        {
+                            try
+                            {
+                                int iFoundMax;
+                                List<string[]> lMax = db.queryRowsSql("SELECT max(\"" + sKeyName.Replace("\"", "\"\"") + "\") FROM \""
+                                    + db.currentTable.Replace("\"", "\"\"") + "\"", 1, out iFoundMax);
+                                if (lMax != null && lMax.Count > 0 && lMax[0] != null && lMax[0].Length > 0) sNewId = lMax[0][0] ?? "";
+                            }
+                            catch { sNewId = ""; }
+                        }
+                        try { DbDoLog.write("New Record: key " + sKeyName + " = " + (sNewId.Length > 0 ? sNewId : "(not found)")); } catch { }
                         int iLanded = 0;
                         try { if (sNewId.Length > 0) iLanded = db.findPosition(sKeyName, sNewId); } catch { iLanded = 0; }
                         if (iLanded > 0)

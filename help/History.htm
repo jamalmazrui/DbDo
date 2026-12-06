@@ -1369,6 +1369,16 @@ mailto:, still wins.</li>
 Compare Database was never built, and Test Integrity’s check is one a
 person seldom needs. The console’s Test-Database went with it; Run Query
 can still run PRAGMA integrity_check.</li>
+<li><strong>New Record finds the record it added even when the driver
+does not give back its key.</strong> SQLite’s ODBC driver returns no key
+that the database numbered itself, so the first version said “Record
+added” and stayed put, and the walk’s edit changed the old record. DbDo
+now takes the table’s largest key, which is the new record’s.</li>
+<li><strong>New Record finds the key even when the key column is
+hidden.</strong> JobTrail’s actions table lists only its shown columns,
+so the key, action_id, was not among them and the landing gave up. DbDo
+now asks SQLite for the table’s real primary key before anything
+else.</li>
 <li><strong>New Record lands on the record it added and says “Record
 added” with its place.</strong> Before, DbDo said nothing and the cursor
 stayed where it was, so the JobTrail walk’s Say Position named the old
