@@ -128,6 +128,15 @@ empty text. DbDo saves an empty box as null, so the two are not mixed.
 F11, Elevate Version -- elevate sounds like eleven. It checks for a newer
 release and offers to install it.
 
+## Can I install with every default, with no questions?
+
+Yes. Run the installer with the word default after it, such as
+`DbDo_setup.exe /default`. It installs, does each step marked on the last
+screen, tells you the results and starts DbDo, just as pressing Enter on every
+screen would. A slash, a hyphen, two hyphens or nothing at all may come before
+the word: /default, -default, --default and default all work, as do defaults
+and d.
+
 ## Where are my files?
 
 Your databases and settings live under `%LOCALAPPDATA%\DbDo`. Help, Show Log
