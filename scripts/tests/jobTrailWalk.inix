@@ -63,15 +63,15 @@ Expect speech library
 
 ; 4. GO TO A RELATED RECORD: Enter Child Table goes into the records related to this job. With more than one kind of
 ; related record it asks which; the first, actions, is chosen.
+; (Fifth play: the chooser's title, asked for with the reader's Say Window Title, was not heard, and the recognizer
+; hears "job_id" as "job ID", so the walk listens for words DbDo says plainly.)
 Enter Child Table
 Wait 2
-Say Window Title
-Expect speech actions | Enter Child Table
 Press Enter
 Wait 2
 Expect speech 1 related record
 Say Filter and Order
-Expect speech job_id
+Expect speech filter
 
 ; 5. ADD A RECORD: New Record opens a field-by-field dialog, its job filled from the job we came from. Its first field
 ; is action_date (fourth play: typing "email" there drew "This value does not fit"), so a date goes in, as

@@ -1343,6 +1343,10 @@ lost the J of “JobTrail.db” in the Open dialog, so Windows said the file
 did not exist, and every later step went to that message. HomerDev
 1.394.0 reads typed text back and puts it in whole when a letter is
 lost, and stops a walk at a wrong turn.</li>
+<li><strong>The JobTrail walk now runs to the end.</strong> Its fifth
+play opened the database, opened the jobs table, found the library job,
+went to its related action, added a record (1 of 2) and closed DbDo. Its
+listening is tuned for the next play.</li>
 <li><strong>Field Statistics says it is counting.</strong> On a large
 table it took a long time with nothing said, and Windows called DbDo Not
 Responding. Now DbDo says “Counting the fields’ values”, shows the wait

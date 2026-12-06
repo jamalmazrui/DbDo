@@ -8,6 +8,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 ## 5 December 2026, evening -- The JobTrail walk and Field Statistics
 
 - **The JobTrail walk can open its database.** Three runs lost the J of "JobTrail.db" in the Open dialog, so Windows said the file did not exist, and every later step went to that message. HomerDev 1.394.0 reads typed text back and puts it in whole when a letter is lost, and stops a walk at a wrong turn.
+- **The JobTrail walk now runs to the end.** Its fifth play opened the database, opened the jobs table, found the library job, went to its related action, added a record (1 of 2) and closed DbDo. Its listening is tuned for the next play.
 - **Field Statistics says it is counting.** On a large table it took a long time with nothing said, and Windows called DbDo Not Responding. Now DbDo says "Counting the fields' values", shows the wait cursor, and logs how long the count took.
 
 ## 4 December 2026, evening -- Builds that finish on an older kit
