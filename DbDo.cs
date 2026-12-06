@@ -6307,6 +6307,45 @@ namespace DbDo
             catch { return -1; }
         }
 
+        // findPositionByValues (6 December 2026, the walk's ninth play): the place of the record whose fields hold the
+        // values given, searched from the last record back, since a new record is usually last. New Record knew the key
+        // of the record it added (action_id 9) but could not land on it: a related table opens with its shown columns
+        // only, and action_id is not among them, so findPosition's Find had no such field. The values typed into the
+        // dialog are in the shown columns, so they find it. A field the record set lacks, or an empty value, is not
+        // compared; a date matches when the stored text begins with what was typed. Returns 0 when none matches.
+        public int findPositionByValues(Dictionary<string, string> dValues)
+        {
+            if (!hasRecordset() || dValues == null) return 0;
+            try
+            {
+                Dictionary<string, string> dCompare = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                int iField, iCount = (int)oRecordset.Fields.Count;
+                for (iField = 0; iField < iCount; iField++)
+                {
+                    string sName = (string)oRecordset.Fields[iField].Name;
+                    string sValue;
+                    if (dValues.TryGetValue(sName, out sValue) && !string.IsNullOrEmpty(sValue)) dCompare[sName] = sValue.Trim();
+                }
+                if (dCompare.Count == 0) return 0;
+                if ((bool)oRecordset.BOF && (bool)oRecordset.EOF) return 0;
+                oRecordset.MoveLast();
+                while (!(bool)oRecordset.BOF)
+                {
+                    bool bMatch = true;
+                    foreach (KeyValuePair<string, string> kv in dCompare)
+                    {
+                        object oValue = oRecordset.Fields[kv.Key].Value;
+                        string sStored = (oValue == null || oValue is DBNull) ? "" : (oValue is DateTime ? ((DateTime)oValue).ToString("yyyy-MM-dd HH:mm:ss") : Convert.ToString(oValue, System.Globalization.CultureInfo.InvariantCulture)).Trim();
+                        if (!string.Equals(sStored, kv.Value, StringComparison.Ordinal) && !sStored.StartsWith(kv.Value, StringComparison.Ordinal)) { bMatch = false; break; }
+                    }
+                    if (bMatch) return (int)oRecordset.AbsolutePosition;
+                    oRecordset.MovePrevious();
+                }
+                return 0;
+            }
+            catch { return 0; }
+        }
+
         public int recordCount
         {
             get
@@ -27282,6 +27321,14 @@ namespace DbDo
                         try { DbDoLog.write("New Record: key " + sKeyName + " = " + (sNewId.Length > 0 ? sNewId : "(not found)")); } catch { }
                         int iLanded = 0;
                         try { if (sNewId.Length > 0) iLanded = db.findPosition(sKeyName, sNewId); } catch { iLanded = 0; }
+                        // The key is not among the shown columns of a related table, so find it by what was typed.
+                        if (iLanded <= 0)
+                        {
+                            int iBefore = db.absolutePosition;
+                            try { iLanded = db.findPositionByValues(dlg.dValues); } catch { iLanded = 0; }
+                            if (iLanded <= 0 && iBefore > 0) try { db.absolutePosition = iBefore; } catch { }
+                            try { DbDoLog.write("New Record: the key is not in the shown columns; found by the values typed at " + iLanded); } catch { }
+                        }
                         if (iLanded > 0)
                         {
                             finalizeSearchLanding(iLanded);

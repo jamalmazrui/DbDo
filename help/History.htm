@@ -1374,6 +1374,12 @@ does not give back its key.</strong> SQLite’s ODBC driver returns no key
 that the database numbered itself, so the first version said “Record
 added” and stayed put, and the walk’s edit changed the old record. DbDo
 now takes the table’s largest key, which is the new record’s.</li>
+<li><strong>New Record lands on a related table’s new record.</strong>
+The ninth play found the new action’s key (action_id 9) but still said
+“1 of 2”: a related table opens with its shown columns only, so DbDo
+could not search by a column it did not have. Now, when the key is not
+shown, DbDo finds the new record by the values you typed, from the last
+record back, and stays where it was if nothing matches.</li>
 <li><strong>New Record finds the key even when the key column is
 hidden.</strong> JobTrail’s actions table lists only its shown columns,
 so the key, action_id, was not among them and the landing gave up. DbDo
