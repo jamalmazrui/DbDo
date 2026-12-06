@@ -40,10 +40,9 @@ Wait 1
 Type "JobTrail.db"
 Press Enter
 Wait 3
-; JobTrail opens on its actions table, as JobTrail.inix says.
-Expect window JobTrail
-Say Filter and Order
-Expect speech actions
+; JobTrail opens on its actions table, as JobTrail.inix says, and DbDo says so: "actions, 8 rows".
+; DbDo's window title is DbDo itself, not the database's name (fourth play), so the walk listens rather than looks.
+Expect speech actions, 8 rows
 
 ; 2. OPEN A TABLE: Open Table lists the tables; J lands on jobs.
 Open Table
@@ -51,7 +50,7 @@ Expect window Open Table
 Type "j"
 Press Enter
 Wait 2
-Expect window jobs
+Expect speech Record 1 of 4
 
 ; 3. SEARCH FOR A RECORD: Forward Keywords finds the first record holding the words, in any field. The box opens on
 ; the current cell's value, so it is cleared first.
@@ -70,14 +69,17 @@ Say Window Title
 Expect speech actions | Enter Child Table
 Press Enter
 Wait 2
+Expect speech 1 related record
 Say Filter and Order
-Expect speech actions
+Expect speech job_id
 
-; 5. ADD A RECORD: New Record opens a field-by-field dialog, its job filled from the job we came from; the first field
-; is method, and email is one of its values. Control+Enter is OK in every Homer dialog.
+; 5. ADD A RECORD: New Record opens a field-by-field dialog, its job filled from the job we came from. Its first field
+; is action_date (fourth play: typing "email" there drew "This value does not fit"), so a date goes in, as
+; year-month-day. Control+Enter is OK in every Homer dialog. Say Position then says the record's number, the count
+; and the percent.
 New Record
 Expect window New Record
-Type "email"
+Type "2026-12-01"
 Press Control+Enter
 Wait 2
 Say Position
