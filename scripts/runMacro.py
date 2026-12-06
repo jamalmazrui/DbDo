@@ -537,12 +537,12 @@ def liveTests(sProject, fnLog=None, fnSay=None):
         liveUnlock(oLock, fnLog)
 
 
-c_iLiveWaitSeconds = 1200
+iLiveWaitSeconds = 1200
 
 
 def liveLock(sProject, fnLog, fnSay):
     """The machine-wide live-test lock, held through an open file; "" where there are no live tests to guard (not
-    Windows), or None when another app held it for c_iLiveWaitSeconds."""
+    Windows), or None when another app held it for iLiveWaitSeconds."""
     if os.name != "nt": return ""
     import msvcrt, tempfile
     sDir = os.path.join(os.environ.get("LOCALAPPDATA", "") or tempfile.gettempdir(), "HomerDev")
@@ -561,9 +561,9 @@ def liveLock(sProject, fnLog, fnSay):
             if fnLog: fnLog("live-test lock taken by %s after %.0f s" % (sApp, time.time() - nStart))
             return fLock
         except OSError:
-            if time.time() - nStart >= c_iLiveWaitSeconds:
+            if time.time() - nStart >= iLiveWaitSeconds:
                 fLock.close()
-                if fnLog: fnLog("live-test lock not had in %d s; the live tests are left for the next tidy" % c_iLiveWaitSeconds)
+                if fnLog: fnLog("live-test lock not had in %d s; the live tests are left for the next tidy" % iLiveWaitSeconds)
                 fnSay("%s's live tests waited twenty minutes for another app's and are left for the next tidy." % sApp)
                 return None
             if time.time() - nSaid >= 60:
