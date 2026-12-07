@@ -10,11 +10,11 @@
 ; work as on any table; Full-text match in Filter Records uses the index. The saved searches here rank their matches
 ; and read the passage that matched; the BrailleMonitor part of DbDo's guide shows the forms a search takes.
 ;
-; READ ONE. Alt+Right on an issue goes to its articles, in the issue's order (position). Control+Shift+H, Preview Markdown in Web
+; READ ONE. Enter on an issue goes to its articles, in the issue's order (position). Control+Shift+H, Preview Markdown in Web
 ; Browser, shows the article as a web page; Control+Shift+U opens it at nfb.org. The reading_list report writes up marked articles.
 ;
 ; WRITERS. One row a person, from every byline; each article is mapped to each of its writers (maps, written_by),
-; so Alt+Right goes from a writer to their articles and from an article to its writers.
+; so Enter goes from a writer to their articles and from an article to its writers.
 ;
 ; scripts\makeBrailleMonitor in DbDo's development folder builds this file from nfb.org; the build runs it when the
 ; database is missing. The database stays on that computer: it is not on GitHub and not in the installer.

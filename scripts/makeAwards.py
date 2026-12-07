@@ -610,7 +610,7 @@ def companions(sDb, dKind):
 ;
 ; %s. %s that won a prize in %s: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
 ; The window opens on %s, by %s. The question mark reads a %s's wins; Control+Shift+H shows the same as a web page.
-; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the %s's
+; Enter goes to its wins, and from a win to its prize; Backspace comes back. Control+Shift+U opens the %s's
 ; Wikipedia article, or a prize's official list. The %s award databases -- %s -- have the
 ; same tables, saved searches and report.
 ;
@@ -800,8 +800,8 @@ def build(sDb, oKb, bOffline):
     sWhat = dKind.get("what") or ("English-language %s" % sTable if dKind["language"] else sTable.capitalize())
     dDescriptions = {
         ("*", ""): "%s that won a prize in %s: a win only, never a nomination, a shortlist, a runner-up or a best-seller list. Start in %s." % (sWhat, dKind["field"], sTable),
-        (sTable, ""): "One %s a record, by %s. The question mark reads its wins; Alt+Right goes to them; Control+Shift+U opens its Wikipedia article." % (sOne, sName),
-        ("wins", ""): "One win a record: the %s, the prize and the year. Alt+Right goes to the prize." % sOne,
+        (sTable, ""): "One %s a record, by %s. The question mark reads its wins; Enter goes to them; Control+Shift+U opens its Wikipedia article." % (sOne, sName),
+        ("wins", ""): "One win a record: the %s, the prize and the year. Enter goes to the prize." % sOne,
         ("prizes", ""): "The prizes, each with who presents it, what it covers and how English is decided. Control+Shift+U opens its official list.",
         (sTable, sName): "The %s's %s." % (sOne, sName),
         (sTable, "wikidata"): "Its Wikidata page, where its facts are kept.",

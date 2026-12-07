@@ -16,7 +16,7 @@
 ; up by, since typing a letter searches it.
 ;
 ; WHO MADE WHAT is recorded in the maps table: a creator is author_of a book, developer_of an app, or
-; presenter_of a presentation. Shift+R says a record's links, and Alt+Right follows one. The by field also names the
+; presenter_of a presentation. Shift+R says a record's links, and Enter follows one. The by field also names the
 ; makers, so a row says who made it and Keywords finds people too.
 
 [Database]

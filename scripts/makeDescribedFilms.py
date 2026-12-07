@@ -22,7 +22,7 @@ makeMusicTrail uses:
            page. DbDo opens on this table.
   offers   one row a film on a service: service, terms (buy, rent, free with Prime, a channel subscription and so on),
            voice ("synthetic" when ADP marks the description as text-to-speech), and url, the film's page on that
-           service. Alt+Right on a film goes to its offers, and Control+Shift+U on an offer opens it there.
+           service. Enter on a film goes to its offers, and Control+Shift+U on an offer opens it there.
 
 defs hold the pick lists: each service, with its home page as url; each genre and rating; and the one voice value.
 

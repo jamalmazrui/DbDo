@@ -3,7 +3,7 @@
 ; SPEECHIMPACT. Speeches with a documented effect on what happened next. The window opens on speeches, oldest first.
 ; Play Media (Control+P) plays a speech's original recording; mark several with Control+Space to play them in turn. The
 ; question mark reads its effect, the limits of that claim, and its whole text; Control+Shift+H shows the same as a web
-; page. Alt+Right goes to its evidence and to the speeches worth comparing it with, and Alt+Left comes back.
+; page. Enter goes to its evidence and to the speeches worth comparing it with, and Backspace comes back.
 ; Control+Shift+U opens the archive's page for the recording, or a source's own page.
 ;
 ; scripts\makeSpeechImpact in DbDo's development folder builds this database and writes this file.

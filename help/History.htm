@@ -258,6 +258,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#december-2026-afternoon-enter-and-backspace-for-related-tables-and-the-windows-you-visited"
+id="toc-december-2026-afternoon-enter-and-backspace-for-related-tables-and-the-windows-you-visited">6
+December 2026, afternoon – Enter and Backspace for related tables, and
+the windows you visited</a></li>
+<li><a
 href="#december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired"
 id="toc-december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired">5
 December 2026, evening – The JobTrail walk, New Record, and two commands
@@ -1336,6 +1341,66 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-afternoon-enter-and-backspace-for-related-tables-and-the-windows-you-visited">6
+December 2026, afternoon – Enter and Backspace for related tables, and
+the windows you visited</h2>
+<ul>
+<li><strong>Enter, Backspace and Alt+Backspace move among related
+tables.</strong> Enter goes into the records related to the current one,
+Backspace back to the record you came from, and Alt+Backspace all the
+way back to the first table. They were Alt+RightArrow, Alt+LeftArrow and
+Alt+Home, with Enter and Backspace as second keys.</li>
+<li><strong>Shift+Enter and Shift+Backspace say where those keys would
+go.</strong> Say Related (Shift+Enter) names each related table with how
+many records it holds for the current one. Say Parent (Shift+Backspace)
+names the table and record Backspace returns to, or, in a window you did
+not enter from another, the records the current one points to. Neither
+moves you.</li>
+<li><strong>Open Cell Value is on Control+Shift+Enter.</strong> It was
+Shift+Enter, which now says rather than acts. Control+Shift opens what a
+record names outside DbDo, as Browse HTML on Control+Shift+H does. Every
+database’s own notes on its fields now name the new keys.</li>
+<li><strong>Alt+LeftArrow and Alt+RightArrow go back and forward through
+the windows you visited</strong>, as in a web browser and in every Homer
+program with windows. Go Back and Go Forward are on the File menu,
+beside Next Window.</li>
+<li><strong>DbDo says when a newer version is out.</strong> At start it
+checks the web without a sound; when a newer release is there, it says
+“Press F11 to elevate version.”</li>
+<li><strong>New Record lands on the record it added.</strong> The walk’s
+tenth play said “Record added, 1 of 2” and then edited the old action:
+DbDo had taken the key from the record the window was still on. A key
+you type is now taken from the dialog, and a key the database numbers is
+the table’s largest, which is always the new record.</li>
+<li><strong>A walk’s scratch copy is not reopened.</strong> After the
+JobTrail walk, DbDo opened the walk’s copy in its logs folder at every
+start, your own launch after setup included. A remembered database in a
+walk’s scratch folder is now forgotten at start.</li>
+<li><strong>The build compiles again.</strong> The first form of the fix
+below added a second function named sqlLiteral, which DbDo already had,
+and the 16:31 build stopped there; the fix now uses DbDo’s own.</li>
+<li><strong>Editing a record just added works.</strong> The walk’s
+eleventh play added an action, landed on it (“Record added, 2 of 2”),
+and then could not change its summary: the database layer said “Row
+cannot be located for updating.” ADO finds the row to change by the
+values it read, and a value the database filled in when the record was
+added can read back unlike what SQLite stored. When that happens, DbDo
+now writes the change itself, by the table’s own key, and reads the rows
+again.</li>
+<li><strong>Say Related and Say Parent answer in DbDo’s usual
+form</strong>, “related: actions, 1 record” and “parent: jobs, …”, as
+Say url and Say Notes do. Their first form, a separate word before the
+answer, failed the check that every Say answer carries its label, and
+that stopped the push.</li>
+<li><strong>A forgotten scratch copy opens the first database, not
+none.</strong> With the walk’s copy forgotten, DbDo started with no
+database at all, and the next walk heard “no table open” at every
+step.</li>
+<li><strong>The build’s template copies say “success” in words.</strong>
+Each line said “robocopy exit code 1”, which reads like a failure;
+robocopy’s 1 means files were copied.</li>
+</ul>
 <h2
 id="december-2026-evening-the-jobtrail-walk-new-record-and-two-commands-retired">5
 December 2026, evening – The JobTrail walk, New Record, and two commands

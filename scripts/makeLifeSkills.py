@@ -65,7 +65,7 @@ dLenses = {
 }
 dDescriptions = {
     ("*", ""): "Free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through. Start in paths: each is a few steps, linked to free public sources, each with a summary and an exercise that needs nothing bought.",
-    ("paths", ""): "Short practice sequences. Shift+W says a path and its sources; Alt+Right goes to them.",
+    ("paths", ""): "Short practice sequences. Shift+W says a path and its sources; Enter goes to them.",
     ("resources", ""): "Free public sources: books, talks, courses, fact sheets, tools and research reviews, each with an original summary, an exercise, and the kind of evidence it is.",
     ("paths", "title"): "The path's name.",
     ("paths", "topic"): "The area it practices. F4 lists them.",
@@ -91,7 +91,7 @@ dCompanions = {
 ;
 ; LIFESKILLS. Free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through.
 ; The window opens on paths: a few steps each, such as Plan one month or Set a money goal. Shift+W says a path whole and
-; ends with its sources; Alt+Right goes to them, and Alt+Left comes back. The question mark says a record's notes, and
+; ends with its sources; Enter goes to them, and Backspace comes back. The question mark says a record's notes, and
 ; Control+Shift+H shows them as a web page.
 ;
 ; resources holds the sources, each with a summary, an exercise needing nothing bought, and its lens: the kind of
@@ -227,7 +227,7 @@ def build(oKb):
         lsSteps = [s.strip() for s in dRow["steps"].split(" ~ ") if s.strip()]
         sSteps = "\n".join("%d. %s" % (i, s) for i, s in enumerate(lsSteps, 1))
         dValues = {"title": dRow["title"], "topic": dRow["topic"], "outcome": dRow["outcome"], "steps": sSteps, "tags": dRow["topic"],
-                   "notes": "## Outcome\n\n%s\n\n## Steps\n\n%s\n\nShift+W names the sources this path uses; Alt+Right goes to them." % (dRow["outcome"], sSteps)}
+                   "notes": "## Outcome\n\n%s\n\n## Steps\n\n%s\n\nShift+W names the sources this path uses; Enter goes to them." % (dRow["outcome"], sSteps)}
         dPrimes["paths", dRow["code"]] = oDb.execute('INSERT INTO paths (%s) VALUES (%s) RETURNING prime' % (
             ", ".join('"%s"' % k for k in dValues), ", ".join("?" for k in dValues)), list(dValues.values())).fetchone()[0]
     lsMissing = []

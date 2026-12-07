@@ -214,6 +214,7 @@ Marking</a></li>
 <li><a href="#controlshift" id="toc-controlshift">Control+Shift</a></li>
 <li><a href="#function-keys" id="toc-function-keys">Function
 keys</a></li>
+<li><a href="#other-keys" id="toc-other-keys">Other keys</a></li>
 <li><a href="#shift" id="toc-shift">Shift</a></li>
 </ul></li>
 <li><a href="#by-command" id="toc-by-command">By command</a></li>
@@ -316,9 +317,9 @@ Control+Shift+N</li>
 Add a new record at the cursor. N for New.<br />
 Control+N</li>
 <li>Open Cell Value<br />
-Enter goes into a record’s related records; Shift+Enter goes out to the
-url, file or folder a cell names, as in FileDir.<br />
-Shift+Enter</li>
+Control+Shift opens what the record names outside DbDo, as
+Control+Shift+H opens its Markdown.<br />
+Control+Shift+Enter</li>
 <li>Open url<br />
 U for url.<br />
 Control+Shift+U</li>
@@ -412,6 +413,14 @@ Control+Shift+X</li>
 Get a database from DbDo’s library, or from a path or url, into DbDo’s
 own folder, where Open Template Database lists it. G for Get.<br />
 Control+Shift+G</li>
+<li>Go Back<br />
+Alt+Left Arrow goes back through the windows you have visited, as in a
+browser and every Homer app.<br />
+Alt+LeftArrow</li>
+<li>Go Forward<br />
+Alt+Right Arrow goes forward through the windows you have visited, as in
+a browser and every Homer app.<br />
+Alt+RightArrow</li>
 <li>Import Data<br />
 Bring one table of a file – a worksheet, a table of another database, a
 CSV, Markdown, JSON or Inix file – into this database, as a new table or
@@ -589,17 +598,17 @@ Control+Shift+GraveAccent</li>
 <h3 id="navigate">Navigate</h3>
 <ul>
 <li>Enter Child Table<br />
-Go into the records related to this one. Alt+Right Arrow goes forward,
-and deeper, as in a browser.<br />
-Alt+RightArrow</li>
+Go into the records related to this one. Enter goes into a record’s
+related records, as it opens a folder in FileDir.<br />
+Enter</li>
 <li>Exit Child Table<br />
-Return from a child drill-down to the parent table. Alt+Left Arrow goes
-back, as in a browser.<br />
-Alt+LeftArrow</li>
+Return from a child drill-down to the parent table. Backspace goes back
+up a level, as in FileDir and Windows Explorer.<br />
+Backspace</li>
 <li>Exit to Root Table<br />
-Go back to the first table. Home goes to the top; Alt+Home goes to the
-top table.<br />
-Alt+Home</li>
+Go back to the first table. Backspace goes up a level; Alt+Backspace
+goes all the way up.<br />
+Alt+Backspace</li>
 <li>Forward Find with Regex<br />
 Go to the first record from the current one on that matches a regular
 expression. F3 searches; Control makes the search a pattern.<br />
@@ -805,6 +814,10 @@ Shift+N</li>
 <li>Say Order<br />
 Say the order in force. O for Order.<br />
 Shift+O</li>
+<li>Say Parent<br />
+Shift says, never acts: Shift+Backspace says where Backspace would
+go.<br />
+Shift+Backspace</li>
 <li>Say Path<br />
 Speak the open database’s full path; press twice to show it. P for
 Path.<br />
@@ -824,6 +837,9 @@ Shift+P</li>
 <li>Say Query<br />
 Q for Query.<br />
 Shift+Q</li>
+<li>Say Related<br />
+Shift says, never acts: Shift+Enter says where Enter would go.<br />
+Shift+Enter</li>
 <li>Say Replace Values<br />
 R for Replace.<br />
 Shift+R</li>
@@ -869,6 +885,9 @@ Read Bookmarked Records</li>
 <li>Alt+Backslash<br />
 Open the folder of the open database in Windows Explorer.<br />
 Open in Explorer</li>
+<li>Alt+Backspace<br />
+Go back to the first table.<br />
+Exit to Root Table</li>
 <li>Alt+C<br />
 Append the value of the cell under the virtual cursor to the
 clipboard.<br />
@@ -883,9 +902,6 @@ percent.<br />
 Say Position</li>
 <li>Alt+Enter<br />
 Table Properties</li>
-<li>Alt+Home<br />
-Go back to the first table.<br />
-Exit to Root Table</li>
 <li>Alt+I<br />
 Inspect Record</li>
 <li>Alt+J<br />
@@ -900,8 +916,7 @@ Read Keywords Matches</li>
 Read the current column’s values from the first record.<br />
 Read Lean</li>
 <li>Alt+LeftArrow<br />
-Return from a child drill-down to the parent table.<br />
-Exit Child Table</li>
+Go Back</li>
 <li>Alt+O<br />
 Order the records by the fields you choose.<br />
 Order Records</li>
@@ -911,8 +926,7 @@ Say Path</li>
 <li>Alt+R<br />
 Recent Databases</li>
 <li>Alt+RightArrow<br />
-Go into the records related to this one.<br />
-Enter Child Table</li>
+Go Forward</li>
 <li>Alt+S<br />
 Choose the columns the grid shows and their order.<br />
 Show Columns</li>
@@ -1120,6 +1134,8 @@ Copy Record</li>
 Delete without Confirmation</li>
 <li>Control+Shift+E<br />
 Extract with Regex</li>
+<li>Control+Shift+Enter<br />
+Open Cell Value</li>
 <li>Control+Shift+F<br />
 Clear the active filter.<br />
 Clear Filter</li>
@@ -1282,6 +1298,15 @@ Say Windows Open</li>
 Mark every row from the F8 start to the current row.<br />
 Complete Mark</li>
 </ul>
+<h3 id="other-keys">Other keys</h3>
+<ul>
+<li>Backspace<br />
+Return from a child drill-down to the parent table.<br />
+Exit Child Table</li>
+<li>Enter<br />
+Go into the records related to this one.<br />
+Enter Child Table</li>
+</ul>
 <h3 id="shift">Shift</h3>
 <ul>
 <li>Shift+5<br />
@@ -1295,6 +1320,8 @@ Say Filter and Order</li>
 Say Added</li>
 <li>Shift+B<br />
 Say Bookmark</li>
+<li>Shift+Backspace<br />
+Say Parent</li>
 <li>Shift+C<br />
 Say Cell</li>
 <li>Shift+D<br />
@@ -1304,7 +1331,7 @@ Say Database</li>
 Say when the record was last edited.<br />
 Say Edited</li>
 <li>Shift+Enter<br />
-Open Cell Value</li>
+Say Related</li>
 <li>Shift+F<br />
 Say Filter</li>
 <li>Shift+G<br />
@@ -1464,18 +1491,18 @@ Check for a newer version on GitHub and offer to install it.<br />
 F11</li>
 <li>Enter Child Table<br />
 Go into the records related to this one.<br />
-Alt+RightArrow</li>
+Enter</li>
 <li>Evaluate Expression<br />
 Control+Equals</li>
 <li>Exit Child Table<br />
 Return from a child drill-down to the parent table.<br />
-Alt+LeftArrow</li>
+Backspace</li>
 <li>Exit DbDo<br />
 Close DbDo.<br />
 Alt+F4</li>
 <li>Exit to Root Table<br />
 Go back to the first table.<br />
-Alt+Home</li>
+Alt+Backspace</li>
 <li>Export Data<br />
 Export the records in view, with the shown columns, to a file or to a
 table of a DbDo database.<br />
@@ -1509,6 +1536,10 @@ Alt+Shift+S</li>
 Get a database from DbDo’s library, or from a path or url, into DbDo’s
 own folder, where Open Template Database lists it.<br />
 Control+Shift+G</li>
+<li>Go Back<br />
+Alt+LeftArrow</li>
+<li>Go Forward<br />
+Alt+RightArrow</li>
 <li>Go to Record<br />
 Go to a record by its number, a move or a percent, or a column by
 text.<br />
@@ -1550,7 +1581,7 @@ Control+N</li>
 Activate the next open window.<br />
 Control+Tab</li>
 <li>Open Cell Value<br />
-Shift+Enter</li>
+Control+Shift+Enter</li>
 <li>Open Command Prompt<br />
 Control+Backslash</li>
 <li>Open Database<br />
@@ -1752,6 +1783,8 @@ Shift+N</li>
 <li>Say Order<br />
 Say the order in force.<br />
 Shift+O</li>
+<li>Say Parent<br />
+Shift+Backspace</li>
 <li>Say Path<br />
 Speak the open database’s full path; press twice to show it.<br />
 Alt+P</li>
@@ -1768,6 +1801,8 @@ Say the record’s prime fields.<br />
 Shift+P</li>
 <li>Say Query<br />
 Shift+Q</li>
+<li>Say Related<br />
+Shift+Enter</li>
 <li>Say Replace Values<br />
 Shift+R</li>
 <li>Say Shown<br />

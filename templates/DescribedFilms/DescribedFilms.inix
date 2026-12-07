@@ -9,7 +9,7 @@
 ; services finds every film on one service, and on genres every documentary, comedy or western; F4 offers the values.
 ; Control+Shift+U opens the film's IMDb page.
 ;
-; WATCH ONE. Alt+Right goes to the film's offers: one row a service, with its terms (buy, rent, free with Prime, a
+; WATCH ONE. Enter goes to the film's offers: one row a service, with its terms (buy, rent, free with Prime, a
 ; channel subscription) and its voice, which says "synthetic" when ADP marks the description as text-to-speech.
 ; Control+Shift+U on an offer opens the film on that service. Free-To-Watch lists the films free with a subscription
 ; or ads; Documentaries and Newest do what they say; Services-Count counts the films each service carries. The

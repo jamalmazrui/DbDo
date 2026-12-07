@@ -5,6 +5,21 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 6 December 2026, afternoon -- Enter and Backspace for related tables, and the windows you visited
+
+- **Enter, Backspace and Alt+Backspace move among related tables.** Enter goes into the records related to the current one, Backspace back to the record you came from, and Alt+Backspace all the way back to the first table. They were Alt+RightArrow, Alt+LeftArrow and Alt+Home, with Enter and Backspace as second keys.
+- **Shift+Enter and Shift+Backspace say where those keys would go.** Say Related (Shift+Enter) names each related table with how many records it holds for the current one. Say Parent (Shift+Backspace) names the table and record Backspace returns to, or, in a window you did not enter from another, the records the current one points to. Neither moves you.
+- **Open Cell Value is on Control+Shift+Enter.** It was Shift+Enter, which now says rather than acts. Control+Shift opens what a record names outside DbDo, as Browse HTML on Control+Shift+H does. Every database's own notes on its fields now name the new keys.
+- **Alt+LeftArrow and Alt+RightArrow go back and forward through the windows you visited**, as in a web browser and in every Homer program with windows. Go Back and Go Forward are on the File menu, beside Next Window.
+- **DbDo says when a newer version is out.** At start it checks the web without a sound; when a newer release is there, it says "Press F11 to elevate version."
+- **New Record lands on the record it added.** The walk's tenth play said "Record added, 1 of 2" and then edited the old action: DbDo had taken the key from the record the window was still on. A key you type is now taken from the dialog, and a key the database numbers is the table's largest, which is always the new record.
+- **A walk's scratch copy is not reopened.** After the JobTrail walk, DbDo opened the walk's copy in its logs folder at every start, your own launch after setup included. A remembered database in a walk's scratch folder is now forgotten at start.
+- **The build compiles again.** The first form of the fix below added a second function named sqlLiteral, which DbDo already had, and the 16:31 build stopped there; the fix now uses DbDo's own.
+- **Editing a record just added works.** The walk's eleventh play added an action, landed on it ("Record added, 2 of 2"), and then could not change its summary: the database layer said "Row cannot be located for updating." ADO finds the row to change by the values it read, and a value the database filled in when the record was added can read back unlike what SQLite stored. When that happens, DbDo now writes the change itself, by the table's own key, and reads the rows again.
+- **Say Related and Say Parent answer in DbDo's usual form**, "related: actions, 1 record" and "parent: jobs, ...", as Say url and Say Notes do. Their first form, a separate word before the answer, failed the check that every Say answer carries its label, and that stopped the push.
+- **A forgotten scratch copy opens the first database, not none.** With the walk's copy forgotten, DbDo started with no database at all, and the next walk heard "no table open" at every step.
+- **The build's template copies say "success" in words.** Each line said "robocopy exit code 1", which reads like a failure; robocopy's 1 means files were copied.
+
 ## 5 December 2026, evening -- The JobTrail walk, New Record, and two commands retired
 
 - **The JobTrail walk can open its database.** Three runs lost the J of "JobTrail.db" in the Open dialog, so Windows said the file did not exist, and every later step went to that message. HomerDev 1.394.0 reads typed text back and puts it in whole when a letter is lost, and stops a walk at a wrong turn.

@@ -442,6 +442,11 @@ below):</p>
 one to jump to it.</li>
 <li><strong>Next Window</strong> (Control+Tab) and <strong>Previous
 Window</strong> (Control+Shift+Tab) cycle through them.</li>
+<li><strong>Go Back</strong> (Alt+LeftArrow) returns to the window you
+were in before, and <strong>Go Forward</strong> (Alt+RightArrow) undoes
+a Go Back, as in a web browser and in every Homer program with windows.
+A window counts as a visit once it has stayed in front for a moment, and
+a window closed since your visit is stepped over.</li>
 <li><strong>Say Windows Open</strong> (Shift+F4) speaks how many windows
 are open and their titles.</li>
 <li><strong>Close Window</strong> (Control+F4) closes the current one;
@@ -1117,11 +1122,11 @@ current one; <strong>Copy Record</strong> (Control+Shift+C) copies it to
 the clipboard.</li>
 <li><strong>Edit Record</strong> (Control+E) opens the whole record in a
 field-by-field dialog. <strong>Edit Cell</strong> (F2) edits just the
-current cell. <strong>Open Cell Value</strong> (Shift+Enter) opens the
-url, file or folder a cell names: Enter goes into a record’s related
-records, and Shift+Enter goes out to what the cell points at, as in
-FileDir. <strong>Browse HTML</strong> (Control+Shift+H) shows the
-record’s Markdown field, such as an In Brief article in
+current cell. <strong>Open Cell Value</strong> (Control+Shift+Enter)
+opens the url, file or folder a cell names: Enter goes into a record’s
+related records, and Control+Shift+Enter goes out to what the cell
+points at, as in FileDir. <strong>Browse HTML</strong> (Control+Shift+H)
+shows the record’s Markdown field, such as an In Brief article in
 TalkingBookTopics, as a web page in your browser, with real headings,
 lists and links to follow. It finds the field itself, so the field need
 not be a shown column. Empty Markdown fields are skipped: when only one
@@ -1569,12 +1574,19 @@ books by the same author. When nothing is related, nothing more is
 said.</li>
 <li><strong>Related Records</strong> (Query menu) shows the same list in
 a window.</li>
-<li><strong>Enter Child Table</strong> (Alt+Right) follows a
-relationship into the related records in another table, opening them
-filtered to the record you came from.</li>
-<li><strong>Exit Child Table</strong> (Alt+Left) returns to the record
-you came from; <strong>Exit to Root Table</strong> (Alt+Home) returns
-all the way up a chain.</li>
+<li><strong>Say Related</strong> (Shift+Enter) says where Enter would
+take you, without moving: each related table, with how many records it
+holds for the current one.</li>
+<li><strong>Enter Child Table</strong> (Enter) follows a relationship
+into the related records in another table, opening them filtered to the
+record you came from.</li>
+<li><strong>Say Parent</strong> (Shift+Backspace) says where Backspace
+would take you, without moving: the table and record you came from, or,
+in a window you did not enter from another, the records the current one
+points to.</li>
+<li><strong>Exit Child Table</strong> (Backspace) returns to the record
+you came from; <strong>Exit to Root Table</strong> (Alt+Backspace)
+returns all the way up a chain.</li>
 </ul>
 <h3 id="adding-related-records">Adding related records</h3>
 <p>New Record (Control+N) and New Copy (Control+Shift+N) work in every
@@ -2327,7 +2339,7 @@ Alternate Menu (Alt+F10).</p>
 </tr>
 <tr>
 <td>Open Cell Value</td>
-<td>Shift+Enter</td>
+<td>Control+Shift+Enter</td>
 </tr>
 <tr>
 <td>Browse HTML</td>
@@ -2406,15 +2418,15 @@ Alternate Menu (Alt+F10).</p>
 </tr>
 <tr>
 <td>Enter Child Table</td>
-<td>Alt+Right</td>
+<td>Enter</td>
 </tr>
 <tr>
 <td>Exit Child Table</td>
-<td>Alt+Left</td>
+<td>Backspace</td>
 </tr>
 <tr>
 <td>Exit to Root Table</td>
-<td>Alt+Home</td>
+<td>Alt+Backspace</td>
 </tr>
 </tbody>
 </table>
@@ -2618,6 +2630,14 @@ family.</p>
 <td>Shift+V</td>
 </tr>
 <tr>
+<td>Say Parent</td>
+<td>Shift+Backspace</td>
+</tr>
+<tr>
+<td>Say Related</td>
+<td>Shift+Enter</td>
+</tr>
+<tr>
 <td>Say url</td>
 <td>Shift+U</td>
 </tr>
@@ -2803,6 +2823,14 @@ before Exit DbDo.</p>
 <td>Control+Shift+Tab</td>
 </tr>
 <tr>
+<td>Go Back</td>
+<td>Alt+LeftArrow</td>
+</tr>
+<tr>
+<td>Go Forward</td>
+<td>Alt+RightArrow</td>
+</tr>
+<tr>
 <td>Say Windows Open</td>
 <td>Shift+F4</td>
 </tr>
@@ -2863,6 +2891,10 @@ before Exit DbDo.</p>
 </tr>
 </tbody>
 </table>
+<p>When DbDo starts, it checks the web for a newer version without a
+sound. When one is there, it says “Press F11 to elevate version.” a few
+seconds after the window opens; when DbDo is the newest, or the computer
+is offline, it says nothing.</p>
 <h3 id="standard-fields-summary">Standard fields (summary)</h3>
 <table>
 <thead>
@@ -3608,7 +3640,7 @@ that teach blindness skills, from the Blind Skills directory: cane
 travel, guiding, braille, cooking, dressing, labeling, money, crafts and
 more, in twelve skill groups, each lesson with the task it teaches. Play
 Media (Control+P) plays a lesson and marked ones play as a list; none
-come marked. Shift+Enter on transcript_url opens a transcript.
+come marked. Control+Shift+Enter on transcript_url opens a transcript.
 Skill-Index lists lessons by task, With-Transcripts those you can read,
 and the skills_handbook report writes up the whole set by group.
 scripts, in DbDo’s development folder, asks every lesson for the start
@@ -3618,8 +3650,8 @@ a play list of those that answer with audio or video.</li>
 audio description in the United States, documentaries included, from the
 Audio Description Project of the American Council of the Blind. Each
 film has its year, rating, genres and the services that carry it, and
-Alt+Right lists each service’s terms and link. Free-To-Watch finds the
-ones free with a subscription or ads.</li>
+Enter lists each service’s terms and link. Free-To-Watch finds the ones
+free with a subscription or ads.</li>
 <li><strong>DisabilityEmployment</strong> – over 450 publications on the
 employment of people with disabilities, from the Departments of Labor,
 Justice and Education, the EEOC, the Job Accommodation Network and
@@ -3702,7 +3734,7 @@ searchable place for software and books made by or for blind people.</p>
 the <strong>maps</strong> table links each creator to their work: a
 creator is <code>author_of</code> a book, <code>developer_of</code> an
 app, or <code>presenter_of</code> a presentation. On a creator, Shift+W
-ends with what they made, and Alt+Right goes to it. An app’s
+ends with what they made, and Enter goes to it. An app’s
 <strong>platform</strong> is where it runs, so Fields in Filter Records
 narrows the list to one system. Categories, platforms, formats and roles
 are also in <strong>tags</strong>, one to a line, so Keywords finds
@@ -3718,10 +3750,11 @@ several with Space, and Control+P plays them all, in order. The row
 speaks the title, the length in minutes, and the
 <strong>medium</strong>: audio or video play this way, and a page – a
 presentation on its publisher’s site – opens in your browser with
-Shift+Enter on its url. Shift+Enter on <strong>source_url</strong> opens
-the publisher’s page about it, and <strong>resources</strong> lists any
-slides, transcripts or handouts. Filter on <strong>category</strong> to
-stay in one topic; its pick list gives each category’s definition.</p>
+Control+Shift+Enter on its url. Control+Shift+Enter on
+<strong>source_url</strong> opens the publisher’s page about it, and
+<strong>resources</strong> lists any slides, transcripts or handouts.
+Filter on <strong>category</strong> to stay in one topic; its pick list
+gives each category’s definition.</p>
 <h4 id="describedfilms-says-where-to-watch">DescribedFilms says where to
 watch</h4>
 <p><strong>DescribedFilms</strong> holds the English movies in the Film
@@ -3734,9 +3767,9 @@ ADP files them as movies; series are not. DbDo opens on
 finds every film on one service, and on <strong>genres</strong> every
 documentary, comedy or western. Control+Shift+U opens the film’s IMDb
 page.</p>
-<p>Alt+Right goes to the film’s <strong>offers</strong>, one row a
-service. <strong>terms</strong> says what watching it takes there, as
-ADP notes it: buy, rent, free with Prime, free with ads, or a channel
+<p>Enter goes to the film’s <strong>offers</strong>, one row a service.
+<strong>terms</strong> says what watching it takes there, as ADP notes
+it: buy, rent, free with Prime, free with ads, or a channel
 subscription. <strong>voice</strong> says “synthetic” when ADP marks the
 description as text-to-speech, for people who would rather hear a human
 narrator. Control+Shift+U on an offer opens the film on that service.
@@ -3762,7 +3795,7 @@ or Amazon’s instead, it is left out, and
 <strong>annotation_source</strong> says whose it was. Control+Shift+U
 opens the book’s page on BARD, where it can be downloaded.</p>
 <p>The <strong>authors</strong> and <strong>narrators</strong> tables
-have one row a person, and Alt+Right goes from a book to its author and
+have one row a person, and Enter goes from a book to its author and
 narrator and back. <strong>issues</strong> has one row an issue.
 <strong>updates</strong> holds the magazine’s own news, its In Brief
 articles, as Markdown in <strong>body</strong>: Browse HTML
@@ -3981,10 +4014,10 @@ title to land on it. Each row says the title, the writers and which
 catalogue the song is from. The question mark says a record’s notes, and
 Control+Shift+H shows them as a web page with links.</p>
 <p>Everything is linked. Shift+W says a whole record, ending with what
-it is related to. Alt+Right goes from a song to its recordings, writers,
+it is related to. Enter goes from a song to its recordings, writers,
 sessions, videos and the tracks that carry it; from a track to its
 release; from a release to its tracks and the same release in other
-countries; and from a person to what they are credited on. Alt+Left
+countries; and from a person to what they are credited on. Backspace
 comes back.</p>
 <p>Play Media (Control+P) plays a song with an official recording on the
 Beatles’ own YouTube channel, and every record in
@@ -4009,7 +4042,7 @@ learning, communicating, deciding, money, stress and follow-through. It
 opens on <strong>paths</strong>, ten short practice sequences such as
 Plan one month, Set a money goal and Get through a stressful week, each
 a few numbered steps. Shift+W says a path whole and ends with its
-sources; Alt+Right goes to them.</p>
+sources; Enter goes to them.</p>
 <p><strong>resources</strong> holds 42 free sources: classic books such
 as Franklin’s Autobiography and Smiles’s Self-Help, talks, open
 university courses, government fact sheets and tools, and research
@@ -4040,9 +4073,9 @@ center newsletter, poem, and life and legacy, for the documents on him
 and his family. The tags name the leaders and thinkers each document
 mentions, such as Nkrumah, Nyerere or Obote.</p>
 <p><strong>topics</strong> holds his recurring subjects, such as the
-triple heritage, Islam, Pan-Africanism, language and Uganda. Alt+Right
-goes from a topic to the documents about it or that name it often, and
-from a document to its topics. Filter Records (Control+F) offers
+triple heritage, Islam, Pan-Africanism, language and Uganda. Enter goes
+from a topic to the documents about it or that name it often, and from a
+document to its topics. Filter Records (Control+F) offers
 <strong>Full-text match</strong> on every word of the collection. The
 saved searches (Invoke Script, Alt+V) are By-Topic, Family-Newsletters
 and Triple-Heritage, and Poems lists his poems.</p>
@@ -4061,8 +4094,8 @@ the original recording; mark several with Control+Space to hear them in
 turn. The question mark reads what the speech did, the limits of that
 claim, and then its whole text, so you can read the speech by ear or by
 touch without a connection. Control+Shift+H shows the same as a web
-page. Alt+Right goes to the evidence, in <strong>citations</strong>, and
-to the speeches worth comparing it with; Control+Shift+U opens the
+page. Enter goes to the evidence, in <strong>citations</strong>, and to
+the speeches worth comparing it with; Control+Shift+U opens the
 archive’s page for the recording, or a source’s own page.</p>
 <p>F4 on evidence_grade says what each kind of evidence means:
 documented uptake, documented contribution, or a documented
@@ -4130,14 +4163,13 @@ by title or name: <strong>books</strong>, <strong>films</strong>,
 the prize and the year, and <strong>prizes</strong> each prize, with who
 presents it, what it covers and how English is decided. DbDo opens on
 the winners. The question mark reads a winner’s wins; Control+Shift+H
-shows the same as a web page. Alt+Right goes from a winner to its wins
-and from a win to its prize. Control+Shift+U opens the winner’s
-Wikipedia article, or a prize’s official list. Filter Records
-(Control+F) offers <strong>Full-text match</strong>. The saved searches
-(Invoke Script, Alt+V) are the same in all seven: Multiple-Wins,
-Prize-Counts, Wins-by-Year, a Find search by word, and Recent-Wins, the
-wins of 2020 and later. Run Report (Alt+Shift+R) writes every win,
-newest first.</p>
+shows the same as a web page. Enter goes from a winner to its wins and
+from a win to its prize. Control+Shift+U opens the winner’s Wikipedia
+article, or a prize’s official list. Filter Records (Control+F) offers
+<strong>Full-text match</strong>. The saved searches (Invoke Script,
+Alt+V) are the same in all seven: Multiple-Wins, Prize-Counts,
+Wins-by-Year, a Find search by word, and Recent-Wins, the wins of 2020
+and later. Run Report (Alt+Shift+R) writes every win, newest first.</p>
 <p>The facts come from Wikipedia’s lists of winners and from Wikidata,
 each record linked to its source. The fields follow two public
 standards, schema.org’s names for books, films, recordings and people,
@@ -4161,10 +4193,10 @@ first released while he was a member. The Jackson 5’s releases are kept
 whole. Each record’s url is its source, so Control+Shift+U opens it.</p>
 <p>DbDo opens on <strong>albums</strong>, oldest first, each row saying
 the title, the artist and the release date. Shift+W says a whole record,
-ending with what it is related to. Alt+Right goes from an album to its
+ending with what it is related to. Enter goes from an album to its
 tracks, producers and artist; from a track to its recording; from a
 recording to its song and its credits; and from a person to what they
-made. Alt+Left comes back. Play Media (Control+P) plays one of his
+made. Backspace comes back. Play Media (Control+P) plays one of his
 official videos, in <strong>videos</strong>, or a song that has one or a
 free official stream. Every other song, track and recording holds a
 YouTube search for it by its artist, so Play Media plays the search’s
@@ -4190,8 +4222,8 @@ such as 2.4.7, Focus Visible, AA. WCAG 2.2 removed 4.1.1 Parsing, so the
 numbers skip from 3.3.9 to 4.1.2 in that guideline, as WCAG’s own do.
 Control+Shift+H shows a criterion’s W3C Understanding document as a web
 page: its intent, benefits, examples, resources, and the techniques and
-failures for it. Shift+Enter on its <strong>url</strong> opens it at
-W3C.</p>
+failures for it. Control+Shift+Enter on its <strong>url</strong> opens
+it at W3C.</p>
 <p>Each criterion also has three short answers from the W3C, called In
 brief: <strong>goal</strong>, what the criterion is for;
 <strong>what_to_do</strong>, what an author does; and

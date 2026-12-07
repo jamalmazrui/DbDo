@@ -31,6 +31,7 @@ The window commands live on the **File menu**, just before Exit DbDo. DbDo has n
 
 - **Current Windows** (F4) lists every open window; pick one to jump to it.
 - **Next Window** (Control+Tab) and **Previous Window** (Control+Shift+Tab) cycle through them.
+- **Go Back** (Alt+LeftArrow) returns to the window you were in before, and **Go Forward** (Alt+RightArrow) undoes a Go Back, as in a web browser and in every Homer program with windows. A window counts as a visit once it has stayed in front for a moment, and a window closed since your visit is stepped over.
 - **Say Windows Open** (Shift+F4) speaks how many windows are open and their titles.
 - **Close Window** (Control+F4) closes the current one; **Close All but Current Window** (Control+Shift+F4) leaves only the active one. Closing the last window exits DbDo, because the menu bar lives in the window.
 
@@ -317,7 +318,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 ### Editing records
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
-- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
+- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Control+Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Control+Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
 - **Pick Value** (Control+F2) offers the legal values for a field whose choices are in defs.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old in the current column. With records marked, it first asks **Marked** or **Current**; with none marked, it works on the current record. Type what to find -- capitals or not, it is found anywhere in the field -- and what to put in its place.
@@ -437,8 +438,10 @@ The same commands follow both:
 
 - **Say Whole Record** (Shift+W) ends with what the current record is related to, by foreign key and by map, each related record by its look. Records related through another record name the table they go through, such as books through authors for a book's other books by the same author. When nothing is related, nothing more is said.
 - **Related Records** (Query menu) shows the same list in a window.
-- **Enter Child Table** (Alt+Right) follows a relationship into the related records in another table, opening them filtered to the record you came from.
-- **Exit Child Table** (Alt+Left) returns to the record you came from; **Exit to Root Table** (Alt+Home) returns all the way up a chain.
+- **Say Related** (Shift+Enter) says where Enter would take you, without moving: each related table, with how many records it holds for the current one.
+- **Enter Child Table** (Enter) follows a relationship into the related records in another table, opening them filtered to the record you came from.
+- **Say Parent** (Shift+Backspace) says where Backspace would take you, without moving: the table and record you came from, or, in a window you did not enter from another, the records the current one points to.
+- **Exit Child Table** (Backspace) returns to the record you came from; **Exit to Root Table** (Alt+Backspace) returns all the way up a chain.
 
 ### Adding related records
 
@@ -709,7 +712,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Save Bookmark | Control+B |
 | List Bookmarks | Alt+Shift+B |
 | Clear Bookmark | Control+Shift+B |
-| Open Cell Value | Shift+Enter |
+| Open Cell Value | Control+Shift+Enter |
 | Browse HTML | Control+Shift+H |
 | Say What Content | Shift+Slash |
 | Open url | Control+Shift+U |
@@ -731,9 +734,9 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Forward Find with Regex | Control+F3 |
 | Reverse Find with Regex | Control+Shift+F3 |
 | Search Next / Previous | F3 / Shift+F3 |
-| Enter Child Table | Alt+Right |
-| Exit Child Table | Alt+Left |
-| Exit to Root Table | Alt+Home |
+| Enter Child Table | Enter |
+| Exit Child Table | Backspace |
+| Exit to Root Table | Alt+Backspace |
 
 #### Query menu
 
@@ -788,6 +791,8 @@ The Query menu holds record inspection and the Say-X status family.
 | Say Header | Shift+H |
 | Say Replace Values | Shift+R |
 | Say Invoke Script | Shift+V |
+| Say Parent | Shift+Backspace |
+| Say Related | Shift+Enter |
 | Say url | Shift+U |
 | Say Whole Record | Shift+W |
 | Say Prime | Shift+P |
@@ -840,6 +845,8 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | Current Windows | F4 |
 | Next Window | Control+Tab |
 | Previous Window | Control+Shift+Tab |
+| Go Back | Alt+LeftArrow |
+| Go Forward | Alt+RightArrow |
 | Say Windows Open | Shift+F4 |
 | Close Window | Control+F4 |
 | Close All but Current Window | Control+Shift+F4 |
@@ -857,6 +864,8 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | Where Am I | — |
 | Email Log File | — |
 | Elevate Version | F11 |
+
+When DbDo starts, it checks the web for a newer version without a sound. When one is there, it says "Press F11 to elevate version." a few seconds after the window opens; when DbDo is the newest, or the computer is offline, it says nothing.
 
 ### Standard fields (summary)
 
@@ -1337,8 +1346,8 @@ Twenty-two more are in **DbDo's library**. Open Template Database lists them too
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
-- **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
-- **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Alt+Right lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
+- **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Control+Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
+- **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
@@ -1372,7 +1381,7 @@ made by or for blind people.
 Each record names its makers in its **by** field, and the **maps** table links
 each creator to their work: a creator is `author_of` a book, `developer_of` an
 app, or `presenter_of` a presentation. On a creator, Shift+W ends with what they made,
-and Alt+Right goes to it. An app's **platform** is where it runs, so Fields in
+and Enter goes to it. An app's **platform** is where it runs, so Fields in
 Filter Records narrows the list to one system. Categories, platforms, formats and
 roles are also in **tags**, one to a line, so Keywords finds them. Apps-By-Platform counts the apps for each system,
 Kindle-Books lists the books you can read on a Kindle, and the app_list report writes
@@ -1385,8 +1394,8 @@ Each presentation's **url** is the presentation itself, so Play Media
 YouTube or a similar site through yt-dlp. Mark several with Space, and
 Control+P plays them all, in order. The row speaks the title, the length in
 minutes, and the **medium**: audio or video play this way, and a page -- a
-presentation on its publisher's site -- opens in your browser with Shift+Enter on
-its url. Shift+Enter on **source_url** opens the publisher's page about it, and
+presentation on its publisher's site -- opens in your browser with Control+Shift+Enter on
+its url. Control+Shift+Enter on **source_url** opens the publisher's page about it, and
 **resources** lists any slides, transcripts or handouts. Filter on **category**
 to stay in one topic; its pick list gives each category's definition.
 
@@ -1401,7 +1410,7 @@ it, so Filter Records on services finds every film on one service, and on
 **genres** every documentary, comedy or western. Control+Shift+U opens the film's
 IMDb page.
 
-Alt+Right goes to the film's **offers**, one row a service. **terms** says what
+Enter goes to the film's **offers**, one row a service. **terms** says what
 watching it takes there, as ADP notes it: buy, rent, free with Prime, free with
 ads, or a channel subscription. **voice** says "synthetic" when ADP marks the
 description as text-to-speech, for people who would rather hear a human narrator.
@@ -1425,7 +1434,7 @@ in **annotation**; when NLS printed a publisher's, Goodreads' or Amazon's
 instead, it is left out, and **annotation_source** says whose it was.
 Control+Shift+U opens the book's page on BARD, where it can be downloaded.
 
-The **authors** and **narrators** tables have one row a person, and Alt+Right
+The **authors** and **narrators** tables have one row a person, and Enter
 goes from a book to its author and narrator and back. **issues** has one row an
 issue. **updates** holds the magazine's own news, its In Brief articles, as
 Markdown in **body**: Browse HTML (Control+Shift+H) shows
@@ -1621,10 +1630,10 @@ question mark says a record's notes, and Control+Shift+H shows them as a web
 page with links.
 
 Everything is linked. Shift+W says a whole record, ending with what it is
-related to. Alt+Right goes from a song to its recordings, writers, sessions,
+related to. Enter goes from a song to its recordings, writers, sessions,
 videos and the tracks that carry it; from a track to its release; from a
 release to its tracks and the same release in other countries; and from a
-person to what they are credited on. Alt+Left comes back.
+person to what they are credited on. Backspace comes back.
 
 Play Media (Control+P) plays a song with an official recording on the Beatles'
 own YouTube channel, and every record in **videos**. Every other song, track and
@@ -1648,7 +1657,7 @@ a bookshelf.
 communicating, deciding, money, stress and follow-through. It opens on
 **paths**, ten short practice sequences such as Plan one month, Set a money
 goal and Get through a stressful week, each a few numbered steps. Shift+W says a
-path whole and ends with its sources; Alt+Right goes to them.
+path whole and ends with its sources; Enter goes to them.
 
 **resources** holds 42 free sources: classic books such as Franklin's
 Autobiography and Smiles's Self-Help, talks, open university courses, government
@@ -1680,7 +1689,7 @@ documents on him and his family. The tags name the leaders and thinkers each
 document mentions, such as Nkrumah, Nyerere or Obote.
 
 **topics** holds his recurring subjects, such as the triple heritage, Islam,
-Pan-Africanism, language and Uganda. Alt+Right goes from a topic to the
+Pan-Africanism, language and Uganda. Enter goes from a topic to the
 documents about it or that name it often, and from a document to its topics.
 Filter Records (Control+F) offers **Full-text match** on every word of the
 collection. The saved searches (Invoke Script, Alt+V) are By-Topic,
@@ -1701,7 +1710,7 @@ speaker and the date. Play Media (Control+P) plays the original recording; mark
 several with Control+Space to hear them in turn. The question mark reads what
 the speech did, the limits of that claim, and then its whole text, so you can
 read the speech by ear or by touch without a connection. Control+Shift+H shows
-the same as a web page. Alt+Right goes to the evidence, in **citations**, and to
+the same as a web page. Enter goes to the evidence, in **citations**, and to
 the speeches worth comparing it with; Control+Shift+U opens the archive's page
 for the recording, or a source's own page.
 
@@ -1761,7 +1770,7 @@ or name: **books**, **films**, **recordings**, **artists**, **journalists**,
 **wins** holds each win, with the prize and the year, and **prizes** each prize,
 with who presents it, what it covers and how English is decided. DbDo opens on
 the winners. The question mark reads a winner's wins; Control+Shift+H shows the
-same as a web page. Alt+Right goes from a winner to its wins and from a win to
+same as a web page. Enter goes from a winner to its wins and from a win to
 its prize. Control+Shift+U opens the winner's Wikipedia article, or a prize's
 official list. Filter Records (Control+F) offers **Full-text match**. The saved
 searches (Invoke Script, Alt+V) are the same in all seven: Multiple-Wins,
@@ -1791,9 +1800,9 @@ Control+Shift+U opens it.
 
 DbDo opens on **albums**, oldest first, each row saying the title, the artist
 and the release date. Shift+W says a whole record, ending with what it is
-related to. Alt+Right goes from an album to its tracks, producers and artist;
+related to. Enter goes from an album to its tracks, producers and artist;
 from a track to its recording; from a recording to its song and its credits;
-and from a person to what they made. Alt+Left comes back. Play Media
+and from a person to what they made. Backspace comes back. Play Media
 (Control+P) plays one of his official videos, in **videos**, or a song that has
 one or a free official stream. Every other song, track and recording holds a
 YouTube search for it by its artist, so Play Media plays the search's top match;
@@ -1819,7 +1828,7 @@ row says the number, the name and the level, such as 2.4.7, Focus Visible, AA.
 WCAG 2.2 removed 4.1.1 Parsing, so the numbers skip from 3.3.9 to 4.1.2 in that
 guideline, as WCAG's own do. Control+Shift+H shows a criterion's W3C
 Understanding document as a web page: its intent, benefits, examples, resources,
-and the techniques and failures for it. Shift+Enter on its **url** opens it at
+and the techniques and failures for it. Control+Shift+Enter on its **url** opens it at
 W3C.
 
 Each criterion also has three short answers from the W3C, called In brief:

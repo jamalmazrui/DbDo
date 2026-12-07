@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through DbDo, the database program built for working by ear, and the ready-made databases that come with it. Ten walks, most about four minutes and the longest about eight, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 05 Dec 2026 16:23:36 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 21:30:21 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -51,8 +51,8 @@
       <description>DbDo is open. Full transcript: Tutorials.htm#0d-4-track-job-leads</description>
       <link>Tutorials.htm#0d-4-track-job-leads</link>
       <guid isPermaLink="false">homer-tutorial_4_track_job_leads</guid>
-      <enclosure url="tutorials/4_Track_Job_Leads.mp3" length="1532961" type="audio/mpeg"/>
-      <itunes:duration>00:03:50</itunes:duration>
+      <enclosure url="tutorials/4_Track_Job_Leads.mp3" length="1503263" type="audio/mpeg"/>
+      <itunes:duration>00:03:47</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -69,8 +69,8 @@
       <description>DbDo is open. Full transcript: Tutorials.htm#0f-6-explore-music</description>
       <link>Tutorials.htm#0f-6-explore-music</link>
       <guid isPermaLink="false">homer-tutorial_6_explore_music</guid>
-      <enclosure url="tutorials/6_Explore_Music.mp3" length="1428420" type="audio/mpeg"/>
-      <itunes:duration>00:03:37</itunes:duration>
+      <enclosure url="tutorials/6_Explore_Music.mp3" length="1389228" type="audio/mpeg"/>
+      <itunes:duration>00:03:32</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -96,8 +96,8 @@
       <description>Nothing is needed; this walk is listened to. Full transcript: Tutorials.htm#0i-9-conclusion</description>
       <link>Tutorials.htm#0i-9-conclusion</link>
       <guid isPermaLink="false">homer-tutorial_9_conclusion</guid>
-      <enclosure url="tutorials/9_Conclusion.mp3" length="1254884" type="audio/mpeg"/>
-      <itunes:duration>00:03:13</itunes:duration>
+      <enclosure url="tutorials/9_Conclusion.mp3" length="1247360" type="audio/mpeg"/>
+      <itunes:duration>00:03:12</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>

@@ -187,7 +187,7 @@ rem 1.371.0 (3 December 2026): MenuSpeech.watchItem, so menu descriptions are sa
 rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each failure in one message box.
 rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
-set "kitNeeded=1.403.0"
+set "kitNeeded=1.411.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -738,7 +738,8 @@ for %%M in (AliMazrui Beatles MichaelJackson BrailleForum BrailleMonitor Talking
       echo %%M install: robocopy exit code !iCopy!, a failure>> "!log!"
       popd & exit /b 1
     ) else (
-      echo %%M install: !sUserTemplates!, robocopy exit code !iCopy!>> "!log!"
+      rem Robocopy's 0 means nothing to copy and 1 means files were copied: both are success, so the log says so in words.
+      if !iCopy! EQU 0 (>> "!log!" echo %%M install: !sUserTemplates! already current, robocopy 0) else (>> "!log!" echo %%M install: !sUserTemplates! updated, robocopy !iCopy! means success)
     )
   )
 )

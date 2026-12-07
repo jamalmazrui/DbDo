@@ -49,8 +49,8 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Records here are linked through a table of links, called maps, each with a kind: this album was recorded by one performer. Alt plus Right Arrow goes in.
-Key=Alt+Right Arrow
+Say=Records here are linked through a table of links, called maps, each with a kind: this album was recorded by one performer. Enter goes in.
+Key=Enter
 Hear=performers: 1 related record
 Hear=Queen
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -64,8 +64,8 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=The album I came from, and two performers: members of the band. Alt plus Right Arrow, and I choose performers.
-Key=Alt+Right Arrow
+Say=The album I came from, and two performers: members of the band. Enter, and I choose performers.
+Key=Enter
 Hear=performers: 2 related records
 Hear=Freddie Mercury
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -79,15 +79,15 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Two levels deep. Alt plus Left Arrow comes back one, as a browser goes back.
-Key=Alt+Left Arrow
+Say=Two levels deep. Backspace comes back one, as in FileDir.
+Key=Backspace
 Hear=performers, Queen
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=A planned misstep: deep, and not sure how far. Alt plus Home returns to the table I started in, from any depth.
-Key=Alt+Home
+Say=A planned misstep: deep, and not sure how far. Alt plus Backspace returns to the table I started in, from any depth.
+Key=Alt+Backspace
 Hear=albums, A Night at the Opera, Row 39 of 100
 Note=Confirm the wording with a live run: buildTutorials -live.
 
@@ -149,19 +149,19 @@ Hear=Shift plus W
 
 Say=Go into the related records.
 Key=
-Hear=Alt plus Right Arrow
+Hear=Enter
 
 [step]
 
 Say=Come back a level.
 Key=
-Hear=Alt plus Left Arrow
+Hear=Backspace
 
 [step]
 
 Say=Return to the start.
 Key=
-Hear=Alt plus Home
+Hear=Alt plus Backspace
 
 [step]
 

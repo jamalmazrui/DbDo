@@ -13,7 +13,7 @@
 ; IN BRIEF. updates holds the magazine's own news articles, as Markdown in body: Control+Shift+H, Browse HTML, shows
 ; one as a web page with its headings and links. Full-text match there searches title and words.
 ;
-; READ ONE. Control+Shift+U opens the book's page on BARD, where it can be downloaded. Alt+Right on a book goes to its
+; READ ONE. Control+Shift+U opens the book's page on BARD, where it can be downloaded. Enter on a book goes to its
 ; author and narrator; on an author or narrator, to their books; on an issue, to its books.
 ;
 ; scripts\makeTalkingBookTopics in DbDo's development folder builds this file; the build runs it when the database is

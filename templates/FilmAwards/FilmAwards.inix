@@ -2,7 +2,7 @@
 ;
 ; Film Awards. English-language films that won a prize in film: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
 ; The window opens on films, by title. The question mark reads a film's wins; Control+Shift+H shows the same as a web page.
-; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the film's
+; Enter goes to its wins, and from a win to its prize; Backspace comes back. Control+Shift+U opens the film's
 ; Wikipedia article, or a prize's official list. The seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards -- have the
 ; same tables, saved searches and report.
 ;

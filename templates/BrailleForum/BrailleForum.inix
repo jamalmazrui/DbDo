@@ -12,14 +12,14 @@
 ; run one of the saved searches here; the BrailleForum part of DbDo's guide shows the forms a search takes. kind tells an article from the
 ; masthead, the table of contents and the standing notices every issue repeats; the searches keep kind = 'article'.
 ;
-; READ ONE. Alt+Right on an issue goes to its articles, in the issue's order (position). Control+Shift+U opens the
+; READ ONE. Enter on an issue goes to its articles, in the issue's order (position). Control+Shift+U opens the
 ; article's page at acb.org, or the issue's text file. The reading_list report writes up the marked articles.
 ;
 ; scripts\makeBrailleForum in DbDo's development folder builds this file from acb.org; the build runs it when the
 ; database is missing. The database stays on that computer: it is not on GitHub and not in the installer.
 ;
 ; WRITERS. One row a person, from every byline; each article is mapped to each of its writers (maps, written_by),
-; so Alt+Right goes from a writer to their articles and from an article to its writers.
+; so Enter goes from a writer to their articles and from an article to its writers.
 ;
 ; Look is each table's default columns and prime its default order; a table's saved columns, order and filter are
 ; written here only when a person chooses them.

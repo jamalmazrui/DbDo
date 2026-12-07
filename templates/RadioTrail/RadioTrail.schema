@@ -901,7 +901,7 @@ INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal",
 INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal", "descrip", "pattern", "src", "notes", "tags", "url", "marked") VALUES (10153, '2026-12-04 20:43:01', '2026-12-04 20:43:01', 'stations', 'source', 'Radio Browser', 7, NULL, NULL, 'fetched', NULL, NULL, NULL, 0);
 INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal", "descrip", "pattern", "src", "notes", "tags", "url", "marked") VALUES (10154, '2026-12-04 20:43:01', '2026-12-04 20:43:01', 'stations', 'source', 'SomaFM', 8, NULL, NULL, 'fetched', NULL, NULL, NULL, 0);
 INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal", "descrip", "pattern", "src", "notes", "tags", "url", "marked") VALUES (10155, '2026-12-04 20:43:01', '2026-12-04 20:43:01', 'stations', 'source', 'Wikidata', 9, NULL, NULL, 'fetched', NULL, NULL, NULL, 0);
-INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal", "descrip", "pattern", "src", "notes", "tags", "url", "marked") VALUES (10157, '2026-12-05 01:17:56', '2026-12-05 01:17:56', NULL, 'version', '2026.12.4.3', NULL, NULL, NULL, 'facts', NULL, NULL, NULL, 0);
+INSERT INTO "defs" ("def_id", "added", "edited", "tbl", "fld", "val", "ordinal", "descrip", "pattern", "src", "notes", "tags", "url", "marked") VALUES (10158, '2026-12-06 21:14:35', '2026-12-06 21:14:35', NULL, 'version', '2026.12.6.1', NULL, NULL, NULL, 'facts', NULL, NULL, NULL, 0);
 CREATE UNIQUE INDEX "idx_files_prime" ON "files" (prime);
 CREATE INDEX "idx_defs_added" ON "defs" ("added");
 CREATE INDEX "idx_defs_edited" ON "defs" ("edited");

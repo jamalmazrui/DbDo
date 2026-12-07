@@ -79,7 +79,7 @@ dKinds = {
 }
 dDescriptions = {
     ("*", ""): "Speeches with a documented effect on what happened next. Each has its original recording, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence. Start in speeches.",
-    ("speeches", ""): "One speech a record, oldest first. Play Media (Control+P) plays its recording; the question mark reads its effect and its whole text; Alt+Right goes to its evidence and to speeches worth comparing.",
+    ("speeches", ""): "One speech a record, oldest first. Play Media (Control+P) plays its recording; the question mark reads its effect and its whole text; Enter goes to its evidence and to speeches worth comparing.",
     ("citations", ""): "The evidence: histories, records and documents that show what each speech did. Control+Shift+U opens one.",
     ("speeches", "title"): "The speech's title.",
     ("speeches", "speaker"): "Who gave it. F4 lists them.",
@@ -102,7 +102,7 @@ dCompanions = {
 ; SPEECHIMPACT. Speeches with a documented effect on what happened next. The window opens on speeches, oldest first.
 ; Play Media (Control+P) plays a speech's original recording; mark several with Control+Space to play them in turn. The
 ; question mark reads its effect, the limits of that claim, and its whole text; Control+Shift+H shows the same as a web
-; page. Alt+Right goes to its evidence and to the speeches worth comparing it with, and Alt+Left comes back.
+; page. Enter goes to its evidence and to the speeches worth comparing it with, and Backspace comes back.
 ; Control+Shift+U opens the archive's page for the recording, or a source's own page.
 ;
 ; scripts\\makeSpeechImpact in DbDo's development folder builds this database and writes this file.

@@ -2,7 +2,7 @@
 ;
 ; Sports Awards. Athletes that won a prize in sports: a win only, never a nomination, a shortlist, a runner-up or a best-seller list.
 ; The window opens on athletes, by name. The question mark reads a athlete's wins; Control+Shift+H shows the same as a web page.
-; Alt+Right goes to its wins, and from a win to its prize; Alt+Left comes back. Control+Shift+U opens the athlete's
+; Enter goes to its wins, and from a win to its prize; Backspace comes back. Control+Shift+U opens the athlete's
 ; Wikipedia article, or a prize's official list. The seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards -- have the
 ; same tables, saved searches and report.
 ;

@@ -1159,9 +1159,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: Alt+Right Arrow
+### Step 17: Enter
 
-Alt plus Right Arrow goes into the related records.
+Enter goes into the related records.
 
 Screen reader:
 
@@ -1179,9 +1179,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19: Alt+Left Arrow
+### Step 19: Backspace
 
-Alt plus Left Arrow comes back, as a browser goes back.
+Backspace comes back up a level, as in FileDir.
 
 Screen reader:
 
@@ -1237,7 +1237,7 @@ Go into the related records.
 
 Screen reader:
 
-- Alt plus Right Arrow
+- Enter
 
 **Something to try:** Replace one sample job with a real lead of your own.
 
@@ -1523,9 +1523,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 7: Alt+Right Arrow
+### Step 7: Enter
 
-Records here are linked through a table of links, called maps, each with a kind: this album was recorded by one performer. Alt plus Right Arrow goes in.
+Records here are linked through a table of links, called maps, each with a kind: this album was recorded by one performer. Enter goes in.
 
 Screen reader:
 
@@ -1544,9 +1544,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 9: Alt+Right Arrow
+### Step 9: Enter
 
-The album I came from, and two performers: members of the band. Alt plus Right Arrow, and I choose performers.
+The album I came from, and two performers: members of the band. Enter, and I choose performers.
 
 Screen reader:
 
@@ -1565,9 +1565,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 11: Alt+Left Arrow
+### Step 11: Backspace
 
-Two levels deep. Alt plus Left Arrow comes back one, as a browser goes back.
+Two levels deep. Backspace comes back one, as in FileDir.
 
 Screen reader:
 
@@ -1575,9 +1575,9 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Alt+Home
+### Step 12: Alt+Backspace
 
-A planned misstep: deep, and not sure how far. Alt plus Home returns to the table I started in, from any depth.
+A planned misstep: deep, and not sure how far. Alt plus Backspace returns to the table I started in, from any depth.
 
 Screen reader:
 
@@ -1663,7 +1663,7 @@ Go into the related records.
 
 Screen reader:
 
-- Alt plus Right Arrow
+- Enter
 
 ### Step 22
 
@@ -1671,7 +1671,7 @@ Come back a level.
 
 Screen reader:
 
-- Alt plus Left Arrow
+- Backspace
 
 ### Step 23
 
@@ -1679,7 +1679,7 @@ Return to the start.
 
 Screen reader:
 
-- Alt plus Home
+- Alt plus Backspace
 
 ### Step 24
 
@@ -2345,8 +2345,8 @@ Records lead to others.
 Screen reader:
 
 - Say Whole Record, ending with what it leads to: Shift plus W
-- Into the related records: Alt plus Right Arrow
-- Back: Alt plus Left Arrow
+- Into the related records: Enter
+- Back: Backspace
 
 ### Step 4
 

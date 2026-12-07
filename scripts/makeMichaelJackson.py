@@ -102,14 +102,14 @@ dKinds = {
 }
 dDescriptions = {
     ("*", ""): "Michael Jackson's music career, from the Jackson 5 to his last releases: albums, singles and EPs, their tracks, the recordings and who made them, the songs and their writers, the people and groups, his tours and appearances, official videos, and films and books. From MusicBrainz, whose core data is in the public domain, and Wikipedia; each record's url is its source.",
-    ("albums", ""): "Each official album, single or EP, by Michael Jackson, the Jackson 5 or the Jacksons. Alt+Right goes to its tracks, its producers and its artist.",
-    ("tracks", ""): "One place on one release: its side or disc, its position and its length. Alt+Right goes to the recording.",
-    ("recordings", ""): "Each distinct recording: a studio take, mix, remix or live performance. Alt+Right goes to the song, and to who produced, sang and played on it.",
-    ("songs", ""): "Each song, with who wrote it and when it was first released. Play Media (Control+P) plays one that has a free official stream. Alt+Right goes to its recordings and writers.",
-    ("people", ""): "Michael Jackson, the groups, and everyone credited: members, writers, producers, engineers and musicians. Alt+Right goes to what each is credited on.",
+    ("albums", ""): "Each official album, single or EP, by Michael Jackson, the Jackson 5 or the Jacksons. Enter goes to its tracks, its producers and its artist.",
+    ("tracks", ""): "One place on one release: its side or disc, its position and its length. Enter goes to the recording.",
+    ("recordings", ""): "Each distinct recording: a studio take, mix, remix or live performance. Enter goes to the song, and to who produced, sang and played on it.",
+    ("songs", ""): "Each song, with who wrote it and when it was first released. Play Media (Control+P) plays one that has a free official stream. Enter goes to its recordings and writers.",
+    ("people", ""): "Michael Jackson, the groups, and everyone credited: members, writers, producers, engineers and musicians. Enter goes to what each is credited on.",
     ("events", ""): "Tours, tour dates, award shows, television specials and other events, earliest first by date, from MusicBrainz and Wikipedia.",
-    ("videos", ""): "Official videos on Michael Jackson's YouTube channel. Play Media (Control+P) plays one; Alt+Right goes to its song.",
-    ("works", ""): "His films, television appearances, music videos, video releases and books, from Wikipedia's videography. Alt+Right goes to the director or author, and from a music video to its song.",
+    ("videos", ""): "Official videos on Michael Jackson's YouTube channel. Play Media (Control+P) plays one; Enter goes to its song.",
+    ("works", ""): "His films, television appearances, music videos, video releases and books, from Wikipedia's videography. Enter goes to the director or author, and from a music video to its song.",
     ("events", "artist"): "Whose event it was: Michael Jackson, the Jackson 5 or the Jacksons. F4 lists them.",
     ("videos", "title"): "The video's title on YouTube.",
     ("videos", "publisher"): "The channel that published it.",
@@ -169,9 +169,9 @@ dCompanions = {
 ; FIND ONE. The window opens on albums, oldest first. Type the first letters of a title to land on it. Keywords and
 ; Filter Records (Control+F) work on any table; Full-text match searches songs, recordings, people and albums.
 ;
-; HEAR AND FOLLOW. Shift+W says the whole record and ends with what it is related to. Alt+Right goes from an album to its
+; HEAR AND FOLLOW. Shift+W says the whole record and ends with what it is related to. Enter goes from an album to its
 ; tracks, producers and artist; from a track to its recording; from a recording to its song and its credits; from a
-; person to what they made. Alt+Left comes back. The question mark says a record's notes.
+; person to what they made. Backspace comes back. The question mark says a record's notes.
 ;
 ; PLAY. Play Media (Control+P) plays a record in videos, his official videos, and a song that has one or a free official
 ; stream.

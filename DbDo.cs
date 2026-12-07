@@ -7485,7 +7485,64 @@ namespace DbDo
             if (!hasRecordset()) return;
             if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
             try { oRecordset.Update(); bDataModified = true; }
-            catch (COMException ex) { throw new Exception("Update failed: " + ex.Message, ex); }
+            catch (COMException ex)
+            {
+                // ROW CANNOT BE LOCATED (6 December 2026, the walk's eleventh play). Editing a cell of the record New
+                // Record had just added failed with ADO's "Row cannot be located for updating. Some values may have been
+                // changed since it was last read." ADO finds the row to change by the values it read, and a value the
+                // database filled in on insert can read back unlike what SQLite stored, so no row matched. DbDo then
+                // writes the change itself, an UPDATE by the table's own primary key, and reads the rows again.
+                string sMessage = ex.Message ?? "";
+                if (sMessage.IndexOf("cannot be located", StringComparison.OrdinalIgnoreCase) >= 0 && updateByKey())
+                { bDataModified = true; return; }
+                throw new Exception("Update failed: " + ex.Message, ex);
+            }
+        }
+
+        // updateByKey: write the current row's changed fields with an SQL UPDATE by the table's primary key, then
+        // requery and return to the same place. False when there is no key, no key value, or nothing changed.
+        private bool updateByKey()
+        {
+            int iPosition = 0;
+            try
+            {
+                string sTable = sCurrentTable ?? "";
+                string sKey = sTable.Length > 0 ? (actualPrimaryKey(sTable) ?? "") : "";
+                if (sKey.Length == 0) { DbDoLog.write("updateByKey: " + sTable + " has no primary key"); return false; }
+                object oKey = null;
+                try { oKey = oRecordset.Fields[sKey].OriginalValue; } catch { oKey = null; }
+                if (oKey == null || oKey is DBNull) try { oKey = oRecordset.Fields[sKey].Value; } catch { oKey = null; }
+                if (oKey == null || oKey is DBNull) { DbDoLog.write("updateByKey: no value for " + sKey); return false; }
+                List<string> lSets = new List<string>();
+                int iField, iCount = (int)oRecordset.Fields.Count;
+                for (iField = 0; iField < iCount; iField++)
+                {
+                    string sName = (string)oRecordset.Fields[iField].Name;
+                    if (string.Equals(sName, sKey, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (isCalculatedColumn(sTable, sName)) continue;
+                    object oNow = null, oWas = null;
+                    try { oNow = oRecordset.Fields[iField].Value; } catch { continue; }
+                    try { oWas = oRecordset.Fields[iField].OriginalValue; } catch { oWas = null; }
+                    if (object.Equals(oNow, oWas)) continue;
+                    lSets.Add("\"" + sName.Replace("\"", "\"\"") + "\" = " + sqlLiteral(oNow));
+                }
+                if (lSets.Count == 0) { DbDoLog.write("updateByKey: nothing changed"); return false; }
+                try { iPosition = absolutePosition; } catch { iPosition = 0; }
+                string sSql = "UPDATE \"" + sTable.Replace("\"", "\"\"") + "\" SET " + string.Join(", ", lSets.ToArray())
+                    + " WHERE \"" + sKey.Replace("\"", "\"\"") + "\" = " + sqlLiteral(oKey);
+                try { oRecordset.CancelUpdate(); } catch { }
+                object oAffected = 0;
+                oConn.Execute(sSql, ref oAffected, 128 /* adExecuteNoRecords */ | 1 /* adCmdText */);
+                DbDoLog.write("updateByKey: " + sSql + " -> " + Convert.ToString(oAffected));
+                try { oRecordset.Requery(); } catch (Exception exRequery) { DbDoLog.write("updateByKey: requery failed: " + exRequery.Message); }
+                if (iPosition > 0) try { absolutePosition = iPosition; } catch { }
+                return true;
+            }
+            catch (Exception exKey)
+            {
+                try { DbDoLog.write("updateByKey failed: " + exKey.Message); } catch { }
+                return false;
+            }
         }
 
         public void cancelUpdate()
@@ -13452,6 +13509,9 @@ namespace DbDo
             this.Text = "DbDo";
             this.WindowState = FormWindowState.Maximized;
             this.MdiChildActivate += frameChildActivated;
+            // GO BACK AND GO FORWARD (6 December 2026): the windows visited, through the kit's WindowHistory, as in every
+            // Homer MDI app. A window counts once it has stayed in front, so one passed through on the way is not a visit.
+            Homer.WindowHistory.attachFrame(this);
             // When the last child closes, the frame closes too: with
             // no child there is no menu bar, so an empty frame would
             // be a dead end for a keyboard user.
@@ -15634,6 +15694,10 @@ namespace DbDo
             miWindowCurrent       = addItem(miFile, "Current Windows...",            "Current Windows",       Keys.F4,                              windowCurrentClicked);
             miWindowNext          = addItem(miFile, "Next Window",                   "Next Window",           Keys.Control | Keys.Tab,              windowNextClicked);
             miWindowPrevious      = addItem(miFile, "Previous Window",               "Previous Window",       Keys.Control | Keys.Shift | Keys.Tab, windowPreviousClicked);
+            // ALT+LEFTARROW AND ALT+RIGHTARROW (6 December 2026, Jamal's ruling): back and forward through the windows
+            // visited, as in a browser and in every Homer MDI app; Enter and Backspace now move among related tables.
+            addItem(miFile, "Go Back",    "Go Back",    Keys.Alt | Keys.Left,  windowGoBackClicked);
+            addItem(miFile, "Go Forward", "Go Forward", Keys.Alt | Keys.Right, windowGoForwardClicked);
             // RETIRED ITEMS (25 November 2026, the menu review Jamal asked for: "a window-toggle command, which should be
             // obsolete"). A retired item is hidden, which also keeps it out of the Alternate Menu, and has no key; its code
             // stays, so showing it again is the whole rollback. Window Toggle: Control+Tab and Control+Shift+Tab move among
@@ -15765,7 +15829,10 @@ namespace DbDo
             // and a page break in EdSharp. Preview Markdown in Web Browser, the name EdSharp gives the same act, finds the
             // record's Markdown field itself, shown or not, and takes Control+Shift+H: H as in EdSharp's Control+H for HTML,
             // since the page it makes is HTML.
-            miRecOpenCell    = addItem(miEdit, "Open Cell Value...",       "Open Cell Value",           Keys.Shift | Keys.Enter, recOpenCellClicked);
+            // CONTROL+SHIFT+ENTER SINCE 6 DECEMBER 2026: Shift+Enter now says the related records (Shift says, never acts),
+            // so Open Cell Value moved to Control+Shift+Enter, beside Browse HTML on Control+Shift+H -- Control+Shift opens
+            // what the record names outside DbDo.
+            miRecOpenCell    = addItem(miEdit, "Open Cell Value...",       "Open Cell Value",           Keys.Control | Keys.Shift | Keys.Enter, recOpenCellClicked);
             // BROWSE HTML (30 November 2026, Jamal: "Control+Shift+H should have a command name where the letter H is the
             // initial letter of one of its words"). The name taken from EdSharp, Preview Markdown in Web Browser, had no
             // word starting with H, and the letter audit was given an exemption for it rather than the command a name that
@@ -15863,14 +15930,14 @@ namespace DbDo
             miRecSearchAgain  = addItem(miNavigate, "Search Next",   "Search Next",         Keys.F3,                            recSearchNextClicked);
             miRecSearchPrev   = addItem(miNavigate, "Search Previous", "Search Previous",   Keys.Shift | Keys.F3,               recSearchPrevClicked);
             addSep(miNavigate);
-            // Parent-child drill family. Alt+RightArrow enters a
-            // child table from the current row's foreign-key target;
-            // Alt+LeftArrow exits back to the parent row that drilled
-            // in. Alt+Home pops all the way back to the topmost
-            // ancestor.
-            miRecEnterChild      = addItem(miNavigate, "Enter Child Table...", "Enter Child Table",      Keys.Alt | Keys.Right, recEnterChildClicked);
-            miRecExitChild       = addItem(miNavigate, "Exit Child Table",        "Exit Child Table",       Keys.Alt | Keys.Left,  recExitChildClicked);
-            miRecExitChildToRoot = addItem(miNavigate, "Exit to Root Table",    "Exit to Root Table", Keys.Alt | Keys.Home,  recExitChildToRootClicked);
+            // Parent-child drill family. ENTER, BACKSPACE AND ALT+BACKSPACE (6 December 2026, Jamal's ruling): Enter goes
+            // into the records related to the current one, Backspace back to the record they relate to, and Alt+Backspace
+            // all the way back to the first window. They were Alt+RightArrow, Alt+LeftArrow and Alt+Home, with Enter and
+            // Backspace as second keys; the Alt arrows now go back and forward through the windows you have visited, as in
+            // every Homer MDI app (the kit's window history), so a key means the same thing across the suite.
+            miRecEnterChild      = addItem(miNavigate, "Enter Child Table...", "Enter Child Table",      Keys.Enter,            recEnterChildClicked);
+            miRecExitChild       = addItem(miNavigate, "Exit Child Table",        "Exit Child Table",       Keys.Back,             recExitChildClicked);
+            miRecExitChildToRoot = addItem(miNavigate, "Exit to Root Table",    "Exit to Root Table", Keys.Alt | Keys.Back,  recExitChildToRootClicked);
             // INITIAL CHANGE (25 November 2026, the menu review): FileDir's name for the same move, on the same menu,
             // without a key in either. It was Jump to Next Initial, on the Misc menu, and asked which column to track;
             // the column under the cursor is the one Jump, Say Header and every column command use, so it asks nothing.
@@ -16128,8 +16195,12 @@ namespace DbDo
             // app's command it could be mistaken for exists in DbDo (EdSharp's and FileDir's File Find).
             // No trigger letter: Say Filter has F.
             addItem(miSay, "Say Field Type",     "Say Field Type", Keys.Alt | Keys.Shift | Keys.F,     saySayFieldType);
-            miSaySayRelated      = addItem(miSay, "Say Related", "Say Related", Keys.None,           saySayRelated);
-            miSaySayRelated.Visible = false;   // folded into Say Whole Record (Shift+W), 9 November 2026
+            // SAY RELATED ON SHIFT+ENTER, SAY PARENT ON SHIFT+BACKSPACE (6 December 2026, Jamal's ruling): each says
+            // where its unshifted key -- Enter into the related records, Backspace back out -- would go, without moving.
+            // Say Related had been folded into Say Whole Record (9 November 2026); it returns as the related tables and
+            // their counts, the question Enter's choice turns on. Shift+W still reads the related records' looks.
+            miSaySayRelated      = addItem(miSay, "Say Related", "Say Related", Keys.Shift | Keys.Enter,     saySayRelatedTables);
+            addItem(miSay, "Say Parent", "Say Parent", Keys.Shift | Keys.Back, saySayParent);
             miSaySayUrl          = addItem(miSay, "Say &url",          "Say url",      Keys.Shift | Keys.U,                saySayUrl);
             // NO ACCESS LETTER (22 November 2026): Read Wide took W in this menu on 21 November, and the house rule wants
             // one item per letter; Say Whole Record keeps its key, Shift+W, and the other words' letters are taken.
@@ -16448,8 +16519,6 @@ namespace DbDo
             // the menu item); Delete is a long-standing grid-editor
             // idiom (Excel tables, Outlook lists).
             registerLocalAlias(Keys.Delete, miRecRemove);
-            registerLocalAlias(Keys.Enter, miRecEnterChild);
-            registerLocalAlias(Keys.Back, miRecExitChild);
 
             // F12: legacy alias for Edit-Settings (now on
             // Alt+Shift+C). Hidden in the menu (Alt+Shift+C is shown there) but
@@ -20106,6 +20175,94 @@ namespace DbDo
                 return sHead.StartsWith("<!doctype html") || sHead.StartsWith("<html") || sHead.Contains("<head");
             }
             catch { return false; }
+        }
+
+        // SAY RELATED AND SAY PARENT (6 December 2026, Jamal: "Make Shift+Enter say the related records without changing
+        // keyboard focus to help the user decide whether to press Enter. Similarly, Shift+Backspace should say the
+        // parent, related table without changing keyboard focus."). Enter goes into the related records and Backspace back
+        // out, so Shift with each says first where the key would go: Shift says, never acts. Say Related names each table
+        // Enter would offer, with its count -- the tables that carry this record's key, then the maps relations -- and a
+        // table with none is left out, so what is said shows what exists. Say Parent names the window Backspace returns
+        // to and its record; in a window not entered from another, the records this one points to through its _id fields.
+        private void saySayRelatedTables(object sender, EventArgs evArgs)
+        {
+            syncAdoCursorToSelection();
+            // The answer takes DbDo's "label: value" form, as Say url and Say Notes do, so auditPatterns' say-answers rule holds.
+            if (db == null || !db.hasRecordset() || db.recordCount == 0) { Homer.KeyMap.answer(null, "related: no record selected"); return; }
+            List<string> lParts = new List<string>();
+            try
+            {
+                string sKey = db.actualPrimaryKey(db.currentTable) ?? "";
+                if (sKey.Length == 0) sKey = computePrimaryKeyColumn(db.currentTable, db.getColumnsOfTable(db.currentTable)) ?? "";
+                string sKeyValue = "";
+                if (sKey.Length > 0) try { sKeyValue = db.getScreenValue(sKey) ?? ""; } catch { sKeyValue = ""; }
+                if (sKeyValue.Length > 0)
+                    foreach (string sChild in db.getTableNames())
+                    {
+                        if (string.Equals(sChild, db.currentTable, StringComparison.OrdinalIgnoreCase)) continue;
+                        bool bHasKey = false;
+                        foreach (string sColumn in db.getColumnsOfTable(sChild))
+                            if (string.Equals(sColumn, sKey, StringComparison.OrdinalIgnoreCase)) { bHasKey = true; break; }
+                        if (!bHasKey) continue;
+                        int iFound;
+                        db.queryColumnValues(sChild, sKey, sKey, sKeyValue, 1, out iFound);
+                        if (iFound > 0) lParts.Add(sChild + ", " + Str.plural("record", iFound));
+                    }
+                string sPrime = sCurrentPrmValue();
+                if (!string.IsNullOrEmpty(sPrime) && db.hasMapsTable())
+                {
+                    Dictionary<string, int> dCounts = new Dictionary<string, int>();
+                    List<string> lOrder = new List<string>();
+                    foreach (string[] aRelation in db.lMapsRelations(db.currentTable, sPrime, 200))
+                    {
+                        string sLabel = aRelation[1] + " via " + aRelation[0] + (aRelation[3] == "object" ? " incoming" : "");
+                        if (!dCounts.ContainsKey(sLabel)) { dCounts[sLabel] = 0; lOrder.Add(sLabel); }
+                        dCounts[sLabel]++;
+                    }
+                    foreach (string sLabel in lOrder) lParts.Add(sLabel + ", " + Str.plural("record", dCounts[sLabel]));
+                }
+            }
+            catch (Exception ex) { try { DbDoLog.write("Say Related: " + ex.Message); } catch { } }
+            Homer.KeyMap.answer(null, "related: " + (lParts.Count == 0 ? "none" : string.Join("; ", lParts.ToArray())));
+        }
+
+        private void saySayParent(object sender, EventArgs evArgs)
+        {
+            syncAdoCursorToSelection();
+            List<string> lParts = new List<string>();
+            try
+            {
+                DbDoForm frmCaller = (frmDrillCaller != null && !frmDrillCaller.IsDisposed) ? frmDrillCaller : null;
+                if (frmCaller != null && frmCaller.db != null)
+                {
+                    // The window Backspace returns to, and the record it was on.
+                    string sLook = "";
+                    try { sLook = lookSaid(frmCaller.db.getFieldValue("look") ?? ""); } catch { sLook = ""; }
+                    lParts.Add(frmCaller.db.currentTable + (sLook.Length > 0 ? ", " + sLook : ""));
+                }
+                else if (db != null && db.hasRecordset() && db.recordCount > 0)
+                {
+                    // Not entered from another window: the records this one points to.
+                    List<string> lAllTables = db.getTableAndViewNames();
+                    string sKey = db.actualPrimaryKey(db.currentTable) ?? "";
+                    foreach (string sColumn in db.getColumnsOfTable(db.currentTable))
+                    {
+                        if (string.Equals(sColumn, sKey, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!sColumn.EndsWith(Metadata.PrimaryKeySuffix, StringComparison.OrdinalIgnoreCase)) continue;
+                        string sValue = "";
+                        try { sValue = db.getScreenValue(sColumn) ?? ""; } catch { sValue = ""; }
+                        if (sValue.Length == 0) continue;
+                        string sParent = findParentTableForFk(sColumn, lAllTables);
+                        if (string.IsNullOrEmpty(sParent)) continue;
+                        int iFound;
+                        List<string> lLook = db.queryColumnValues(sParent, "look", sColumn, sValue, 1, out iFound);
+                        string sLook = (lLook.Count > 0 && !string.IsNullOrEmpty(lLook[0])) ? lookSaid(lLook[0]) : sValue;
+                        lParts.Add(sParent + ", " + sLook);
+                    }
+                }
+            }
+            catch (Exception ex) { try { DbDoLog.write("Say Parent: " + ex.Message); } catch { } }
+            Homer.KeyMap.answer(null, "parent: " + (lParts.Count == 0 ? "none" : string.Join("; ", lParts.ToArray())));
         }
 
         private string buildRelatedSummary()
@@ -27298,7 +27455,12 @@ namespace DbDo
                             // action_date, summary and outcome, not action_id (eighth play, 5 December 2026).
                             sKeyName = db.actualPrimaryKey(db.currentTable) ?? "";
                             if (sKeyName.Length == 0) sKeyName = computePrimaryKeyColumn(db.currentTable, db.getColumnsOfTable(db.currentTable)) ?? "";
-                            if (sKeyName.Length > 0) sNewId = db.getFieldValue(sKeyName) ?? "";
+                            // THE KEY YOU TYPED, ELSE NONE YET (6 December 2026, the walk's tenth play). The record set's
+                            // value after the insert is the row it still sits on, not the new one: it gave action_id 5, an
+                            // old action, DbDo landed there and said "1 of 2", and the walk edited the old action. So a key
+                            // is taken from the dialog when you typed one; a key the database numbers is found below.
+                            string sTypedKey;
+                            if (sKeyName.Length > 0 && dlg.dValues.TryGetValue(sKeyName, out sTypedKey) && !string.IsNullOrEmpty(sTypedKey)) sNewId = sTypedKey.Trim();
                         }
                         catch { sNewId = ""; }
                         relateNewRecord(dlg.dValues);
@@ -27307,6 +27469,7 @@ namespace DbDo
                         // not hand back a key it numbered itself, so the read above came back empty, DbDo said "Record
                         // added" and stayed on the old record, and the walk's edit went to that one. With no key read, the
                         // table's largest key is the record just added, since SQLite numbers a new row past every other.
+                        // Since the tenth play this is how every key the database numbers is found.
                         if (sNewId.Length == 0 && sKeyName.Length > 0)
                         {
                             try
@@ -31559,6 +31722,19 @@ namespace DbDo
         {
             DbDoFrame frame = mdiFrame();
             if (frame != null) frame.stepWindow(false);
+        }
+
+        // Go Back and Go Forward: the windows visited that are still open, through the kit's WindowHistory.
+        private void windowGoBackClicked(object sender, EventArgs evArgs)
+        {
+            DbDoFrame frame = mdiFrame();
+            if (frame != null) Homer.WindowHistory.goWindow(frame, -1);
+        }
+
+        private void windowGoForwardClicked(object sender, EventArgs evArgs)
+        {
+            DbDoFrame frame = mdiFrame();
+            if (frame != null) Homer.WindowHistory.goWindow(frame, 1);
         }
 
         // Say Windows Open (Shift+F4): speak the open recordset
@@ -43539,6 +43715,19 @@ namespace DbDo
                         // silently; the user starts with no database open.
                         string sSavedDb = DbDoForm.IniSession.lastDatabase;
                         string sSavedTbl = DbDoForm.IniSession.lastTable;
+                        bool bForgotScratch = false;
+                        // A WALK'S SCRATCH COPY IS NOT REOPENED (6 December 2026). After the JobTrail walk, every start
+                        // reopened logs\DbDo-scratch-jobTrailWalk-<time>\JobTrail.db, the copy the walk had opened last,
+                        // Jamal's own launch after setup included; the next walk deletes that copy. A remembered database
+                        // in a scratch folder of a logs folder is forgotten, and DbDo starts as if none were remembered.
+                        if (!string.IsNullOrEmpty(sSavedDb) && System.Text.RegularExpressions.Regex.IsMatch(sSavedDb, @"\\logs\\[^\\]+-scratch-[^\\]+\\", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                        {
+                            DbDoLog.write("Not restoring a walk's scratch copy: " + sSavedDb + "; the first-run database opens instead");
+                            bForgotScratch = true;
+                            try { DbDoForm.IniSession.lastDatabase = ""; } catch { }
+                            sSavedDb = "";
+                            sSavedTbl = "";
+                        }
                         bool bRestoredSomething = false;
                         if (!string.IsNullOrEmpty(sSavedDb) && System.IO.File.Exists(sSavedDb))
                         {
@@ -43591,8 +43780,10 @@ namespace DbDo
                         // definition that produces a document somebody else
                         // reads. Its records are illustrative rather than real. Silent failure: if the file is missing
                         // or unreadable, start with an empty form just as before.
+                        // A forgotten scratch copy opens the first-run database too (6 December 2026): starting with none
+                        // left the sayBasics walk saying "no table open" and "zero records" at every step.
                         if (!bRestoredSomething && string.IsNullOrEmpty(sSavedDb)
-                            && string.IsNullOrEmpty(DbDoForm.IniSession.read("Session", "Opened")))
+                            && (bForgotScratch || string.IsNullOrEmpty(DbDoForm.IniSession.read("Session", "Opened"))))
                         {
                             try
                             {

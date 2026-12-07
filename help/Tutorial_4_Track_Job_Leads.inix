@@ -118,8 +118,8 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Alt plus Right Arrow goes into the related records.
-Key=Alt+Right Arrow
+Say=Enter goes into the related records.
+Key=Enter
 Hear=contacts: 1 related record
 Note=Confirm the wording with a live run: buildTutorials -live.
 
@@ -132,8 +132,8 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Alt plus Left Arrow comes back, as a browser goes back.
-Key=Alt+Left Arrow
+Say=Backspace comes back up a level, as in FileDir.
+Key=Backspace
 Hear=jobs, Example Widgets Company (sample employer), Accessibility Analyst
 Note=Confirm the wording with a live run: buildTutorials -live.
 
@@ -178,4 +178,4 @@ Hear=Shift plus W
 
 Say=Go into the related records.
 Key=
-Hear=Alt plus Right Arrow
+Hear=Enter

@@ -72,8 +72,8 @@ section says why each key is the one it is.
   Add a new record at the cursor. N for New.\
   Control+N
 - Open Cell Value\
-  Enter goes into a record's related records; Shift+Enter goes out to the url, file or folder a cell names, as in FileDir.\
-  Shift+Enter
+  Control+Shift opens what the record names outside DbDo, as Control+Shift+H opens its Markdown.\
+  Control+Shift+Enter
 - Open url\
   U for url.\
   Control+Shift+U
@@ -151,6 +151,12 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Get Database\
   Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it. G for Get.\
   Control+Shift+G
+- Go Back\
+  Alt+Left Arrow goes back through the windows you have visited, as in a browser and every Homer app.\
+  Alt+LeftArrow
+- Go Forward\
+  Alt+Right Arrow goes forward through the windows you have visited, as in a browser and every Homer app.\
+  Alt+RightArrow
 - Import Data\
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window. I for Import.\
   Control+Shift+I
@@ -298,14 +304,14 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 ### Navigate
 
 - Enter Child Table\
-  Go into the records related to this one. Alt+Right Arrow goes forward, and deeper, as in a browser.\
-  Alt+RightArrow
+  Go into the records related to this one. Enter goes into a record's related records, as it opens a folder in FileDir.\
+  Enter
 - Exit Child Table\
-  Return from a child drill-down to the parent table. Alt+Left Arrow goes back, as in a browser.\
-  Alt+LeftArrow
+  Return from a child drill-down to the parent table. Backspace goes back up a level, as in FileDir and Windows Explorer.\
+  Backspace
 - Exit to Root Table\
-  Go back to the first table. Home goes to the top; Alt+Home goes to the top table.\
-  Alt+Home
+  Go back to the first table. Backspace goes up a level; Alt+Backspace goes all the way up.\
+  Alt+Backspace
 - Forward Find with Regex\
   Go to the first record from the current one on that matches a regular expression. F3 searches; Control makes the search a pattern.\
   Control+F3
@@ -480,6 +486,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Order\
   Say the order in force. O for Order.\
   Shift+O
+- Say Parent\
+  Shift says, never acts: Shift+Backspace says where Backspace would go.\
+  Shift+Backspace
 - Say Path\
   Speak the open database's full path; press twice to show it. P for Path.\
   Alt+P
@@ -495,6 +504,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Query\
   Q for Query.\
   Shift+Q
+- Say Related\
+  Shift says, never acts: Shift+Enter says where Enter would go.\
+  Shift+Enter
 - Say Replace Values\
   R for Replace.\
   Shift+R
@@ -538,6 +550,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+Backslash\
   Open the folder of the open database in Windows Explorer.\
   Open in Explorer
+- Alt+Backspace\
+  Go back to the first table.\
+  Exit to Root Table
 - Alt+C\
   Append the value of the cell under the virtual cursor to the clipboard.\
   Copy Append
@@ -549,9 +564,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say Position
 - Alt+Enter\
   Table Properties
-- Alt+Home\
-  Go back to the first table.\
-  Exit to Root Table
 - Alt+I\
   Inspect Record
 - Alt+J\
@@ -564,8 +576,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Read the current column's values from the first record.\
   Read Lean
 - Alt+LeftArrow\
-  Return from a child drill-down to the parent table.\
-  Exit Child Table
+  Go Back
 - Alt+O\
   Order the records by the fields you choose.\
   Order Records
@@ -575,8 +586,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+R\
   Recent Databases
 - Alt+RightArrow\
-  Go into the records related to this one.\
-  Enter Child Table
+  Go Forward
 - Alt+S\
   Choose the columns the grid shows and their order.\
   Show Columns
@@ -763,6 +773,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Delete without Confirmation
 - Control+Shift+E\
   Extract with Regex
+- Control+Shift+Enter\
+  Open Cell Value
 - Control+Shift+F\
   Clear the active filter.\
   Clear Filter
@@ -907,6 +919,15 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Mark every row from the F8 start to the current row.\
   Complete Mark
 
+### Other keys
+
+- Backspace\
+  Return from a child drill-down to the parent table.\
+  Exit Child Table
+- Enter\
+  Go into the records related to this one.\
+  Enter Child Table
+
 ### Shift
 
 - Shift+5\
@@ -919,6 +940,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say Added
 - Shift+B\
   Say Bookmark
+- Shift+Backspace\
+  Say Parent
 - Shift+C\
   Say Cell
 - Shift+D\
@@ -928,7 +951,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say when the record was last edited.\
   Say Edited
 - Shift+Enter\
-  Open Cell Value
+  Say Related
 - Shift+F\
   Say Filter
 - Shift+G\
@@ -1079,18 +1102,18 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   F11
 - Enter Child Table\
   Go into the records related to this one.\
-  Alt+RightArrow
+  Enter
 - Evaluate Expression\
   Control+Equals
 - Exit Child Table\
   Return from a child drill-down to the parent table.\
-  Alt+LeftArrow
+  Backspace
 - Exit DbDo\
   Close DbDo.\
   Alt+F4
 - Exit to Root Table\
   Go back to the first table.\
-  Alt+Home
+  Alt+Backspace
 - Export Data\
   Export the records in view, with the shown columns, to a file or to a table of a DbDo database.\
   Control+Shift+X
@@ -1117,6 +1140,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Get Database\
   Get a database from DbDo's library, or from a path or url, into DbDo's own folder, where Open Template Database lists it.\
   Control+Shift+G
+- Go Back\
+  Alt+LeftArrow
+- Go Forward\
+  Alt+RightArrow
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text.\
   Control+G
@@ -1154,7 +1181,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Activate the next open window.\
   Control+Tab
 - Open Cell Value\
-  Shift+Enter
+  Control+Shift+Enter
 - Open Command Prompt\
   Control+Backslash
 - Open Database\
@@ -1335,6 +1362,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Say Order\
   Say the order in force.\
   Shift+O
+- Say Parent\
+  Shift+Backspace
 - Say Path\
   Speak the open database's full path; press twice to show it.\
   Alt+P
@@ -1349,6 +1378,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Shift+P
 - Say Query\
   Shift+Q
+- Say Related\
+  Shift+Enter
 - Say Replace Values\
   Shift+R
 - Say Shown\

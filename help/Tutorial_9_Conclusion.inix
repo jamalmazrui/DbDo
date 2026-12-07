@@ -26,8 +26,8 @@ Hear=Play: Control plus P
 Say=Records lead to others.
 Key=
 Hear=Say Whole Record, ending with what it leads to: Shift plus W
-Hear=Into the related records: Alt plus Right Arrow
-Hear=Back: Alt plus Left Arrow
+Hear=Into the related records: Enter
+Hear=Back: Backspace
 
 [step]
 
