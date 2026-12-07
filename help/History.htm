@@ -1377,6 +1377,18 @@ the table’s largest, which is always the new record.</li>
 JobTrail walk, DbDo opened the walk’s copy in its logs folder at every
 start, your own launch after setup included. A remembered database in a
 walk’s scratch folder is now forgotten at start.</li>
+<li><strong>New Record asks SQLite which row it just added.</strong>
+SQLite’s last_insert_rowid() names the row the connection last inserted,
+and DbDo now reads that row’s key at once, before anything else is
+inserted; the table’s largest key stays the fallback, for a table
+without rowids. It is exact for any kind of key, where the largest key
+was right only for keys SQLite numbers itself.</li>
+<li><strong>Editing a record just added, second try.</strong> The
+twelfth play still could not change the new action’s summary: a related
+table’s window holds only some of the table’s columns, and the key was
+not among them, so DbDo had no key to update by. It now finds the key
+with a query on the row’s text and whole-number values, and uses it only
+when exactly one row matches.</li>
 <li><strong>The build compiles again.</strong> The first form of the fix
 below added a second function named sqlLiteral, which DbDo already had,
 and the 16:31 build stopped there; the fix now uses DbDo’s own.</li>

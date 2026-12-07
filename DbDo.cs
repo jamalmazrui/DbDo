@@ -7512,6 +7512,7 @@ namespace DbDo
                 object oKey = null;
                 try { oKey = oRecordset.Fields[sKey].OriginalValue; } catch { oKey = null; }
                 if (oKey == null || oKey is DBNull) try { oKey = oRecordset.Fields[sKey].Value; } catch { oKey = null; }
+                if (oKey == null || oKey is DBNull) oKey = keyByValues(sTable, sKey);
                 if (oKey == null || oKey is DBNull) { DbDoLog.write("updateByKey: no value for " + sKey); return false; }
                 List<string> lSets = new List<string>();
                 int iField, iCount = (int)oRecordset.Fields.Count;
@@ -7543,6 +7544,37 @@ namespace DbDo
                 try { DbDoLog.write("updateByKey failed: " + exKey.Message); } catch { }
                 return false;
             }
+        }
+
+        // keyByValues (6 December 2026, the walk's twelfth play): a related table's window holds only some columns, and
+        // not always the key -- updateByKey found no action_id to update by. So the key is found by the row's original
+        // values, using only text and whole numbers, which read back exactly as SQLite stores them (a date or a decimal may
+        // not, which is what defeated ADO's own update). The key is used only when exactly one row matches.
+        private object keyByValues(string sTable, string sKey)
+        {
+            try
+            {
+                List<string> lWhere = new List<string>();
+                int iField, iCount = (int)oRecordset.Fields.Count;
+                for (iField = 0; iField < iCount; iField++)
+                {
+                    string sName = (string)oRecordset.Fields[iField].Name;
+                    if (isCalculatedColumn(sTable, sName)) continue;
+                    object oWas = null;
+                    try { oWas = oRecordset.Fields[iField].OriginalValue; } catch { continue; }
+                    if (oWas == null || oWas is DBNull) continue;
+                    if (!(oWas is string || oWas is int || oWas is long || oWas is short)) continue;
+                    lWhere.Add("\"" + sName.Replace("\"", "\"\"") + "\" = " + sqlLiteral(oWas));
+                }
+                if (lWhere.Count == 0) return null;
+                string sSql = "SELECT \"" + sKey.Replace("\"", "\"\"") + "\" FROM \"" + sTable.Replace("\"", "\"\"") + "\" WHERE " + string.Join(" AND ", lWhere.ToArray());
+                int iFound;
+                List<string[]> lRows = queryRowsSql(sSql, 2, out iFound);
+                DbDoLog.write("updateByKey: key found by values, " + iFound + " matching: " + sSql);
+                if (iFound != 1 || lRows.Count != 1 || lRows[0].Length == 0) return null;
+                return lRows[0][0];
+            }
+            catch (Exception ex) { try { DbDoLog.write("keyByValues failed: " + ex.Message); } catch { } return null; }
         }
 
         public void cancelUpdate()
@@ -27463,6 +27495,23 @@ namespace DbDo
                             if (sKeyName.Length > 0 && dlg.dValues.TryGetValue(sKeyName, out sTypedKey) && !string.IsNullOrEmpty(sTypedKey)) sNewId = sTypedKey.Trim();
                         }
                         catch { sNewId = ""; }
+                        // LAST_INSERT_ROWID (6 December 2026, Jamal's suggestion). SQLite keeps, for each connection, the
+                        // rowid of the last row it inserted; the key of the row with that rowid is the record just added,
+                        // whatever kind of key the table has. It is asked at once, on the connection that made the insert,
+                        // before relateNewRecord can insert a maps row and change it. The table's largest key, below,
+                        // stays the fallback, for a table without rowids.
+                        if (sNewId.Length == 0 && sKeyName.Length > 0)
+                        {
+                            try
+                            {
+                                int iFoundLast;
+                                List<string[]> lLast = db.queryRowsSql("SELECT \"" + sKeyName.Replace("\"", "\"\"") + "\" FROM \""
+                                    + db.currentTable.Replace("\"", "\"\"") + "\" WHERE rowid = last_insert_rowid()", 1, out iFoundLast);
+                                if (lLast != null && lLast.Count > 0 && lLast[0] != null && lLast[0].Length > 0) sNewId = lLast[0][0] ?? "";
+                                DbDoLog.write("New Record: last_insert_rowid gave " + (sNewId.Length > 0 ? sKeyName + " = " + sNewId : "nothing; the largest key is used"));
+                            }
+                            catch (Exception exLast) { sNewId = ""; try { DbDoLog.write("New Record: last_insert_rowid failed: " + exLast.Message); } catch { } }
+                        }
                         relateNewRecord(dlg.dValues);
                         invokeRefresh();
                         // THE KEY THE DATABASE GAVE IT (5 December 2026, the walk's seventh play). SQLite's ODBC driver does
