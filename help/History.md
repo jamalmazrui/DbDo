@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 7 December 2026, late afternoon -- New creators from three newsletters
+
+- **BlindCreations grows.** A review of three issues of a weekly access technology newsletter added two creators and two apps that meet the directories' tests. Toni Barth joins as a developer with RABBIT, which sets up an accessible REAPER. Steve Saylor joins as a presenter with his Blind Gamer series and his Gaming In Sight podcast. StreamSift, a stream and audio finder by Andre "Onj" Louis, joins his other apps. BlindCreations now holds 206 apps, 110 books, 151 creators and 86 presentations.
+
+## 7 December 2026, afternoon -- The announcement, for DbDo and its library
+
+- **One announcement for both.** help\Announce.md now announces DbDo and its library together: its subtitle names a free database program for screen reader users on Windows with a free library of 28 ready-made databases. It adds Pick Value (Control+F2) to what DbDo does, and a paragraph on the library: Control+Shift+O lists all 28 and installs one, six come with DbDo, and Get Database keeps them up to date or removes them. It still points to the one project page.
+- **Two year fields stay dates.** The makers of BlindCreations and BlindSkills, which rebuild those databases on every build, declared books.year and lessons.year TEXTLINE, so retypeText made them TEXTDATE again each time. The makers now declare TEXTDATE themselves.
+
 ## 7 December 2026, early afternoon -- Ready for release
 
 - **Push passes again.** retypeText had looked in an old folder under the Windows Roaming tree, which the push's check refuses, since a Homer app keeps its files under the local tree. DbDo no longer opens that folder, and a database there that you still use is on the recent files list, which retypeText reads, so it now looks only in the local tree.
