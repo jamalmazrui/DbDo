@@ -832,13 +832,13 @@ def setFocusedText(sText):
     not read-only, else with WM_SETTEXT for a Win32 or Windows Forms edit box; the caret is left at the end, as after
     typing. Answers how it was done ("through UI Automation" or "with WM_SETTEXT"), or "" when no edit box has focus
     or neither way worked, so the caller presses the keys instead."""
-    iEditType, iValuePattern = 50004, 10002   # UIA_EditControlTypeId, UIA_ValuePatternId
+    c_iEditType, c_iValuePattern = 50004, 10002   # UIA_EditControlTypeId, UIA_ValuePatternId
     try:
         from pywinauto.uia_defines import IUIA
         oUia = IUIA()
         oElement = oUia.iuia.GetFocusedElement()
-        if oElement is not None and oElement.CurrentControlType == iEditType:
-            oPattern = oElement.GetCurrentPattern(iValuePattern)
+        if oElement is not None and oElement.CurrentControlType == c_iEditType:
+            oPattern = oElement.GetCurrentPattern(c_iValuePattern)
             if oPattern:
                 oValue = oPattern.QueryInterface(oUia.UIA_dll.IUIAutomationValuePattern)
                 if not oValue.CurrentIsReadOnly:
@@ -905,7 +905,7 @@ def checkTypedText(sTyped):
             _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
                         ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
                         ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
-        iGetText, iGetTextLength, iSetText = 0x000D, 0x000E, 0x000C
+        c_iGetText, c_iGetTextLength, c_iSetText = 0x000D, 0x000E, 0x000C
         oUser = ctypes.windll.user32
         oInfo = GuiThreadInfo()
         oInfo.cbSize = ctypes.sizeof(GuiThreadInfo)
@@ -916,13 +916,13 @@ def checkTypedText(sTyped):
         if "edit" not in aClass.value.lower(): return ""
         oUser.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         oUser.SendMessageW.restype = ctypes.c_ssize_t
-        iLength = oUser.SendMessageW(hFocus, iGetTextLength, 0, 0)
+        iLength = oUser.SendMessageW(hFocus, c_iGetTextLength, 0, 0)
         aText = ctypes.create_unicode_buffer(iLength + 2)
-        oUser.SendMessageW(hFocus, iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, c_iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
         sHeld = aText.value
         if sHeld.endswith(sTyped): return ""
         aNew = ctypes.create_unicode_buffer(sTyped)
-        oUser.SendMessageW(hFocus, iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, c_iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
         oUser.SendMessageW(hFocus, 0x00B1, len(sTyped), len(sTyped))   # EM_SETSEL: caret at the end, as after typing
         return "the " + aClass.value + " box held " + repr(sHeld) + " after typing " + repr(sTyped) + "; the typed text was put in whole"
     except Exception as exceptionError:
@@ -1016,7 +1016,14 @@ def wordsOf(sText):
     # SYMBOLS AS WORDS (HomerDev 1.322.0, 29 November 2026): the recognizer writes what a reader says as "0 percent" as
     # "0%", so a walk expecting "percent" heard nothing of it. A symbol a reader speaks as a word is read as that word.
     sText = (sText or "").replace("%", " percent ")  # not "+": a key name such as Control+F1 is heard without "plus"
-    return re.findall(r"[a-z0-9]+", sText.lower())
+    # NUMBERS AS DIGITS (kit 1.414.0, 7 December 2026): the recognizer writes a small number now as a digit, now as a
+    # word -- the JobTrail walk heard "three rows" for "3 rows" and "one to four" for "Record 1 of 4" -- so a number
+    # word counts as its digits on both sides.
+    return [dNumberWords.get(s, s) for s in re.findall(r"[a-z0-9]+", sText.lower())]
+
+
+dNumberWords = {s: str(i) for i, s in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                                 "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 
 
 def hearMatch(sExpected, sHeard):

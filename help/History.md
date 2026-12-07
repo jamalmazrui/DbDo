@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 7 December 2026, afternoon -- A picker for dates and times
+
+- **F4 picks a date or time.** In a record form, F4 or Alt+Down Arrow in a TEXTDATE or TEXTTIME field opens a dialog with lists for Year, Month and Day, and for Hour, Minute and Second, as the field needs. Years run newest first. OK or Control+Enter puts the value in the field. The field's context menu offers the same command as Pick Value. The dash and colon in a value decide whether it is a date, a time, or both, so DbDo adds no new field types.
+
 ## 7 December 2026, morning -- The version answer at start
 
 - **The version answer at start is "F11 to elevate" or "Latest version".** A few seconds after the window opens, it says "F11 to elevate" when a newer release is on the web, and "Latest version" when this one is the newest; offline, nothing.

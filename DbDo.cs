@@ -12061,6 +12061,12 @@ namespace DbDo
                         .Append(lsLinkLabels != null ? (lsLookups.Count == 1 ? " record of " : " records of ") + sLinkTable
                             : (lsLookups.Count == 1 ? " value" : " values"));
                 }
+                // A date or time field with no listed values: F4 opens the date and time picker (7 December 2026).
+                if (lsLookups.Count == 0 && bEditable && dateTimeShape(sDeclared, "") != null)
+                {
+                    if (sbTip.Length > 0) sbTip.Append(' ');
+                    sbTip.Append("F4 picks a ").Append(dateTimeShape(sDeclared, "") == "datetime" ? "date and time." : "date.");
+                }
                 string sTip = sbTip.ToString();
 
                 bool bMultiline = (inputMgr != null)
@@ -12119,10 +12125,54 @@ namespace DbDo
                         Say.say(sChosen);
                     };
                 }
+                else if (bEditable && dateTimeShape(sDeclared, "") != null)
+                {
+                    string sDeclaredCaptured = sDeclared;
+                    tb.KeyDown += delegate(object sndKey, KeyEventArgs evKey)
+                    {
+                        if (evKey.KeyData != Keys.F4
+                            && evKey.KeyData != (Keys.Alt | Keys.Down)) return;
+                        evKey.Handled = true;
+                        evKey.SuppressKeyPress = true;
+                        pickDateTimeInto(sndKey as TextBox, sDeclaredCaptured);
+                    };
+                }
                 lTextBoxes.Add(tb);
                 lLookupLists.Add((bEditable && lsLookups != null && lsLookups.Count > 0)
                     ? lsLookups : null);
             }
+        }
+
+        // dateTimeShape (7 December 2026): what the date and time picker offers for a field -- "date", "time",
+        // "datetime", or null for a field that is not a date or time. Jamal's point: the dash and the colon already
+        // tell a date from a time, so a value in the field decides first -- a dash means a date part, a colon a time
+        // part. An empty field falls back on the declared type: TEXTDATE a date, TEXTTIME a date and time, since every
+        // TEXTTIME column so far (added and edited among them) holds a date with a time. No new subtypes for now; a
+        // time-of-day type waits for a real column that needs one.
+        private static string dateTimeShape(string sDeclared, string sValue)
+        {
+            string sType = (sDeclared ?? "").Trim().ToUpperInvariant();
+            if (sType != "TEXTDATE" && sType != "TEXTTIME") return null;
+            string sNow = (sValue ?? "").Trim();
+            bool bDash = System.Text.RegularExpressions.Regex.IsMatch(sNow, "^[0-9]{4}-");
+            bool bColon = sNow.IndexOf(':') >= 0;
+            if (sType == "TEXTDATE") return "date";
+            if (bDash && !bColon) return "date";
+            if (bColon && !bDash) return "time";
+            return "datetime";
+        }
+
+        // pickDateTimeInto: open the kit's date and time picker on a field, put the composed value in it, and say it.
+        private void pickDateTimeInto(TextBox tbTarget, string sDeclared)
+        {
+            if (tbTarget == null || tbTarget.ReadOnly) return;
+            string sShape = dateTimeShape(sDeclared, tbTarget.Text);
+            if (sShape == null) return;
+            string sChosen = Homer.LbcAsk.pickDateTime(null, sShape != "time", sShape != "date", tbTarget.Text);
+            if (sChosen == null) return;
+            tbTarget.Text = sChosen;
+            tbTarget.SelectionStart = tbTarget.TextLength;
+            Say.say(sChosen);
         }
 
         // pickLookupValue: modal pick list over the defs-supplied
@@ -12367,6 +12417,18 @@ namespace DbDo
                     Say.say(sChosen);
                 };
                 cms.Items.Add(item);
+            }
+            else
+            {
+                int iField = lColumnNames.IndexOf(sField);
+                string sDeclaredHere = (iField >= 0 && iField < lDeclaredTypes.Count) ? lDeclaredTypes[iField] : "";
+                if (!tb.ReadOnly && dateTimeShape(sDeclaredHere, "") != null)
+                {
+                    item = new ToolStripMenuItem("Pick &Value...");
+                    item.ShortcutKeyDisplayString = "F4";
+                    item.Click += delegate(object o, EventArgs e) { pickDateTimeInto(tb, sDeclaredHere); };
+                    cms.Items.Add(item);
+                }
             }
             cms.Items.Add(new ToolStripSeparator());
             item = new ToolStripMenuItem("Save and Next &Record");

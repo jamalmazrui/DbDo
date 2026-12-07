@@ -113,6 +113,8 @@ The remaining types are the ordinary storage classes:
 
 Two text types hold times. **TEXTTIME** is a date and time, such as 2026-12-01 17:30:00, like added and edited. **TEXTDATE** is a date alone, such as 2026-12-01, or just a year and month, or a year.
 
+**Picking a date or time.** In a record form, press F4 or Alt+Down Arrow in a TEXTDATE or TEXTTIME field to open the Pick Date dialog, which has a list for each part. A date has Year (Alt+Y), Month (Alt+M) and Day (Alt+D). A time has Hour (Alt+H), Minute and Second (Alt+S). Minute has no access key when Month is there, since both start with M; in a time alone, Minute takes Alt+M. Years run newest first, and the other parts run from low to high. Each list starts on the value already in the field, or on now if the field is empty. Day lists only the days of the month you chose. Press OK or Control+Enter to put the value in the field, where DbDo says it. Escape leaves the field as it was. What the dialog asks for comes from the field: a dash in the value means a date, a colon means a time, and both mean a date and time. An empty TEXTDATE field gets a date, and an empty TEXTTIME field gets a date and time. A field that has its own list of values in the defs table keeps that list on F4.
+
 A database from somewhere else may have a **BOOLEAN** field. DbDo still accepts 1 or 0 in it, but offers INTEGERBOOL for a new yes-or-no field, since the database driver DbDo uses reads BOOLEAN back as True or False rather than 1 or 0.
 
 Because the type controls the editing widget, choosing TEXTLINE versus TEXTMEMO versus TEXTMARKDOWN for a field is not cosmetic: it determines whether a screen-reader user gets a single-line box, a multi-line box, or a Markdown-aware box when they edit that field.
