@@ -51,6 +51,21 @@ def readSentences(sPath):
     return dSections
 
 
+lTypePatterns = None
+
+
+def isTypePattern(sPattern):
+    """Whether a pattern only says what a type says, by retypeText's list of such patterns."""
+    global lTypePatterns
+    if lTypePatterns is None:
+        import importlib.util
+        oSpec = importlib.util.spec_from_file_location("retypeText", os.path.join(sScriptDir, "retypeText.py"))
+        oRetype = importlib.util.module_from_spec(oSpec)
+        oSpec.loader.exec_module(oRetype)
+        lTypePatterns = oRetype.lPatternTypes
+    return any(fnTest(sPattern) and bClear for fnTest, _sType, bClear in lTypePatterns)
+
+
 def describeDatabase(sDb, sTemplate, dSections, bDry):
     """Writes the sentences into one database. Returns (written, updated, kept)."""
     iWritten = iUpdated = iKept = 0
@@ -61,7 +76,7 @@ def describeDatabase(sDb, sTemplate, dSections, bDry):
             logLine(sTemplate + ": no defs table with a descrip column; nothing written")
             return (0, 0, 0)
         # THE PATTERN COLUMN (3 November 2026): a field's own row holds what it is for (descrip) and the form its
-        # value takes (pattern), so the value column stays for the choices F4 offers.
+        # value takes (pattern), so the value column stays for the choices Control+F2 offers.
         if "pattern" not in lLookupCols:
             if not bDry: oConn.execute("ALTER TABLE defs ADD COLUMN pattern TEXTLINE")
             logLine(sTemplate + ": defs gained its pattern column")
@@ -112,6 +127,12 @@ def describeDatabase(sDb, sTemplate, dSections, bDry):
         for sKey, sPattern in dSections.get("patterns", {}).items():
             lParts = sKey.split("/")
             if len(lParts) != 3 or lParts[0] != sTemplate: continue
+            # A PATTERN A TYPE ALREADY SAYS IS NOT WRITTEN (7 December 2026): a web address, a phone number, an email
+            # address or a date is the field's type now, and retypeText clears such a pattern; writing it back made the
+            # two steps undo each other on every build. The test is retypeText's own, so they agree.
+            if isTypePattern(sPattern):
+                logLine(sTemplate + ": the pattern of " + lParts[1] + "." + lParts[2] + " is the type's, so it is not written")
+                continue
             oRow = oConn.execute("SELECT def_id, coalesce(pattern, ''), coalesce(src, '') FROM defs WHERE tbl = ? AND fld = ? AND coalesce(val, '') = '' ORDER BY def_id LIMIT 1", (lParts[1], lParts[2])).fetchone() if not bDry or "pattern" in lLookupCols else None
             if oRow is None:
                 # A STANDARD FIELD, such as url, is described once for every table, in a * row (5 November 2026); its
@@ -276,7 +297,7 @@ def applyLookPrime(sDb, sTemplate, dSections, bDry):
 # together. Each row is a file a database carries -- a script, a report or transfer definition, its settings.
 lsFilesTableSql = [
     "CREATE TABLE IF NOT EXISTS \"files\" (file_id INTEGER PRIMARY KEY AUTOINCREMENT, "
-    "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+    "added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
     "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTURL, "
     "look TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, "
     "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGERBOOL NOT NULL DEFAULT 0)",
@@ -418,6 +439,30 @@ def repairInix(sInix):
     return True
 
 
+def renamePickKey(sDb, sTemplate, bDry):
+    """PICK VALUE IS CONTROL+F2 (7 December 2026). Field sentences said "F4 lists them" or "F4 offers the choices"; in
+    the grid F4 is Current Windows, and Control+F2, Pick Value, is the key that picks in the grid and every form alike.
+    Every description in the template's defs that names F4 as the pick key is reworded, whoever wrote it, since the old
+    words would send a listener to the wrong key. Answers the number of rows changed."""
+    lRules = [(r"\bF4 on (\w+) says what each means", r"Control+F2 on \1 lists them"), (r"\bF4 says what each means", "Control+F2 lists them"),
+              (r"\bF4 offers", "Control+F2 offers"), (r"\bF4 lists", "Control+F2 lists"), (r"in F4's list", "in Control+F2's list")]
+    iChanged = 0
+    oConn = sqlite3.connect(sDb)
+    try:
+        if not oConn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'defs'").fetchone(): return 0
+        for iId, sOld in oConn.execute("SELECT def_id, descrip FROM defs WHERE descrip LIKE '%F4%'").fetchall():
+            sNew = sOld
+            for sPattern, sWith in lRules: sNew = re.sub(sPattern, sWith, sNew)
+            if sNew == sOld: continue
+            iChanged += 1
+            logLine(sTemplate + ": def " + str(iId) + (" would say: " if bDry else " now says: ") + sNew)
+            if not bDry: oConn.execute("UPDATE defs SET descrip = ?, edited = CURRENT_TIMESTAMP WHERE def_id = ?", (sNew, iId))
+        if not bDry: oConn.commit()
+    finally:
+        oConn.close()
+    return iChanged
+
+
 def main():
     bDry = "--dry" in [s.lower() for s in sys.argv[1:]]
     # --rename-only (4 November 2026): the build runs this first, before any step that opens a template -- RadioTrail's
@@ -464,6 +509,7 @@ def main():
             if not bDry: repairInix(os.path.join(os.path.dirname(sDb), os.path.splitext(os.path.basename(sDb))[0] + ".inix"))
             iW, iU, _iK = describeDatabase(sDb, sTemplate, dSections, bDry)
             iWritten += iW; iUpdated += iU
+            iUpdated += renamePickKey(sDb, sTemplate, bDry)
         except Exception as exceptionError:
             iFailed += 1
             logLine("ERROR " + sTemplate + ": " + str(exceptionError))

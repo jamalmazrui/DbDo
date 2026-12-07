@@ -94,7 +94,7 @@ dSpec = {"about": ("Writings by and about Ali Al'Amin Mazrui (1933-2014), politi
                     "source": "The Ali Mazrui Sharable Collection, by Jamal Mazrui", "sourceUrl": "https://github.com/JamalMazrui/AliMazrui"},
          "sTagsSentence": "The leaders and thinkers the document's text names, one a line.",
          "dDescriptions": {
-             ("pubs", "kind"): "What sort of document it is: essay, family newsletter, center newsletter, poem, or life and legacy (on him and his family, by him or by others). F4 lists them.",
+             ("pubs", "kind"): "What sort of document it is: essay, family newsletter, center newsletter, poem, or life and legacy (on him and his family, by him or by others). Control+F2 lists them.",
              ("pubs", "url"): "The document as published, a PDF, from the public AliMazrui repository on GitHub."}}
 
 

@@ -32,7 +32,7 @@ JobTrail looks like a DbDo database to anybody who has used one.
 Every table has, in this order:
 
 1. `<singular>_id INTEGER PRIMARY KEY AUTOINCREMENT` -- the row's own number.
-2. `added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP` and `edited` likewise,
+2. `added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` and `edited` likewise,
    both maintained by DbDo.
 3. The data fields, in the order a person would fill them in.
 4. `url TEXTLINE` where a record can point at something on the web.
@@ -45,7 +45,7 @@ Every table has, in this order:
 9. `marked INTEGER NOT NULL DEFAULT 0` -- always last.
 
 Field types are DbDo's: `TEXTLINE` for one line, `TEXTMARKDOWN` for prose,
-`TEXTMEMO` for several short lines, `TEXTTIME` for a timestamp, `INTEGER` for a
+`TEXTMEMO` for several short lines, `TEXTDATETIME` for a date and time, `TEXTTIME` for a time of day, `INTEGER` for a
 number or a yes/no.
 
 Names are lower case with underscores, singular for the id, plural for the
@@ -62,7 +62,7 @@ seven tables begin with seven different letters: `actions`, `contacts`,
 One row per opening you are pursuing. The heart of the database.
 
 - `job_id` INTEGER PRIMARY KEY AUTOINCREMENT
-- `added`, `edited` TEXTTIME
+- `added`, `edited` TEXTDATETIME
 - `employer` TEXTLINE -- the organization, as they write it
 - `employer_contact` TEXTLINE -- the address, phone or web address of the
   employer. **Required on a work search log**, and the field people most often
@@ -111,7 +111,7 @@ Every contact made and every thing still to do, in one table. This is what the
 Work Search Record is built from, so its fields are the ones agencies ask for.
 
 - `action_id` INTEGER PRIMARY KEY AUTOINCREMENT
-- `added`, `edited` TEXTTIME
+- `added`, `edited` TEXTDATETIME
 - `action_date` TEXTLINE -- ISO date; for a future action this is when it is due
 - `kind` TEXTLINE -- from defs: application, inquiry, interview, follow_up,
   preparation, workshop... The agency calls this the type of contact and
@@ -154,7 +154,7 @@ The resumes, cover letters and answer sets you send, so you know which version
 went where.
 
 - `doc_id` INTEGER PRIMARY KEY AUTOINCREMENT
-- `added`, `edited` TEXTTIME
+- `added`, `edited` TEXTDATETIME
 - `name` TEXTLINE -- what you call it
 - `kind` TEXTLINE -- from defs: resume, cover_letter, answers, portfolio,
   reference_list, offer
@@ -179,7 +179,7 @@ is answered by picking the story that fits, and `tags` says which questions each
 story answers.
 
 - `story_id` INTEGER PRIMARY KEY AUTOINCREMENT
-- `added`, `edited` TEXTTIME
+- `added`, `edited` TEXTDATETIME
 - `name` TEXTLINE -- what you call the story, so you can find it under pressure
 - `challenge` TEXTMARKDOWN -- the situation and what made it hard
 - `action` TEXTMARKDOWN -- what you did, in the first person

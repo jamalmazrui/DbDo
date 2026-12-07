@@ -33,6 +33,23 @@ fields the kit's more specific types, listed in lRules:
 Ids are never retyped: only the exact name INTEGER makes INTEGER PRIMARY KEY the rowid. data\\defs.db, the shared
 lists, is retyped with the templates.
 
+DATES, TIMES AND THE TYPE A PATTERN IMITATED (7 December 2026, Jamal: "Make changes to all databases, personal and
+public, shipped and optional"). TEXTTIME now means a time of day, as it does in SQL, HTML, .NET and Django, and the new
+TEXTDATETIME is a date and time. So:
+- added and edited, in every table, TEXTTIME to TEXTDATETIME; and any other TEXTTIME field holding a date, the same.
+  A TEXTTIME field whose every value is a time alone stays TEXTTIME. All are TEXT, so nothing stored changes.
+- A field whose defs pattern only imitated a type gets the type, and the pattern goes, since the type now says it:
+  a web address to TEXTURL, a phone number to TEXTPHONE, an email address to TEXTEMAIL, and a date to TEXTDATE, or to
+  TEXTDATETIME when a stored value has a time. A year pattern makes the field TEXTDATE and stays, since it narrows the
+  type to a year. Only TEXT, TEXTLINE and an empty type are changed this way, so the affinity never changes; a text
+  field whose pattern asks for a number is left as it is, since making it a number would change what is stored.
+EVERY DATABASE, NOT ONLY THE TEMPLATES. Besides templates (every shipped, optional and personal database kept there)
+and data\\defs.db: the working copies in %LOCALAPPDATA%\\DbDo\\data, and every
+.db named in DbDo's settings, such as the recent files. A working copy DbDo seeded and you have not changed keeps that
+standing: its .seed fingerprint is written afresh, so a newer template still replaces it. A database outside templates
+that cannot be changed, say because it is open, is a warning, not a failure: DbDo reads an old TEXTTIME added or edited
+as a date and time anyway.
+
 USAGE
     retypeText             every template database under templates, and data\\defs.db
     retypeText --dry       say what would change, change nothing
@@ -81,6 +98,9 @@ lRules = [
     # WEB ADDRESSES ARE TEXTURL (4 December 2026, Jamal: "If other urls use texturl, the url field of a standard DbDo table
     # should do the same"). The standard url field, in every table, and the other fields that hold one web address.
     # TEXTLINE, TEXT and TEXTURL all have TEXT affinity, so no stored value changes.
+    # TEXTDATETIME (7 December 2026): added and edited are a date and time; TEXTTIME is now a time of day.
+    ("*", "*", "added", "TEXTTIME", "TEXTDATETIME"),
+    ("*", "*", "edited", "TEXTTIME", "TEXTDATETIME"),
     ("*", "*", "url", "TEXTLINE", "TEXTURL"),
     ("*", "*", "url", "TEXT", "TEXTURL"),
     ("*", "*", "homepage", "TEXTLINE", "TEXTURL"),
@@ -140,13 +160,15 @@ def rulesFor(sTemplate, oConn):
     return dRules
 
 
-def retypeByRules(sDb, sTemplate, bDry):
-    """Applies lRules to one database: the declarations through writable_schema, then, where the affinity changed, the
-    stored values. Returns the number of fields retyped."""
+def retypeByRules(sDb, sTemplate, bDry, dExtra=None):
+    """Applies lRules, and dExtra ({table: [(field, from, to)]}), to one database: the declarations through
+    writable_schema, then, where the affinity changed, the stored values. Returns the number of fields retyped."""
     oConn = sqlite3.connect(sDb)
     lDone, lTables = [], []
     try:
-        for sTable, lRule in sorted(rulesFor(sTemplate, oConn).items()):
+        dRules = rulesFor(sTemplate, oConn)
+        for sTable, lRule in (dExtra or {}).items(): dRules.setdefault(sTable, []).extend(lRule)
+        for sTable, lRule in sorted(dRules.items()):
             sOld = oConn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (sTable,)).fetchone()[0]
             sSql = sOld
             for sField, sFrom, sTo in lRule:
@@ -266,6 +288,136 @@ def auditDatabase(sDb, sTemplate):
     return iWarned
 
 
+reTimeOnly = re.compile(r"^\s*[0-9]{1,2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?\s*$")
+reHasTime = re.compile(r"[ T][0-9]{1,2}:[0-9]{2}")
+# Patterns that only imitate a type: (test on the pattern, the type it means, whether the pattern then goes).
+lPatternTypes = [
+    (lambda s: s in ("^$|^https?://\\S+$", "^https?://\\S+$"), "TEXTURL", True),
+    (lambda s: "[0-9+()" in s and "{7,}" in s, "TEXTPHONE", True),
+    (lambda s: "@[^@\\s]+\\." in s, "TEXTEMAIL", True),
+    (lambda s: s.startswith("^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}"), "date", True),
+    (lambda s: s == "^$|^[0-9]{4}$", "TEXTDATE", False),
+]
+
+
+def columnsOf(oConn):
+    """{table: {field: declared type}} for the ordinary tables of a database."""
+    dOut = {}
+    for (sTable,) in oConn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite%' AND coalesce(sql, '') NOT LIKE 'CREATE VIRTUAL%'").fetchall():
+        dOut[sTable] = {r[1]: (r[2] or "").upper() for r in oConn.execute('PRAGMA table_info("%s")' % sTable)}
+    return dOut
+
+
+def holdsTime(oConn, sTable, sField):
+    """Whether any stored value of a field has a time after a date."""
+    for (sValue,) in oConn.execute('SELECT "%s" FROM "%s" WHERE coalesce("%s", \'\') <> \'\'' % (sField, sTable, sField)):
+        if reHasTime.search(str(sValue)): return True
+    return False
+
+
+def dateTimeRules(sDb, sTemplate):
+    """({table: [(field, from, to)]}, [(def_id, table, field)] patterns to clear), worked out from the stored values and the
+    defs patterns: every TEXTTIME field holding a date, and every field whose pattern only imitated a type."""
+    dExtra, lClear = {}, []
+    oConn = sqlite3.connect("file:" + sDb + "?mode=ro", uri=True)
+    try:
+        dColumns = columnsOf(oConn)
+        for sTable, dTypes in dColumns.items():
+            for sField, sType in dTypes.items():
+                if sType != "TEXTTIME" or sField.lower() in ("added", "edited"): continue
+                lsValues = [str(r[0]) for r in oConn.execute('SELECT "%s" FROM "%s" WHERE coalesce("%s", \'\') <> \'\' LIMIT 200' % (sField, sTable, sField))]
+                if lsValues and all(reTimeOnly.match(v) for v in lsValues):
+                    logLine("  %s.%s: TEXTTIME holding times alone, so it stays a time of day" % (sTable, sField)); continue
+                dExtra.setdefault(sTable, []).append((sField, "TEXTTIME", "TEXTDATETIME"))
+        if "defs" not in dColumns or "pattern" not in dColumns["defs"]: return dExtra, lClear
+        for iId, sTbl, sFld, sPattern in oConn.execute("SELECT def_id, tbl, fld, pattern FROM defs WHERE coalesce(pattern, '') <> '' AND coalesce(val, '') = ''").fetchall():
+            for fnTest, sMeant, bClear in lPatternTypes:
+                if not fnTest(sPattern): continue
+                lsTables = [t for t in dColumns if t != "defs" and (sTbl == "*" or t == sTbl) and sFld in dColumns[t]]
+                bAll = bool(lsTables)
+                for sTable in lsTables:
+                    sType = dColumns[sTable][sFld]
+                    sTo = sMeant
+                    if sMeant == "date": sTo = "TEXTDATETIME" if holdsTime(oConn, sTable, sFld) else "TEXTDATE"
+                    if sType == sTo: continue
+                    if sType in ("", "TEXT", "TEXTLINE") or (sMeant == "date" and sType in ("TEXTDATE", "TEXTTIME")):
+                        dExtra.setdefault(sTable, []).append((sFld, sType or "TEXT", sTo))
+                    else:
+                        bAll = False
+                        logLine("  %s.%s: its pattern means %s, but it is %s, so it is left as it is" % (sTable, sFld, sTo, sType))
+                if bClear and bAll: lClear.append((iId, sTbl, sFld))
+                break
+    finally:
+        oConn.close()
+    return dExtra, lClear
+
+
+def clearPatterns(sDb, lClear, bDry):
+    """Empties the defs patterns a type now says. The edited trigger stamps those defs rows, which is right: they changed."""
+    if not lClear: return 0
+    for iId, sTbl, sFld in lClear: logLine("  defs %d (%s.%s): pattern cleared, since the type says it%s" % (iId, sTbl, sFld, " (dry run)" if bDry else ""))
+    if bDry: return len(lClear)
+    oConn = sqlite3.connect(sDb)
+    try:
+        oConn.executemany("UPDATE defs SET pattern = NULL WHERE def_id = ?", [(i,) for i, _t, _f in lClear])
+        oConn.commit()
+    finally:
+        oConn.close()
+    return len(lClear)
+
+
+def sha256Of(sPath):
+    import hashlib
+    oHash = hashlib.sha256()
+    with open(sPath, "rb") as fIn:
+        for abChunk in iter(lambda: fIn.read(1 << 20), b""): oHash.update(abChunk)
+    return oHash.hexdigest()
+
+
+def otherDatabases():
+    """Every database outside templates that DbDo knows of: its working copies, the older templates folder, and each .db
+    its settings name. Paths are unique, case ignored."""
+    lsFound, setSeen = [], set()
+    def add(sPath):
+        sFull = os.path.abspath(sPath)
+        if sFull.lower() in setSeen or not os.path.isfile(sFull) or os.path.getsize(sFull) == 0: return
+        if sFull.lower().startswith(os.path.join(sProject, "templates").lower() + os.sep): return
+        setSeen.add(sFull.lower()); lsFound.append(sFull)
+    # Only the local tree (7 December 2026): a Homer app keeps its files under %LOCALAPPDATA%, and DbDo no longer opens
+    # the folder it once used elsewhere; a database there that is still opened is in the recent files read below.
+    sLocal = os.environ.get("LOCALAPPDATA", "")
+    lsDataDirs = [os.path.join(sLocal, "DbDo", "data")] if sLocal else []
+    for sDir in lsDataDirs:
+        for sPath in glob.glob(os.path.join(sDir, "**", "*.db"), recursive=True): add(sPath)
+    for sDir in ([os.path.join(sLocal, "DbDo")] if sLocal else []):
+        for sInix in glob.glob(os.path.join(sDir, "*.inix")):
+            try:
+                with open(sInix, "r", encoding="utf-8-sig", errors="replace") as fIn:
+                    for sPath in re.findall(r"[A-Za-z]:\\[^\r\n=|\"]*?\.db\b", fIn.read()): add(sPath)
+            except OSError as oError: logLine("  could not read %s: %s" % (sInix, oError))
+    return lsFound
+
+
+def retypeOther(sDb, bDry):
+    """Applies the general rules and the date, time and pattern rules to a database outside templates. Answers the number
+    of fields retyped; an error is logged and said as a warning, since DbDo reads an old TEXTTIME added as a date and time."""
+    sName = os.path.splitext(os.path.basename(sDb))[0]
+    sSeed = sDb + ".seed"
+    try:
+        bUntouched = os.path.isfile(sSeed) and open(sSeed, "r", encoding="utf-8-sig").read().strip().lower() == sha256Of(sDb)
+        dExtra, lClear = dateTimeRules(sDb, sName)
+        iDone = retypeByRules(sDb, sName, bDry, dExtra)
+        iDone += clearPatterns(sDb, lClear, bDry)
+        if iDone and bUntouched and not bDry:
+            with open(sSeed, "w", encoding="ascii") as fOut: fOut.write(sha256Of(sDb))
+            logLine("  %s: still as seeded, so its .seed fingerprint was written afresh" % sDb)
+        return iDone
+    except Exception as oError:
+        logLine("WARN %s could not be retyped: %s" % (sDb, oError))
+        sayLine("Warning: %s could not be retyped (%s); DbDo still reads it." % (sDb, oError))
+        return 0
+
+
 def main(lsArgs):
     bDry = "--dry" in [s.lower() for s in lsArgs]
     logLine("retypeText: " + os.path.abspath(__file__))
@@ -288,12 +440,19 @@ def main(lsArgs):
             dTables = {k: list(v) for k, v in dPlain.get("*", {}).items()}
             for sTable, lsFields in dPlain.get(sTemplate, {}).items(): dTables.setdefault(sTable, []).extend(lsFields)
             iChanged += retypeDatabase(sDb, dTables, bDry)
-            iRetyped += retypeByRules(sDb, sTemplate, bDry)
+            dExtra, lClear = dateTimeRules(sDb, sTemplate)
+            iRetyped += retypeByRules(sDb, sTemplate, bDry, dExtra)
+            iRetyped += clearPatterns(sDb, lClear, bDry)
             iWarned += auditDatabase(sDb, sTemplate)
         except Exception as oError:
             iFailed += 1
             logLine("ERROR %s: %s" % (sTemplate, oError))
             sayLine("The text fields of %s could not be retyped: %s" % (sTemplate, oError))
+    lsOther = otherDatabases()
+    logLine("%d database%s outside templates" % (len(lsOther), "" if len(lsOther) == 1 else "s"))
+    for sDb in lsOther:
+        logLine("other: " + sDb)
+        iRetyped += retypeOther(sDb, bDry)
     sayLine("Field types: %d made plain text, %d given a more specific type, %d guideline warning%s%s." % (iChanged, iRetyped, iWarned, "" if iWarned == 1 else "s",
             ", %d database%s failed" % (iFailed, "" if iFailed == 1 else "s") if iFailed else ""))
     sayLine("Log: " + sLogPath)

@@ -6,7 +6,7 @@
 ; Control+Shift+H shows them as a web page.
 ;
 ; resources holds the sources, each with a summary, an exercise needing nothing bought, and its lens: the kind of
-; evidence it is, from historical advice to a research synthesis (F4 on lens says what each means). Control+Shift+U opens
+; evidence it is, from historical advice to a research synthesis (Control+F2 on lens lists them). Control+Shift+U opens
 ; a source; Play Media (Control+P) plays one with a stream. Filter Records (Control+F) offers Full-text match on both tables.
 ;
 ; scripts\makeLifeSkills in DbDo's development folder builds this database and writes this file.

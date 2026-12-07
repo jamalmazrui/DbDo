@@ -24,7 +24,7 @@
 ; PICK LISTS
 ;
 ; Where the defs table holds values for a table and field, the edit dialog
-; says so in the field's tip -- "F4 picks from 8 values" -- and F4 or
+; says so in the field's tip -- "Control+F2 picks from 8 values" -- and Control+F2 or
 ; Alt+DownArrow opens the list. The same keys work in the grid's cell editor.
 ; DbDo matches on the table and field name exactly and orders by ordinal, so a
 ; set is alphabetical and its ordinals follow the alphabet: a listener types the

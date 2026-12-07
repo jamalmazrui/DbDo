@@ -157,7 +157,7 @@ def primeSql(lsFields):
 
 def createTable(c, sTable, sId, lData, lsLook, lsPrime, bUrl=True):
     lCols = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId,
-             "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
+             "added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
     lCols += ["%s %s" % (n, t) for n, t in lData]
     if bUrl: lCols.append("url TEXTURL")
     lCols += ["notes TEXTMARKDOWN", "tags TEXTMEMO",

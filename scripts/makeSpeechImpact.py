@@ -82,18 +82,18 @@ dDescriptions = {
     ("speeches", ""): "One speech a record, oldest first. Play Media (Control+P) plays its recording; the question mark reads its effect and its whole text; Enter goes to its evidence and to speeches worth comparing.",
     ("citations", ""): "The evidence: histories, records and documents that show what each speech did. Control+Shift+U opens one.",
     ("speeches", "title"): "The speech's title.",
-    ("speeches", "speaker"): "Who gave it. F4 lists them.",
+    ("speeches", "speaker"): "Who gave it. Control+F2 lists them.",
     ("speeches", "date"): "When it was given.",
-    ("speeches", "impact_type"): "The kind of effect, such as a diplomatic response or a policy adopted. F4 lists them.",
-    ("speeches", "evidence_grade"): "What kind of link the sources support. F4 says what each means.",
+    ("speeches", "impact_type"): "The kind of effect, such as a diplomatic response or a policy adopted. Control+F2 lists them.",
+    ("speeches", "evidence_grade"): "What kind of link the sources support. Control+F2 lists them.",
     ("speeches", "impact"): "What the speech can be said to have done, as the sources document it.",
     ("speeches", "qualification"): "The limits of that claim, and the other causes.",
     ("speeches", "access"): "Where the recording plays from, and what is known of its rights.",
     ("speeches", "stream_url"): "The recording itself. Play Media (Control+P) plays it.",
     ("speeches", "transcript_url"): "The published edition the text comes from.",
     ("citations", "title"): "The source's title.",
-    ("citations", "publisher"): "Who publishes it. F4 lists them.",
-    ("citations", "kind"): "Primary document, contemporary response or history. F4 lists them.",
+    ("citations", "publisher"): "Who publishes it. Control+F2 lists them.",
+    ("citations", "kind"): "Primary document, contemporary response or history. Control+F2 lists them.",
 }
 
 dCompanions = {

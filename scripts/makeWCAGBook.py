@@ -276,7 +276,7 @@ def build(oKb, sFolder):
         ("criteria", "seq"): "The criterion's place in WCAG's own order, so 1.4.10 comes after 1.4.9.",
         ("criteria", "number"): "The criterion's number: principle, guideline and criterion, such as 2.4.7.",
         ("criteria", "name"): "The criterion's short name, such as Focus Visible.",
-        ("criteria", "level"): "The conformance level: A, AA or AAA. F4 says what each means.",
+        ("criteria", "level"): "The conformance level: A, AA or AAA. Control+F2 lists them.",
         ("criteria", "version"): "The WCAG version that added the criterion: 2.0, 2.1 or 2.2. A filter on 2.2 finds what is new.",
         ("criteria", "guideline"): "The guideline the criterion is under, by number and name.",
         ("criteria", "principle"): "The principle the criterion is under: Perceivable, Operable, Understandable or Robust.",

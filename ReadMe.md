@@ -27,7 +27,8 @@ DbDo** marked and press Enter. After that, **Alt+Control+D** starts DbDo from
 anywhere in Windows -- D for DbDo.
 
 To update later, press **F11** inside DbDo: Elevate Version. It checks for a
-newer release and offers to install it.
+newer release and offers to install it. A few seconds after DbDo starts, it
+says "F11 to elevate" when a newer release is out, or "Latest version".
 
 ## Quick start
 
@@ -35,7 +36,7 @@ The first time it runs, DbDo opens **RadioTrail**, a database of Internet radio
 stations that comes with it. One table of stations is easy to understand, and
 you hear DbDo do something useful at once.
 
-Seven things to try:
+Eight things to try:
 
 - **Arrow through a table.** Each row is one record. Down and Up move between
   records; Left and Right move between fields. Shift+C, Say Cell, tells you
@@ -54,6 +55,10 @@ Seven things to try:
 - **Find something.** Type the first letters of what you want and the list goes
   there. Control+K, Keywords, finds the next record with your words in any
   field.
+- **Add a record.** Control+N, New Record, opens a form with a box for each
+  field. Type a value, or press Control+F2, Pick Value, to pick one instead: a
+  date from lists of years, months and days, a choice the database lists, or a
+  value already used in that field. Control+Enter saves the record.
 - **Mark records.** Semicolon marks the record you are on and Slash unmarks it;
   Space switches the mark either way. A command that can act on several
   records, such as Play Media, then asks whether you mean the marked ones or

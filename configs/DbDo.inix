@@ -110,13 +110,16 @@ FollowActiveWindow=Y
 ; elsewhere in this file override these; the entries below match
 ; the compiled defaults and may be edited or removed freely.
 ; Empty values always pass (nullable fields).
-BOOLEAN=^(0|1)$
-INTEGERBOOL=^(0|1)$
+BOOLEAN=(?i)^(0|1|y|n|yes|no|t|f|true|false)$
+INTEGERBOOL=(?i)^(0|1|y|n|yes|no|t|f|true|false)$
 INTEGER=^[+-]?[0-9]+$
 REAL=^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$
 NUMERIC=^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$
-TEXTTIME=^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$
-TEXTDATE=^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$
+TEXTTIME=(?i)^[0-9]{1,2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(\s*[ap]\.?\s*m\.?)?$
+TEXTDATETIME=(?i)^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}([ T][0-9]{1,2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(\s*[ap]\.?\s*m\.?)?)?$
+TEXTDATE=^[0-9]{4}(-[0-9]{1,2}(-[0-9]{1,2})?)?$
+TEXTPHONE=^[0-9+()\-. /x]{7,}$
+TEXTEMAIL=^[^@\s]+@[^@\s]+\.[^@\s]+$
 
 [Hotkeys]
 
@@ -162,7 +165,7 @@ Copy Append Record=Alt+Shift+C, Add the current record to the end of the clipboa
 Open Cell Value=Control+Shift+Enter, Open the current cell's value as a file, folder or url
 Browse HTML=Control+Shift+H, Browse the record's Markdown field as a web page
 Open url=Control+Shift+U, Open a web address of the record in the web browser: the one field with an address at once, or a list of them, starting on the one chosen last
-Pick Value=Control+F2, Pick a value from the current field's fixed values
+Pick Value=Control+F2, Pick a value for the current field: a fixed value, a date or time, yes or no, or one it already holds
 Replace=Control+R, Replace text in the fields and records you choose
 Replace with Regex=Control+Shift+R, Replace a regular expression's matches in the fields and records you choose
 Mail Record=Control+M, Send an email message to the current record or the marked ones

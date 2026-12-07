@@ -63,7 +63,7 @@ namespace TwoDb
         // The standard field-type vocabulary DbDo seeds into defs, so
         // an imported shell looks like a DbDo-created one.
         private static readonly string[] aFieldTypes = new string[]
-        { "BLOB", "INTEGER", "INTEGERBOOL", "REAL", "TEXT", "TEXTDATE", "TEXTLINE", "TEXTMARKDOWN", "TEXTMEMO", "TEXTTIME" };
+        { "BLOB", "INTEGER", "INTEGERBOOL", "REAL", "TEXT", "TEXTDATE", "TEXTLINE", "TEXTMARKDOWN", "TEXTMEMO", "TEXTTIME", "TEXTDATETIME" };
 
         private static bool bQuiet = false;
 
@@ -489,8 +489,8 @@ namespace TwoDb
             StringBuilder sbCreate = new StringBuilder();
             sbCreate.Append("CREATE TABLE \"" + sTable + "\" (");
             sbCreate.Append("\"" + sPk + "\" INTEGER PRIMARY KEY AUTOINCREMENT, ");
-            sbCreate.Append("added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
-            sbCreate.Append("edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
+            sbCreate.Append("added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
+            sbCreate.Append("edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
             foreach (string[] aF in lFieldDefs)
                 sbCreate.Append("\"" + aF[0] + "\" " + aF[1] + ", ");
             sbCreate.Append("notes TEXTMARKDOWN, tags TEXTMEMO, ");

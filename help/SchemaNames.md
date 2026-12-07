@@ -16,7 +16,7 @@ The template tables already use the letters a, b, c, d, e, g, i, j, l, m, o, p, 
 
 ## What the table holds
 
-Four kinds of row: a description of the database, of each table, and of each field; each field's pattern; and the choices F4 offers. So it's DbDo's data dictionary as well as its list of permitted values.
+Four kinds of row: a description of the database, of each table, and of each field; each field's pattern; and the choices Control+F2 offers. So it's DbDo's data dictionary as well as its list of permitted values.
 
 ## The candidates
 

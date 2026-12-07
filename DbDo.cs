@@ -3311,7 +3311,7 @@ namespace DbDo
         // override. The shipped settings travel as settings.inix, a name that survives renaming the database; a person's
         // own column, order and filter choices are still written only beside their copy, never into the .db.
         public const string sFilesTableSql = "CREATE TABLE IF NOT EXISTS \"files\" (file_id INTEGER PRIMARY KEY AUTOINCREMENT, "
-            + "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+            + "added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
             + "name TEXTLINE NOT NULL, kind TEXTLINE, content TEXTMEMO, notes TEXTMARKDOWN, tags TEXTMEMO, url TEXTURL, "
             + "look TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, "
             + "prime TEXT GENERATED ALWAYS AS (coalesce(CAST(name AS TEXT),'')) STORED, marked INTEGERBOOL NOT NULL DEFAULT 0)";
@@ -5225,7 +5225,30 @@ namespace DbDo
                 dColumnTypes[sTable] = dForTable;
             }
             string sType;
-            return dForTable.TryGetValue(sColumn, out sType) ? sType : "";
+            if (!dForTable.TryGetValue(sColumn, out sType)) return "";
+            // THE TYPE A COLUMN IS READ AS (7 December 2026). TEXTTIME now means a time of day; a database not yet retyped
+            // by the build declares added, edited and other date-and-time fields TEXTTIME, and reads them as TEXTDATETIME.
+            // The answer is kept, so the sample is read once a table.
+            if (string.Equals(sType, "TEXTTIME", StringComparison.OrdinalIgnoreCase))
+            {
+                string sSample = null;
+                string sName = sColumn.ToLowerInvariant();
+                if (sName != "added" && sName != "edited")
+                {
+                    try
+                    {
+                        int iFound;
+                        string sQuoted = "\"" + sColumn.Replace("\"", "\"\"") + "\"";
+                        List<string[]> lRows = queryRowsSql("SELECT " + sQuoted + " FROM \"" + sTable.Replace("\"", "\"\"") + "\" WHERE coalesce("
+                            + sQuoted + ", '') <> '' LIMIT 1", 1, out iFound);
+                        if (lRows.Count > 0 && lRows[0].Length > 0) sSample = lRows[0][0];
+                    }
+                    catch { }
+                }
+                sType = Homer.ColumnTypes.effectiveType(sType, sColumn, sSample);
+                dForTable[sColumn] = sType;
+            }
+            return sType;
         }
 
         // isMultilineColumn: should the edit dialog show this column
@@ -11859,6 +11882,199 @@ namespace DbDo
     // OK populates dValues with the final field values.
     // =====================================================================
     // =====================================================================
+    // ValuePicker (7 December 2026): the friendly way to fill a field, beside typing it.
+    //
+    // Jamal's design: a power user types a value directly; anyone may instead press Control+F2 -- the grid's Pick Value
+    // key, in the F2 family that edits -- or F4 or Alt+DownArrow, the Windows keys that open a list, and get a dialog
+    // that composes the value, especially after a typed value fails the field's pattern. Every picker is made of list
+    // boxes, the control every screen reader handles best; the WinForms calendar, slider and spin box are left out,
+    // since their screen reader support has a history of gaps. The kinds, from a survey of every field of every shipped
+    // template on 7 December 2026:
+    //   list      -- defs values, or the records a link field can point to (148 fields)
+    //   date, yearmonth, year, time, datetime -- the kit's date and time picker, by the declared type (TEXTDATE,
+    //               TEXTTIME a time of day, TEXTDATETIME) and, for a date and time, the value's dash and colon; and year
+    //               for an INTEGER year field such as born
+    //   yesno     -- Yes or No, stored as 1 or 0: INTEGERBOOL and BOOLEAN, and an INTEGER field holding only 0 and 1
+    //   values    -- the values already in the field, for any other line of text or number
+    //   url       -- the web address on the clipboard, then the addresses already in the field
+    //   file, folder -- the Windows Open dialog, choosing a file (TEXTPATH) or a folder (TEXTFOLDER)
+    //   null      -- nothing to pick: a memo or Markdown field, or binary data
+    // =====================================================================
+    public static class ValuePicker
+    {
+        private const int iMaxValues = 500;
+        private static readonly Dictionary<string, bool> dYesNo = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        public static string kindOf(DbDoManager mgr, string sTable, string sColumn, string sDeclared, string sCurrent, int iLookups)
+        {
+            if (iLookups > 0) return "list";
+            if (string.IsNullOrEmpty(sColumn)) return null;
+            string sType = (sDeclared ?? "").Trim().ToUpperInvariant();
+            string sName = sColumn.ToLowerInvariant();
+            string sNow = (sCurrent ?? "").Trim();
+            if (sType == "BLOB") return null;
+            // A web address, a file or a folder (7 December 2026, Jamal's brainstorm): the clipboard's address or one
+            // already used; the Windows Open dialog; the same dialog choosing a folder.
+            if (sType == "TEXTURL" || sName == "url" || sName.EndsWith("_url")) return "url";
+            if (sType == "TEXTPATH") return "file";
+            if (sType == "TEXTFOLDER") return "folder";
+            try { if (mgr != null && mgr.isMultilineColumn(sTable, sColumn)) return null; } catch { }
+            if (sName == "tags" || sName == "notes") return null;
+            bool bDash = System.Text.RegularExpressions.Regex.IsMatch(sNow, "^[0-9]{4}-");
+            bool bColon = sNow.IndexOf(':') >= 0;
+            if (sType == "TEXTDATE")
+            {
+                if (System.Text.RegularExpressions.Regex.IsMatch(sNow, "^[0-9]{4}$")) return "year";
+                if (System.Text.RegularExpressions.Regex.IsMatch(sNow, "^[0-9]{4}-[0-9]{1,2}$")) return "yearmonth";
+                return "date";
+            }
+            if (sType == "TEXTTIME") return "time";
+            if (sType == "TEXTDATETIME")
+            {
+                // Jamal's point: the dash and the colon tell a date from a time; an empty field takes a date and time.
+                if (bDash && !bColon) return "date";
+                if (bColon && !bDash) return "time";
+                return "datetime";
+            }
+            if (sType == "INTEGERBOOL" || sType == "BOOLEAN") return "yesno";
+            if (sType == "INTEGER" || sType == "INT")
+            {
+                if (isYearName(sName)) return "year";
+                if (holdsOnlyZeroAndOne(mgr, sTable, sColumn)) return "yesno";
+            }
+            return "values";
+        }
+
+        // isYearName: an INTEGER field named for a year -- year, born, died, or ending in _year.
+        private static bool isYearName(string sName)
+        {
+            return sName == "year" || sName.EndsWith("_year") || sName == "born" || sName == "died"
+                || sName == "founded" || sName == "established";
+        }
+
+        // holdsOnlyZeroAndOne: an INTEGER field whose stored values are only 0 and 1, such as JobTrail's done and counts.
+        private static bool holdsOnlyZeroAndOne(DbDoManager mgr, string sTable, string sColumn)
+        {
+            bool bYes;
+            string sKey = (sTable ?? "") + "." + sColumn;
+            if (dYesNo.TryGetValue(sKey, out bYes)) return bYes;
+            bYes = false;
+            string sName = sColumn.ToLowerInvariant();
+            if (mgr != null && !sName.EndsWith("_id") && sName != "ordinal" && !string.IsNullOrEmpty(sTable))
+            {
+                try
+                {
+                    int iFound;
+                    List<string[]> lRows = mgr.queryRowsSql("SELECT DISTINCT " + quoted(sColumn) + " FROM " + quoted(sTable)
+                        + " WHERE " + quoted(sColumn) + " IS NOT NULL LIMIT 3", 3, out iFound);
+                    bYes = lRows.Count > 0;
+                    foreach (string[] aRow in lRows) if (aRow.Length == 0 || (aRow[0] != "0" && aRow[0] != "1")) bYes = false;
+                    // AND A DEFAULT OF 0 OR 1 (7 December 2026): a number field with few entries can hold only 0 and 1 by
+                    // chance; a yes-or-no field, such as JobTrail's done and counts, also starts as 0 or 1.
+                    if (bYes)
+                    {
+                        List<string[]> lDefault = mgr.queryRowsSql("SELECT dflt_value FROM pragma_table_info('" + sTable.Replace("'", "''")
+                            + "') WHERE name = '" + sColumn.Replace("'", "''") + "'", 1, out iFound);
+                        string sDefault = (lDefault.Count > 0 && lDefault[0].Length > 0) ? lDefault[0][0].Trim('\'', '(', ')', ' ') : "";
+                        bYes = sDefault == "0" || sDefault == "1";
+                    }
+                }
+                catch (Exception ex) { DbDoLog.write("Pick Value: checking " + sKey + " for yes or no failed: " + ex.Message); }
+            }
+            dYesNo[sKey] = bYes;
+            return bYes;
+        }
+
+        private static string quoted(string sName) { return "\"" + (sName ?? "").Replace("\"", "\"\"") + "\""; }
+
+        // tipFor: the sentence a field's tip adds, so Shift+F1 and the status line say how to pick.
+        public static string tipFor(string sKind, int iLookups, string sLinkTable)
+        {
+            switch (sKind)
+            {
+                case "list":
+                    return "Control+F2 picks from " + iLookups + (!string.IsNullOrEmpty(sLinkTable)
+                        ? (iLookups == 1 ? " record of " : " records of ") + sLinkTable + "." : (iLookups == 1 ? " value." : " values."));
+                case "date": return "Control+F2 picks a date.";
+                case "yearmonth": return "Control+F2 picks a year and month.";
+                case "year": return "Control+F2 picks a year.";
+                case "time": return "Control+F2 picks a time.";
+                case "datetime": return "Control+F2 picks a date and time.";
+                case "yesno": return "Control+F2 picks yes or no.";
+                case "values": return "Control+F2 picks from the values already in this field.";
+                case "url": return "Control+F2 picks the web address on the clipboard, or one already in this field.";
+                case "file": return "Control+F2 picks a file.";
+                case "folder": return "Control+F2 picks a folder.";
+                default: return "";
+            }
+        }
+
+        // spoken: what DbDo says after a pick -- Yes or No for a yes-or-no field, else the value.
+        public static string spoken(string sValue, string sKind)
+        {
+            if (sKind == "yesno") return sValue == "1" ? "Yes" : sValue == "0" ? "No" : sValue;
+            return sValue;
+        }
+
+        // pick: open the picker that suits the field as it stands; the value picked, or null when cancelled or empty.
+        public static string pick(DbDoManager mgr, string sTable, string sColumn, string sDeclared, string sCurrent, List<string> lsLookups)
+        {
+            string sKind = kindOf(mgr, sTable, sColumn, sDeclared, sCurrent, lsLookups == null ? 0 : lsLookups.Count);
+            string sTitle = "Pick " + sColumn;
+            switch (sKind)
+            {
+                case "list": return Homer.LbcAsk.pickValue(sTitle, sColumn, lsLookups, null, sCurrent);
+                case "date": return Homer.LbcAsk.pickDateTime(null, 3, false, sCurrent);
+                case "yearmonth": return Homer.LbcAsk.pickDateTime(null, 2, false, sCurrent);
+                case "year": return Homer.LbcAsk.pickDateTime(null, 1, false, sCurrent);
+                case "time": return Homer.LbcAsk.pickDateTime(null, 0, true, sCurrent);
+                case "datetime": return Homer.LbcAsk.pickDateTime(null, 3, true, sCurrent);
+                case "yesno": return Homer.LbcAsk.pickValue(sTitle, sColumn, new List<string> { "1", "0" }, new List<string> { "Yes", "No" }, sCurrent);
+                case "values":
+                {
+                    List<string> lsValues = valuesIn(mgr, sTable, sColumn);
+                    if (lsValues.Count == 0) { Say.say(sColumn + " has no values yet; type one"); return null; }
+                    return Homer.LbcAsk.pickValue(sTitle, sColumn, lsValues, null, sCurrent);
+                }
+                case "file": return Homer.LbcAsk.pickFile(sTitle, sCurrent);
+                case "folder": return Homer.LbcAsk.pickFolder(sTitle, sCurrent);
+                case "url":
+                {
+                    // The clipboard's web address first, shown as such, then the addresses already in the field.
+                    List<string> lsValues = new List<string>(), lsShown = new List<string>();
+                    string sClip = "";
+                    try { if (Clipboard.ContainsText()) sClip = (Clipboard.GetText() ?? "").Trim(); } catch { }
+                    if (System.Text.RegularExpressions.Regex.IsMatch(sClip, @"^https?://\S+$")) { lsValues.Add(sClip); lsShown.Add("From the clipboard: " + sClip); }
+                    foreach (string sUrl in valuesIn(mgr, sTable, sColumn))
+                        if (!lsValues.Contains(sUrl)) { lsValues.Add(sUrl); lsShown.Add(sUrl); }
+                    if (lsValues.Count == 0) { Say.say("No web address on the clipboard or in " + sColumn + " yet; type or paste one"); return null; }
+                    return Homer.LbcAsk.pickValue(sTitle, sColumn, lsValues, lsShown, sCurrent);
+                }
+                default:
+                    Say.say(sColumn + " has nothing to pick; type it");
+                    return null;
+            }
+        }
+
+        // valuesIn: the distinct values already in a field, in order without regard to case, up to 500.
+        public static List<string> valuesIn(DbDoManager mgr, string sTable, string sColumn)
+        {
+            List<string> lsValues = new List<string>();
+            if (mgr == null || string.IsNullOrEmpty(sTable) || string.IsNullOrEmpty(sColumn)) return lsValues;
+            try
+            {
+                int iFound;
+                string sCol = "CAST(" + quoted(sColumn) + " AS TEXT)";
+                foreach (string[] aRow in mgr.queryRowsSql("SELECT DISTINCT " + sCol + " FROM " + quoted(sTable) + " WHERE " + sCol
+                    + " IS NOT NULL AND " + sCol + " <> '' ORDER BY 1 COLLATE NOCASE LIMIT " + iMaxValues, iMaxValues, out iFound))
+                    if (aRow.Length > 0 && aRow[0].Length > 0) lsValues.Add(aRow[0]);
+            }
+            catch (Exception ex) { DbDoLog.write("Pick Value: the values of " + sTable + "." + sColumn + " could not be read: " + ex.Message); }
+            return lsValues;
+        }
+    }
+
+    // =====================================================================
     // RecordEditDialog: dynamic per-column field editor. Builds a
     // labeled text input per column from a list of column names.
     // The caller passes initial values, an editable-flags list (false
@@ -12043,6 +12259,10 @@ namespace DbDo
                     string[] aPatternTip = lookupFieldPattern(sCol);
                     if (sbTip.Length > 0) sbTip.Append(' ');
                     if (aPatternTip != null && aPatternTip[1].Length > 0) sbTip.Append(aPatternTip[1]);
+                    // A PLAIN SENTENCE, NOT THE PATTERN (7 December 2026): Jamal heard "must match ^$|^[0-9]{4}-..." on
+                    // JobTrail's action_date. The type's own sentence says the same thing in words; the pattern is still
+                    // there for Alt+Shift+P to show and edit.
+                    else if (typeMessage(sDeclared).Length > 0) sbTip.Append(typeMessage(sDeclared));
                     else sbTip.Append("must match ").Append(sRegex);
                 }
                 // Defs-driven pick list: when the builtin defs
@@ -12054,18 +12274,16 @@ namespace DbDo
                 List<string> lsLookups = (lsLinkLabels != null) ? lsLinkLabels
                     : (inputMgr != null) ? inputMgr.getLookupValues(sTableName, sCol, 500)
                     : new List<string>();
-                if (lsLookups.Count > 0)
+                // PICK VALUE IN EVERY FIELD (7 December 2026): Control+F2, the grid's Pick Value key, with F4 and
+                // Alt+DownArrow, the Windows keys that open a list, offers the friendly way to fill the field -- its
+                // defs values or linked records, a date or time, a year, yes or no, or the values already in the field.
+                // ValuePicker decides which; a memo, a url or binary data has nothing to pick, so says nothing here.
+                string sPickKind = bEditable ? ValuePicker.kindOf(inputMgr, sTableName, sCol, sDeclared, sDisplay, lsLookups.Count) : null;
+                string sPickTip = ValuePicker.tipFor(sPickKind, lsLookups.Count, lsLinkLabels != null ? sLinkTable : null);
+                if (sPickTip.Length > 0)
                 {
                     if (sbTip.Length > 0) sbTip.Append(' ');
-                    sbTip.Append("F4 picks from ").Append(lsLookups.Count)
-                        .Append(lsLinkLabels != null ? (lsLookups.Count == 1 ? " record of " : " records of ") + sLinkTable
-                            : (lsLookups.Count == 1 ? " value" : " values"));
-                }
-                // A date or time field with no listed values: F4 opens the date and time picker (7 December 2026).
-                if (lsLookups.Count == 0 && bEditable && dateTimeShape(sDeclared, "") != null)
-                {
-                    if (sbTip.Length > 0) sbTip.Append(' ');
-                    sbTip.Append("F4 picks a ").Append(dateTimeShape(sDeclared, "") == "datetime" ? "date and time." : "date.");
+                    sbTip.Append(sPickTip);
                 }
                 string sTip = sbTip.ToString();
 
@@ -12099,42 +12317,25 @@ namespace DbDo
                     string sAboutField;
                     if (!dColumnDoc.TryGetValue(sCol, out sAboutField)) sAboutField = "";
                     string[] aPatternNow = lookupFieldPattern(sCol);
-                    if (aPatternNow != null) dlg.addPattern(tb, aPatternNow[0], sAboutField.Trim());
+                    // A value that does not fit is told how to pick one instead (7 December 2026).
+                    string sPickHint = sPickKind != null ? " Control+F2 picks one." : "";
+                    if (aPatternNow != null) dlg.addPattern(tb, aPatternNow[0], (sAboutField.Trim() + sPickHint).Trim());
                     else
                     {
                         string sTypePattern = typeDefaultRegex(sDeclared);
-                        if (!string.IsNullOrEmpty(sTypePattern)) dlg.addPattern(tb, "^$|(?:" + sTypePattern + ")", typeMessage(sDeclared));
+                        if (!string.IsNullOrEmpty(sTypePattern)) dlg.addPattern(tb, "^$|(?:" + sTypePattern + ")", typeMessage(sDeclared) + sPickHint);
                     }
                 }
-                if (lsLookups.Count > 0 && bEditable)
+                if (sPickKind != null)
                 {
-                    string sColCaptured = sCol;
-                    List<string> lsCaptured = lsLookups;
+                    int iPickField = lTextBoxes.Count;
                     tb.KeyDown += delegate(object sndKey, KeyEventArgs evKey)
                     {
-                        if (evKey.KeyData != Keys.F4
+                        if (evKey.KeyData != (Keys.Control | Keys.F2) && evKey.KeyData != Keys.F4
                             && evKey.KeyData != (Keys.Alt | Keys.Down)) return;
                         evKey.Handled = true;
                         evKey.SuppressKeyPress = true;
-                        TextBox tbTarget = sndKey as TextBox;
-                        if (tbTarget == null) return;
-                        string sChosen = pickLookupValue(sColCaptured, lsCaptured, tbTarget.Text);
-                        if (sChosen == null) return;
-                        tbTarget.Text = sChosen;
-                        tbTarget.SelectionStart = tbTarget.TextLength;
-                        Say.say(sChosen);
-                    };
-                }
-                else if (bEditable && dateTimeShape(sDeclared, "") != null)
-                {
-                    string sDeclaredCaptured = sDeclared;
-                    tb.KeyDown += delegate(object sndKey, KeyEventArgs evKey)
-                    {
-                        if (evKey.KeyData != Keys.F4
-                            && evKey.KeyData != (Keys.Alt | Keys.Down)) return;
-                        evKey.Handled = true;
-                        evKey.SuppressKeyPress = true;
-                        pickDateTimeInto(sndKey as TextBox, sDeclaredCaptured);
+                        pickInto(iPickField, sndKey as TextBox);
                     };
                 }
                 lTextBoxes.Add(tb);
@@ -12143,53 +12344,20 @@ namespace DbDo
             }
         }
 
-        // dateTimeShape (7 December 2026): what the date and time picker offers for a field -- "date", "time",
-        // "datetime", or null for a field that is not a date or time. Jamal's point: the dash and the colon already
-        // tell a date from a time, so a value in the field decides first -- a dash means a date part, a colon a time
-        // part. An empty field falls back on the declared type: TEXTDATE a date, TEXTTIME a date and time, since every
-        // TEXTTIME column so far (added and edited among them) holds a date with a time. No new subtypes for now; a
-        // time-of-day type waits for a real column that needs one.
-        private static string dateTimeShape(string sDeclared, string sValue)
+        // pickInto (7 December 2026): Pick Value in a form -- Control+F2, F4, Alt+DownArrow or the field's context
+        // menu. ValuePicker opens the picker that suits the field as it stands now, so a catalog date of 1952 gets a
+        // year and 1952-06 a year and month; the value picked goes in the field and is said.
+        private void pickInto(int iField, TextBox tbTarget)
         {
-            string sType = (sDeclared ?? "").Trim().ToUpperInvariant();
-            if (sType != "TEXTDATE" && sType != "TEXTTIME") return null;
-            string sNow = (sValue ?? "").Trim();
-            bool bDash = System.Text.RegularExpressions.Regex.IsMatch(sNow, "^[0-9]{4}-");
-            bool bColon = sNow.IndexOf(':') >= 0;
-            if (sType == "TEXTDATE") return "date";
-            if (bDash && !bColon) return "date";
-            if (bColon && !bDash) return "time";
-            return "datetime";
-        }
-
-        // pickDateTimeInto: open the kit's date and time picker on a field, put the composed value in it, and say it.
-        private void pickDateTimeInto(TextBox tbTarget, string sDeclared)
-        {
-            if (tbTarget == null || tbTarget.ReadOnly) return;
-            string sShape = dateTimeShape(sDeclared, tbTarget.Text);
-            if (sShape == null) return;
-            string sChosen = Homer.LbcAsk.pickDateTime(null, sShape != "time", sShape != "date", tbTarget.Text);
+            if (tbTarget == null || tbTarget.ReadOnly || iField < 0 || iField >= lColumnNames.Count) return;
+            string sCol = lColumnNames[iField];
+            string sDeclared = iField < lDeclaredTypes.Count ? lDeclaredTypes[iField] : "";
+            List<string> lsLookups = iField < lLookupLists.Count ? lLookupLists[iField] : null;
+            string sChosen = ValuePicker.pick(mgr, sTableName, sCol, sDeclared, tbTarget.Text, lsLookups);
             if (sChosen == null) return;
             tbTarget.Text = sChosen;
             tbTarget.SelectionStart = tbTarget.TextLength;
-            Say.say(sChosen);
-        }
-
-        // pickLookupValue: modal pick list over the defs-supplied
-        // values for one field. Returns the chosen value, or null on
-        // cancel. The current field text preselects its entry when it
-        // matches one, so F4 on an already-valid field lands on that
-        // value rather than the top of the list.
-        private string pickLookupValue(string sCol, List<string> lsValues, string sCurrent)
-        {
-            using (LbcDialog dlgPick = new LbcDialog("Pick " + sCol, dlg.form))
-            {
-                ListBox lb = dlgPick.addListBox("Choose a value for " + sCol + ":",
-                    lsValues, sCurrent);
-                if (!string.Equals(dlgPick.runWithButtons(new string[] { "OK", "Cancel" }),
-                        "OK", StringComparison.OrdinalIgnoreCase)) return null;
-                return (lb.SelectedItem != null) ? lb.SelectedItem.ToString() : null;
-            }
+            Say.say(ValuePicker.spoken(sChosen, ValuePicker.kindOf(mgr, sTableName, sCol, sDeclared, sChosen, lsLookups == null ? 0 : lsLookups.Count)));
         }
 
         // Show the dialog modally. Sets ok and populates dValues if
@@ -12404,31 +12572,15 @@ namespace DbDo
                 Say.sayForced("null");
             };
             cms.Items.Add(item);
-            if (lsLookups != null)
+            int iField = lColumnNames.IndexOf(sField);
+            string sDeclaredHere = (iField >= 0 && iField < lDeclaredTypes.Count) ? lDeclaredTypes[iField] : "";
+            if (!tb.ReadOnly && iField >= 0
+                && ValuePicker.kindOf(mgr, sTableName, sField, sDeclaredHere, tb.Text, lsLookups == null ? 0 : lsLookups.Count) != null)
             {
                 item = new ToolStripMenuItem("Pick &Value...");
-                item.ShortcutKeyDisplayString = "F4";
-                item.Click += delegate(object o, EventArgs e)
-                {
-                    string sChosen = pickLookupValue(sField, lsLookups, tb.Text);
-                    if (sChosen == null) return;
-                    tb.Text = sChosen;
-                    tb.SelectionStart = tb.TextLength;
-                    Say.say(sChosen);
-                };
+                item.ShortcutKeyDisplayString = "Control+F2";
+                item.Click += delegate(object o, EventArgs e) { pickInto(iField, tb); };
                 cms.Items.Add(item);
-            }
-            else
-            {
-                int iField = lColumnNames.IndexOf(sField);
-                string sDeclaredHere = (iField >= 0 && iField < lDeclaredTypes.Count) ? lDeclaredTypes[iField] : "";
-                if (!tb.ReadOnly && dateTimeShape(sDeclaredHere, "") != null)
-                {
-                    item = new ToolStripMenuItem("Pick &Value...");
-                    item.ShortcutKeyDisplayString = "F4";
-                    item.Click += delegate(object o, EventArgs e) { pickDateTimeInto(tb, sDeclaredHere); };
-                    cms.Items.Add(item);
-                }
             }
             cms.Items.Add(new ToolStripSeparator());
             item = new ToolStripMenuItem("Save and Next &Record");
@@ -12522,12 +12674,14 @@ namespace DbDo
                 // A link field takes a linked record's look (or prime), or its id.
                 if (i < lLinkIds.Count && lLinkIds[i] != null)
                 {
-                    if (linkIdFor(i, sVal) == null) sProblem = "no linked record reads " + sVal.Trim() + ". F4 picks one.";
+                    if (linkIdFor(i, sVal) == null) sProblem = "no linked record reads " + sVal.Trim() + ". Control+F2 picks one.";
                 }
                 else
                 {
-                    // Type-aware parse check.
+                    // Type-aware parse check, with the way to pick a value instead when the field has one (7 December 2026).
                     sProblem = checkTypeParse(sVal, sDeclared);
+                    if (sProblem != null && ValuePicker.kindOf(mgr, sTableName, sCol, sDeclared, "", i < lLookupLists.Count && lLookupLists[i] != null ? lLookupLists[i].Count : 0) != null)
+                        sProblem = sProblem.TrimEnd() + (sProblem.TrimEnd().EndsWith(".") ? "" : ".") + " Control+F2 picks one.";
                 }
                 if (sProblem == null) continue;
                 lsProblems.Add(sCol + ": " + sProblem);
@@ -12552,6 +12706,16 @@ namespace DbDo
         private static string checkTypeParse(string sValue, string sDeclared)
         {
             if (string.IsNullOrEmpty(sDeclared)) return null;
+            // THE HOMER DATE, TIME AND YES-OR-NO TYPES, EXACTLY (7 December 2026). The checks below go by words in a type's
+            // name, which cannot tell TEXTTIME, a time of day, from TEXTDATETIME, and refused a catalog date such as 1952.
+            switch (sDeclared.Trim().ToUpperInvariant())
+            {
+                case "INTEGERBOOL":
+                case "BOOLEAN":      return yesNoValue(sValue) != null ? null : "expected yes or no: 1 or y for yes, 0 or n for no";
+                case "TEXTDATE":     return dateValue(sValue) != null ? null : "expected a date as year-month-day, or a year and month, or a year";
+                case "TEXTTIME":     return timeValue(sValue) != null ? null : "expected a time of day, such as 14:30 or 2:30 pm";
+                case "TEXTDATETIME": return dateTimeValue(sValue) != null ? null : "expected a date as year-month-day, with a time after it if you like";
+            }
             string sLow = sDeclared.ToLowerInvariant();
             // Numeric integer
             if (sLow.Contains("int") || sLow == "integer")
@@ -12603,6 +12767,11 @@ namespace DbDo
         private static string convertForDisplay(string sValue, string sDeclared)
         {
             if (string.IsNullOrEmpty(sValue) || string.IsNullOrEmpty(sDeclared)) return sValue;
+            // The Homer date and time types are stored in SQLite's own text forms, so they show as stored.
+            switch (sDeclared.Trim().ToUpperInvariant())
+            {
+                case "TEXTDATE": case "TEXTTIME": case "TEXTDATETIME": return sValue;
+            }
             string sLow = sDeclared.ToLowerInvariant();
             try
             {
@@ -12660,6 +12829,63 @@ namespace DbDo
         // a passthrough; for dates we always emit ISO yyyy-MM-dd[T...]
         // since that's what every backend (SQLite, Access, dBASE)
         // accepts unambiguously.
+        // yesNoValue: 1 for 1, y, yes, t or true; 0 for 0, n, no, f or false; any case; else null.
+        internal static string yesNoValue(string sValue)
+        {
+            switch ((sValue ?? "").Trim().ToLowerInvariant())
+            {
+                case "1": case "y": case "yes": case "t": case "true": return "1";
+                case "0": case "n": case "no": case "f": case "false": return "0";
+                default: return null;
+            }
+        }
+
+        // dateValue: a whole or partial date in its stored form -- 2026-12-07, 2026-12 or 2026 -- with the month and day
+        // given two digits; null when it is not a real date.
+        internal static string dateValue(string sValue)
+        {
+            System.Text.RegularExpressions.Match oMatch = System.Text.RegularExpressions.Regex.Match((sValue ?? "").Trim(), @"^([0-9]{4})(?:-([0-9]{1,2})(?:-([0-9]{1,2}))?)?$");
+            if (!oMatch.Success) return null;
+            int iYear = int.Parse(oMatch.Groups[1].Value);
+            if (!oMatch.Groups[2].Success) return iYear.ToString("0000");
+            int iMonth = int.Parse(oMatch.Groups[2].Value);
+            if (iYear < 1 || iMonth < 1 || iMonth > 12) return null;
+            if (!oMatch.Groups[3].Success) return iYear.ToString("0000") + "-" + iMonth.ToString("00");
+            int iDay = int.Parse(oMatch.Groups[3].Value);
+            if (iDay < 1 || iDay > DateTime.DaysInMonth(iYear, iMonth)) return null;
+            return iYear.ToString("0000") + "-" + iMonth.ToString("00") + "-" + iDay.ToString("00");
+        }
+
+        // timeValue: a time of day in its stored form, HH:mm or HH:mm:ss, from 14:30, 9:05, 14:30:15 or 2:30 pm; else null.
+        internal static string timeValue(string sValue)
+        {
+            System.Text.RegularExpressions.Match oMatch = System.Text.RegularExpressions.Regex.Match((sValue ?? "").Trim(),
+                @"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2})(?:\.[0-9]+)?)?\s*(?:([aApP])\.?\s*[mM]\.?)?$");
+            if (!oMatch.Success) return null;
+            int iHour = int.Parse(oMatch.Groups[1].Value), iMinute = int.Parse(oMatch.Groups[2].Value);
+            int iSecond = oMatch.Groups[3].Success ? int.Parse(oMatch.Groups[3].Value) : 0;
+            if (oMatch.Groups[4].Success)
+            {
+                if (iHour < 1 || iHour > 12) return null;
+                bool bAfternoon = char.ToLowerInvariant(oMatch.Groups[4].Value[0]) == 'p';
+                iHour = (iHour % 12) + (bAfternoon ? 12 : 0);
+            }
+            if (iHour > 23 || iMinute > 59 || iSecond > 59) return null;
+            return iHour.ToString("00") + ":" + iMinute.ToString("00") + (oMatch.Groups[3].Success ? ":" + iSecond.ToString("00") : "");
+        }
+
+        // dateTimeValue: a whole date, with a time of day after it if one was given, in its stored form; else null.
+        internal static string dateTimeValue(string sValue)
+        {
+            string sTrim = (sValue ?? "").Trim();
+            int iGap = sTrim.IndexOfAny(new char[] { ' ', 'T' });
+            string sDate = dateValue(iGap > 0 ? sTrim.Substring(0, iGap) : sTrim);
+            if (sDate == null || sDate.Length != 10) return null;
+            if (iGap < 0) return sDate;
+            string sTime = timeValue(sTrim.Substring(iGap + 1));
+            return sTime == null ? null : sDate + " " + sTime;
+        }
+
         // linkIdFor: the id a link field's text stands for -- the text when it is
         // a label, the text itself when it is already an id, else null. A field
         // that is not a link returns its text unchanged.
@@ -12677,6 +12903,14 @@ namespace DbDo
         private static string convertForStorage(string sValue, string sDeclared)
         {
             if (string.IsNullOrEmpty(sValue) || string.IsNullOrEmpty(sDeclared)) return sValue;
+            // Typed shortcuts become the stored form (7 December 2026): y or yes is 1, 2:30 pm is 14:30, 2026-1-5 is 2026-01-05.
+            switch (sDeclared.Trim().ToUpperInvariant())
+            {
+                case "INTEGERBOOL": case "BOOLEAN": return yesNoValue(sValue) ?? sValue;
+                case "TEXTDATE": return dateValue(sValue) ?? sValue;
+                case "TEXTTIME": return timeValue(sValue) ?? sValue;
+                case "TEXTDATETIME": return dateTimeValue(sValue) ?? sValue;
+            }
             string sLow = sDeclared.ToLowerInvariant();
             try
             {
@@ -12768,21 +13002,28 @@ namespace DbDo
         // never reach here (nullable columns pass), and unknown
         // types validate freely.
         // typeMessage: what to say when a value does not fit its type's pattern.
-        private static string typeMessage(string sDeclared)
+        internal static string typeMessage(string sDeclared)
         {
             switch ((sDeclared ?? "").Trim().ToUpperInvariant())
             {
-                case "BOOLEAN":  return "Type 1 for yes or 0 for no.";
-                case "INTEGERBOOL": return "Type 1 for yes or 0 for no.";
+                case "BOOLEAN":  return "Type 1 or y for yes, 0 or n for no.";
+                case "INTEGERBOOL": return "Type 1 or y for yes, 0 or n for no.";
+                case "TEXTDATETIME": return "Type a date as year-month-day, such as 2026-11-03, with a time after it if you like, such as 2026-11-03 14:30.";
+                case "TEXTEMAIL": return "Type an email address, such as name@example.com.";
+                case "TEXTPHONE": return "Type a phone number of at least seven digits, such as 206-555-0100.";
                 case "INTEGER":  return "Type a whole number, such as 12.";
                 case "TEXTDATE": return "Type a date as year-month-day, such as 2026-11-03, or just the year and month, or the year.";
                 case "REAL":     return "Type a number, such as 3.5.";
                 case "NUMERIC":  return "Type a number, such as 3.5.";
-                case "TEXTTIME": return "Type a date as year-month-day, such as 2026-11-03, with a time after it if you like.";
+                case "TEXTTIME": return "Type a time of day, such as 14:30 or 2:30 pm, with seconds after it if you like.";
                 case "TEXTURL":  return "Type a web address that begins with https:// or http://, with no spaces.";
                 default:         return "";
             }
         }
+
+        private static readonly string[] aRetiredPatterns = new string[] {
+            @"BOOLEAN=^(0|1)$", @"INTEGERBOOL=^(0|1)$", @"TEXTDATE=^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+            @"TEXTTIME=^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$" };
 
         private string typeDefaultRegex(string sDeclared)
         {
@@ -12794,18 +13035,28 @@ namespace DbDo
             try { sUser = DbDoForm.readPerDbValue("Validation", sKey); } catch { }
             if (!string.IsNullOrEmpty(sUser)) return sUser;
             try { sUser = DbDoForm.IniSession.read("Validation", sKey); } catch { }
+            // AN OLDER SETTINGS FILE'S LINE IS NOT USED (7 December 2026): DbDo.inix once shipped TEXTTIME a date-and-time
+            // pattern, and yes or no and dates stricter ones than DbDo takes now. A line still holding one of those
+            // shipped values gives way to the type's own; a pattern of your own still wins.
+            if (!string.IsNullOrEmpty(sUser) && Array.IndexOf(aRetiredPatterns, sKey + "=" + sUser) >= 0) sUser = null;
             if (!string.IsNullOrEmpty(sUser)) return sUser;
             switch (sKey)
             {
-                case "BOOLEAN":  return "^(0|1)$";
+                // Yes or no takes y, yes, n, no, true and false as typed, any case, and stores 1 or 0 (7 December 2026).
+                case "BOOLEAN":  return "(?i)^(0|1|y|n|yes|no|t|f|true|false)$";
                 // INTEGERBOOL (1 December 2026): the kit's yes-or-no type, stored as 1 or 0, as marked is.
-                case "INTEGERBOOL": return "^(0|1)$";
+                case "INTEGERBOOL": return "(?i)^(0|1|y|n|yes|no|t|f|true|false)$";
                 case "INTEGER":  return "^[+-]?[0-9]+$";
                 // TEXTDATE (1 December 2026): a date alone, or a year and month, or a year, as a catalog often has.
-                case "TEXTDATE": return @"^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$";
+                case "TEXTDATE": return @"^[0-9]{4}(-[0-9]{1,2}(-[0-9]{1,2})?)?$";
                 case "REAL":     return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$";
                 case "NUMERIC":  return @"^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$";
-                case "TEXTTIME": return @"^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?)?$";
+                // TEXTTIME is a time of day, and TEXTDATETIME a date and time (7 December 2026); a time takes am or pm too.
+                case "TEXTTIME": return @"(?i)^[0-9]{1,2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(\s*[ap]\.?\s*m\.?)?$";
+                case "TEXTDATETIME": return @"(?i)^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}([ T][0-9]{1,2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(\s*[ap]\.?\s*m\.?)?)?$";
+                // Phone and email (7 December 2026): the patterns the templates' defs gave these fields, now the types' own.
+                case "TEXTPHONE": return @"^[0-9+()\-. /x]{7,}$";
+                case "TEXTEMAIL": return @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
                 // TEXTURL (5 December 2026, Jamal: "Evaluate whether the url field should have such a regex"). Yes: the
                 // type says "a web address", Open url hands the value to Windows as it is, and a typo -- a space, a
                 // missing https://, "htps:/" -- would open nothing, or something else, with no word why. Every url field in
@@ -23837,8 +24088,8 @@ namespace DbDo
             StringBuilder sbCreate = new StringBuilder();
             sbCreate.Append("CREATE TABLE \"" + sTable + "\" (");
             sbCreate.Append("\"" + sPk + "\" INTEGER PRIMARY KEY AUTOINCREMENT, ");
-            sbCreate.Append("added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
-            sbCreate.Append("edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
+            sbCreate.Append("added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
+            sbCreate.Append("edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ");
             foreach (string[] aF in lFieldDefs)
                 sbCreate.Append("\"" + aF[0] + "\" " + aF[1] + ", ");
             // notes, tags, url, look, prime, marked (24 November 2026): the order Metadata.StandardTrail names.
@@ -27903,18 +28154,36 @@ namespace DbDo
                 try { lsCellLookups = db.getLookupValues(db.currentTable, sColumn, 500); }
                 catch (Exception exLk) { try { DbDoLog.write("Edit Cell defs failed: " + exLk.Message); } catch { } }
                 bool bHasLookups = lsCellLookups != null && lsCellLookups.Count > 0;
+                // PICK VALUE HERE TOO (7 December 2026): the same pickers as the record forms, on the same keys.
+                string sCellDeclared = "";
+                try { sCellDeclared = db.getColumnDeclaredType(db.currentTable, sColumn) ?? ""; } catch { }
+                string sCellKind = ValuePicker.kindOf(db, db.currentTable, sColumn, sCellDeclared, sOriginal, bHasLookups ? lsCellLookups.Count : 0);
                 string sBaseTip = "New value for the field. Tab to OK to commit; Cancel to discard.";
-                string sFullTip = bHasLookups
-                    ? sBaseTip + " F4 picks from " + lsCellLookups.Count
-                        + (lsCellLookups.Count == 1 ? " value." : " values.")
-                    : sBaseTip;
+                string sPickTip = ValuePicker.tipFor(sCellKind, bHasLookups ? lsCellLookups.Count : 0, null);
+                string sFullTip = sPickTip.Length > 0 ? sBaseTip + " " + sPickTip : sBaseTip;
                 TextBox tb;
                 if (sOriginal.IndexOf('\n') >= 0 || sOriginal.Length > 100)
                     tb = dlg.addMemoBox("Field &value:", sOriginal, sFullTip);
                 else
                     tb = dlg.addInputBox("Field &value:", sOriginal, sFullTip);
-                LbcTextBox tbLbc = tb as LbcTextBox;
-                if (tbLbc != null && bHasLookups) tbLbc.lsLookupValues = lsCellLookups;
+                if (sCellKind != null)
+                {
+                    List<string> lsCellCaptured = bHasLookups ? lsCellLookups : null;
+                    tb.KeyDown += delegate(object sndKey, KeyEventArgs evKey)
+                    {
+                        if (evKey.KeyData != (Keys.Control | Keys.F2) && evKey.KeyData != Keys.F4
+                            && evKey.KeyData != (Keys.Alt | Keys.Down)) return;
+                        evKey.Handled = true;
+                        evKey.SuppressKeyPress = true;
+                        TextBox tbCell = sndKey as TextBox;
+                        if (tbCell == null) return;
+                        string sPicked = ValuePicker.pick(db, db.currentTable, sColumn, sCellDeclared, tbCell.Text, lsCellCaptured);
+                        if (sPicked == null) return;
+                        tbCell.Text = sPicked;
+                        tbCell.SelectionStart = tbCell.TextLength;
+                        Say.say(ValuePicker.spoken(sPicked, ValuePicker.kindOf(db, db.currentTable, sColumn, sCellDeclared, sPicked, lsCellCaptured == null ? 0 : lsCellCaptured.Count)));
+                    };
+                }
                 if (!dlg.runOkCancel()) return;
                 sNewValue = tb.Text ?? "";
             }
@@ -27938,9 +28207,15 @@ namespace DbDo
                 }
                 if (!bMatch)
                 {
+                    // In words first, then how to pick instead, then the pattern itself (7 December 2026).
+                    string sDeclaredNow = "";
+                    try { sDeclaredNow = db.getColumnDeclaredType(db.currentTable, sColumn) ?? ""; } catch { }
+                    string sSentence = RecordEditDialog.typeMessage(sDeclaredNow);
+                    bool bPickable = ValuePicker.kindOf(db, db.currentTable, sColumn, sDeclaredNow, sNewValue, 0) != null;
                     LbcMessage.show(this,
-                        "Value does not match the required pattern for \"" + sColumn + "\":\r\n\r\n"
-                        + sConfiguredRegex,
+                        sColumn + " does not take " + sNewValue + "." + (sSentence.Length > 0 ? " " + sSentence : "")
+                        + (bPickable ? " In Edit Cell, Control+F2 picks one." : "")
+                        + "\r\n\r\nThe pattern is " + sConfiguredRegex,
                         "Edit Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -31597,7 +31872,7 @@ namespace DbDo
             foreach (string[] aColumn in db.userColumns(sTable))
             {
                 string sType = (aColumn[1] ?? "").ToUpperInvariant();
-                if (sType.StartsWith("TEXT") && sType != "TEXTTIME" && sType != "TEXTDATE" && sType != "TEXTURL") lsNames.Add(aColumn[0]);
+                if (sType.StartsWith("TEXT") && sType != "TEXTTIME" && sType != "TEXTDATETIME" && sType != "TEXTDATE" && sType != "TEXTURL") lsNames.Add(aColumn[0]);
             }
             foreach (string sStandard in new string[] { "notes", "tags" }) if (db.hasField(sStandard)) lsNames.Add(sStandard);
             if (lsNames.Count == 0)
@@ -32360,14 +32635,14 @@ namespace DbDo
         }
 
         // --- Pick Value (Control+F2) ---
-        // The current field's fixed values, from defs (getLookupValues, as Edit Cell's F4 and the record form use), in a
-        // list that opens on the current value; Enter writes the chosen one to the record, Escape changes nothing. A field
-        // with no fixed values says so and points to Edit Cell (F2).
+        // The current field's value, picked in the dialog ValuePicker chooses for it -- its fixed values from defs, a date
+        // or time, a year, yes or no, or the values already in the column -- opening on the current value; OK writes the
+        // pick to the record, Escape changes nothing. A link column points to Edit Cell (F2), whose Control+F2 picks a
+        // record by its look; a memo, url or binary field says there is nothing to pick.
         private void recPickValueClicked(object sender, EventArgs evArgs)
         {
             string sChosen, sColumn;
             List<string> lsValues = null;
-            ListBox lbValues;
             if (db == null || !db.hasRecordset()) return;
             if (blockIfReadOnly("This command")) return;
             if (db.currentIsView) { Say.say("A view is read-only"); return; }
@@ -32378,15 +32653,17 @@ namespace DbDo
             if (Metadata.isAdminColumn(sColumn, db.currentTable)) { Say.say(sColumn + " is system-managed"); return; }
             try { lsValues = db.getLookupValues(db.currentTable, sColumn, 500); }
             catch (Exception ex) { DbDoLog.write("Pick Value: lookup values for " + sColumn + " failed: " + ex.Message); }
-            if (lsValues == null || lsValues.Count == 0) { Say.say(sColumn + " has no fixed values; Edit Cell, F2, edits it"); return; }
+            // A link column keeps its own picker in Edit Cell, which shows linked records by their look.
+            string sLinkTable = "";
+            try { sLinkTable = db.linkTableOf(sColumn, db.currentTable) ?? ""; } catch { }
+            if (sLinkTable.Length > 0) { Say.say(sColumn + " links to " + sLinkTable + "; Edit Cell, F2, then Control+F2 picks a record"); return; }
             string sCurrent = "";
             try { sCurrent = Convert.ToString(db.getFieldValue(sColumn)); } catch { }
-            using (LbcDialog dlgPick = new LbcDialog("Pick Value", this))
-            {
-                lbValues = dlgPick.addListBox(sColumn + ":", lsValues, sCurrent);
-                if (!string.Equals(dlgPick.runWithButtons(new string[] { "OK", "Cancel" }), "OK", StringComparison.OrdinalIgnoreCase)) return;
-                sChosen = lbValues.SelectedItem != null ? lbValues.SelectedItem.ToString() : null;
-            }
+            string sDeclared = "";
+            try { sDeclared = db.getColumnDeclaredType(db.currentTable, sColumn) ?? ""; } catch { }
+            // EVERY FIELD, NOT ONLY DEFS VALUES (7 December 2026): the same pickers as the forms -- a date or time, a
+            // year, yes or no, or the values already in the column -- so Pick Value is one command wherever it is used.
+            sChosen = ValuePicker.pick(db, db.currentTable, sColumn, sDeclared, sCurrent, lsValues);
             if (sChosen == null) return;
             try
             {
@@ -32394,7 +32671,7 @@ namespace DbDo
                 db.setFieldValue(sColumn, sChosen);
                 db.update();
                 invokeRefresh();
-                Say.say(sColumn + ", " + sChosen);
+                Say.say(sColumn + ", " + ValuePicker.spoken(sChosen, ValuePicker.kindOf(db, db.currentTable, sColumn, sDeclared, sChosen, lsValues == null ? 0 : lsValues.Count)));
             }
             catch (Exception ex)
             {

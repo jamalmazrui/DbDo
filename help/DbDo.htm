@@ -314,18 +314,9 @@ id="toc-screen-reader-settings">Screen-reader settings</a></li>
 <li><a href="#persistence-and-logging"
 id="toc-persistence-and-logging">Persistence and logging</a></li>
 </ul></li>
-<li><a href="#part-7-development" id="toc-part-7-development">Part 7 —
-Development</a>
+<li><a href="#part-7-topics-in-depth"
+id="toc-part-7-topics-in-depth">Part 7 — Topics in depth</a>
 <ul>
-<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
-<li><a href="#build" id="toc-build">Build</a></li>
-<li><a href="#architecture-one-connection-two-interfaces"
-id="toc-architecture-one-connection-two-interfaces">Architecture: one
-connection, two interfaces</a></li>
-<li><a href="#coding-style" id="toc-coding-style">Coding style</a></li>
-<li><a href="#layout-by-code" id="toc-layout-by-code">Layout by
-Code</a></li>
-<li><a href="#file-layout" id="toc-file-layout">File layout</a></li>
 <li><a href="#nothing-and-the-two-kinds-of-it"
 id="toc-nothing-and-the-two-kinds-of-it">Nothing, and the two kinds of
 it</a></li>
@@ -369,6 +360,19 @@ id="toc-how-a-say-command-answers">How a Say command answers</a></li>
 id="toc-credits-for-the-tutorial-voices">Credits for the tutorial
 voices</a></li>
 </ul></li>
+<li><a href="#part-8-development" id="toc-part-8-development">Part 8 —
+Development</a>
+<ul>
+<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
+<li><a href="#build" id="toc-build">Build</a></li>
+<li><a href="#architecture-one-connection-two-interfaces"
+id="toc-architecture-one-connection-two-interfaces">Architecture: one
+connection, two interfaces</a></li>
+<li><a href="#coding-style" id="toc-coding-style">Coding style</a></li>
+<li><a href="#layout-by-code" id="toc-layout-by-code">Layout by
+Code</a></li>
+<li><a href="#file-layout" id="toc-file-layout">File layout</a></li>
+</ul></li>
 </ul></li>
 </ul>
 </nav>
@@ -393,10 +397,11 @@ arranged, what the data list is, the difference between the grid you
 navigate and the physical table underneath it, how fields are
 categorized, and the keyboard patterns that recur throughout the
 program. Once those are clear, the later parts cover working with data,
-producing output, importing and exporting, SQL and scripting, and a full
-command reference. If you are new to DbDo, read Part 1 in order. If you
-are returning for a specific answer, jump to the reference tables near
-the end.</p>
+producing output, importing and exporting, SQL and scripting, a full
+command reference, topics in depth, and, last, notes for building DbDo
+from source. If you are new to DbDo, read Part 1 in order. If you are
+returning for a specific answer, jump to the reference tables near the
+end.</p>
 <hr />
 <h2 id="part-1-key-concepts">Part 1 — Key concepts</h2>
 <h3 id="what-dbdo-is">What DbDo is</h3>
@@ -582,9 +587,22 @@ multi-line box.</li>
 <li><strong>TEXTMARKDOWN</strong> — multi-line text written in Markdown.
 Edited in a multi-line box and understood as Markdown when rendered into
 reports.</li>
-<li><strong>TEXTTIME</strong> — a timestamp stored as text in a sortable
-form. Used by the automatic <code>added</code> and <code>edited</code>
-fields.</li>
+<li><strong>TEXTDATE</strong> — a date, such as 2026-12-01, or just a
+year and month, or a year, as a catalog often has.</li>
+<li><strong>TEXTTIME</strong> — a time of day, such as 14:30 or
+14:30:00, like a meeting’s start.</li>
+<li><strong>TEXTDATETIME</strong> — a date and time, such as 2026-12-01
+17:30:00. The automatic <code>added</code> and <code>edited</code>
+fields use it.</li>
+<li><strong>TEXTURL</strong> — a web address. Open url (Control+Shift+U)
+opens it in your browser.</li>
+<li><strong>TEXTEMAIL</strong> — an email address.</li>
+<li><strong>TEXTPHONE</strong> — a phone number of at least seven
+digits.</li>
+<li><strong>TEXTPATH</strong> — the full path of a file on this
+computer.</li>
+<li><strong>TEXTFOLDER</strong> — the full path of a folder on this
+computer.</li>
 </ul>
 <p>The remaining types are the ordinary storage classes:</p>
 <ul>
@@ -595,25 +613,83 @@ marked.</li>
 <li><strong>NUMERIC</strong> — numbers generally (integer or real).</li>
 <li><strong>BLOB</strong> — binary data.</li>
 </ul>
-<p>Two text types hold times. <strong>TEXTTIME</strong> is a date and
-time, such as 2026-12-01 17:30:00, like added and edited.
-<strong>TEXTDATE</strong> is a date alone, such as 2026-12-01, or just a
-year and month, or a year.</p>
-<p><strong>Picking a date or time.</strong> In a record form, press F4
-or Alt+Down Arrow in a TEXTDATE or TEXTTIME field to open the Pick Date
-dialog, which has a list for each part. A date has Year (Alt+Y), Month
-(Alt+M) and Day (Alt+D). A time has Hour (Alt+H), Minute and Second
-(Alt+S). Minute has no access key when Month is there, since both start
-with M; in a time alone, Minute takes Alt+M. Years run newest first, and
-the other parts run from low to high. Each list starts on the value
-already in the field, or on now if the field is empty. Day lists only
-the days of the month you chose. Press OK or Control+Enter to put the
-value in the field, where DbDo says it. Escape leaves the field as it
-was. What the dialog asks for comes from the field: a dash in the value
-means a date, a colon means a time, and both mean a date and time. An
-empty TEXTDATE field gets a date, and an empty TEXTTIME field gets a
-date and time. A field that has its own list of values in the defs table
-keeps that list on F4.</p>
+<p>Dates and times are stored as text in SQLite’s own forms, so they
+sort in order. The three names match what SQL, web forms and most
+programming tools mean: a date, a time of day, and a date and time. A
+database made before December 2026 called a date and time TEXTTIME;
+DbDo’s build renamed those fields TEXTDATETIME in every database it
+knows, and DbDo reads any it missed the same way, so nothing changes for
+you.</p>
+<p><strong>Typing shortcuts.</strong> In a yes-or-no field, type 1, y,
+yes or true for yes, and 0, n, no or false for no; DbDo stores 1 or 0.
+In a time, type 14:30 or 2:30 pm; DbDo stores 14:30. In a date, 2026-1-5
+is stored as 2026-01-05.</p>
+<h4 id="where-a-fields-rules-live">Where a field’s rules live</h4>
+<p>A field’s rules come from four places, each with one job:</p>
+<ul>
+<li><strong>Its type</strong>, in the table’s own definition, says what
+the field is: a date, a yes or no, a web address. The type sets how the
+field is checked, what Control+F2 offers, and how a value is stored. It
+travels with the database to any other program.</li>
+<li><strong>A pattern</strong> in the defs table narrows a field within
+its type, such as a two-letter state code or a rating from 1 to 5. A
+field needs one only when its type is not enough. Alt+Shift+P in a form
+edits the field’s pattern.</li>
+<li><strong>Values</strong> in the defs table are the fixed choices for
+a field, such as a job’s status. Control+F2 lists them.</li>
+<li><strong>The table’s triggers</strong> keep the automatic fields up
+to date: edited, and the links in maps. They are not used for checking
+what you type.</li>
+</ul>
+<p>DbDo checks a value against its type and pattern when you press OK,
+and says what is wrong in words. It does not add CHECK constraints to
+tables: SQLite cannot add one to an existing table without rebuilding
+it, and DbDo already checks every value it writes.</p>
+<p><strong>Picking a value instead of typing it.</strong> You can always
+type a value straight into a field. Or, in the record, new-record and
+filter forms and in Edit Cell, press Control+F2, Pick Value, to pick one
+from a dialog instead. F4 and Alt+Down Arrow, the Windows keys that open
+a list, do the same in a form. Shift+F1 on a field says what Control+F2
+offers there, and when a typed value does not fit a field, DbDo says
+Control+F2 picks one. In the grid, Control+F2 picks a value for the
+current cell and saves it. What you get depends on the field:</p>
+<ul>
+<li><strong>A date.</strong> A TEXTDATE field opens the Pick Date
+dialog, with a list for Year (Alt+Y), Month (Alt+M) and Day (Alt+D). If
+the field holds only a year, such as 1952, you get the year alone; a
+year and month, such as 1952-06, gets those two.</li>
+<li><strong>A time.</strong> A TEXTTIME field opens Pick Time, with Hour
+(Alt+H), Minute (Alt+M) and Second (Alt+S).</li>
+<li><strong>A date and time.</strong> A TEXTDATETIME field has all six
+lists. Minute has no access key when Month is there, since both start
+with M. A dash in the value means a date and a colon means a time, so a
+field holding only one of them gets only its lists.</li>
+<li><strong>A web address.</strong> A url field lists the web address on
+the clipboard first, then the addresses already in that field. Copy a
+page’s address in your browser, then press Control+F2 and Enter.</li>
+<li><strong>A file or a folder.</strong> A TEXTPATH field opens the
+Windows Open dialog to pick a file. A TEXTFOLDER field opens the same
+dialog to pick a folder: move to the folder, or type its path, and press
+Enter on “Choose this folder”.</li>
+<li><strong>A linked record.</strong> A field ending in _id that links
+to another table lists that table’s records by their look.</li>
+<li><strong>A listed value.</strong> A field with values in the defs
+table lists them.</li>
+<li><strong>The values already there.</strong> Any other line of text or
+number lists the values already in that field, up to 500, so you can
+reuse one without retyping it.</li>
+<li><strong>A year.</strong> A whole-number field named year, born,
+died, founded, established, or ending in _year, lists years.</li>
+<li><strong>Yes or no.</strong> A yes-or-no field, such as marked, lists
+Yes and No; DbDo stores 1 or 0.</li>
+</ul>
+<p>Years run newest first, and the other lists run from low to high.
+Each list starts on the value already in the field, and a date or time
+list starts on now when the field is empty. Press OK or Control+Enter to
+put the value in the field, where DbDo says it, or Escape to leave the
+field as it was. A memo or binary data has nothing to pick, so type or
+paste it. Control+Semicolon puts today’s date at the cursor, and
+Control+Shift+Semicolon the time.</p>
 <p>A database from somewhere else may have a <strong>BOOLEAN</strong>
 field. DbDo still accepts 1 or 0 in it, but offers INTEGERBOOL for a new
 yes-or-no field, since the database driver DbDo uses reads BOOLEAN back
@@ -630,9 +706,9 @@ typically hidden from the default column display and reached through
 dedicated commands — so the grid stays focused on the data you care
 about while the housekeeping fields remain one keystroke away.</p>
 <ul>
-<li><strong>added</strong> (TEXTTIME) — when the record was created.
+<li><strong>added</strong> (TEXTDATETIME) — when the record was created.
 Maintained automatically. Speak it with Say Added (Shift+A).</li>
-<li><strong>edited</strong> (TEXTTIME) — when the record was last
+<li><strong>edited</strong> (TEXTDATETIME) — when the record was last
 changed. Maintained automatically on every update. Speak it with Say
 Edited (Shift+E).</li>
 <li><strong>marked</strong> (INTEGERBOOL) — whether the record is
@@ -672,13 +748,13 @@ vocabulary:</p>
 When a field has choices in defs, its editor becomes a combo box of
 those values instead of a free-text box — so a screen-reader user arrows
 through the legal choices rather than typing and risking a typo. Pick
-Value (Control+F2) surfaces the same choices on demand.</li>
+Value (Control+F2) offers the same choices on demand.</li>
 <li>A <strong>maps</strong> table links any record in the database to
 any other record, with a <strong>kind</strong> saying how they are
 related – “contact for”, “sent for”, “part of” – and the kinds kept in
-the defs table, so F4 offers them. One maps table serves every pair of
-tables, so an occasional or many-to-many relationship needs no table of
-its own.</li>
+the defs table, so Control+F2 offers them. One maps table serves every
+pair of tables, so an occasional or many-to-many relationship needs no
+table of its own.</li>
 </ul>
 <p>These are conventions, not requirements; a database without them
 simply offers free-text editing, and its relationships are its foreign
@@ -731,7 +807,7 @@ Shift while arrowing.</li>
 <li><strong>Delete the current line</strong> (Control+D), with the next
 line spoken so you know where you landed.</li>
 <li><strong>Run at Cursor</strong> (Shift+F5) — take the selection, or
-the current line if nothing is selected, treat it as a URL, file path,
+the current line if nothing is selected, treat it as a url, file path,
 or email address, and open it with your system after a confirmation
 prompt. Put the cursor on a link in a note and press Shift+F5 to open it
 in your browser.</li>
@@ -817,8 +893,9 @@ With none yet, it looks for the current cell’s value, matched exactly as
 it is, in every field of each record.</li>
 </ul>
 <p>Add Shift to Alt+J, Alt+K or Alt+F3 to read only the marked records
-among them, as Alt+Shift+W does for Read Wide. Alt+Shift+B stays List
-Bookmarks, the way to go to a bookmark.</p>
+among them – Alt+Shift+F3 is Read Regex Matches Marked – as Alt+Shift+W
+does for Read Wide. Alt+Shift+B stays List Bookmarks, the way to go to a
+bookmark.</p>
 <p>Each pairs with a Say key: Shift+B says the bookmark, Shift+J the
 Jump text and Shift+K the keywords; Alt with the same letter reads the
 records they find. Press twice to see them in a window.</p>
@@ -1163,8 +1240,9 @@ that Open Cell Value opens suits another Homer program – a folder
 FileDir, Markdown or text EdSharp, a database or workbook DbDo – it asks
 where to go next, that program first, with the Windows default app
 beside it.</li>
-<li><strong>Pick Value</strong> (Control+F2) offers the legal values for
-a field whose choices are in defs.</li>
+<li><strong>Pick Value</strong> (Control+F2) picks a value for the
+current field: a value listed in defs, a date or time, a year, yes or
+no, or one the field already holds.</li>
 <li><strong>Edit Notes</strong> (Alt+Shift+N), <strong>Edit
 Tags</strong> (Alt+Shift+T), and <strong>Edit url</strong> (Alt+Shift+U)
 each open one standard field in a focused single-field dialog with OK
@@ -1447,8 +1525,8 @@ and filter forms, Shift+F1 on a field says what it is for. The sentences
 are rows of the database’s own defs table: tbl and fld name the field,
 val is left empty, and descrip holds the sentence; tbl <code>*</code>
 covers a field of that name in every table. Edit a row of defs to change
-a sentence. The rows that do have a val are the choices F4 offers for
-that field.</p>
+a sentence. The rows that do have a val are the choices Control+F2
+offers for that field.</p>
 <p><strong>What each table is for.</strong> A defs row with tbl naming a
 table, and fld and val both empty, describes the table in one sentence.
 Shift+F1 says it in Open Table, Say Database prints it, and Where Am I
@@ -1560,10 +1638,10 @@ another record in that table has the same look, DbDo shows its
 <strong>prime</strong>, which is unique, so you can tell the two apart.
 You never have to hear the bare number. Sorting by a link sorts by what
 it shows, and Keywords, Jump and Filter Records find a link by what it
-shows. In a record form, the link’s box shows the look too: press F4 or
-Alt+Down Arrow to pick from the linked records, or type the look or the
-id. DbDo stores the id. Exports to CSV and spreadsheets keep the number,
-so the data can come back in cleanly.</p>
+shows. In a record form, the link’s box shows the look too: press
+Control+F2, F4 or Alt+Down Arrow to pick from the linked records, or
+type the look or the id. DbDo stores the id. Exports to CSV and
+spreadsheets keep the number, so the data can come back in cleanly.</p>
 <h3 id="relationships-between-tables">Relationships between tables</h3>
 <p>DbDo recognizes relationships recorded in either of two ways, or both
 in the same database, and treats them alike:</p>
@@ -1611,10 +1689,10 @@ the window:</p>
 <ul>
 <li><strong>By a link field.</strong> In a window opened from a contact,
 a new record’s contact_id starts as that contact, shown as its look.
-Press F4 in the field to pick another. If you pick another, DbDo says
-the record now belongs elsewhere, since this window lists only the first
-contact’s records. A window you filtered to one linked record, such as
-author_id = 17, starts new records the same way.</li>
+Press Control+F2 in the field to pick another. If you pick another, DbDo
+says the record now belongs elsewhere, since this window lists only the
+first contact’s records. A window you filtered to one linked record,
+such as author_id = 17, starts new records the same way.</li>
 <li><strong>By a map.</strong> In a window opened through a map, such as
 events via presents, DbDo adds the map that links the new record to the
 record you came from, and says so.</li>
@@ -1626,9 +1704,9 @@ middle to use. It adds the record and says it is not linked yet.</li>
 first one. Enter Child also offers a map kind that other records of the
 table use but this one does not yet, with a count of 0, so its first
 such link can be made the same way.</p>
-<p>In any record form, a link field shows the linked record’s look, F4
-or Alt+Down Arrow picks another, and Edit Cell on a link column works
-the same way.</p>
+<p>In any record form, a link field shows the linked record’s look,
+Control+F2 picks another, and Edit Cell on a link column works the same
+way.</p>
 <p>A map names each record by its table and its prime, not its number,
 so a link still holds after a merge or an export, when the numbers
 change. Two small triggers on each table keep links whole as you work:
@@ -2194,6 +2272,10 @@ Alternate Menu (Alt+F10).</p>
 <td>—</td>
 </tr>
 <tr>
+<td>Show in FileDir</td>
+<td>Control+Shift+Backslash</td>
+</tr>
+<tr>
 <td>Exit DbDo</td>
 <td>Alt+F4</td>
 </tr>
@@ -2351,6 +2433,10 @@ Alternate Menu (Alt+F10).</p>
 <tr>
 <td>Clear Bookmark</td>
 <td>Control+Shift+B</td>
+</tr>
+<tr>
+<td>Say Bookmark</td>
+<td>Shift+B</td>
 </tr>
 <tr>
 <td>Open Cell Value</td>
@@ -2601,6 +2687,22 @@ family.</p>
 <td>Alt+Apostrophe</td>
 </tr>
 <tr>
+<td>Save Clipboard</td>
+<td>Control+Apostrophe</td>
+</tr>
+<tr>
+<td>Append Clipboard</td>
+<td>Control+Shift+Apostrophe</td>
+</tr>
+<tr>
+<td>Clear Clipboard</td>
+<td>Alt+Shift+Apostrophe</td>
+</tr>
+<tr>
+<td>Say Path</td>
+<td>Alt+P</td>
+</tr>
+<tr>
 <td>Say Added</td>
 <td>Shift+A</td>
 </tr>
@@ -2773,7 +2875,7 @@ family.</p>
 </tr>
 <tr>
 <td>Open in Explorer</td>
-<td>Alt+Pipe</td>
+<td>Alt+Backslash</td>
 </tr>
 <tr>
 <td>Open Command Prompt</td>
@@ -2878,7 +2980,7 @@ before Exit DbDo.</p>
 </tr>
 <tr>
 <td>History of Changes</td>
-<td>none; on the Help menu</td>
+<td>Control+Shift+F1</td>
 </tr>
 <tr>
 <td>ReadMe</td>
@@ -2894,11 +2996,15 @@ before Exit DbDo.</p>
 </tr>
 <tr>
 <td>Where Am I</td>
-<td>—</td>
+<td>Control+Slash</td>
 </tr>
 <tr>
 <td>Email Log File</td>
 <td>—</td>
+</tr>
+<tr>
+<td>Copy Log</td>
+<td>Control+F12</td>
 </tr>
 <tr>
 <td>Elevate Version</td>
@@ -2923,13 +3029,13 @@ computer is offline, it says nothing.</p>
 <tbody>
 <tr>
 <td>added</td>
-<td>TEXTTIME</td>
+<td>TEXTDATETIME</td>
 <td>creation time, automatic</td>
 <td>Shift+A</td>
 </tr>
 <tr>
 <td>edited</td>
-<td>TEXTTIME</td>
+<td>TEXTDATETIME</td>
 <td>last-change time, automatic</td>
 <td>Shift+E</td>
 </tr>
@@ -3002,14 +3108,44 @@ computer is offline, it says nothing.</p>
 <td>multi-line, Markdown-aware</td>
 </tr>
 <tr>
-<td>TEXTTIME</td>
-<td>text</td>
-<td>sortable timestamp</td>
-</tr>
-<tr>
 <td>TEXTDATE</td>
 <td>text</td>
-<td>date alone</td>
+<td>date, or year and month, or year</td>
+</tr>
+<tr>
+<td>TEXTTIME</td>
+<td>text</td>
+<td>time of day</td>
+</tr>
+<tr>
+<td>TEXTDATETIME</td>
+<td>text</td>
+<td>date and time</td>
+</tr>
+<tr>
+<td>TEXTURL</td>
+<td>text</td>
+<td>web address</td>
+</tr>
+<tr>
+<td>TEXTEMAIL</td>
+<td>text</td>
+<td>email address</td>
+</tr>
+<tr>
+<td>TEXTPHONE</td>
+<td>text</td>
+<td>phone number</td>
+</tr>
+<tr>
+<td>TEXTPATH</td>
+<td>text</td>
+<td>path of a file</td>
+</tr>
+<tr>
+<td>TEXTFOLDER</td>
+<td>text</td>
+<td>path of a folder</td>
 </tr>
 <tr>
 <td>INTEGER</td>
@@ -3151,53 +3287,11 @@ each session, named DbDo with the date and time it began, in
 in the Help menu reveals the log and starts an email with its path, for
 reporting issues.</p>
 <hr />
-<h2 id="part-7-development">Part 7 — Development</h2>
-<p>This part is for people building DbDo from source.</p>
-<h3 id="requirements">Requirements</h3>
-<ul>
-<li>.NET Framework 4.8, 64-bit.</li>
-<li>The build tools invoked by <code>build.cmd</code> (the .NET
-Framework C# compiler and Inno Setup for packaging).</li>
-<li>The SQLite ODBC driver and the bundled dependency DLLs the build
-fetches.</li>
-</ul>
-<h3 id="build">Build</h3>
-<p>Compile with <strong><code>build.cmd</code></strong>, which builds
-<code>DbDo.exe</code>, converts this guide and the README to HTML with
-pandoc, and packages the installer with Inno Setup
-(<code>DbDo_setup.iss</code>). The dependency DLLs are gathered by
-<code>getDbDoDeps.ps1</code>. To replicate the development layout, keep
-the program and its subfolders under <code>C:\DbDo</code>.</p>
-<h3 id="architecture-one-connection-two-interfaces">Architecture: one
-connection, two interfaces</h3>
-<p>DbDo maintains a single live database connection and presents it
-through both the graphical interface and the dot prompt, as described in
-Part 1. Each MDI child window owns its own manager and cursor, so tables
-are independent, while the connection and drivers are shared. The cursor
-is client-side, which is what makes instant sort, filter, and backward
-navigation possible on file-based databases.</p>
-<h3 id="coding-style">Coding style</h3>
-<p>DbDo is written in the “Camel Type” style. The full, authoritative
-description is a separate distributed file,
-<strong><code>Camel_Type_CSharp.md</code></strong>; consult it for
-specifics rather than duplicating them here. In brief, it uses
-Hungarian-style prefixes, lower-camel method names, alphabetized
-declarations, double-quoted strings, and for-each iteration; database
-identifiers use lower_snake_case.</p>
-<h3 id="layout-by-code">Layout by Code</h3>
-<p>DbDo builds its dialogs and menus <strong>in code</strong> rather
-than with a visual designer, so that every control is a standard,
-screen-reader-friendly Windows control created and labeled explicitly.
-The label-based-controls helpers assemble a dialog from labels, input
-boxes, memo boxes, list boxes, and pick boxes with OK/Cancel or custom
-buttons, keeping tab order and accessible names correct by
-construction.</p>
-<h3 id="file-layout">File layout</h3>
-<p>The source is a single large <code>DbDo.cs</code>. Alongside it live
-the build script, the installer script, the dependency fetcher, the
-<code>.inix</code> configuration, this guide (<code>DbDo.md</code>), the
-README, the coding-style file, and the template databases with their
-scripts and <code>report.inix</code> definitions.</p>
+<h2 id="part-7-topics-in-depth">Part 7 — Topics in depth</h2>
+<p>This part takes up topics that reach across the program: what an
+empty value means, the Help menu, the ways to reach a record, sharing a
+database, the template databases, and more. Each section stands on its
+own.</p>
 <h3 id="nothing-and-the-two-kinds-of-it">Nothing, and the two kinds of
 it</h3>
 <p>A field can be empty in two ways, and databases have always kept them
@@ -4041,8 +4135,8 @@ YouTube search for it, so Play Media plays the search’s top match, which
 is usually the song itself; Open url (Control+Shift+U) shows the whole
 list of results in your browser. Dates are a day, a month or a year, as
 the source knows them, so a sort on <strong>event_date</strong> reads
-the history in order. F4 offers each category, market, country and
-role.</p>
+the history in order. Control+F2 offers each category, market, country
+and role.</p>
 <p>Filter Records (Control+F) offers <strong>Full-text match</strong> on
 songs, recordings, people, events and books. The saved searches (Invoke
 Script, Alt+V) include Abbey-Road-Side-Order, George-Harrison-Songs,
@@ -4063,7 +4157,7 @@ as Franklin’s Autobiography and Smiles’s Self-Help, talks, open
 university courses, government fact sheets and tools, and research
 reviews. Each has a summary, an exercise that needs nothing bought, and
 its <strong>lens</strong>, the kind of evidence it is, from historical
-advice to a research synthesis; F4 on lens says what each means.
+advice to a research synthesis; Control+F2 on lens lists the lenses.
 Control+Shift+U opens a source, and Play Media (Control+P) plays one
 with a stream. Filter Records (Control+F) offers <strong>Full-text
 match</strong> on both tables. The saved searches (Invoke Script, Alt+V)
@@ -4083,10 +4177,10 @@ and biographies, tributes and studies by others.</p>
 body is the best Markdown its PDF, web page or text file gives, so
 Control+Shift+H shows it with its headings, and the question mark reads
 it by ear or by touch without leaving DbDo. Control+Shift+U opens the
-PDF as published. F4 on kind lists the kinds: essay, family newsletter,
-center newsletter, poem, and life and legacy, for the documents on him
-and his family. The tags name the leaders and thinkers each document
-mentions, such as Nkrumah, Nyerere or Obote.</p>
+PDF as published. Control+F2 on kind lists the kinds: essay, family
+newsletter, center newsletter, poem, and life and legacy, for the
+documents on him and his family. The tags name the leaders and thinkers
+each document mentions, such as Nkrumah, Nyerere or Obote.</p>
 <p><strong>topics</strong> holds his recurring subjects, such as the
 triple heritage, Islam, Pan-Africanism, language and Uganda. Enter goes
 from a topic to the documents about it or that name it often, and from a
@@ -4112,14 +4206,13 @@ touch without a connection. Control+Shift+H shows the same as a web
 page. Enter goes to the evidence, in <strong>citations</strong>, and to
 the speeches worth comparing it with; Control+Shift+U opens the
 archive’s page for the recording, or a source’s own page.</p>
-<p>F4 on evidence_grade says what each kind of evidence means:
-documented uptake, documented contribution, or a documented
-institutional step. Filter Records (Control+F) offers <strong>Full-text
-match</strong>, which searches the speeches’ words too. The saved
-searches (Invoke Script, Alt+V) are Find-Transcript, Impact-Index and
-Source-Trail, and Diplomatic-Responses lists the speeches another
-government answered. Run Report (Alt+Shift+R) writes every speech with
-what it did.</p>
+<p>Control+F2 on evidence_grade lists the kinds of evidence: documented
+uptake, documented contribution, or a documented institutional step.
+Filter Records (Control+F) offers <strong>Full-text match</strong>,
+which searches the speeches’ words too. The saved searches (Invoke
+Script, Alt+V) are Find-Transcript, Impact-Index and Source-Trail, and
+Diplomatic-Responses lists the speeches another government answered. Run
+Report (Alt+Shift+R) writes every speech with what it did.</p>
 <p>The texts are public domain. The recordings are not included: each
 plays from the archive that offers it for free listening, such as a
 presidential library or the Internet Archive. A speech joins the
@@ -4244,8 +4337,8 @@ brief: <strong>goal</strong>, what the criterion is for;
 <strong>what_to_do</strong>, what an author does; and
 <strong>why</strong>, who it helps. <strong>level</strong> is A, AA or
 AAA, and <strong>version</strong> says which version of WCAG added it:
-2.0, 2.1 or 2.2. F4 on either says what each value means, and a filter
-on version 2.2 finds what is new.</p>
+2.0, 2.1 or 2.2. Control+F2 on either lists its values, and a filter on
+version 2.2 finds what is new.</p>
 <p>The other tables, each with its own first letter so typing it in Open
 Table (Control+T) reaches it:</p>
 <ul>
@@ -4718,6 +4811,53 @@ models and ptts are released under the Apache 2.0 license.</li>
 <p>Both licenses allow the recordings to be published beside DbDo’s
 MIT-licensed code. These credits are here because the people who made
 and trained these voices deserve them.</p>
+<h2 id="part-8-development">Part 8 — Development</h2>
+<p>This part is for people building DbDo from source.</p>
+<h3 id="requirements">Requirements</h3>
+<ul>
+<li>.NET Framework 4.8, 64-bit.</li>
+<li>The build tools invoked by <code>build.cmd</code> (the .NET
+Framework C# compiler and Inno Setup for packaging).</li>
+<li>The SQLite ODBC driver and the bundled dependency DLLs the build
+fetches.</li>
+</ul>
+<h3 id="build">Build</h3>
+<p>Compile with <strong><code>build.cmd</code></strong>, which builds
+<code>DbDo.exe</code>, converts this guide and the README to HTML with
+pandoc, and packages the installer with Inno Setup
+(<code>DbDo_setup.iss</code>). The dependency DLLs are gathered by
+<code>getDbDoDeps.ps1</code>. To replicate the development layout, keep
+the program and its subfolders under <code>C:\DbDo</code>.</p>
+<h3 id="architecture-one-connection-two-interfaces">Architecture: one
+connection, two interfaces</h3>
+<p>DbDo maintains a single live database connection and presents it
+through both the graphical interface and the dot prompt, as described in
+Part 1. Each MDI child window owns its own manager and cursor, so tables
+are independent, while the connection and drivers are shared. The cursor
+is client-side, which is what makes instant sort, filter, and backward
+navigation possible on file-based databases.</p>
+<h3 id="coding-style">Coding style</h3>
+<p>DbDo is written in the “Camel Type” style. The full, authoritative
+description is a separate file in the help folder,
+<strong><code>CamelType_CSharp.htm</code></strong>; consult it for
+specifics rather than duplicating them here. In brief, it uses
+Hungarian-style prefixes, lower-camel method names, alphabetized
+declarations, double-quoted strings, and for-each iteration; database
+identifiers use lower_snake_case.</p>
+<h3 id="layout-by-code">Layout by Code</h3>
+<p>DbDo builds its dialogs and menus <strong>in code</strong> rather
+than with a visual designer, so that every control is a standard,
+screen-reader-friendly Windows control created and labeled explicitly.
+The label-based-controls helpers assemble a dialog from labels, input
+boxes, memo boxes, list boxes, and pick boxes with OK/Cancel or custom
+buttons, keeping tab order and accessible names correct by
+construction.</p>
+<h3 id="file-layout">File layout</h3>
+<p>The source is a single large <code>DbDo.cs</code>. Alongside it live
+the build script, the installer script, the dependency fetcher, the
+<code>.inix</code> configuration, this guide (<code>DbDo.md</code>), the
+README, the coding-style file, and the template databases with their
+scripts and <code>report.inix</code> definitions.</p>
 </main>
 </body>
 </html>

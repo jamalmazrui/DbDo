@@ -279,8 +279,8 @@ database to anybody who has used one.</p>
 <ol type="1">
 <li><code>&lt;singular&gt;_id INTEGER PRIMARY KEY AUTOINCREMENT</code> –
 the row’s own number.</li>
-<li><code>added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP</code> and
-<code>edited</code> likewise, both maintained by DbDo.</li>
+<li><code>added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP</code>
+and <code>edited</code> likewise, both maintained by DbDo.</li>
 <li>The data fields, in the order a person would fill them in.</li>
 <li><code>url TEXTLINE</code> where a record can point at something on
 the web.</li>
@@ -296,8 +296,9 @@ identifying fields joined with <code>|</code>, which is what
 </ol>
 <p>Field types are DbDo’s: <code>TEXTLINE</code> for one line,
 <code>TEXTMARKDOWN</code> for prose, <code>TEXTMEMO</code> for several
-short lines, <code>TEXTTIME</code> for a timestamp, <code>INTEGER</code>
-for a number or a yes/no.</p>
+short lines, <code>TEXTDATETIME</code> for a date and time,
+<code>TEXTTIME</code> for a time of day, <code>INTEGER</code> for a
+number or a yes/no.</p>
 <p>Names are lower case with underscores, singular for the id, plural
 for the table. Nothing is abbreviated past recognition:
 <code>employer</code>, not <code>emp</code>.</p>
@@ -311,7 +312,7 @@ typing a letter, so the seven tables begin with seven different letters:
 <p>One row per opening you are pursuing. The heart of the database.</p>
 <ul>
 <li><code>job_id</code> INTEGER PRIMARY KEY AUTOINCREMENT</li>
-<li><code>added</code>, <code>edited</code> TEXTTIME</li>
+<li><code>added</code>, <code>edited</code> TEXTDATETIME</li>
 <li><code>employer</code> TEXTLINE – the organization, as they write
 it</li>
 <li><code>employer_contact</code> TEXTLINE – the address, phone or web
@@ -371,7 +372,7 @@ what the Work Search Record is built from, so its fields are the ones
 agencies ask for.</p>
 <ul>
 <li><code>action_id</code> INTEGER PRIMARY KEY AUTOINCREMENT</li>
-<li><code>added</code>, <code>edited</code> TEXTTIME</li>
+<li><code>added</code>, <code>edited</code> TEXTDATETIME</li>
 <li><code>action_date</code> TEXTLINE – ISO date; for a future action
 this is when it is due</li>
 <li><code>kind</code> TEXTLINE – from defs: application, inquiry,
@@ -424,7 +425,7 @@ and no contact.</p>
 which version went where.</p>
 <ul>
 <li><code>doc_id</code> INTEGER PRIMARY KEY AUTOINCREMENT</li>
-<li><code>added</code>, <code>edited</code> TEXTTIME</li>
+<li><code>added</code>, <code>edited</code> TEXTDATETIME</li>
 <li><code>name</code> TEXTLINE – what you call it</li>
 <li><code>kind</code> TEXTLINE – from defs: resume, cover_letter,
 answers, portfolio, reference_list, offer</li>
@@ -449,7 +450,7 @@ led a group of peers” – is answered by picking the story that fits, and
 <code>tags</code> says which questions each story answers.</p>
 <ul>
 <li><code>story_id</code> INTEGER PRIMARY KEY AUTOINCREMENT</li>
-<li><code>added</code>, <code>edited</code> TEXTTIME</li>
+<li><code>added</code>, <code>edited</code> TEXTDATETIME</li>
 <li><code>name</code> TEXTLINE – what you call the story, so you can
 find it under pressure</li>
 <li><code>challenge</code> TEXTMARKDOWN – the situation and what made it

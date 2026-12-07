@@ -6,7 +6,7 @@
 ; the services that carry it.
 ;
 ; FIND ONE. The row speaks title, year and services: what it is, and where to watch it. Filter Records (Control+F) on
-; services finds every film on one service, and on genres every documentary, comedy or western; F4 offers the values.
+; services finds every film on one service, and on genres every documentary, comedy or western; Control+F2 offers the values.
 ; Control+Shift+U opens the film's IMDb page.
 ;
 ; WATCH ONE. Enter goes to the film's offers: one row a service, with its terms (buy, rent, free with Prime, a

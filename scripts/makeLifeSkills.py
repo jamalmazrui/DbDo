@@ -68,15 +68,15 @@ dDescriptions = {
     ("paths", ""): "Short practice sequences. Shift+W says a path and its sources; Enter goes to them.",
     ("resources", ""): "Free public sources: books, talks, courses, fact sheets, tools and research reviews, each with an original summary, an exercise, and the kind of evidence it is.",
     ("paths", "title"): "The path's name.",
-    ("paths", "topic"): "The area it practices. F4 lists them.",
+    ("paths", "topic"): "The area it practices. Control+F2 lists them.",
     ("paths", "outcome"): "What the path helps you do.",
     ("paths", "steps"): "The steps, numbered, one to a line.",
     ("resources", "title"): "The source's title.",
     ("resources", "creator"): "Its author, speaker or credited organization.",
-    ("resources", "publisher"): "Who publishes this version. F4 lists them.",
-    ("resources", "topic"): "The area it helps with. F4 lists them.",
-    ("resources", "format"): "Book, talk, course, fact sheet, tool and the like. F4 lists them.",
-    ("resources", "lens"): "The kind of evidence it is, such as practitioner advice or a research synthesis. F4 says what each means.",
+    ("resources", "publisher"): "Who publishes this version. Control+F2 lists them.",
+    ("resources", "topic"): "The area it helps with. Control+F2 lists them.",
+    ("resources", "format"): "Book, talk, course, fact sheet, tool and the like. Control+F2 lists them.",
+    ("resources", "lens"): "The kind of evidence it is, such as practitioner advice or a research synthesis. Control+F2 lists them.",
     ("resources", "summary"): "What it offers, in a few sentences written for this database.",
     ("resources", "exercise"): "One thing to try, needing nothing bought.",
     ("resources", "access"): "What was found when its address was checked, and any limit.",
@@ -95,7 +95,7 @@ dCompanions = {
 ; Control+Shift+H shows them as a web page.
 ;
 ; resources holds the sources, each with a summary, an exercise needing nothing bought, and its lens: the kind of
-; evidence it is, from historical advice to a research synthesis (F4 on lens says what each means). Control+Shift+U opens
+; evidence it is, from historical advice to a research synthesis (Control+F2 on lens lists them). Control+Shift+U opens
 ; a source; Play Media (Control+P) plays one with a stream. Filter Records (Control+F) offers Full-text match on both tables.
 ;
 ; scripts\\makeLifeSkills in DbDo's development folder builds this database and writes this file.

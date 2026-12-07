@@ -214,7 +214,7 @@ def tableDdl(sTable, sId, lsFields, lsLook, lsPrime, dTypes=None):
     """A user table as the homer-db skill gives it, with its triggers and its unique prime index. dTypes gives the
     column types; another Trail's builder (makeTechTraining) passes its own, and MusicTrail's are the default."""
     dTypes = dTypes or dColumnTypes
-    lsColumns = ["\"%s\" INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
+    lsColumns = ["\"%s\" INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP"]
     lsColumns += ["\"%s\" %s" % (s, dTypes[s]) for s in lsFields]
     # notes, tags, url (24 November 2026): the standard order after the main fields.
     lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO", "url TEXTURL", "look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsLook),
@@ -244,7 +244,7 @@ def systemDdl():
     # order from the start, with pattern, there is nothing to move. The prime stays src, tbl, fld, val.
     for sTable, sId, lsData, lsPrime in (("defs", "def_id", ["tbl TEXTLINE", "fld TEXTLINE", "val TEXTLINE", "ordinal INTEGER", "descrip TEXTMEMO", "pattern TEXTLINE", "src TEXTLINE"], lsLookups),
                                          ("maps", "map_id", ["tbl1 TEXTLINE", "prime1 TEXTLINE", "kind TEXTLINE", "tbl2 TEXTLINE", "prime2 TEXTLINE"], lsMaps)):
-        lsColumns = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTTIME NOT NULL DEFAULT CURRENT_TIMESTAMP"] + lsData
+        lsColumns = ["%s INTEGER PRIMARY KEY AUTOINCREMENT" % sId, "added TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP", "edited TEXTDATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP"] + lsData
         # defs has a url after notes and tags (24 November 2026); maps, a link, has none.
         lsColumns += ["notes TEXTMARKDOWN", "tags TEXTMEMO"] + (["url TEXTURL"] if sTable == "defs" else []) + ["look TEXT GENERATED ALWAYS AS (%s) STORED" % lookExpr(lsPrime),
                       "prime TEXT GENERATED ALWAYS AS (%s) STORED" % primeExpr(lsPrime), "marked INTEGERBOOL NOT NULL DEFAULT 0"]

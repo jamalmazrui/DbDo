@@ -1024,6 +1024,9 @@ def wordsOf(sText):
 
 dNumberWords = {s: str(i) for i, s in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
                                                  "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+# SOUNDALIKES (kit 1.416.0, 7 December 2026): at JAWS's rate the recognizer wrote "free rows" for "3 rows". Each is read as
+# its number on both sides, so a walk whose own line has "for" still matches what is heard.
+dNumberWords.update({"won": "1", "too": "2", "free": "3", "for": "4", "fore": "4"})
 
 
 def hearMatch(sExpected, sHeard):

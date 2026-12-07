@@ -4,7 +4,7 @@ DbDo is a relational database manager built from the ground up for people who wo
 
 **Mission and goals.** DbDo's mission is to make keeping, finding and sharing records as quick by keyboard and screen reader as by mouse and sight. Its goals: open the files people already have; give every command a memorable key named for a word in it; teach with real data, in templates and spoken tutorials; and let one database file carry its own searches, reports and scripts, so it is the whole package to share.
 
-This guide is organized concepts first. The opening part explains the handful of ideas that everything else rests on: how windows are arranged, what the data list is, the difference between the grid you navigate and the physical table underneath it, how fields are categorized, and the keyboard patterns that recur throughout the program. Once those are clear, the later parts cover working with data, producing output, importing and exporting, SQL and scripting, and a full command reference. If you are new to DbDo, read Part 1 in order. If you are returning for a specific answer, jump to the reference tables near the end.
+This guide is organized concepts first. The opening part explains the handful of ideas that everything else rests on: how windows are arranged, what the data list is, the difference between the grid you navigate and the physical table underneath it, how fields are categorized, and the keyboard patterns that recur throughout the program. Once those are clear, the later parts cover working with data, producing output, importing and exporting, SQL and scripting, a full command reference, topics in depth, and, last, notes for building DbDo from source. If you are new to DbDo, read Part 1 in order. If you are returning for a specific answer, jump to the reference tables near the end.
 
 ---
 
@@ -101,7 +101,14 @@ DbDo recognizes these declared types. The first group is text refinements — al
 - **TEXTLINE** — a single line of text. The editor is a one-line box; newlines are not expected.
 - **TEXTMEMO** — multi-line plain text. The editor is a multi-line box.
 - **TEXTMARKDOWN** — multi-line text written in Markdown. Edited in a multi-line box and understood as Markdown when rendered into reports.
-- **TEXTTIME** — a timestamp stored as text in a sortable form. Used by the automatic `added` and `edited` fields.
+- **TEXTDATE** — a date, such as 2026-12-01, or just a year and month, or a year, as a catalog often has.
+- **TEXTTIME** — a time of day, such as 14:30 or 14:30:00, like a meeting's start.
+- **TEXTDATETIME** — a date and time, such as 2026-12-01 17:30:00. The automatic `added` and `edited` fields use it.
+- **TEXTURL** — a web address. Open url (Control+Shift+U) opens it in your browser.
+- **TEXTEMAIL** — an email address.
+- **TEXTPHONE** — a phone number of at least seven digits.
+- **TEXTPATH** — the full path of a file on this computer.
+- **TEXTFOLDER** — the full path of a folder on this computer.
 
 The remaining types are the ordinary storage classes:
 
@@ -111,9 +118,35 @@ The remaining types are the ordinary storage classes:
 - **NUMERIC** — numbers generally (integer or real).
 - **BLOB** — binary data.
 
-Two text types hold times. **TEXTTIME** is a date and time, such as 2026-12-01 17:30:00, like added and edited. **TEXTDATE** is a date alone, such as 2026-12-01, or just a year and month, or a year.
+Dates and times are stored as text in SQLite's own forms, so they sort in order. The three names match what SQL, web forms and most programming tools mean: a date, a time of day, and a date and time. A database made before December 2026 called a date and time TEXTTIME; DbDo's build renamed those fields TEXTDATETIME in every database it knows, and DbDo reads any it missed the same way, so nothing changes for you.
 
-**Picking a date or time.** In a record form, press F4 or Alt+Down Arrow in a TEXTDATE or TEXTTIME field to open the Pick Date dialog, which has a list for each part. A date has Year (Alt+Y), Month (Alt+M) and Day (Alt+D). A time has Hour (Alt+H), Minute and Second (Alt+S). Minute has no access key when Month is there, since both start with M; in a time alone, Minute takes Alt+M. Years run newest first, and the other parts run from low to high. Each list starts on the value already in the field, or on now if the field is empty. Day lists only the days of the month you chose. Press OK or Control+Enter to put the value in the field, where DbDo says it. Escape leaves the field as it was. What the dialog asks for comes from the field: a dash in the value means a date, a colon means a time, and both mean a date and time. An empty TEXTDATE field gets a date, and an empty TEXTTIME field gets a date and time. A field that has its own list of values in the defs table keeps that list on F4.
+**Typing shortcuts.** In a yes-or-no field, type 1, y, yes or true for yes, and 0, n, no or false for no; DbDo stores 1 or 0. In a time, type 14:30 or 2:30 pm; DbDo stores 14:30. In a date, 2026-1-5 is stored as 2026-01-05.
+
+#### Where a field's rules live
+
+A field's rules come from four places, each with one job:
+
+- **Its type**, in the table's own definition, says what the field is: a date, a yes or no, a web address. The type sets how the field is checked, what Control+F2 offers, and how a value is stored. It travels with the database to any other program.
+- **A pattern** in the defs table narrows a field within its type, such as a two-letter state code or a rating from 1 to 5. A field needs one only when its type is not enough. Alt+Shift+P in a form edits the field's pattern.
+- **Values** in the defs table are the fixed choices for a field, such as a job's status. Control+F2 lists them.
+- **The table's triggers** keep the automatic fields up to date: edited, and the links in maps. They are not used for checking what you type.
+
+DbDo checks a value against its type and pattern when you press OK, and says what is wrong in words. It does not add CHECK constraints to tables: SQLite cannot add one to an existing table without rebuilding it, and DbDo already checks every value it writes.
+
+**Picking a value instead of typing it.** You can always type a value straight into a field. Or, in the record, new-record and filter forms and in Edit Cell, press Control+F2, Pick Value, to pick one from a dialog instead. F4 and Alt+Down Arrow, the Windows keys that open a list, do the same in a form. Shift+F1 on a field says what Control+F2 offers there, and when a typed value does not fit a field, DbDo says Control+F2 picks one. In the grid, Control+F2 picks a value for the current cell and saves it. What you get depends on the field:
+
+- **A date.** A TEXTDATE field opens the Pick Date dialog, with a list for Year (Alt+Y), Month (Alt+M) and Day (Alt+D). If the field holds only a year, such as 1952, you get the year alone; a year and month, such as 1952-06, gets those two.
+- **A time.** A TEXTTIME field opens Pick Time, with Hour (Alt+H), Minute (Alt+M) and Second (Alt+S).
+- **A date and time.** A TEXTDATETIME field has all six lists. Minute has no access key when Month is there, since both start with M. A dash in the value means a date and a colon means a time, so a field holding only one of them gets only its lists.
+- **A web address.** A url field lists the web address on the clipboard first, then the addresses already in that field. Copy a page's address in your browser, then press Control+F2 and Enter.
+- **A file or a folder.** A TEXTPATH field opens the Windows Open dialog to pick a file. A TEXTFOLDER field opens the same dialog to pick a folder: move to the folder, or type its path, and press Enter on "Choose this folder".
+- **A linked record.** A field ending in _id that links to another table lists that table's records by their look.
+- **A listed value.** A field with values in the defs table lists them.
+- **The values already there.** Any other line of text or number lists the values already in that field, up to 500, so you can reuse one without retyping it.
+- **A year.** A whole-number field named year, born, died, founded, established, or ending in _year, lists years.
+- **Yes or no.** A yes-or-no field, such as marked, lists Yes and No; DbDo stores 1 or 0.
+
+Years run newest first, and the other lists run from low to high. Each list starts on the value already in the field, and a date or time list starts on now when the field is empty. Press OK or Control+Enter to put the value in the field, where DbDo says it, or Escape to leave the field as it was. A memo or binary data has nothing to pick, so type or paste it. Control+Semicolon puts today's date at the cursor, and Control+Shift+Semicolon the time.
 
 A database from somewhere else may have a **BOOLEAN** field. DbDo still accepts 1 or 0 in it, but offers INTEGERBOOL for a new yes-or-no field, since the database driver DbDo uses reads BOOLEAN back as True or False rather than 1 or 0.
 
@@ -123,8 +156,8 @@ Because the type controls the editing widget, choosing TEXTLINE versus TEXTMEMO 
 
 DbDo recognizes certain field **names** and maintains or exposes them for you. A table need not have all of them; DbDo simply uses the ones present. They are, by convention, kept out of the way — typically hidden from the default column display and reached through dedicated commands — so the grid stays focused on the data you care about while the housekeeping fields remain one keystroke away.
 
-- **added** (TEXTTIME) — when the record was created. Maintained automatically. Speak it with Say Added (Shift+A).
-- **edited** (TEXTTIME) — when the record was last changed. Maintained automatically on every update. Speak it with Say Edited (Shift+E).
+- **added** (TEXTDATETIME) — when the record was created. Maintained automatically. Speak it with Say Added (Shift+A).
+- **edited** (TEXTDATETIME) — when the record was last changed. Maintained automatically on every update. Speak it with Say Edited (Shift+E).
 - **marked** (INTEGERBOOL) — whether the record is currently marked for a batch operation. This is what the marking commands set and clear.
 - **notes** (TEXTMARKDOWN) — a free-form Markdown note attached to the record. Edit it with Edit Notes (Alt+Shift+N); speak it with Say Notes (Shift+N).
 - **tags** (TEXTMEMO) — free-form tags or keywords. Edit with Edit Tags (Alt+Shift+T); speak with Say Tags (Shift+T).
@@ -138,8 +171,8 @@ The distinction to hold onto: **added** and **edited** are *automatic* (DbDo wri
 
 Two optional companion tables let a database describe its own vocabulary:
 
-- A **defs** table lists the valid values for a field. When a field has choices in defs, its editor becomes a combo box of those values instead of a free-text box — so a screen-reader user arrows through the legal choices rather than typing and risking a typo. Pick Value (Control+F2) surfaces the same choices on demand.
-- A **maps** table links any record in the database to any other record, with a **kind** saying how they are related -- "contact for", "sent for", "part of" -- and the kinds kept in the defs table, so F4 offers them. One maps table serves every pair of tables, so an occasional or many-to-many relationship needs no table of its own.
+- A **defs** table lists the valid values for a field. When a field has choices in defs, its editor becomes a combo box of those values instead of a free-text box — so a screen-reader user arrows through the legal choices rather than typing and risking a typo. Pick Value (Control+F2) offers the same choices on demand.
+- A **maps** table links any record in the database to any other record, with a **kind** saying how they are related -- "contact for", "sent for", "part of" -- and the kinds kept in the defs table, so Control+F2 offers them. One maps table serves every pair of tables, so an occasional or many-to-many relationship needs no table of its own.
 
 These are conventions, not requirements; a database without them simply offers free-text editing, and its relationships are its foreign keys.
 
@@ -161,7 +194,7 @@ When you are *inside a text box* — editing a cell, a note, a filter — a set 
 - **Mark a selection** by setting a start (F8) and completing it (Shift+F8) as two separate keystrokes, rather than holding Shift while arrowing.
 - **Copy all** (Control+F8) or **read all** (Alt+F8) of the field's text.
 - **Delete the current line** (Control+D), with the next line spoken so you know where you landed.
-- **Run at Cursor** (Shift+F5) — take the selection, or the current line if nothing is selected, treat it as a URL, file path, or email address, and open it with your system after a confirmation prompt. Put the cursor on a link in a note and press Shift+F5 to open it in your browser.
+- **Run at Cursor** (Shift+F5) — take the selection, or the current line if nothing is selected, treat it as a url, file path, or email address, and open it with your system after a confirmation prompt. Put the cursor on a link in a note and press Shift+F5 to open it in your browser.
 
 These are on by default and can be turned off with the `extraKeys` setting.
 
@@ -202,7 +235,7 @@ Four more keys read wide, but only the records a search picks out, from the firs
 - **Read Keywords Matches** (Alt+K) reads the records Keywords finds, with this session's keywords. With none yet, it looks for the current cell's value in every field of each record.
 - **Read Regex Matches** (Alt+F3) reads the records Find with Regex (Control+F3) finds, with this session's regular expression. With none yet, it looks for the current cell's value, matched exactly as it is, in every field of each record.
 
-Add Shift to Alt+J, Alt+K or Alt+F3 to read only the marked records among them, as Alt+Shift+W does for Read Wide. Alt+Shift+B stays List Bookmarks, the way to go to a bookmark.
+Add Shift to Alt+J, Alt+K or Alt+F3 to read only the marked records among them -- Alt+Shift+F3 is Read Regex Matches Marked -- as Alt+Shift+W does for Read Wide. Alt+Shift+B stays List Bookmarks, the way to go to a bookmark.
 
 Each pairs with a Say key: Shift+B says the bookmark, Shift+J the Jump text and Shift+K the keywords; Alt with the same letter reads the records they find. Press twice to see them in a window.
 
@@ -321,7 +354,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
 - **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Control+Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Control+Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
-- **Pick Value** (Control+F2) offers the legal values for a field whose choices are in defs.
+- **Pick Value** (Control+F2) picks a value for the current field: a value listed in defs, a date or time, a year, yes or no, or one the field already holds.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old in the current column. With records marked, it first asks **Marked** or **Current**; with none marked, it works on the current record. Type what to find -- capitals or not, it is found anywhere in the field -- and what to put in its place.
 - **Replace with Regex** (Control+Shift+R) does the same with a regular expression, in every field you can type in: look, prime, added, edited, marked, the id and other computed columns are left alone. In the replacement, $1 and $2 put back the parts of the match in parentheses; start the pattern with (?i) to ignore capitals.
@@ -398,7 +431,7 @@ Check **Distinct rows** before choosing, to see the distinct rows of the columns
 
 **Where am I, and what does this do?** Control+Slash, Control and the question mark, says where you are: in a dialog, the dialog, what it is for, the control with focus, every control and the keys; in the main window, the database, table, record, filter and order, then what the table is for. Pressed twice, it shows the same in a window you can review, followed in the main window by every command and key. Shift+F1 says what a control does: its sentence, its whole description and the keys that work in it; pressed twice, the same in a window. Speech can always be stopped with Control.
 
-**What each field is for.** In the record, new-record and filter forms, Shift+F1 on a field says what it is for. The sentences are rows of the database's own defs table: tbl and fld name the field, val is left empty, and descrip holds the sentence; tbl `*` covers a field of that name in every table. Edit a row of defs to change a sentence. The rows that do have a val are the choices F4 offers for that field.
+**What each field is for.** In the record, new-record and filter forms, Shift+F1 on a field says what it is for. The sentences are rows of the database's own defs table: tbl and fld name the field, val is left empty, and descrip holds the sentence; tbl `*` covers a field of that name in every table. Edit a row of defs to change a sentence. The rows that do have a val are the choices Control+F2 offers for that field.
 
 **What each table is for.** A defs row with tbl naming a table, and fld and val both empty, describes the table in one sentence. Shift+F1 says it in Open Table, Say Database prints it, and Where Am I pressed twice says it for the table open.
 
@@ -427,7 +460,7 @@ Look and prime never include url, notes, tags, marked, added, edited, the record
 
 ### Links read as look
 
-A field ending in _id that points to a record in another table holds a number that means nothing to a listener. So DbDo shows and speaks that record's **look** instead, such as "Mazrui, Ali". When another record in that table has the same look, DbDo shows its **prime**, which is unique, so you can tell the two apart. You never have to hear the bare number. Sorting by a link sorts by what it shows, and Keywords, Jump and Filter Records find a link by what it shows. In a record form, the link's box shows the look too: press F4 or Alt+Down Arrow to pick from the linked records, or type the look or the id. DbDo stores the id. Exports to CSV and spreadsheets keep the number, so the data can come back in cleanly.
+A field ending in _id that points to a record in another table holds a number that means nothing to a listener. So DbDo shows and speaks that record's **look** instead, such as "Mazrui, Ali". When another record in that table has the same look, DbDo shows its **prime**, which is unique, so you can tell the two apart. You never have to hear the bare number. Sorting by a link sorts by what it shows, and Keywords, Jump and Filter Records find a link by what it shows. In a record form, the link's box shows the look too: press Control+F2, F4 or Alt+Down Arrow to pick from the linked records, or type the look or the id. DbDo stores the id. Exports to CSV and spreadsheets keep the number, so the data can come back in cleanly.
 
 ### Relationships between tables
 
@@ -449,13 +482,13 @@ The same commands follow both:
 
 New Record (Control+N) and New Copy (Control+Shift+N) work in every window, however you reached its table. When the window holds related records, a new record starts out related the same way, so it stays in the window:
 
-- **By a link field.** In a window opened from a contact, a new record's contact_id starts as that contact, shown as its look. Press F4 in the field to pick another. If you pick another, DbDo says the record now belongs elsewhere, since this window lists only the first contact's records. A window you filtered to one linked record, such as author_id = 17, starts new records the same way.
+- **By a link field.** In a window opened from a contact, a new record's contact_id starts as that contact, shown as its look. Press Control+F2 in the field to pick another. If you pick another, DbDo says the record now belongs elsewhere, since this window lists only the first contact's records. A window you filtered to one linked record, such as author_id = 17, starts new records the same way.
 - **By a map.** In a window opened through a map, such as events via presents, DbDo adds the map that links the new record to the record you came from, and says so.
 - **Through another table.** In a window opened two steps away, such as locations via events, DbDo cannot tell which record in the middle to use. It adds the record and says it is not linked yet.
 
 A related table with no records yet still opens, so you can add the first one. Enter Child also offers a map kind that other records of the table use but this one does not yet, with a count of 0, so its first such link can be made the same way.
 
-In any record form, a link field shows the linked record's look, F4 or Alt+Down Arrow picks another, and Edit Cell on a link column works the same way.
+In any record form, a link field shows the linked record's look, Control+F2 picks another, and Edit Cell on a link column works the same way.
 
 A map names each record by its table and its prime, not its number, so a link still holds after a merge or an export, when the numbers change. Two small triggers on each table keep links whole as you work: when you edit a field that is part of a record's prime, its links follow the new prime, and when you delete a record, its links go with it. DbDo adds these triggers to every table it makes, and every template carries them.
 
@@ -673,6 +706,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Run Report | Alt+Shift+R |
 | Export Data | Control+Shift+X |
 | Print | — |
+| Show in FileDir | Control+Shift+Backslash |
 | Exit DbDo | Alt+F4 |
 
 #### Edit menu
@@ -714,6 +748,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Save Bookmark | Control+B |
 | List Bookmarks | Alt+Shift+B |
 | Clear Bookmark | Control+Shift+B |
+| Say Bookmark | Shift+B |
 | Open Cell Value | Control+Shift+Enter |
 | Browse HTML | Control+Shift+H |
 | Say What Content | Shift+Slash |
@@ -782,6 +817,10 @@ The Query menu holds record inspection and the Say-X status family.
 | Say Position | Alt+Delete |
 | Say Percent | Shift+5 |
 | Say Clipboard | Alt+Apostrophe |
+| Save Clipboard | Control+Apostrophe |
+| Append Clipboard | Control+Shift+Apostrophe |
+| Clear Clipboard | Alt+Shift+Apostrophe |
+| Say Path | Alt+P |
 | Say Added | Shift+A |
 | Say Cell | Shift+C |
 | Say Filter | Shift+F |
@@ -827,7 +866,7 @@ The Query menu holds record inspection and the Say-X status family.
 | Query History | Alt+Shift+Q |
 | Hotkey Summary | Help menu; Control+Slash pressed twice |
 | Field Statistics | — |
-| Open in Explorer | Alt+Pipe |
+| Open in Explorer | Alt+Backslash |
 | Open Command Prompt | Control+Backslash |
 | Open Dot Prompt | Control+GraveAccent |
 | Sqlean Console | Control+Shift+GraveAccent |
@@ -859,12 +898,13 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 |---------|-------|
 | Documentation | F1 |
 | What This Does | Shift+F1 |
-| History of Changes | none; on the Help menu |
+| History of Changes | Control+Shift+F1 |
 | ReadMe | Alt+Shift+F1 |
 | Alternate Menu | Alt+F10 |
 | Key Describer Toggle | Control+F1 |
-| Where Am I | — |
+| Where Am I | Control+Slash |
 | Email Log File | — |
+| Copy Log | Control+F12 |
 | Elevate Version | F11 |
 
 When DbDo starts, it checks the web for a newer version. A few seconds after the window opens, it says "F11 to elevate" when a newer one is there, or "Latest version" when DbDo is the newest. When the computer is offline, it says nothing.
@@ -873,8 +913,8 @@ When DbDo starts, it checks the web for a newer version. A few seconds after the
 
 | Field | Type | Role | Speak with |
 |-------|------|------|-----------|
-| added | TEXTTIME | creation time, automatic | Shift+A |
-| edited | TEXTTIME | last-change time, automatic | Shift+E |
+| added | TEXTDATETIME | creation time, automatic | Shift+A |
+| edited | TEXTDATETIME | last-change time, automatic | Shift+E |
 | marked | INTEGERBOOL | batch-operation state you toggle | Shift+M |
 | notes | TEXTMARKDOWN | free-form Markdown note | Shift+N |
 | tags | TEXTMEMO | keywords | Shift+T |
@@ -890,8 +930,14 @@ When DbDo starts, it checks the web for a newer version. A few seconds after the
 | TEXTLINE | text | single-line box |
 | TEXTMEMO | text | multi-line box |
 | TEXTMARKDOWN | text | multi-line, Markdown-aware |
-| TEXTTIME | text | sortable timestamp |
-| TEXTDATE | text | date alone |
+| TEXTDATE | text | date, or year and month, or year |
+| TEXTTIME | text | time of day |
+| TEXTDATETIME | text | date and time |
+| TEXTURL | text | web address |
+| TEXTEMAIL | text | email address |
+| TEXTPHONE | text | phone number |
+| TEXTPATH | text | path of a file |
+| TEXTFOLDER | text | path of a folder |
 | INTEGER | integer | number |
 | INTEGERBOOL | 1 or 0 | yes or no |
 | REAL | real | number |
@@ -952,38 +998,9 @@ DbDo remembers per-database state in the database's own `<DbName>.inix` — the 
 
 ---
 
-## Part 7 — Development
+## Part 7 — Topics in depth
 
-This part is for people building DbDo from source.
-
-### Requirements
-
-- .NET Framework 4.8, 64-bit.
-- The build tools invoked by `build.cmd` (the .NET Framework C# compiler and Inno Setup for packaging).
-- The SQLite ODBC driver and the bundled dependency DLLs the build fetches.
-
-### Build
-
-Compile with **`build.cmd`**, which builds `DbDo.exe`, converts this guide and the README to HTML with pandoc, and packages the installer with Inno Setup (`DbDo_setup.iss`). The dependency DLLs are gathered by `getDbDoDeps.ps1`. To replicate the development layout, keep the program and its subfolders under `C:\DbDo`.
-
-### Architecture: one connection, two interfaces
-
-DbDo maintains a single live database connection and presents it through both the graphical interface and the dot prompt, as described in Part 1. Each MDI child window owns its own manager and cursor, so tables are independent, while the connection and drivers are shared. The cursor is client-side, which is what makes instant sort, filter, and backward navigation possible on file-based databases.
-
-### Coding style
-
-DbDo is written in the "Camel Type" style. The full, authoritative description is a separate distributed file, **`Camel_Type_CSharp.md`**; consult it for specifics rather than duplicating them here. In brief, it uses Hungarian-style prefixes, lower-camel method names, alphabetized declarations, double-quoted strings, and for-each iteration; database identifiers use lower_snake_case.
-
-### Layout by Code
-
-DbDo builds its dialogs and menus **in code** rather than with a visual designer, so that every control is a standard, screen-reader-friendly Windows control created and labeled explicitly. The label-based-controls helpers assemble a dialog from labels, input boxes, memo boxes, list boxes, and pick boxes with OK/Cancel or custom buttons, keeping tab order and accessible names correct by construction.
-
-### File layout
-
-The source is a single large `DbDo.cs`. Alongside it live the build script, the installer script, the dependency fetcher, the `.inix` configuration, this guide (`DbDo.md`), the README, the coding-style file, and the template databases with their scripts and `report.inix` definitions.
-
-
-
+This part takes up topics that reach across the program: what an empty value means, the Help menu, the ways to reach a record, sharing a database, the template databases, and more. Each section stands on its own.
 
 ### Nothing, and the two kinds of it
 
@@ -1643,7 +1660,7 @@ recording holds a YouTube search for it, so Play Media plays the search's top
 match, which is usually the song itself; Open url (Control+Shift+U) shows the
 whole list of results in your browser. Dates are a day, a month or
 a year, as the source knows them, so a sort on **event_date** reads the history
-in order. F4 offers each category, market, country and role.
+in order. Control+F2 offers each category, market, country and role.
 
 Filter Records (Control+F) offers **Full-text match** on songs, recordings,
 people, events and books. The saved searches (Invoke Script, Alt+V) include
@@ -1665,7 +1682,7 @@ path whole and ends with its sources; Enter goes to them.
 Autobiography and Smiles's Self-Help, talks, open university courses, government
 fact sheets and tools, and research reviews. Each has a summary, an exercise
 that needs nothing bought, and its **lens**, the kind of evidence it is, from
-historical advice to a research synthesis; F4 on lens says what each means.
+historical advice to a research synthesis; Control+F2 on lens lists the lenses.
 Control+Shift+U opens a source, and Play Media (Control+P) plays one with a
 stream. Filter Records (Control+F) offers **Full-text match** on both tables.
 The saved searches (Invoke Script, Alt+V) are Compare-Planning,
@@ -1685,7 +1702,7 @@ others.
 DbDo opens on **pubs**, one document a row. Each one's body is the best
 Markdown its PDF, web page or text file gives, so Control+Shift+H shows it with
 its headings, and the question mark reads it by ear or by touch without leaving
-DbDo. Control+Shift+U opens the PDF as published. F4 on kind lists the kinds:
+DbDo. Control+Shift+U opens the PDF as published. Control+F2 on kind lists the kinds:
 essay, family newsletter, center newsletter, poem, and life and legacy, for the
 documents on him and his family. The tags name the leaders and thinkers each
 document mentions, such as Nkrumah, Nyerere or Obote.
@@ -1716,7 +1733,7 @@ the same as a web page. Enter goes to the evidence, in **citations**, and to
 the speeches worth comparing it with; Control+Shift+U opens the archive's page
 for the recording, or a source's own page.
 
-F4 on evidence_grade says what each kind of evidence means: documented uptake,
+Control+F2 on evidence_grade lists the kinds of evidence: documented uptake,
 documented contribution, or a documented institutional step. Filter Records
 (Control+F) offers **Full-text match**, which searches the speeches' words too.
 The saved searches (Invoke Script, Alt+V) are Find-Transcript, Impact-Index and
@@ -1836,8 +1853,8 @@ W3C.
 Each criterion also has three short answers from the W3C, called In brief:
 **goal**, what the criterion is for; **what_to_do**, what an author does; and
 **why**, who it helps. **level** is A, AA or AAA, and **version** says which
-version of WCAG added it: 2.0, 2.1 or 2.2. F4 on either says what each value
-means, and a filter on version 2.2 finds what is new.
+version of WCAG added it: 2.0, 2.1 or 2.2. Control+F2 on either lists its values,
+and a filter on version 2.2 finds what is new.
 
 The other tables, each with its own first letter so typing it in Open Table
 (Control+T) reaches it:
@@ -2280,3 +2297,33 @@ The spoken walks use two voices, both made on the build computer, offline:
 Both licenses allow the recordings to be published beside DbDo's MIT-licensed
 code. These credits are here because the people who made and trained these
 voices deserve them.
+
+## Part 8 — Development
+
+This part is for people building DbDo from source.
+
+### Requirements
+
+- .NET Framework 4.8, 64-bit.
+- The build tools invoked by `build.cmd` (the .NET Framework C# compiler and Inno Setup for packaging).
+- The SQLite ODBC driver and the bundled dependency DLLs the build fetches.
+
+### Build
+
+Compile with **`build.cmd`**, which builds `DbDo.exe`, converts this guide and the README to HTML with pandoc, and packages the installer with Inno Setup (`DbDo_setup.iss`). The dependency DLLs are gathered by `getDbDoDeps.ps1`. To replicate the development layout, keep the program and its subfolders under `C:\DbDo`.
+
+### Architecture: one connection, two interfaces
+
+DbDo maintains a single live database connection and presents it through both the graphical interface and the dot prompt, as described in Part 1. Each MDI child window owns its own manager and cursor, so tables are independent, while the connection and drivers are shared. The cursor is client-side, which is what makes instant sort, filter, and backward navigation possible on file-based databases.
+
+### Coding style
+
+DbDo is written in the "Camel Type" style. The full, authoritative description is a separate file in the help folder, **`CamelType_CSharp.htm`**; consult it for specifics rather than duplicating them here. In brief, it uses Hungarian-style prefixes, lower-camel method names, alphabetized declarations, double-quoted strings, and for-each iteration; database identifiers use lower_snake_case.
+
+### Layout by Code
+
+DbDo builds its dialogs and menus **in code** rather than with a visual designer, so that every control is a standard, screen-reader-friendly Windows control created and labeled explicitly. The label-based-controls helpers assemble a dialog from labels, input boxes, memo boxes, list boxes, and pick boxes with OK/Cancel or custom buttons, keeping tab order and accessible names correct by construction.
+
+### File layout
+
+The source is a single large `DbDo.cs`. Alongside it live the build script, the installer script, the dependency fetcher, the `.inix` configuration, this guide (`DbDo.md`), the README, the coding-style file, and the template databases with their scripts and `report.inix` definitions.

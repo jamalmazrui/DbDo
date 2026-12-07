@@ -15,7 +15,7 @@
 ; here, are written into the database by publishLibrary if its builder did not write them itself.
 
 ; THE SHIPPED SET (30 November 2026, Jamal: "the number of dbs shipped seems a bit overwhelming"): Setup carries the
-; six the tutorials walk -- BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG -- and the other ten come
+; six the tutorials walk -- BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG -- and the others come
 ; from the library through Get Database. ContactTrail is an extra, since JobTrail keeps the contacts of a job search;
 ; RecipeTrail, chinook and northwind are extras too. A title is the database's own name, so the library's list and
 ; Open Template Database say the same; summary is the one sentence the list reads after the name and verb.
