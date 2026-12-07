@@ -7,7 +7,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 7 December 2026, late afternoon -- New creators from three newsletters
 
-- **BlindCreations grows.** A review of three issues of a weekly access technology newsletter added two creators and two apps that meet the directories' tests. Toni Barth joins as a developer with RABBIT, which sets up an accessible REAPER. Steve Saylor joins as a presenter with his Blind Gamer series and his Gaming In Sight podcast. StreamSift, a stream and audio finder by Andre "Onj" Louis, joins his other apps. BlindCreations now holds 206 apps, 110 books, 151 creators and 86 presentations.
+- **BlindCreations grows.** A review of three issues of a weekly access technology newsletter added two creators and two apps that meet the directories' tests. Toni Barth joins as a developer with RABBIT, which sets up an accessible REAPER. Steve Saylor joins as a presenter with his Blind Gamer series and his Gaming In Sight podcast. StreamSift, a stream and audio finder by Andre "Onj" Louis, joins his other apps. BlindCreations now holds 206 apps, 110 books, 151 creators and 86 presentations. The pages were then rebuilt by the kit's new addEntries and buildCreators scripts (HomerDev 1.418.0), so two creators' Profiles lists are now in alphabetical order.
 
 ## 7 December 2026, afternoon -- The announcement, for DbDo and its library
 
