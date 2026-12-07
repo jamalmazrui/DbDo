@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 7 December 2026, morning -- The version answer at start
+
+- **The version answer at start is "F11 to elevate" or "Latest version".** A few seconds after the window opens, it says "F11 to elevate" when a newer release is on the web, and "Latest version" when this one is the newest; offline, nothing.
+
 ## 6 December 2026, afternoon -- Enter and Backspace for related tables, and the windows you visited
 
 - **Enter, Backspace and Alt+Backspace move among related tables.** Enter goes into the records related to the current one, Backspace back to the record you came from, and Alt+Backspace all the way back to the first table. They were Alt+RightArrow, Alt+LeftArrow and Alt+Home, with Enter and Backspace as second keys.

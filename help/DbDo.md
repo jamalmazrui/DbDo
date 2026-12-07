@@ -865,7 +865,7 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | Email Log File | — |
 | Elevate Version | F11 |
 
-When DbDo starts, it checks the web for a newer version without a sound. When one is there, it says "Press F11 to elevate version." a few seconds after the window opens; when DbDo is the newest, or the computer is offline, it says nothing.
+When DbDo starts, it checks the web for a newer version. A few seconds after the window opens, it says "F11 to elevate" when a newer one is there, or "Latest version" when DbDo is the newest. When the computer is offline, it says nothing.
 
 ### Standard fields (summary)
 
