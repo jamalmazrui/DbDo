@@ -832,13 +832,13 @@ def setFocusedText(sText):
     not read-only, else with WM_SETTEXT for a Win32 or Windows Forms edit box; the caret is left at the end, as after
     typing. Answers how it was done ("through UI Automation" or "with WM_SETTEXT"), or "" when no edit box has focus
     or neither way worked, so the caller presses the keys instead."""
-    c_iEditType, c_iValuePattern = 50004, 10002   # UIA_EditControlTypeId, UIA_ValuePatternId
+    iEditType, iValuePattern = 50004, 10002   # UIA_EditControlTypeId, UIA_ValuePatternId
     try:
         from pywinauto.uia_defines import IUIA
         oUia = IUIA()
         oElement = oUia.iuia.GetFocusedElement()
-        if oElement is not None and oElement.CurrentControlType == c_iEditType:
-            oPattern = oElement.GetCurrentPattern(c_iValuePattern)
+        if oElement is not None and oElement.CurrentControlType == iEditType:
+            oPattern = oElement.GetCurrentPattern(iValuePattern)
             if oPattern:
                 oValue = oPattern.QueryInterface(oUia.UIA_dll.IUIAutomationValuePattern)
                 if not oValue.CurrentIsReadOnly:
@@ -905,7 +905,7 @@ def checkTypedText(sTyped):
             _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
                         ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
                         ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
-        c_iGetText, c_iGetTextLength, c_iSetText = 0x000D, 0x000E, 0x000C
+        iGetText, iGetTextLength, iSetText = 0x000D, 0x000E, 0x000C
         oUser = ctypes.windll.user32
         oInfo = GuiThreadInfo()
         oInfo.cbSize = ctypes.sizeof(GuiThreadInfo)
@@ -916,13 +916,13 @@ def checkTypedText(sTyped):
         if "edit" not in aClass.value.lower(): return ""
         oUser.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         oUser.SendMessageW.restype = ctypes.c_ssize_t
-        iLength = oUser.SendMessageW(hFocus, c_iGetTextLength, 0, 0)
+        iLength = oUser.SendMessageW(hFocus, iGetTextLength, 0, 0)
         aText = ctypes.create_unicode_buffer(iLength + 2)
-        oUser.SendMessageW(hFocus, c_iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, iGetText, iLength + 1, ctypes.cast(aText, ctypes.c_void_p).value)
         sHeld = aText.value
         if sHeld.endswith(sTyped): return ""
         aNew = ctypes.create_unicode_buffer(sTyped)
-        oUser.SendMessageW(hFocus, c_iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
+        oUser.SendMessageW(hFocus, iSetText, 0, ctypes.cast(aNew, ctypes.c_void_p).value)
         oUser.SendMessageW(hFocus, 0x00B1, len(sTyped), len(sTyped))   # EM_SETSEL: caret at the end, as after typing
         return "the " + aClass.value + " box held " + repr(sHeld) + " after typing " + repr(sTyped) + "; the typed text was put in whole"
     except Exception as exceptionError:
@@ -1036,6 +1036,11 @@ def hearMatch(sExpected, sHeard):
     3 and 4 lines of 10 on runs where JAWS said every line. A word now counts when a heard word is at least 75%
     alike, and order no longer matters within a step."""
     lWant, lGot = wordsOf(sExpected), wordsOf(sHeard)
+    # "X OF Y" HEARD AS ONE NUMBER (kit 1.419.0, 7 December 2026): the JobTrail walk's reader said "Record 1 of 4" and
+    # the recognizer wrote "record 104", as it writes "one oh four"; the step scored 25% though DbDo's log had the line.
+    # A heard three-digit number with 0 in the middle also counts as its first digit, "of" and its last.
+    for sGot in list(lGot):
+        if len(sGot) == 3 and sGot.isdigit() and sGot[1] == "0": lGot += [sGot[0], "of", sGot[2]]
     if not lWant: return 1.0
     iFound = 0
     for sWant in lWant:

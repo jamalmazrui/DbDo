@@ -2128,7 +2128,7 @@ table, Files table, Maps table, Search index and Table properties. D is for Desi
 Database: Shift+D says the database, and Alt+Shift+D designs this one. **Search index**, the button between
 Maps table and Table properties, gives the table in this window a full-text index over the text columns you
 check, so Filter Records offers Full-text match on it, as it does in the knowledge bases DbDo ships. The index
-keeps itself current as records change; on a table that has one, the button changes its columns or removes it. With no database open, it offers New database and
+keeps itself current as records change; on a table that has one, the button changes its columns or removes it. It is worth making when a table's records hold paragraphs a person searches by word -- a recipe's steps, a talk's summary -- or when the table holds hundreds of records with real text. It costs some space, about a third of the text's size, and a little time on each edit. A short list is found as quickly by Keywords (Control+K), which also finds letters inside words. With no database open, it offers New database and
 Open template database.
 
 Defs table, Files table and Maps table each open that table in its own window,

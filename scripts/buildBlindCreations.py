@@ -201,10 +201,11 @@ def main():
     # nothing to move; descrip is TEXTMEMO, as every other template's is.
     createTable(c, "defs", "def_id", [("tbl", "TEXTLINE"), ("fld", "TEXTLINE"), ("val", "TEXTLINE"), ("ordinal", "INTEGER"), ("descrip", "TEXTMEMO"), ("pattern", "TEXTLINE"), ("src", "TEXTLINE")], ["tbl", "fld", "val"], ["src", "tbl", "fld", "val"])
     createTable(c, "maps", "map_id", [("kind", "TEXTLINE"), ("tbl1", "TEXTLINE"), ("prime1", "TEXTLINE"), ("tbl2", "TEXTLINE"), ("prime2", "TEXTLINE")], ["kind", "prime1", "prime2"], ["tbl1", "prime1", "kind", "tbl2", "prime2"], bUrl=False)
-    c.execute("CREATE TABLE views (tbl TEXTLINE NOT NULL, fld TEXTLINE NOT NULL, val TEXTLINE, PRIMARY KEY (tbl, fld))")
+    # NO VIEWS TABLE (7 December 2026): it was retired on 4 November 2026, and DbDo drops one at a database's first
+    # open, so a template carrying one was rewritten at every person's first open. BlindCreations.inix holds the views.
     # The four tables, data fields in the order a person would fill them in.
     createTable(c, "apps", "app_id", [("name", "TEXTLINE"), ("by", "TEXTLINE"), ("category", "TEXTLINE"), ("platform", "TEXTLINE"), ("tech", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMEMO")], ["name", "by"], ["name", "by"])
-    createTable(c, "books", "book_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("year", "TEXTLINE"), ("category", "TEXTLINE"), ("format", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMEMO")], ["title", "by"], ["title", "by"])
+    createTable(c, "books", "book_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("year", "TEXTDATE"), ("category", "TEXTLINE"), ("format", "TEXTLINE"), ("available_from", "TEXTLINE"), ("summary", "TEXTMEMO")], ["title", "by"], ["title", "by"])
     createTable(c, "creators", "creator_id", [("last_name", "TEXTLINE"), ("first_name", "TEXTLINE"), ("roles", "TEXTLINE"), ("summary", "TEXTMEMO")], ["first_name", "last_name"], ["last_name", "first_name"])  # look says first name first; prime sorts by last name (5 November 2026)
     createTable(c, "presentations", "presentation_id", [("title", "TEXTLINE"), ("by", "TEXTLINE"), ("kind", "TEXTLINE"), ("summary", "TEXTMEMO")], ["title", "by"], ["title", "by"])
 
@@ -262,12 +263,6 @@ def main():
     lookup("books", "category", [r[0] for r in c.execute("SELECT category FROM books")])
     lookup("presentations", "kind", [r[0] for r in c.execute("SELECT kind FROM presentations")])
 
-    # How each table is heard: three fields, the one a person looks a record up by first.
-    for sTbl, sSelect, sOrder in (("apps", "name, category, platform", "name"), ("books", "title, by, year", "title"),
-                                  ("creators", "last_name, first_name, roles", "last_name, first_name"),
-                                  ("presentations", "title, by, kind", "title")):
-        for sFld, sVal in (("SelectFields", sSelect), ("OrderFields", sOrder), ("WhereFilter", "")):
-            c.execute("INSERT INTO views (tbl, fld, val) VALUES (?,?,?)", (sTbl, sFld, trail.viewFromInix("BlindCreations", sTbl, sFld, sVal)))
     c.execute("COMMIT"); c.execute("VACUUM")
     dCount = {t: c.execute('SELECT count(*) FROM "%s"' % t).fetchone()[0] for t in ("apps", "books", "creators", "presentations", "maps")}
     c.close()

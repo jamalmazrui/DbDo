@@ -181,6 +181,7 @@
 !/scripts/verifyTutorials.cmd
 !/scripts/verifyTutorials.py
 !/scripts/walks/pilot.inix
+!/scripts/watchTemplates.py
 !/templates/
 !/templates/DescribedFilms/DescribedFilms.db
 !/templates/fieldDescriptions.inix

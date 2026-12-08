@@ -187,7 +187,7 @@ rem 1.371.0 (3 December 2026): MenuSpeech.watchItem, so menu descriptions are sa
 rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each failure in one message box.
 rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
-set "kitNeeded=1.417.0"
+set "kitNeeded=1.419.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -330,6 +330,10 @@ for %%F in (buildTutorials.cmd buildTutorials.ps1 check.cmd check.py checkTutori
   )
 )
 
+rem WHICH STEP WRITES A TEMPLATE (7 December 2026): scripts\watchTemplates hashes the template databases at four points
+rem and logs, in logs\DbDo-watchTemplates-<date>.log, any that changed since the last point, naming it. The first point
+rem also shows what the previous cycle's tidy, push, release or library step changed after its build ended.
+if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" build start >nul 2>&1
 rem ---- the templates: RadioTrail made when missing, then every template repaired and checked ----
 rem
 rem STRAY LOGS COME HOME (12 October 2026). The kit's checkDb wrote its logs in a
@@ -697,6 +701,53 @@ if exist "!sHere!scripts\upgradeJobTrail.py" (
     popd & exit /b 1
   )
 )
+rem THE DIRECTORY TEMPLATES ARE MADE BEFORE THE TEXT FIELD TYPES (7 December 2026), so retypeText runs once over
+rem every template; it used to run a second time after them, as a catch-up for these two.
+rem THE DIRECTORY TEMPLATES FOLLOW THEIR PAGES (15 October 2026). BlindSkills and
+rem BlindCreations are made from Jamal Mazrui's directories in MyPages, by
+rem scripts\makeBlindSkills and scripts\buildBlindCreations. Run by hand, a rebuild
+rem was easy to forget: two new presenters once missed a release that way. Each is
+rem now rebuilt here when its pages or its builder changed since its last
+rem successful rebuild, judged by the kit's fingerprints, and recorded only after
+rem the template check below passes, since that check may repair it. With no
+rem MyPages folder (MyPages environment variable, or MyPages at a drive's root),
+rem as on any other developer's machine, the shipped databases are kept as they are.
+set "sMyPages="
+set "bSkillsMade=0"
+set "bCreationsMade=0"
+set "sDirPrint=!homerDev!\scripts\fingerprint.py"
+if defined MyPages if exist "%MyPages%\pages\BlindSkills\BlindSkills.md" set "sMyPages=%MyPages%"
+if not defined sMyPages for %%D in (C D E F G H I J K L M N O P Q R S T U V W X Y Z) do if not defined sMyPages if exist "%%D:\MyPages\pages\BlindSkills\BlindSkills.md" set "sMyPages=%%D:\MyPages"
+if not defined sMyPages echo Directory templates: no MyPages folder found, so BlindSkills and BlindCreations are kept as shipped.>> "!log!"
+if defined sMyPages if not exist "!sDirPrint!" (
+  echo Directory templates: the kit's fingerprint.py is missing, so BlindSkills and BlindCreations are kept as shipped.>> "!log!"
+  set "sMyPages="
+)
+if defined sMyPages (
+  set "sPages=!sMyPages!\pages"
+  echo Directory templates: pages in !sPages!>> "!log!"
+  python "!sDirPrint!" check "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
+  if errorlevel 1 (
+    echo Rebuilding the BlindSkills template, since its page changed ...
+    python "!sHere!scripts\makeBlindSkills.py" "!sPages!\BlindSkills\BlindSkills.md" >> "!log!" 2>&1
+    if errorlevel 1 (
+      echo makeBlindSkills failed. Its log is in logs, named DbDo-makeBlindSkills with the date and time.
+      popd & exit /b 1
+    )
+    set "bSkillsMade=1"
+  )
+  python "!sDirPrint!" check "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
+  if errorlevel 1 (
+    echo Rebuilding the BlindCreations template, since its directories changed ...
+    python "!sHere!scripts\buildBlindCreations.py" "!sPages!" >> "!log!" 2>&1
+    if errorlevel 1 (
+      echo buildBlindCreations failed. Its log is in logs, named DbDo-buildBlindCreations with the date and time.
+      popd & exit /b 1
+    )
+    set "bCreationsMade=1"
+  )
+)
+if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" after the makers >nul 2>&1
 rem ---- text field types (1 December 2026) ----
 rem Browse HTML and Say What Content act at once on a record's one Markdown field with text and ask when there are several, so
 rem by Jamal's guideline a short, plain multiline field is TEXTMEMO and Markdown is kept for long or structured text
@@ -743,50 +794,6 @@ for %%M in (AliMazrui Beatles MichaelJackson BrailleForum BrailleMonitor Talking
     )
   )
 )
-rem THE DIRECTORY TEMPLATES FOLLOW THEIR PAGES (15 October 2026). BlindSkills and
-rem BlindCreations are made from Jamal Mazrui's directories in MyPages, by
-rem scripts\makeBlindSkills and scripts\buildBlindCreations. Run by hand, a rebuild
-rem was easy to forget: two new presenters once missed a release that way. Each is
-rem now rebuilt here when its pages or its builder changed since its last
-rem successful rebuild, judged by the kit's fingerprints, and recorded only after
-rem the template check below passes, since that check may repair it. With no
-rem MyPages folder (MyPages environment variable, or MyPages at a drive's root),
-rem as on any other developer's machine, the shipped databases are kept as they are.
-set "sMyPages="
-set "bSkillsMade=0"
-set "bCreationsMade=0"
-set "sDirPrint=!homerDev!\scripts\fingerprint.py"
-if defined MyPages if exist "%MyPages%\pages\BlindSkills\BlindSkills.md" set "sMyPages=%MyPages%"
-if not defined sMyPages for %%D in (C D E F G H I J K L M N O P Q R S T U V W X Y Z) do if not defined sMyPages if exist "%%D:\MyPages\pages\BlindSkills\BlindSkills.md" set "sMyPages=%%D:\MyPages"
-if not defined sMyPages echo Directory templates: no MyPages folder found, so BlindSkills and BlindCreations are kept as shipped.>> "!log!"
-if defined sMyPages if not exist "!sDirPrint!" (
-  echo Directory templates: the kit's fingerprint.py is missing, so BlindSkills and BlindCreations are kept as shipped.>> "!log!"
-  set "sMyPages="
-)
-if defined sMyPages (
-  set "sPages=!sMyPages!\pages"
-  echo Directory templates: pages in !sPages!>> "!log!"
-  python "!sDirPrint!" check "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
-  if errorlevel 1 (
-    echo Rebuilding the BlindSkills template, since its page changed ...
-    python "!sHere!scripts\makeBlindSkills.py" "!sPages!\BlindSkills\BlindSkills.md" >> "!log!" 2>&1
-    if errorlevel 1 (
-      echo makeBlindSkills failed. Its log is in logs, named DbDo-makeBlindSkills with the date and time.
-      popd & exit /b 1
-    )
-    set "bSkillsMade=1"
-  )
-  python "!sDirPrint!" check "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
-  if errorlevel 1 (
-    echo Rebuilding the BlindCreations template, since its directories changed ...
-    python "!sHere!scripts\buildBlindCreations.py" "!sPages!" >> "!log!" 2>&1
-    if errorlevel 1 (
-      echo buildBlindCreations failed. Its log is in logs, named DbDo-buildBlindCreations with the date and time.
-      popd & exit /b 1
-    )
-    set "bCreationsMade=1"
-  )
-)
 rem THE TEMPLATES AND THEIR COMPANION FILES ARE CHECKED TOGETHER (12 October 2026).
 rem An audit found every database healthy and 13 of 22 shipped SQL statements
 rem failing on them. scripts\checkTemplates repairs what DbDo's conventions settle
@@ -813,13 +820,6 @@ if not "!iTemplates!"=="0" (
   echo The template check failed. Its log is in logs, named DbDo-checkTemplates with the date and time.
   popd & exit /b 1
 )
-rem Text field types again (1 December 2026): BlindSkills and BlindCreations are made after the first pass above, so
-rem retypeText runs once more; it changes nothing that is already right.
-python "!sHere!scripts\retypeText.py" >nul
-echo Text field types, second pass: exit code !errorlevel!>> "!log!"
-rem A directory template rebuilt above is recorded now that the check has passed.
-if "!bSkillsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
-if "!bCreationsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
 rem THE LIBRARY, CYCLE 1: MEASURE ONLY (29 November 2026, Jamal: "design a way that a DbDo user can manage public dbs
 rem available as releases in the DbDo github space", plan DbDoLibrary_Claude1.md). The kit's publishLibrary measures each
 rem database configs\Library.inix names -- its size, the zip that would be published, its content fingerprint and its
@@ -831,6 +831,14 @@ if exist "!sHere!scripts\publishLibrary.py" (
   python "!sHere!scripts\publishLibrary.py" "%CD%"
   echo Library: exit code !errorlevel!>> "!log!"
 )
+rem A DIRECTORY TEMPLATE IS RECORDED AFTER THE LIBRARY STEP (7 December 2026). It was recorded right after the template
+rem check, and then publishLibrary stamped its library version into it, since a rebuilt database has none; the next build
+rem found it "changed since it was made" and rebuilt it, publishLibrary stamped it again, and so on: BlindSkills was rebuilt
+rem in every build, the installer was rebuilt for it, and push committed a new copy each cycle. Recorded here, the
+rem stamped copy is the one remembered.
+if "!bSkillsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
+if "!bCreationsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
+if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" after the library measure >nul 2>&1
 rem FULL-TEXT SEARCH THROUGH DbDo'S DRIVER IS TESTED EVERY BUILD (25 November 2026, Jamal: "incorporate tests, with
 rem catch guards, in the build_release process, so that you can learn from the results of one cycle to improve the
 rem next one"). Python's SQLite has FTS5; whether the SQLite3 ODBC Driver's does is what scripts\probeOdbcFts finds
@@ -1484,10 +1492,11 @@ rem Get Database's library work, without a person: DbDo.exe --selftest-library r
 rem from GitHub through the dialog's own client, says each database's verb, and audits each published database in
 rem templates by the strict rules a download passes. A database failing its audit stops the build; no network is a
 rem warning in the report. The report is logs\DbDo-library-<time>.log.
+if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" after the installer >nul 2>&1
 echo Checking the library: its registry, and an audit of each published database ...
 "DbDo.exe" --selftest-library "!sHere!logs\DbDo-library-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
 set "iLibraryTest=!errorlevel!"
-if exist "!sHere!logs\DbDo-library-%sStamp%.log" type "!sHere!logs\DbDo-library-%sStamp%.log" >> "!log!"
+rem The self-test prints its report as well as writing it, so the build log has it once (7 December 2026).
 echo Library self-test: exit code !iLibraryTest!>> "!log!"
 if not "!iLibraryTest!"=="0" (
   echo The library self-test failed: a published database failed its audit, or the test could not run.
@@ -2039,6 +2048,7 @@ if exist 2db64.exe echo   2db32.exe / 2db64.exe -- standalone importer (32- and 
 echo.
 echo To publish: scripts\push "What changed." then scripts\release.
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-ddTHH:mm:ss.fffzzz'"`) do set "sIso=%%i"
+if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" build end >nul 2>&1
 >> "!log!" echo !sIso! INFO  build end result=succeeded
 popd
 endlocal

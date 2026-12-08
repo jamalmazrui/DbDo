@@ -123,10 +123,7 @@ def build(sText, sTarget):
     trail.addLookups(oDb, "presentations", "source", dSources, "TechTraining")
     trail.addLookups(oDb, "presentations", "series", {d["series"]: "" for d in lPresentations if d["series"]}, "TechTraining")
     trail.addLookups(oDb, "presentations", "medium", dMediaKinds, "TechTraining")
-    for sTable, sSelect, sOrder in (("defs", "fld, val", "fld, ordinal"), ("maps", "kind, prime1, prime2", "kind, prime1"),
-                                    ("presentations", "title, minutes, medium", "title")):
-        for sField, sValue in (("SelectFields", sSelect), ("OrderFields", sOrder), ("WhereFilter", "")):
-            oDb.execute("INSERT INTO views (tbl, fld, val) VALUES (?, ?, ?)", (sTable, sField, trail.viewFromInix("TechTraining", sTable, sField, sValue)))
+    # No views rows (7 December 2026): the views table is retired and no longer made; TechTraining.inix holds the views.
     # A STARTER LISTENING LIST: three short presentations come marked, so the listening_list report and a play list
     # from Play Media (Alt+Shift+P with records marked) show what they do the first time. Unmark them freely.
     for sTitle in lsStarterMarks:

@@ -33,7 +33,7 @@ lsFields = ["title", "skill", "category", "year", "minutes", "medium", "audience
             "summary", "source_url", "transcript_url"]
 dColumnTypes = {"audience": "TEXTLINE", "category": "TEXTLINE", "medium": "TEXTLINE", "minutes": "INTEGER", "presenter": "TEXTLINE",
             "series": "TEXTLINE", "skill": "TEXTLINE", "source": "TEXTLINE", "source_url": "TEXTURL", "structured_discovery": "TEXTLINE",
-            "summary": "TEXTMEMO", "title": "TEXTLINE", "transcript_url": "TEXTURL", "year": "TEXTLINE"}
+            "summary": "TEXTMEMO", "title": "TEXTLINE", "transcript_url": "TEXTURL", "year": "TEXTDATE"}
 # NO STARTER MARKS (14 October 2026): with any record marked, Play Media plays the marked list rather than the lesson
 # the cursor is on, so marks made for a demonstration would hijack the first Alt+Shift+P a person presses. TechTraining
 # marks three; here the play list is a person's own, and the whole directory is a play list already (BlindSkills.m3u).
@@ -161,10 +161,7 @@ def build(sText, sTarget):
     trail.addLookups(oDb, "lessons", "medium", dMediaKinds, "BlindSkills")
     trail.addLookups(oDb, "lessons", "skill", {d["skill"]: "" for d in lLessons if d["skill"]}, "BlindSkills")
     trail.addLookups(oDb, "lessons", "structured_discovery", dDiscovery, "BlindSkills")
-    for sTable, sSelect, sOrder in (("defs", "fld, val", "fld, ordinal"), ("maps", "kind, prime1, prime2", "kind, prime1"),
-                                    ("lessons", "title, medium, source", "category, title")):
-        for sField, sValue in (("SelectFields", sSelect), ("OrderFields", sOrder), ("WhereFilter", "")):
-            oDb.execute("INSERT INTO views (tbl, fld, val) VALUES (?, ?, ?)", (sTable, sField, trail.viewFromInix("BlindSkills", sTable, sField, sValue)))
+    # No views rows (7 December 2026): the views table is retired and no longer made; BlindSkills.inix holds the views.
     for sTitle in lsStarterMarks:
         if oDb.execute("UPDATE lessons SET marked = 1 WHERE title = ?", (sTitle,)).rowcount: log("Marked as a starter: " + sTitle)
         else: log("Starter not found, so not marked: " + sTitle)

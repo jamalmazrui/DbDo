@@ -96,7 +96,7 @@ lBandKeys = ["detail", "footer", "group_footer", "group_header", "header"]
 dUnwatched = {"RadioTrail|stations": ["clicks", "last_check", "last_played", "last_seen", "plays", "probed", "trend", "votes"]}
 lNotWatched = ["added", "edited", "look", "marked", "prime"]
 lSchemaRows = ["defs"]  # the views table was retired on 4 November 2026
-lSkipTables = ["sqlean_define", "views"]
+lSkipTables = ["sqlean_define", "views"]  # views is dropped by retireViewsTable when its .inix holds its values
 # NO ID IN A PRIME (24 November 2026, Jamal's ruling). A prime tells whether a record is already in a table, across
 # databases; an id cannot -- a table's own id or a source's id is different for every record, and a link's id is this
 # database's number for another record. --repair drops the ids and keeps the other prime fields in order; these
@@ -461,6 +461,94 @@ def analyzeMissing(oDb, sRoot):
     repaired(sRoot, "statistics made for " + ", ".join(lMissing) + ", so SQLite picks the best index from the first open")
 
 
+# ---------------------------------------------------------------- full-text indexes, retired indexes, the views table
+
+# THE HOMER INDEX ON EVERY FULL-TEXT TABLE (7 December 2026, Jamal: "analyze all dbs ... whether they should be fts or
+# not, and if yes, whether it is implemented optimally"). homerFts.conform makes each index index the table's notes and
+# tags, store its rank, use no prefix index and keep the three triggers; the weights a builder chose are kept. The audit
+# of 7 December found eleven indexes to conform: four in JobTrail and RadioTrail's with no stored rank, and seven in
+# LifeSkills, SpeechImpact and WCAG leaving out notes or tags.
+# NEW INDEXES BY homerFts.recommend's RULE: a table with a long-text field of its own, or 500 records of real text. The
+# audit found three without one; their columns are chosen here, the words a person looks a record up by.
+dFtsAdd = {
+    "BookTrail|books": ["title", "subtitle", "author", "narrator", "series", "genre", "summary", "notes", "tags"],
+    "RecipeTrail|recipes": ["name", "summary", "steps", "course", "cuisine", "notes", "tags"],
+    "TechTraining|presentations": ["title", "presenter", "series", "category", "summary", "resources", "notes", "tags"],
+}
+# INDEXES RETIRED BY A RECORDED DECISION (7 December 2026). DbDo reads a table whole into its client-side cursor, so an
+# index serves only a filter's WHERE or a saved query's ORDER BY, never the grid's paging. The old open sweep indexed
+# marked, look, tags, url, added and edited on every table: tags is searched with LIKE '%word%', which no index serves;
+# marked and the dates are filtered rarely, and a scan of even RadioTrail's 17,000 stations takes milliseconds; and
+# each one is rewritten on every edit (edited), every mark (marked) and every catalog refresh. In RadioTrail they held
+# 2.3 MB. stations_genre goes for the same reason as tags: genre holds a list, searched with LIKE. Kept: the unique
+# prime indexes, the maps and defs lookups, every link (_id) index, and the domain indexes a saved query uses
+# (stations_votes for Most-Voted, stations_geo for country order, DescribedFilms' year and service).
+lsRetiredIndexColumns = ["added", "edited", "look", "marked", "tags", "url"]
+dRetiredIndexes = {"RadioTrail|stations_genre": "genre holds a list of genres, searched with LIKE '%word%', which no index serves"}
+
+
+def conformFullText(oDb, sRoot):
+    """Every full-text index made the Homer index, and the recommended ones added."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import homerFts
+    if not hasattr(homerFts, "conform"):
+        log(sRoot + ": homerFts is older than kit 1.419.0, so full-text indexes are left as they are")
+        return
+    if not homerFts.available(oDb): return
+    for (sFts,) in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%' AND lower(sql) LIKE '%fts5%'").fetchall():
+        lsDone = homerFts.conform(oDb, sFts)
+        if lsDone: repaired(sRoot, sFts + ": " + "; ".join(lsDone))
+    for sKey, lsWanted in sorted(dFtsAdd.items()):
+        sOwner, sTable = sKey.split("|")
+        if sOwner != sRoot or sTable not in tables(oDb): continue
+        if oDb.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (sTable + "_fts",)).fetchone(): continue
+        lsHave = [r[1] for r in oDb.execute("PRAGMA table_info(" + quoted(sTable) + ")")]
+        lsColumns = [s for s in lsWanted if s in lsHave]
+        if not lsColumns: continue
+        sFts = homerFts.createIndex(oDb, sTable, primaryKey(oDb, sTable), lsColumns, "", homerFts.sDefaultTokenize, "")
+        homerFts.setRank(oDb, sFts, homerFts.defaultRank(lsColumns))
+        homerFts.optimize(oDb, sFts)
+        repaired(sRoot, sTable + ": a full-text index, " + sFts + ", on " + ", ".join(lsColumns) + ", so Filter Records offers Full-text match")
+
+
+def retireIndexes(oDb, sRoot):
+    """Drops the indexes the decision above retired: plain, single-column, not unique, not partial."""
+    for sTable in indexTables(oDb):
+        for sName, iUnique, sOrigin, iPartial, lCols in indexes(oDb, sTable):
+            if iUnique or sOrigin != "c" or iPartial or len(lCols) != 1: continue
+            sWhy = dRetiredIndexes.get(sRoot + "|" + sName, "")
+            if not sWhy and lCols[0].lower() in lsRetiredIndexColumns and sName.lower() == ("idx_" + sTable + "_" + lCols[0]).lower():
+                sWhy = "DbDo reads the table whole, and an index on " + lCols[0] + " costs a write on every change for a filter that is rare"
+            if not sWhy: continue
+            oDb.execute("DROP INDEX " + quoted(sName))
+            repaired(sRoot, sTable + ": removed the index " + sName + ", since " + sWhy)
+
+
+def retireViewsTable(oDb, sRoot, sDb):
+    """THE VIEWS TABLE GOES (7 December 2026). It was retired on 4 November 2026, and DbDo drops one at a database's
+    first open, after giving its rows to the .inix -- so a template carrying one was rewritten at every person's first
+    open. buildBlindCreations still made it. It is dropped here when the template's .inix already has every value it
+    holds; otherwise the check says which are missing, and nothing is dropped."""
+    if "views" not in tables(oDb): return
+    sInix = os.path.join(os.path.dirname(sDb), sRoot + ".inix")
+    sText = open(sInix, encoding="utf-8-sig").read() if os.path.isfile(sInix) else ""
+    dHave, sSection = {}, ""
+    for sLine in sText.splitlines():
+        sLine = sLine.strip()
+        if sLine.startswith("[") and sLine.endswith("]"): sSection = sLine[1:-1].strip().lower(); continue
+        if "=" in sLine and not sLine.startswith(";"):
+            sKey, sValue = sLine.split("=", 1)
+            dHave[(sSection, sKey.strip().lower())] = sValue.strip()
+    lsMissing = []
+    for sTbl, sFld, sVal in oDb.execute("SELECT tbl, fld, coalesce(val, '') FROM views").fetchall():
+        if sVal and not dHave.get(("table:" + sTbl.lower(), sFld.lower())): lsMissing.append(sTbl + "." + sFld)
+    if lsMissing:
+        fail(sRoot, "the retired views table holds values its .inix lacks, so it was kept: " + ", ".join(lsMissing))
+        return
+    oDb.execute("DROP TABLE views")
+    repaired(sRoot, "dropped the retired views table; its .inix already holds every value it kept")
+
+
 def repair(sRoot, sDb):
     """Every repair DbDo's conventions settle, in one transaction."""
     oDb = sqlite3.connect(sDb, isolation_level=None)
@@ -496,7 +584,10 @@ def repair(sRoot, sDb):
                 oDb.execute(editedTrigger(sTable, primaryKey(oDb, sTable), [s for s in lWanted] + [s for s in lWatched if s not in lWanted and s not in lExtra]))
                 repaired(sRoot, sTable + ": the edited trigger" + (" now also watches " + ", ".join(lMissing) if lMissing else "") + (" no longer watches " + ", ".join(lExtra) if lExtra else ""))
         seedKinds(oDb, sRoot)
+        retireViewsTable(oDb, sRoot, sDb)
+        retireIndexes(oDb, sRoot)
         repairIndexes(oDb, sRoot)
+        conformFullText(oDb, sRoot)
         analyzeMissing(oDb, sRoot)
         if len(lRepairs) == iBefore:
             oDb.execute("ROLLBACK")   # nothing to repair: the file is left byte for byte as it was, so git sees no change

@@ -234,7 +234,7 @@ def mapsTriggers(sTable):
 
 
 def systemDdl():
-    """defs, maps and views, as every Trail template has them."""
+    """defs and maps, as every Trail template has them."""
     lsLookups = ["src", "tbl", "fld", "val"]
     lsMaps = ["tbl1", "prime1", "kind", "tbl2", "prime2"]
     lsDdl = []
@@ -254,8 +254,8 @@ def systemDdl():
                       sTable, ", ".join("\"%s\"" % s for s in lsWatched), sTable, " OR ".join("OLD.\"%s\" IS NOT NEW.\"%s\"" % (s, s) for s in lsWatched), sTable, sId, sId),
                   "CREATE UNIQUE INDEX \"idx_%s_prime\" ON \"%s\" (prime)" % (sTable, sTable)]
         lsDdl += mapsTriggers(sTable)
-    lsDdl += ["CREATE INDEX \"idx_maps_record1\" ON \"maps\" (tbl1, prime1)", "CREATE INDEX \"idx_maps_record2\" ON \"maps\" (tbl2, prime2)",
-              "CREATE TABLE views (tbl TEXTLINE NOT NULL, fld TEXTLINE NOT NULL, val TEXTLINE, PRIMARY KEY (tbl, fld))"]
+    # No views table (7 December 2026): retired on 4 November 2026; MusicTrail.inix holds the views.
+    lsDdl += ["CREATE INDEX \"idx_maps_record1\" ON \"maps\" (tbl1, prime1)", "CREATE INDEX \"idx_maps_record2\" ON \"maps\" (tbl2, prime2)"]
     return lsDdl
 
 
@@ -353,10 +353,6 @@ def build(sGenreText, sSongText, sTarget):
     addLookups(oDb, "maps", "kind", {"features": "Subject album features the object performer as a guest.",
                                      "member_of": "Subject performer is or was a member of the object performer, a band or group.",
                                      "recorded": "Subject performer recorded the object album."}, "MusicTrail")
-    for sTable, sSelect in (("albums", "name, artist, genre"), ("defs", "fld, val"), ("maps", "kind, prime1, prime2"), ("performers", "name, role, genre")):
-        sOrder = {"defs": "fld, ordinal", "maps": "kind, prime1"}.get(sTable, "name")
-        for sField, sValue in (("SelectFields", sSelect), ("OrderFields", sOrder), ("WhereFilter", "")):
-            oDb.execute("INSERT INTO views (tbl, fld, val) VALUES (?, ?, ?)", (sTable, sField, viewFromInix("MusicTrail", sTable, sField, sValue)))
     oDb.commit()
     sIntegrity = oDb.execute("PRAGMA integrity_check").fetchone()[0]
     iDangling = oDb.execute("SELECT count(*) FROM maps m WHERE NOT EXISTS (SELECT 1 FROM performers p WHERE m.tbl1 = 'performers' AND p.prime = m.prime1) "

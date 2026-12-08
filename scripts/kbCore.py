@@ -259,6 +259,13 @@ class Builder:
         if not homerFts.available(oDb):
             self.say("This Python's SQLite has no FTS5, so the database has no full-text index.")
             return ""
+        # THE HOMER INDEX FROM THE START (7 December 2026): notes and tags are indexed whenever the table has them, as
+        # homerFts.conform would make them at the template check, with weights 1 and 2 after the builder's own.
+        lsHave = [r[1] for r in oDb.execute('PRAGMA table_info("%s")' % sTable)]
+        lsExtra = [s for s in ("notes", "tags") if s in lsHave and s not in lsColumns]
+        if lsExtra:
+            lsColumns = list(lsColumns) + lsExtra
+            sRank = sRank.rstrip().rstrip(")") + "".join(", 1.0" if s == "notes" else ", 2.0" for s in lsExtra) + ")"
         sFts = homerFts.createIndex(oDb, sTable, sId, lsColumns, sPrefix="")
         oDb.execute("INSERT INTO %s (%s, rank) VALUES ('rank', '%s')" % (sFts, sFts, sRank))
         homerFts.optimize(oDb, sFts)

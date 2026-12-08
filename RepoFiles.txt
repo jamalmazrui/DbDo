@@ -57,6 +57,8 @@ scripts/describeFields.py
 # retypeText (1 December 2026) keeps Markdown for long or structured text in the templates.
 scripts/retypeText.cmd
 scripts/retypeText.py
+# watchTemplates (7 December 2026) names the build step that changed a template database.
+scripts/watchTemplates.py
 # recordWalk (3 November 2026): drives DbDo through a walk under the screen reader and records what is said.
 # makeBrailleForum (25 November 2026) builds the BrailleForum template from acb.org; homerFetch and homerFts are the kit's,
 # copied by the build. The database it makes stays local: see LocalFiles.txt.
