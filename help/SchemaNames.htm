@@ -207,6 +207,9 @@ id="toc-what-a-rename-would-involve">What a rename would
 involve</a></li>
 <li><a href="#the-views-table-retired"
 id="toc-the-views-table-retired">The views table, retired</a></li>
+<li><a href="#sql-views-named-view_-8-december-2026"
+id="toc-sql-views-named-view_-8-december-2026">SQL views, named view_ (8
+December 2026)</a></li>
 <li><a href="#files-added-5-november-2026"
 id="toc-files-added-5-november-2026">files, added 5 November
 2026</a></li>
@@ -321,6 +324,17 @@ lacks, then drops the table.</li>
 </ul>
 <p>A database may of course hold SQL views of its own; SQLite tells
 views from tables.</p>
+<h2 id="sql-views-named-view_-8-december-2026">SQL views, named view_ (8
+December 2026)</h2>
+<p>A database’s SQL views – read-only tables it computes – take names
+that start with view_, followed by snake_case words that say what one
+row is and how the rows are grouped: view_wins_by_prize,
+view_words_by_author, view_issues_by_size. Common practice puts v_ or
+vw_ before a view’s name and then names its result; view_ is the same
+idea, spelled out, so a view stands apart from a table at the dot prompt
+and in any SQLite tool. DbDo does not show the prefix: it lists and says
+view_wins_by_prize as “wins by prize”. scripts.py holds the views of
+every template, and scripts–repair puts them in place.</p>
 <h2 id="files-added-5-november-2026">files, added 5 November 2026</h2>
 <p>A third table of DbDo’s own, <strong>files</strong>, with file_id,
 holds the files a database carries – scripts, report and transfer

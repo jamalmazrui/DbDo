@@ -100,6 +100,13 @@ notice, including:
 
 Run it before a release. It writes `logs\\DbDo-audit-<date>-<time>.log`.
 
+`scripts\templateViews.py` names the views each template carries, with a sentence on
+what each shows and its SELECT. `scripts\checkTemplates --repair` creates or replaces
+a view whose SELECT changed, tests it, and writes its sentence into defs. A view that
+does not compile, or finds no rows outside a starter template, is left out and
+logged as VIEW LEFT OUT with the columns of its tables, and a template with no views
+has its tables logged under VIEWS, so the next cycle's log shows what to write.
+
 ## Keys
 
 Every key follows the Homer rules, written out in `C:\HomerDev\help\HomerDev.md`:
@@ -128,7 +135,7 @@ version facts in defs -- and writes the registry it would publish to results\DbD
 keeps what was measured, so the next build reports each fingerprint as unchanged or changed. Nothing is sent to GitHub
 until cycle 2. Only a database named in configs\Library.inix can ever be published.
 
-Undo Delete's Control+Z is the one key whose letter starts none of its command's words: Control+Z is Windows' own undo
+Undo's Control+Z is the one key whose letter starts none of its command's words: Control+Z is Windows' own undo
 key, and scripts\auditPatterns.py allows it for a command whose name begins with Undo.
 
 ## Releasing

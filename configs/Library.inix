@@ -29,6 +29,25 @@ pilot=WCAG
 repository=JamalMazrui/DbDoLibrary
 readmeIntro=The public databases [DbDo](https://github.com/JamalMazrui/DbDo) can install, each with a sentence on what it holds. In DbDo, Control+Shift+O, Open Template Database, lists every one, marked not installed until you have it; choose one, and DbDo downloads it and opens it. Control+Shift+G, Get Database, also installs, updates and removes them, and brings in a database anyone shares by its path or web address. Each database is one SQLite file in a zip, published as a release of this repository and listed in library.inix, which DbDo reads.
 
+[ACBResolutions]
+; ADDED 8 December 2026 (Jamal: "add two, optional public databases: ACBResolutions.db and NFBResolutions.db. Since
+; resolutions are intended as public documents, I approve them now being in a public database"). scripts\makeResolutions
+; builds it, and NFBResolutions with the same schema, from acb.org's resolutions pages and the Braille Forum. It holds the
+; resolutions' own text; articles about them are listed by title and link only.
+title=ACBResolutions
+kind=knowledge base
+offer=recommended
+ship=
+summary=The resolutions of the American Council of the Blind's conventions, its official policy year by year, searched by full text.
+approved=2026-12-08
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's approval of 8 December 2026: convention resolutions are public documents
+scope=The text, status and convention of each resolution ACB published, with topics and summaries made by the builder, and the titles and links of Braille Forum articles about them
+license=Public policy statements of the American Council of the Blind, shared as the public documents they are meant to be
+licenseUrl=https://www.acb.org/resolutions
+source=The American Council of the Blind's resolutions pages and its Braille Forum
+sourceUrl=https://www.acb.org/resolutions
+
 [AccessICT]
 title=AccessICT
 kind=knowledge base
@@ -338,6 +357,22 @@ terms=Jamal Mazrui's own work, shared under DbDo's MIT License
 scope=The template and its sample records
 license=MIT License (DbDo)
 source=DbDo, by Jamal Mazrui
+
+[NFBResolutions]
+; ADDED 8 December 2026 with ACBResolutions, by the same builder and schema; Jamal's approval there covers both.
+title=NFBResolutions
+kind=knowledge base
+offer=recommended
+ship=
+summary=The resolutions of the National Federation of the Blind's conventions, its official policy year by year, searched by full text.
+approved=2026-12-08
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's approval of 8 December 2026: convention resolutions are public documents
+scope=The text, status and convention of each resolution the NFB published, with topics and summaries made by the builder, and the titles and links of Braille Monitor articles about them
+license=Public policy statements of the National Federation of the Blind, shared as the public documents they are meant to be
+licenseUrl=https://nfb.org/resolutions
+source=The National Federation of the Blind's resolutions pages and its Braille Monitor
+sourceUrl=https://nfb.org/resolutions
 
 [northwind]
 title=northwind

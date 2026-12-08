@@ -35,7 +35,7 @@ The window commands live on the **File menu**, just before Exit DbDo. DbDo has n
 - **Say Windows Open** (Shift+F4) speaks how many windows are open and their titles.
 - **Close Window** (Control+F4) closes the current one; **Close All but Current Window** (Control+Shift+F4) leaves only the active one. Closing the last window exits DbDo, because the menu bar lives in the window.
 
-**Open Table** (Control+T, T for Table) opens a table or a view in a *new window*, so you can keep several on screen. A table already open in a window is still listed; choosing it goes to that window. Control+T only opens; Control+Tab and Control+Shift+Tab move among the windows, and Control+F4 closes one you no longer want. O is for a database: **Open Database** (Control+O) opens a file, and **Open Template Database** (Control+Shift+O), a variation of Open, opens one of the databases that come with DbDo.
+**Open Table** (Control+T, T for Table) opens a table in a *new window*, so you can keep several on screen. **Open View** (Control+Shift+T) does the same for a view, a read-only table the database computes. A table already open in a window is still listed; choosing it goes to that window. Control+T only opens; Control+Tab and Control+Shift+Tab move among the windows, and Control+F4 closes one you no longer want. O is for a database: **Open Database** (Control+O) opens a file, and **Open Template Database** (Control+Shift+O), a variation of Open, opens one of the databases that come with DbDo.
 
 ### The data list
 
@@ -258,12 +258,13 @@ The **Context Menu** (Shift+F10, or the Applications key) offers the commands th
 - **Open Database** (Control+O) opens a database file, choosing the right driver from the extension. **New Database** creates a fresh SQLite database; **Add Table** adds a table to it.
 
   **Add Table** asks first whether to **Define** a new table, **Clone** the open one's fields (when a table is open), or make one **From file**: a CSV or TSV file becomes a table of the open database, named for the file and shaped as Import shapes it, numbers as numbers. That is how two files meet in one database, so a query can look a value up from one in the other. Define or Clone which then fill the form for you to name the new table and change what you like. Every new table gets DbDo's standard columns: its id, added, edited, notes, tags and marked. The form has ten name-and-type slots; its **Text** button opens the same fields as lines you can read and edit like any text, one field a line in the form `name: TYPE`, with no limit to how many, and you can paste a structure in. On OK, if fields begin with the same letter, DbDo says which, since only the first of each gets an Alt letter in the record form, and offers to go back and rename them.
-- **Open Table** (Control+T) opens a table or view in a new window, or goes to the window it is already in.
+- **Open Table** (Control+T) opens a table in a new window, or goes to the window it is already in.
+- **Open View** (Control+Shift+T) lists the database's views and opens the one you choose in a new window, or goes to the window it is already in. See **Views: dashboards inside a database**, in Part 3.
 - **Import Data** (Control+Shift+I) makes a new DbDo database from a spreadsheet, Access, dBASE, CSV or other file, with every worksheet a table.
 - **Recent Databases** (Alt+R) reopens something you used lately.
 - **Close Database** closes the current database; **Backup Database** writes a copy.
 
-When a database has several tables, **Open Table** (Control+T) gives each its own window, and Control+Tab moves among them. Open Table lists a database's views beside its tables, so a view opens the same way.
+When a database has several tables, **Open Table** (Control+T) gives each its own window, and Control+Tab moves among them. Views have their own list, **Open View** (Control+Shift+T).
 
 ### Moving in the grid
 
@@ -363,7 +364,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 - **Rename Column** (Edit menu, no key) gives a column of the open table a new name and keeps its values; look and prime follow, and so do the order, the filter and the shown columns. The columns DbDo keeps itself keep their names.
 - **Extract with Regex** (Control+Shift+E) copies every match of a regular expression to the clipboard, one per line, from the same Columns and Records choices; it starts on all columns, hidden ones too, so an email address in the notes is found. It has the same name and key as in EdSharp and FileDir.
 - **Yield with Regex** (Control+Shift+Y) asks the same questions and says how many matches there are, and in how many records, leaving the clipboard alone. It has the same name and key as in EdSharp, FileDir and HomerView.
-- **Delete Record** (Control+D) deletes the current record with confirmation; **Delete without Confirmation** (Control+Shift+D) skips the prompt. **Undo Delete** (Control+Z) puts back the records the last delete command took, with their own ids, so their links hold again; DbDo keeps the last 20 delete commands' records for each window while it is open, in a DbDo or SQLite database. Control+Z is undo in nearly every Windows program, so it is the key, though Z is not in the name.
+- **Delete Record** (Control+D) deletes the current record with confirmation; **Delete without Confirmation** (Control+Shift+D) skips the prompt. **Clear Field** (Control+Backspace) empties the current field at once, with no question: it gets the value a new record would have, which is the default the table declares, else 0 or empty when the field may not be left blank, else nothing at all. It leaves alone the fields the database keeps itself: the record's id, added, edited, marked, look and prime. **Undo** (Control+Z) puts back the last thing cleared or deleted: a cleared field gets its old value, and the records the last delete command took come back with their own ids, so their links hold again. DbDo keeps the last 20 of each for each window while it is open, in a DbDo or SQLite database. Control+Z is undo in nearly every Windows program, so it is the key, though Z is not in the name.
 
 All edits auto-commit. If a table is read-only, **Read Only Toggle** (Control+Shift+Z) reports and controls that.
 
@@ -540,6 +541,345 @@ DbDo says the takeaway, then offers to open the page, the workbook or the folder
 
 Filter and order first to shape the grid, then report on exactly what you see.
 
+### Views: dashboards inside a database
+
+A **view** is a table the database computes each time you open it. It holds no records of its own. It counts, totals and ranks the records in the real tables, often across several tables through their links. Think of it as a dashboard built into the database: open it, and the answer is already there, largest first.
+
+Press **Open View** (Control+Shift+T) to choose one. The list gives each view's name and a sentence on what it shows, and the view opens in a window of its own. A few examples from the databases that come with DbDo:
+
+- **Beatles: songs by band member** -- each Beatle with the songs he wrote, the recordings he sang lead on, and the recordings he is credited on. **Songwriting partnerships** counts the songs each pair of writers wrote together.
+- **The awards databases: wins by prize**, **wins by decade** and **winners of several prizes**.
+- **chinook and northwind: sales by country, genre, category, customer and employee**, the classic reports for these sample stores.
+- **DescribedFilms: films by service** -- each service with how many described films it offers. **Films on most services** ranks the films offered by the most services.
+- **WCAG: criteria by principle and level** -- how many success criteria each principle has at levels A, AA and AAA. **Techniques by criterion** counts the sufficient, advisory and failure techniques for each one.
+
+**A view only reads.** Its window lets you read, move, search, filter, order, count, chart, copy, export and print, as in any table. Commands that would change records or the database's design, such as Edit Record, Delete Record, Replace, the marking keys, Import Data and Calculate Column, are off in a view's window, and their keys say why. To change what a view shows, change the records in its tables; the view shows the change the next time it opens.
+
+**Every view, by database, with its reports and scripts.** Each database that comes with DbDo is a small tour of DbDo: it carries at least one view, one report, one script, one statistics example and one graphics example, inside its one file. The list below is written by the build from the databases themselves, so it names exactly what each one carries. Inside DbDo, Say Database (Shift+D) names a database's views with what each shows, Where Am I (Control+Slash) says how many there are, and Open View (Control+Shift+T) lists them; Run Report (Alt+Shift+R) lists its reports, and Invoke Script (Alt+V) its scripts.
+
+The scripts whose names begin with Statistics and Graphics are the examples. Each opens a table and runs Generate Statistics or Generate Graphics with its choices already made, such as a Summary of WCAG's words or a Bar chart of RadioTrail's codecs, so you can hear or see what each command does before you try it yourself. Open one with Edit Script (Alt+Shift+V) to change the kind or the column. A report likewise opens its own table, or view, when you run it.
+
+<!-- views list begins: written by scripts\templateViews.py --doc; edit there, not here -->
+
+**ACBResolutions** (7 views):
+
+- **most cited resolutions** -- The resolutions later ones name by number, with how many name them, most first.
+- **resolutions by action** -- Each action a resolution takes, such as urge, commend or call upon, with how many take it, most first.
+- **resolutions by status** -- Each status, such as adopted or failed, with how many resolutions have it.
+- **resolutions by topic** -- Each topic with how many resolutions are about it, and the first and last year, most first.
+- **resolutions by year** -- Each convention year with its place and how many resolutions it adopted or not, and their words, latest first.
+- **resolutions without topic** -- The resolutions whose words match none of the topics, for a curator to place, newest first.
+- **topics by decade** -- Each decade with how many resolutions it has on each of the five largest topics, latest first.
+- Reports, for Run Report (Alt+Shift+R): latest resolutions, marked resolutions.
+- Scripts, for Invoke Script (Alt+V): Commendations, Find Braille, Graphics Action Bar Chart, Latest Convention, Most Cited, Statistics Words Summary, Technology.
+
+**AccessICT** (3 views):
+
+- **publications by size** -- Every publication from longest to shortest, with its words and headings.
+- **topics by publications** -- Each topic with how many publications are about it and how many mention it, most first.
+- **words by kind** -- Each kind of publication with how many there are and their words, most words first.
+- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Scripts, for Invoke Script (Alt+V): By Topic, Checklists, Graphics Kind Bar Chart, Screen Reader Testing, Statistics Words Summary.
+
+**AliMazrui** (3 views):
+
+- **publications by size** -- Every publication from longest to shortest, with its words and headings.
+- **topics by publications** -- Each topic with how many publications are about it and how many mention it, most first.
+- **words by kind** -- Each kind of publication with how many there are and their words, most words first.
+- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Scripts, for Invoke Script (Alt+V): By Topic, Family Newsletters, Graphics Kind Bar Chart, Poems, Statistics Words Summary, Triple Heritage.
+
+**ArtAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by artist** -- Each artist, with the number of wins, the first and last year, and the prizes, most wins first.
+- **wins by country** -- Each country with how many artists won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by medium** -- Each medium with how many artists won and how many wins they have, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Artist, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
+
+**Beatles** (10 views):
+
+- **concerts by country** -- Each country with how many concerts the Beatles played there and the first and last date, most first.
+- **events by year** -- Each year with its concerts, recording sessions, broadcasts, releases and milestones.
+- **lead vocals by singer** -- Each singer with how many recordings they sang lead on and how many different songs, most first.
+- **sessions by song** -- Each song with how many recording sessions worked on it and the first and last session date, most sessions first.
+- **solo songs by writer** -- Each person with how many songs they wrote alone, without a co-writer, most first.
+- **songs by band member** -- Each Beatle with the songs he wrote or co-wrote, the recordings he sang lead on, and the recordings he is credited on.
+- **songs by releases** -- Each song with how many release tracks present it and on how many releases, most released first.
+- **songs without writer** -- The songs no person is linked to as writer, so the credits can be completed.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first: Lennon and McCartney lead.
+- **studio credits by person** -- Each producer and engineer with how many recordings they produced and engineered, most first.
+- Reports, for Run Report (Alt+Shift+R): timeline, marked songs, reference shelf.
+- Scripts, for Invoke Script (Alt+V): Abbey Road Side Order, George Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track Lists, Latest Releases, Playable Songs, Search Recording Credits, Statistics Category Frequency, This Week in History.
+
+**BlindCreations** (7 views):
+
+- **apps by category** -- Each category of app with how many apps it has, most first.
+- **apps by platform** -- Each platform with how many apps run on it, most first.
+- **apps without creator** -- The apps no creator is linked to as developer, so the link can be added.
+- **books by category** -- Each category of book with how many books it has, most first.
+- **books by year** -- Each year with how many books by blind authors it has, most first.
+- **creators without works** -- The creators linked to no app, book or presentation.
+- **works by creator** -- Each creator with how many apps, books and presentations they made, most works first.
+- Reports, for Run Report (Alt+Shift+R): app list.
+- Scripts, for Invoke Script (Alt+V): Apps By Platform, Graphics Platform Bar Chart, Kindle Books, Statistics Platform Frequency.
+
+**BlindSkills** (4 views):
+
+- **lessons by category** -- Each category with how many lessons it has, most first.
+- **lessons by medium** -- Each medium, such as audio or video, with how many lessons use it, most first.
+- **lessons by presenter** -- Each presenter with how many lessons they give and their total hours, most lessons first.
+- **lessons by skill** -- Each skill with how many lessons teach it and their total hours, most lessons first.
+- Reports, for Run Report (Alt+Shift+R): practice list, skills handbook.
+- Scripts, for Invoke Script (Alt+V): Audio Lessons, Graphics Skill Bar Chart, Skill Index, Statistics Minutes Summary, Structured Discovery, With Transcripts.
+
+**BookAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by author** -- Each author with how many books won and how many wins they have, most wins first.
+- **wins by book** -- Each book, with the number of wins, the first and last year, and the prizes, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by genre** -- Each genre with how many books won and how many wins they have, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Book, Graphics Genre Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
+
+**BookTrail** (5 views):
+
+- **books by author** -- Each author with how many of their books are here, most first.
+- **books by format** -- Each format, such as audio or braille, with how many books are in it, most first.
+- **books by genre** -- Each genre with how many books it has, most first.
+- **books by status** -- Each reading status with how many books have it, most first.
+- **books read by year** -- Each year with how many books were finished in it and their pages, latest first.
+- Reports, for Run Report (Alt+Shift+R): reading log.
+- Scripts, for Invoke Script (Alt+V): Graphics Status Bar Chart, Reading By Year, Reading List, Statistics Status Frequency.
+
+**chinook** (5 views):
+
+- **sales by artist** -- Each artist with how many of their tracks were sold and the sales, highest first.
+- **sales by country** -- Each country with its customers, invoices, total sales and average order, highest sales first.
+- **sales by customer** -- Each customer with their invoices and total spent, highest first.
+- **sales by employee** -- Each support employee with their customers and those customers' total sales, highest first.
+- **sales by genre** -- Each genre with how many tracks were sold and the sales, highest first.
+- Reports, for Run Report (Alt+Shift+R): sales by employee.
+- Scripts, for Invoke Script (Alt+V): Graphics Milliseconds Histogram, Statistics Milliseconds Summary, Tracks Top Milliseconds.
+
+**ContactTrail** (4 views):
+
+- **birthdays by month** -- Every contact with a birthday, by month and day, so the year's birthdays read in order.
+- **contacts by enterprise** -- Each employer or organization with how many contacts work there, most first.
+- **contacts by group** -- Each group with how many contacts are in it, most first.
+- **contacts by state** -- Each state with how many contacts live in it, most first.
+- Reports, for Run Report (Alt+Shift+R): address book.
+- Scripts, for Invoke Script (Alt+V): Emergency Contacts, Graphics State Bar Chart, Group Roster, Import Outlook Contacts, Phone List, Statistics State Frequency.
+
+**DescribedFilms** (5 views):
+
+- **films by rating** -- Each rating, such as PG-13 or TV-MA, with how many described films have it, most first.
+- **films by service** -- Each service with how many described films it offers and how many have a synthetic voice, most films first.
+- **films by year** -- Each year of release with how many described films it has, latest first.
+- **films on most services** -- Each film with how many services offer it described, most services first.
+- **films without offers** -- The films with no offer from any service, so where to watch them is unknown.
+- Reports, for Run Report (Alt+Shift+R): watch list.
+- Scripts, for Invoke Script (Alt+V): Documentaries, Free To Watch, Graphics Rating Bar Chart, Newest, Services Count, Statistics Rating Frequency.
+
+**DisabilityEmployment** (3 views):
+
+- **conditions by publications** -- Each disability or condition with how many guides are about it and how many publications mention it, most first.
+- **publications by size** -- Every publication from longest to shortest, with its words and headings.
+- **words by kind** -- Each kind of publication with how many there are and their words, most words first.
+- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Scripts, for Invoke Script (Alt+V): Accommodation Series, By Agency, Graphics Kind Bar Chart, Hiring, Job Seekers, Statistics Words Summary.
+
+**FilmAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by country** -- Each country with how many films won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by director** -- Each director with how many films won and how many wins they have, most wins first.
+- **wins by film** -- Each film, with the number of wins, the first and last year, and the prizes, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Film, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
+
+**JobTrail** (5 views):
+
+- **actions by job** -- Each job with how many actions were taken on it, how many are done, and the latest date, most recent first.
+- **actions by kind** -- Each kind of action, such as an application or interview, with how many there are and how many are done.
+- **actions by month** -- Each month with how many job-search actions were taken and how many count toward a requirement, latest first.
+- **jobs by source** -- Each source of job leads with how many jobs came from it, most first.
+- **jobs by status** -- Each status, such as applied or interviewing, with how many jobs have it, most first.
+- Reports, for Run Report (Alt+Shift+R): work search record, other activity, pipeline summary, follow up schedule, contact directory, application history, interview preparation.
+- Scripts, for Invoke Script (Alt+V): Accommodation Requests, Add Job from Posting, Ats Experience, Concerns, Disclosure By Job, Graphics Status Bar Chart, Import Outlook Contacts, Neglected Contacts, Stale Applications, Statistics Status Frequency, Today, Weekly Count.
+
+**JournalismAwards** (5 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by country** -- Each country with how many journalists won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by journalist** -- Each journalist, with the number of wins, the first and last year, and the prizes, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Journalist, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
+
+**LifeSkills** (4 views):
+
+- **resources by format** -- Each format, such as podcast or video, with how many resources are in it, most first.
+- **resources by path** -- Each learning path with how many resources it includes and their total minutes.
+- **resources by publisher** -- Each publisher with how many resources come from it, most first.
+- **resources by topic** -- Each topic with how many resources cover it, most first.
+- Reports, for Run Report (Alt+Shift+R): practice paths, marked sources.
+- Scripts, for Invoke Script (Alt+V): Compare Planning, Find Listening, Government Guidance, Graphics Format Bar Chart, Research and Practice, Statistics Seconds Summary, With Playback.
+
+**MichaelJackson** (5 views):
+
+- **events by category** -- Each category of event with how many there are, most first.
+- **events by place** -- Each place with how many events happened there, most first.
+- **events by year** -- Each year with how many events it has, by category.
+- **performances by person** -- Each person with how many events they performed at, most first.
+- **works by director** -- Each director with the films and videos they directed, most first.
+- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Jackson 5 Years, Longest Tracks, Most Recorded Songs, Music Videos, Official Videos, Playable Songs, Quincy Jones Productions, Songs He Wrote, Statistics Category Frequency, Studio Albums, Tour Dates.
+
+**MusicAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by artist** -- Each artist with how many recordings won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by genre** -- Each genre with how many recordings won and how many wins they have, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- **wins by recording** -- Each recording, with the number of wins, the first and last year, and the prizes, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Recording, Graphics Genre Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
+
+**MusicTrail** (6 views):
+
+- **albums by decade** -- Each decade with how many of the albums here came out in it and their average rating.
+- **albums by genre** -- Each genre with how many albums it has, most first.
+- **albums by performer** -- Each performer with how many of the albums here they recorded and their best rank, most albums first.
+- **albums without performer** -- The albums no performer is linked to as recording them.
+- **band members by band** -- Each band with its members, from the member_of maps.
+- **performers by nationality** -- Each nationality with how many performers have it, most first.
+- Reports, for Run Report (Alt+Shift+R): listening list.
+- Scripts, for Invoke Script (Alt+V): Albums By Decade, Graphics Genre Bar Chart, Statistics Year Summary, Top 5 By Genre.
+
+**NFBResolutions** (7 views):
+
+- **most cited resolutions** -- The resolutions later ones name by number, with how many name them, most first.
+- **resolutions by action** -- Each action a resolution takes, such as urge, commend or call upon, with how many take it, most first.
+- **resolutions by status** -- Each status, such as adopted or failed, with how many resolutions have it.
+- **resolutions by topic** -- Each topic with how many resolutions are about it, and the first and last year, most first.
+- **resolutions by year** -- Each convention year with its place and how many resolutions it adopted or not, and their words, latest first.
+- **resolutions without topic** -- The resolutions whose words match none of the topics, for a curator to place, newest first.
+- **topics by decade** -- Each decade with how many resolutions it has on each of the five largest topics, latest first.
+- Reports, for Run Report (Alt+Shift+R): latest resolutions, marked resolutions.
+- Scripts, for Invoke Script (Alt+V): Commendations, Find Braille, Graphics Action Bar Chart, Latest Convention, Most Cited, Statistics Words Summary, Technology.
+
+**northwind** (5 views):
+
+- **products above average price** -- The products priced above the average, most expensive first.
+- **sales by category** -- Each category with its products, units sold and sales after discount, highest first.
+- **sales by customer** -- Each customer with their orders and sales after discount, highest first.
+- **sales by employee** -- Each employee with the orders they took and their sales after discount, highest first.
+- **sales by product** -- Each product with units sold and sales after discount, highest first.
+- Reports, for Run Report (Alt+Shift+R): products above average price.
+- Scripts, for Invoke Script (Alt+V): Graphics Unit Price Histogram, NorthwindRowCounts, RecentOrders, Statistics Unit Price Summary.
+
+**RadioTrail** (6 views):
+
+- **stations by codec** -- Each audio codec, such as MP3 or AAC, with how many stations stream in it, most first.
+- **stations by country** -- Each country with how many stations it has and their votes and clicks, most stations first.
+- **stations by format** -- Each format, such as news or country music, with how many stations have it, most first.
+- **stations by language** -- Each language with how many stations broadcast in it, most first.
+- **stations by state** -- Each state or province with how many stations it has, for the countries that give one, most first.
+- **stations without stream** -- The stations with no stream url, so they cannot be played from DbDo.
+- Reports, for Run Report (Alt+Shift+R): favorites playlist, most played, favorites guide.
+- Scripts, for Invoke Script (Alt+V): English Around the World, Graphics Codec Bar Chart, Most Voted, News and Talk, Statistics Votes Summary.
+
+**RecipeTrail** (5 views):
+
+- **ingredients by recipes** -- Each ingredient with how many recipes use it, most used first.
+- **recipes by course** -- Each course, such as main or dessert, with how many recipes it has.
+- **recipes by cuisine** -- Each cuisine with how many recipes it has and their average total minutes.
+- **recipes by ingredient count** -- Every recipe with how many ingredients it uses, fewest first.
+- **recipes by total time** -- Every recipe from quickest to slowest, with its preparation, cooking and total minutes.
+- Reports, for Run Report (Alt+Shift+R): cookbook.
+- Scripts, for Invoke Script (Alt+V): Graphics Cuisine Bar Chart, Quick Meals, Recipe Ingredients, Shopping List, Statistics Cook Minutes Summary.
+
+**ScienceAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by country** -- Each country with how many scientists won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by field** -- Each field with how many scientists won and how many wins they have, most wins first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- **wins by scientist** -- Each scientist, with the number of wins, the first and last year, and the prizes, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Scientist, Graphics Field Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
+
+**SpeechImpact** (3 views):
+
+- **citations by kind** -- Each kind of citation, such as a news story or a law, with how many there are, most first.
+- **speeches by evidence** -- Each speech with how many citations give evidence of its impact, most first.
+- **speeches by impact type** -- Each type of impact with how many speeches had it, most first.
+- Reports, for Run Report (Alt+Shift+R): speeches by date.
+- Scripts, for Invoke Script (Alt+V): Diplomatic Responses, Find Transcript, Graphics Impact Type Bar Chart, Impact Index, Source Trail, Statistics Impact Type Frequency.
+
+**SportsAwards** (6 views):
+
+- **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **wins by athlete** -- Each athlete, with the number of wins, the first and last year, and the prizes, most wins first.
+- **wins by country** -- Each country with how many athletes won and how many wins they have, most wins first.
+- **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
+- **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
+- **wins by sport** -- Each sport with how many athletes won and how many wins they have, most wins first.
+- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Scripts, for Invoke Script (Alt+V): Find Athlete, Graphics Sport Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
+
+**TalkingBookTopics** (5 views):
+
+- **books by audience** -- Each audience, such as adult or young adult, with how many talking books are for it.
+- **books by author** -- Each author with how many talking books of theirs the magazine announced, most first.
+- **books by category** -- Each category with how many talking books it has, most first.
+- **books by narrator** -- Each narrator with how many talking books they read, most first.
+- **issues by size** -- Every issue from most books announced to fewest.
+- Reports, for Run Report (Alt+Shift+R): wish list.
+- Scripts, for Invoke Script (Alt+V): Blindness, Books By Year, Civil War Nonfiction, Digital Players, Graphics Annotation Source Bar Chart, Guide Dogs, Mysteries in Scotland, Narrators, No Strong Language, Space Flight, Statistics Annotation Source Frequency.
+
+**TechTraining** (4 views):
+
+- **presentations by category** -- Each category with how many presentations it has, most first.
+- **presentations by presenter** -- Each presenter with how many presentations they gave and their total hours, most first.
+- **presentations by series** -- Each series with how many presentations it has and their total hours, most first.
+- **presentations by year** -- Each year with how many presentations it has and their total hours, latest first.
+- Reports, for Run Report (Alt+Shift+R): listening list.
+- Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Newest, Quick Lessons, Statistics Minutes Summary.
+
+**WCAG** (11 views):
+
+- **criteria by guideline** -- Each guideline with its principle and how many success criteria it has at each level, most criteria first.
+- **criteria by principle and level** -- Each principle with how many success criteria it has at levels A, AA and AAA.
+- **criteria by understanding length** -- Every success criterion from the longest Understanding document to the shortest, in words.
+- **criteria by version and level** -- Each WCAG version with how many success criteria it added at each level.
+- **criteria needed for AA** -- The success criteria a site must meet for level AA conformance, levels A and AA, in WCAG order.
+- **criteria outline** -- Every success criterion under its principle and guideline, in WCAG order, as an outline.
+- **criteria without sufficient techniques** -- The success criteria with no sufficient technique linked, so meeting them rests on the criterion's own words.
+- **failures by level** -- Each level with how many failure techniques name a success criterion at that level.
+- **techniques by criterion** -- Each success criterion with how many sufficient, advisory and failure techniques and ACT rules it has, most first.
+- **techniques by technology** -- Each technology, such as HTML or ARIA, with how many techniques it has and how many criteria they serve.
+- **terms by criteria** -- Each defined term with how many success criteria use it, most used first.
+- Reports, for Run Report (Alt+Shift+R): criteria by version and level.
+- Scripts, for Invoke Script (Alt+V): By Guideline, Failures By Criterion, Graphics Level Bar Chart, Level AA Checklist, New Since 2.0, Statistics Words Summary.
+
+<!-- views list ends -->
+
+**Names.** A view's name in the database starts with view_, such as view_wins_by_prize, so it stands apart from a table at the dot prompt and in other SQLite tools. DbDo leaves off the view_ and turns the underscores into spaces, so you hear "wins by prize". The rest of the name says what is counted and what each row is: wins by prize, words by author, issues by size.
+
+**Your own copy gets them too.** When a newer DbDo opens your copy of a template, it adds the template's new views, as it adds a new field. Your records are not touched. To make a view of your own, run a statement such as `CREATE VIEW view_books_by_genre AS SELECT genre, count(*) AS books FROM books GROUP BY genre ORDER BY books DESC` with Run Query or the dot prompt.
+
 ### To produce something to keep or share
 
 - **Export Data** (Control+Shift+X) writes the grid -- shown columns, kept records -- to a file: CSV, TSV, Markdown, a web page, Excel, Word, JSON, an .inix table, or another database. It is the one way to write data to a file.
@@ -557,6 +897,8 @@ A **script** is a file that does a task again, run with **Invoke Script** (Alt+V
 - **.js -- a program,** in JScript .NET, for work that needs decisions and loops: reading and changing records one by one, or bringing data in from another program, such as ContactTrail's Import Outlook Contacts.
 
 The same JScript .NET works inside Evaluate Expression and in a report definition's {{ ... }} expressions, so learning it once serves all three.
+
+A .js script can also drive the window it runs in. **frm.showTable("albums")** opens a table or view, with no filter. **frm.statistics("Frequency", "genre")** shows Generate Statistics' report, and **frm.graphics("Bar chart", "genre")** draws Generate Graphics' chart, from every record in view, with no dialog: the first word is one of the dialog's kinds, and the second names the columns, separated by commas, or is empty for the shown columns. The Statistics and Graphics scripts every database carries are written this way.
 
 ### Recording a macro
 
@@ -698,6 +1040,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Get Database | Control+Shift+G |
 | Design Database | Alt+Shift+D |
 | Open Table | Control+T |
+| Open View | Control+Shift+T |
 | Recent Databases | Alt+R |
 | Save | Control+S |
 | Save As | Control+Shift+S |
@@ -718,7 +1061,8 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Edit Cell | F2 |
 | Delete Record | Control+D |
 | Delete without Confirmation | Control+Shift+D |
-| Undo Delete | Control+Z |
+| Undo | Control+Z |
+| Clear Field | Control+Backspace |
 | Copy Record | Control+Shift+C |
 | Copy Append Record | Alt+Shift+C |
 | New Copy | Control+Shift+N |
@@ -883,6 +1227,7 @@ DbDo has no Window menu. These commands sit on the File menu, just before Exit D
 | Command | Chord |
 |---------|-------|
 | Open Table | Control+T |
+| Open View | Control+Shift+T |
 | Current Windows | F4 |
 | Next Window | Control+Tab |
 | Previous Window | Control+Shift+Tab |
@@ -986,7 +1331,7 @@ When the SQLean extension functions are available, they add a large library of S
 
 ### Template databases
 
-DbDo ships with six template databases, and twenty-two more install from its library with Get Database (Control+Shift+G). They follow the same column conventions as your own data, reachable with File, **Open Template Database**, or Control+Shift+O from anywhere. They are the fastest way to see the standard fields, defs, relationships, and reports working together on real records.
+DbDo ships with six template databases, and twenty-four more install from its library with Get Database (Control+Shift+G). They follow the same column conventions as your own data, reachable with File, **Open Template Database**, or Control+Shift+O from anywhere. They are the fastest way to see the standard fields, defs, relationships, and reports working together on real records.
 
 ### Screen-reader settings
 
@@ -1360,8 +1705,9 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Twenty-two more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Eight are recommended, since they hold real data worth exploring:
+Twenty-four more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Ten are recommended, since they hold real data worth exploring:
 
+- **ACBResolutions** -- the resolutions of the American Council of the Blind's national conventions, its official policy year by year: each one's full text, status, topics and convention, searched by full text; its own section below says more.
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
@@ -1369,6 +1715,7 @@ Twenty-two more are in **DbDo's library**. Open Template Database lists them too
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
+- **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
 Fourteen are extras. ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles and MichaelJackson are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
@@ -1603,6 +1950,45 @@ program, so for them, save the page and choose the saved file.
 DbDo's build brings an older JobTrail up to date: it adds the new fields, choices
 and indexes to your own copy, keeps the old one as JobTrail.db.before-upgrade.bak,
 and never removes anything. A copy open in DbDo is left for the next build.
+
+#### ACBResolutions and NFBResolutions, policy in the organizations' own words
+
+**ACBResolutions** and **NFBResolutions** hold the resolutions adopted at the
+national conventions of the American Council of the Blind and the National
+Federation of the Blind. A resolution is how each organization sets its
+policy: a few WHEREAS clauses that give the reasons, then RESOLVED clauses that
+say what it will do. Both databases have the same tables, so what you learn in
+one works in the other.
+
+**resolutions** opens first, newest first, one row a resolution. Each has its
+number, such as 2025-07, its title, its full text, and:
+
+- **action**, what it resolves to do, such as urge, commend or call upon
+- **adopted_on** and **place**, the day and city of the vote, or virtual
+- **status**, adopted unless the organization says it failed, was withdrawn,
+  referred or tabled
+- **summary**, the organization's own summary when it wrote one, else the
+  resolution's first resolved clause
+- **topics**, its subjects, such as Braille, Employment or Transportation
+
+Shift+W says a resolution whole. Enter goes to its topics, its convention, the
+earlier resolutions it names, and the magazine articles that print or discuss
+it; Backspace comes back. Filter Records (Control+F) offers **Full-text match**
+on the full text.
+
+**conventions** has a row a year, with where it met and how many resolutions it
+considered and adopted. **topics** has a row a subject. **articles** lists the
+Braille Forum or Braille Monitor articles about resolutions, each with its link;
+their text stays at the organization's site.
+
+The saved searches (Invoke Script, Alt+V) are Commendations, Find-Braille,
+Latest-Convention, Most-Cited and Technology. Run Report (Alt+Shift+R) writes
+the latest convention's resolutions in full, or the ones you have marked. The
+views include resolutions by year, by topic, by action and by status, topics by
+decade, and the resolutions later ones cite most.
+
+The text comes from each organization's resolutions pages at acb.org and
+nfb.org. Older years the sites lack come from the magazines that printed them.
 
 #### AccessICT, guidance on accessible technology
 

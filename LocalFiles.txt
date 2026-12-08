@@ -65,6 +65,14 @@ data/Beatles/
 templates/Beatles/Beatles.db
 templates/Beatles/Beatles.db.building
 templates/LifeSkills/LifeSkills.db.building
+# Resolutions (8 December 2026): the pages makeResolutions fetches, and the databases it builds, which reach people as
+# DbDoLibrary downloads, as AliMazrui.db does.
+data/ACBResolutions/
+data/NFBResolutions/
+templates/ACBResolutions/ACBResolutions.db
+templates/ACBResolutions/ACBResolutions.db.building
+templates/NFBResolutions/NFBResolutions.db
+templates/NFBResolutions/NFBResolutions.db.building
 # AliMazrui (3 December 2026): the clone of the collection makeAliMazrui makes when none is on this computer.
 data/AliMazrui/
 # THE DATABASE STAYS HERE TOO (3 December 2026): at 17 MB it passed push's 10 MB guard, which refused the commit and

@@ -1,0 +1,25 @@
+﻿; Report definitions for AliMazrui. Run them with Run Report (Alt+Shift+R); DbDo opens the report's table itself.
+; Written by scripts\templateExtras.py; delete this line to keep your own changes.
+
+FileTask = report
+
+; A view as a document: words by kind.
+[words_by_kind]
+@table = view_words_by_kind
+header = """
+# AliMazrui, words by kind
+
+Each kind of publication with how many there are and their words, most words first.
+
+Prepared {{ new Date().toISOString().substring(0,10) }}.
+"""
+detail = """
+## $kind
+
+- publications: $publications
+- words: $words
+- average words: $average_words
+"""
+footer = """
+**$count {{ $count == 1 ? "row" : "rows" }}.**
+"""

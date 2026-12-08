@@ -32,6 +32,9 @@ section says why each key is the one it is.
 - Clear Clipboard\
   Empty the clipboard. Shift reverses Say Clipboard.\
   Alt+Shift+Apostrophe
+- Clear Field\
+  Set the current field to its starting value, with no question; Undo puts it back.\
+  Control+Backspace
 - Copy Append Record\
   C for Copy.\
   Alt+Shift+C
@@ -101,8 +104,8 @@ section says why each key is the one it is.
 - Toggle Mark\
   Control+Space toggles a selection in any Windows list.\
   Control+Space
-- Undo Delete\
-  Put back the records the last delete command took. Z is for sleep: it wakes this behavior or puts it to sleep.\
+- Undo\
+  Put back the last field cleared, or the records the last delete command took. Z is for sleep: it wakes this behavior or puts it to sleep.\
   Control+Z
 
 ### Edit, Bulk Marking
@@ -167,11 +170,14 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Open a database, workbook, CSV, dBASE or Inix file as a database. O for Open.\
   Control+O
 - Open Table\
-  Open a table or view in a new window. T for Table.\
+  Open a table in a new window. T for Table.\
   Control+T
 - Open Template Database\
   Open one of the template databases that come with DbDo, such as RadioTrail or JobTrail. O for Open.\
   Control+Shift+O
+- Open View\
+  Open a view, a read-only table the database computes, in a new window.\
+  Control+Shift+T
 - Previous Window\
   Activate the previous open window. Shift reverses Control+Tab.\
   Control+Shift+Tab
@@ -679,6 +685,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Save Bookmark
 - Control+Backslash\
   Open Command Prompt
+- Control+Backspace\
+  Set the current field to its starting value, with no question; Undo puts it back.\
+  Clear Field
 - Control+C\
   Copy the value of the cell under the virtual cursor to the clipboard.\
   Copy Cell
@@ -738,7 +747,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Space\
   Toggle Mark
 - Control+T\
-  Open a table or view in a new window.\
+  Open a table in a new window.\
   Open Table
 - Control+Tab\
   Activate the next open window.\
@@ -750,8 +759,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say how many records there are from the current one on.\
   Say Yield from Current
 - Control+Z\
-  Put back the records the last delete command took.\
-  Undo Delete
+  Put back the last field cleared, or the records the last delete command took.\
+  Undo
 
 ### Control+Shift
 
@@ -808,6 +817,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Shift+S\
   Save a copy to another path or file format.\
   Save As
+- Control+Shift+T\
+  Open a view, a read-only table the database computes, in a new window.\
+  Open View
 - Control+Shift+Tab\
   Activate the previous open window.\
   Previous Window
@@ -1028,6 +1040,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Clear Clipboard\
   Empty the clipboard.\
   Alt+Shift+Apostrophe
+- Clear Field\
+  Set the current field to its starting value, with no question; Undo puts it back.\
+  Control+Backspace
 - Clear Filter\
   Clear the active filter.\
   Control+Shift+F
@@ -1194,13 +1209,16 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Open the folder of the open database in Windows Explorer.\
   Alt+Backslash
 - Open Table\
-  Open a table or view in a new window.\
+  Open a table in a new window.\
   Control+T
 - Open Template Database\
   Open one of the template databases that come with DbDo, such as RadioTrail or JobTrail.\
   Control+Shift+O
 - Open url\
   Control+Shift+U
+- Open View\
+  Open a view, a read-only table the database computes, in a new window.\
+  Control+Shift+T
 - Order Records\
   Order the records by the fields you choose.\
   Alt+O
@@ -1433,8 +1451,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Alt+T
 - Toggle Mark\
   Control+Space
-- Undo Delete\
-  Put back the records the last delete command took.\
+- Undo\
+  Put back the last field cleared, or the records the last delete command took.\
   Control+Z
 - Unmark All\
   Control+Shift+A

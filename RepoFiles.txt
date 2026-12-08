@@ -59,6 +59,10 @@ scripts/retypeText.cmd
 scripts/retypeText.py
 # watchTemplates (7 December 2026) names the build step that changed a template database.
 scripts/watchTemplates.py
+# templateViews (8 December 2026) names the views each template carries; checkTemplates puts them in place.
+scripts/templateViews.py
+# templateExtras (8 December 2026) writes each template's statistics and graphics examples, and a report and a script where it has none.
+scripts/templateExtras.py
 # recordWalk (3 November 2026): drives DbDo through a walk under the screen reader and records what is said.
 # makeBrailleForum (25 November 2026) builds the BrailleForum template from acb.org; homerFetch and homerFts are the kit's,
 # copied by the build. The database it makes stays local: see LocalFiles.txt.
@@ -80,10 +84,9 @@ scripts/makeDisabilityEmployment.py
 scripts/makeTalkingBookTopics.cmd
 scripts/makeTalkingBookTopics.py
 # WCAG (29 November 2026): makeWCAG builds the WCAG template from the W3C's WCAG repository; the database, about 7 MB, is
-# pushed with it. makeWCAGBook, the builder from WCAG in a Book, is retired and kept for rollback.
+# pushed with it. makeWCAGBook, the builder from WCAG in a Book, was removed on 8 December 2026: one WCAG database.
 scripts/makeWCAG.cmd
 scripts/makeWCAG.py
-scripts/makeWCAGBook.py
 # AccessICT (29 November 2026): makeAccessICT builds the template from a clone of the Access ICT repository, with
 # docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
 scripts/makeAccessICT.cmd
@@ -103,6 +106,10 @@ scripts/makeMichaelJackson.py
 data/LifeSkills/
 scripts/makeLifeSkills.cmd
 scripts/makeLifeSkills.py
+# Resolutions (8 December 2026): makeResolutions builds ACBResolutions and NFBResolutions from acb.org, nfb.org and the
+# magazines; the databases and the fetched pages stay here: see LocalFiles.txt.
+scripts/makeResolutions.cmd
+scripts/makeResolutions.py
 # AliMazrui (3 December 2026): makeAliMazrui builds the template from a clone of github.com/JamalMazrui/AliMazrui;
 # the clone it makes in data\AliMazrui stays here: see LocalFiles.txt.
 scripts/makeAliMazrui.cmd

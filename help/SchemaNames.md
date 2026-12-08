@@ -60,6 +60,10 @@ It is now retired:
 
 A database may of course hold SQL views of its own; SQLite tells views from tables.
 
+## SQL views, named view_ (8 December 2026)
+
+A database's SQL views -- read-only tables it computes -- take names that start with view_, followed by snake_case words that say what one row is and how the rows are grouped: view_wins_by_prize, view_words_by_author, view_issues_by_size. Common practice puts v_ or vw_ before a view's name and then names its result; view_ is the same idea, spelled out, so a view stands apart from a table at the dot prompt and in any SQLite tool. DbDo does not show the prefix: it lists and says view_wins_by_prize as "wins by prize". scripts\templateViews.py holds the views of every template, and scripts\checkTemplates --repair puts them in place.
+
 ## files, added 5 November 2026
 
 A third table of DbDo's own, **files**, with file_id, holds the files a database carries -- scripts, report and transfer definitions, and its settings as settings.inix -- so the .db alone is the whole package. It was not folded into defs, whose every row is one definition of a database, table or field, nor into maps, whose rows link records: a script or a report definition is a whole document with a name. The name follows the rule: a plain plural ending in s, not an SQL keyword, not the start of a standard field, and F is a letter no template table uses.

@@ -187,7 +187,7 @@ rem 1.371.0 (3 December 2026): MenuSpeech.watchItem, so menu descriptions are sa
 rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each failure in one message box.
 rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
-set "kitNeeded=1.419.0"
+set "kitNeeded=1.423.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -539,6 +539,15 @@ rem database was kept as it shipped and never gained its license facts); if the 
 rem is; the fetch and any build write their own log in logs. Then makeWCAG --check compares
 rem each criterion's words with the official WCAG 2.2 page at W3C, once per change of the database, and says any that
 rem differ. A failure of either is reported and logged but does not stop the build.
+rem THE LATEST, NOT THE FIRST (8 December 2026, Jamal: WCAG.db "should be the latest and greatest official WCAG-related
+rem material from the W3C"): --fetch now also downloads the repository again when the copy in DbDo's sources folder is
+rem over 7 days old, and rebuilds WCAG.db only when the W3C's zip changed. ONE WCAG DATABASE (8 December 2026, Jamal: "There
+rem should be a single db for WCAG called WCAG.db"): makeWCAGBook.py, the builder from WCAG in a Book retired on 29
+rem November and kept for rollback, is removed, so nothing suggests a second WCAG database. Git's history keeps it.
+if exist "!sHere!scripts\makeWCAGBook.py" (
+  del /q "!sHere!scripts\makeWCAGBook.py"
+  echo Retired scripts\makeWCAGBook.py: WCAG.db is built from the W3C's repository by makeWCAG alone.>> "!log!"
+)
 if exist "!sHere!scripts\makeWCAG.py" (
   echo WCAG: python scripts\makeWCAG.py --due --fetch>> "!log!"
   python "!sHere!scripts\makeWCAG.py" --due --fetch
@@ -589,6 +598,20 @@ if exist "!sHere!scripts\makeLifeSkills.py" (
   set "iLife=!errorlevel!"
   echo LifeSkills: exit code !iLife!>> "!log!"
   if not "!iLife!"=="0" echo LifeSkills.db was not built; its log in logs names why. The build goes on.
+)
+rem RESOLUTIONS (8 December 2026, Jamal: "add two, optional public databases: ACBResolutions.db and NFBResolutions.db.
+rem Since resolutions are intended as public documents, I approve them now being in a public database ... This should be an
+rem FTS db."). makeResolutions builds both with one schema, from each organization's resolutions pages at acb.org and
+rem nfb.org, and from BrailleForum.db and BrailleMonitor.db when they are here (so it runs after their steps), keeping the
+rem pages in data\ACBResolutions and data\NFBResolutions. --due returns at once unless the script or a magazine changed,
+rem or a database is over 30 days old, since each summer's convention adds resolutions. They are published in the
+rem library, not shipped by Setup. A failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeResolutions.py" (
+  echo Resolutions: python scripts\makeResolutions.py --due>> "!log!"
+  python "!sHere!scripts\makeResolutions.py" --due
+  set "iRes=!errorlevel!"
+  echo Resolutions: exit code !iRes!>> "!log!"
+  if not "!iRes!"=="0" echo A resolutions database was not built; its log in logs names why. The build goes on.
 )
 rem SPEECHIMPACT (3 December 2026, Jamal: "extend and incorporate this optional db from ChatGPT work"). makeSpeechImpact
 rem builds templates\SpeechImpact\SpeechImpact.db from the lists in data\SpeechImpact: speeches with a documented effect,
@@ -803,6 +826,15 @@ rem the database it ships with. Any failure stops the build here.
 rem WHAT EACH FIELD IS FOR (3 November 2026): templates\fieldDescriptions.inix holds one sentence per
 rem field, and scripts\describeFields writes them into every template's defs table, which Shift+F1 reads
 rem in the record, new-record and filter forms. A sentence someone wrote by hand is never replaced.
+rem EVERY TEMPLATE SHOWS EVERY FEATURE (8 December 2026, Jamal: "at least one report, one script, one statistics
+rem example, and one graphics example ... each db is a single file package that illustrates each important feature of
+rem DbDo"). scripts\templateExtras writes, beside each template's database, a Statistics- and a Graphics- example script,
+rem and a report.inix and a saved question when the template has none of its own; a file made by hand is never touched.
+rem It runs before describeFields, which packs the files into each database, and before the template check, which makes
+rem the views a generated report may read and checks every report and example. A failure is logged; the build goes on.
+echo Template examples: python scripts\templateExtras.py >> "!log!"
+python "!sHere!scripts\templateExtras.py"
+echo Template examples: exit code !errorlevel!>> "!log!"
 echo Field descriptions: python scripts\describeFields.py >> "!log!"
 python "!sHere!scripts\describeFields.py"
 set "iDescribed=!errorlevel!"
@@ -1720,6 +1752,13 @@ rem changes, and this one would have drifted four times in a week.
 echo. >> "!log!"
 python "!sHere!scripts\makeHotkeys.py" >> "!log!" 2>&1
 if errorlevel 1 echo WARN: makeHotkeys reported a problem; see logs\DbDo-hotkeys-*.log >> "!log!"
+rem THE VIEWS IN THE USER GUIDE (8 December 2026, Jamal: "somewhere the available views must be summarized for the user").
+rem templateViews --doc lists each public template's views, as its database holds them after the template check, between
+rem markers in help\DbDo.md, before the .htm is made from it. Only databases configs\Library.inix names are listed, so no
+rem personal database is named in the guide. A problem is logged and the build goes on.
+echo Views list: python scripts\templateViews.py --doc>> "!log!"
+python "!sHere!scripts\templateViews.py" --doc >> "!log!" 2>&1
+if errorlevel 1 echo WARN: templateViews --doc did not write the list of views; see the build log >> "!log!"
 
 rem ---- generate HTML documentation ----
 rem Every .md ships with a matching .htm, and pandoc is FETCHED when this machine

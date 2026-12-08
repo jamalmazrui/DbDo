@@ -1,0 +1,34 @@
+﻿; NFBResolutions.inix -- how this database opens, and how each table is heard.
+;
+; NFBRESOLUTIONS. The resolutions adopted at the conventions of the National Federation of the Blind: its official policy, year by year. The window
+; opens on resolutions, newest first. Shift+W says one whole; Enter goes to its topics, its convention, the earlier
+; resolutions it cites and the magazine articles that print or discuss it, and Backspace comes back. Filter Records
+; (Control+F) offers Full-text match on the full text. conventions has a row a year, topics a row a subject, and
+; articles the Braille Monitor articles about resolutions, with their links.
+;
+; scripts\makeResolutions in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from the sites, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = resolutions
+
+[Table:resolutions]
+
+SelectFields = number, title, status, topics
+OrderFields = year DESC, sequence
+
+[Table:conventions]
+
+SelectFields = year, place, resolutions
+OrderFields = year DESC
+
+[Table:topics]
+
+SelectFields = name, resolutions
+
+[Table:articles]
+
+SelectFields = title, published, magazine
+OrderFields = published DESC

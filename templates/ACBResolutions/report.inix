@@ -1,0 +1,42 @@
+﻿; Report definitions for the ACBResolutions template. Run them with Run Report (Alt+Shift+R).
+
+FileTask = report
+
+; The latest convention's resolutions, in full.
+[latest_resolutions]
+@table = resolutions
+@filter = year = (SELECT max(year) FROM resolutions)
+@sort = sequence
+header = """
+# ACB Resolutions of the Latest Convention
+"""
+detail = """
+## Resolution $number: $title
+
+- Status: $status
+- Topics: $topics
+
+$body
+"""
+footer = """
+**$count {{ $count == 1 ? "resolution" : "resolutions" }}.**
+"""
+
+; The resolutions you have marked, each with its short statement and link.
+[marked_resolutions]
+@table = resolutions
+@filter = marked = 1
+@sort = number
+header = """
+# My Marked ACB Resolutions
+"""
+detail = """
+## Resolution $number: $title
+
+$summary
+
+- [Read it at acb.org]($url)
+"""
+footer = """
+**$count {{ $count == 1 ? "resolution" : "resolutions" }}.**
+"""

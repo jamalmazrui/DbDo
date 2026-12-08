@@ -1,0 +1,5 @@
+﻿; Technology.dbdo -- the resolutions about technology and its accessibility, newest first.
+
+table = resolutions
+where = topics LIKE '%Technology%'
+order = year DESC, sequence

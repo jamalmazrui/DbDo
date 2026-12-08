@@ -84,8 +84,8 @@ tutorials shows how.
 ## Which databases come with DbDo, and where are the others?
 
 Six come with it: BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics
-and WCAG. Twenty-two more wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary), such as AccessICT, DescribedFilms,
-TechTraining and the prize winners' databases. Control+Shift+O, Open Template Database, lists all twenty-eight,
+and WCAG. Twenty-four more wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary), such as AccessICT, DescribedFilms,
+TechTraining and the prize winners' databases. Control+Shift+O, Open Template Database, lists all thirty,
 each with a sentence on what it holds. The ones still in the library say not
 installed, recommended or extra, with the size of the download. Choose one, and
 DbDo downloads it and opens it.

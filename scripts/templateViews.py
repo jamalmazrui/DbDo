@@ -1,0 +1,625 @@
+﻿r"""templateViews.py -- the views each DbDo template database carries: read-only tables the database computes.
+
+WHY (8 December 2026, Jamal: "I also want to make more use of views ... iterate through all template databases,
+personal and private, and add one or more views ... take advantage of the relational nature of a db, via maps, in order
+to analyze and present data, or calculations, across tables ... A view is like a dashboard built into DbDo.").
+
+Each entry is a view's name, a sentence saying what it shows (written into defs, so DbDo says it, as it says what a
+table is for), and the SELECT that computes it. scripts\checkTemplates --repair calls conformViews in checkTemplates.py,
+which creates or replaces each view whose SELECT changed, tests it, and writes its description; a build script's own
+conform step does the same, so a database made afresh at every build has its views before it takes its template's place.
+
+NAMING (researched 8 December 2026). Common practice prefixes a view with v_ or vw_ and then names its result, in
+snake_case outside SQL Server; Jamal's Pax project, and now Homer, uses view_, so a view stands apart from a table at the
+dot prompt and in any SQLite tool. DbDo hides the prefix and the underscores: view_article_counts_by_writer is listed and
+spoken as "article counts by writer". The rest of the name says what one row is and how the rows are grouped:
+    <what is counted or measured>_by_<what each row is>    view_wins_by_prize, view_words_by_writer
+    <what the rows are>_by_<order or size>                  view_issues_by_size, view_films_on_most_services
+    <records>_without_<what they lack>                       view_apps_without_creator, view_films_without_offers
+An abbreviation keeps its capitals, as WCAG's levels do (view_criteria_needed_for_AA), so DbDo says it as letters.                       view_apps_without_creator, view_films_without_offers
+A view orders its own rows, largest first for a count, since DbDo opens it as SELECT * and a dashboard reads top down.
+
+TWO KINDS, FROM JAMAL'S PAX PROJECT. Pax's create_views.sql has the two kinds of view kept here: counts and outlines
+(view_heading_count, view_heading_outline), which summarize, and exceptions (view_missing_skip_link,
+view_improper_link_name), which list the records that break a rule. The _without_ views are the exceptions: each lists
+records a link or a field should reach and does not, so the curator of a database sees what to mend.
+
+A VIEW THAT FAILS IS LEFT OUT, NEVER SHIPPED BROKEN. The personal databases are built only on Jamal's computer, so some of
+these views were written from their builders' code rather than from the databases themselves. A view that does not
+compile, or that finds no rows, is dropped and logged with the columns of the tables it names, so the next cycle's log
+shows what to fix. A template with no entry here has its tables and columns logged too, so it can gain views later.
+"""
+
+import os
+
+sVersion = "1.2.0 (8 December 2026): the resolutions databases"
+ViewPrefix = "view_"
+
+
+def viaMap(sFrom, sKind, sTo, sFromAlias, sToAlias, sMapAlias="m"):
+    """The joins that follow one kind of map from a record of sFrom (alias sFromAlias) to records of sTo."""
+    return ("JOIN maps %s ON %s.tbl1 = '%s' AND %s.prime1 = %s.prime AND %s.kind = '%s' AND %s.tbl2 = '%s' "
+            "JOIN \"%s\" %s ON %s.prime = %s.prime2") % (sMapAlias, sMapAlias, sFrom, sMapAlias, sFromAlias, sMapAlias, sKind, sMapAlias, sTo,
+                                                          sTo, sToAlias, sToAlias, sMapAlias)
+
+
+def mapCount(sFrom, sKind, sTo, sFromAlias, bForward=True):
+    """A subquery counting the maps of one kind that leave (bForward) or reach a record of sFrom."""
+    if bForward:
+        return "(SELECT count(*) FROM maps x WHERE x.tbl1 = '%s' AND x.prime1 = %s.prime AND x.kind = '%s' AND x.tbl2 = '%s')" % (sFrom, sFromAlias, sKind, sTo)
+    return "(SELECT count(*) FROM maps x WHERE x.tbl2 = '%s' AND x.prime2 = %s.prime AND x.kind = '%s' AND x.tbl1 = '%s')" % (sFrom, sFromAlias, sKind, sTo)
+
+
+# ---------------------------------------------------------------- families: the same shape of database, the same views
+
+def awardsViews(sSubject, sSingular, sLabel):
+    """The awards databases: a table of winners (sSubject) won wins, and each win is for a prize."""
+    return [
+        ("view_wins_by_" + sSingular, "Each " + sSingular + ", with the number of wins, the first and last year, and the prizes, most wins first.",
+         "SELECT s.%s AS %s, count(*) AS wins, count(DISTINCT w.prize) AS prizes, min(w.year) AS first_year, max(w.year) AS last_year, "
+         "group_concat(DISTINCT w.prize) AS prize_names FROM \"%s\" s %s GROUP BY s.prime ORDER BY wins DESC, prizes DESC, s.%s COLLATE NOCASE"
+         % (sLabel, sSingular, sSubject, viaMap(sSubject, "won", "wins", "s", "w"), sLabel)),
+        ("view_wins_by_prize", "Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.",
+         "SELECT p.name AS prize, p.ceremony, count(*) AS wins, count(DISTINCT m.prime1) AS winners, min(w.year) AS first_year, max(w.year) AS last_year "
+         "FROM wins w JOIN maps m ON m.tbl1 = 'wins' AND m.prime1 = w.prime AND m.kind = 'prize' AND m.tbl2 = 'prizes' "
+         "JOIN prizes p ON p.prime = m.prime2 GROUP BY p.prize_id ORDER BY wins DESC, p.name COLLATE NOCASE"),
+        ("view_wins_by_decade", "Each decade with how many wins and how many different winners it has, latest first.",
+         "SELECT (w.year / 10) * 10 AS decade, count(*) AS wins, count(DISTINCT w.prize) AS prizes, count(DISTINCT m.prime1) AS winners "
+         "FROM wins w JOIN maps m ON m.tbl2 = 'wins' AND m.prime2 = w.prime AND m.kind = 'won' AND m.tbl1 = '%s' "
+         "WHERE w.year IS NOT NULL GROUP BY decade ORDER BY decade DESC" % sSubject),
+        ("view_winners_of_several_prizes", "The winners of more than one different prize, with the prizes, most prizes first.",
+         "SELECT s.%s AS %s, count(DISTINCT w.prize) AS prizes, count(*) AS wins, group_concat(DISTINCT w.prize) AS prize_names "
+         "FROM \"%s\" s %s GROUP BY s.prime HAVING count(DISTINCT w.prize) > 1 ORDER BY prizes DESC, wins DESC, s.%s COLLATE NOCASE"
+         % (sLabel, sSingular, sSubject, viaMap(sSubject, "won", "wins", "s", "w"), sLabel)),
+    ]
+
+
+def awardsGroupView(sSubject, sSingular, sColumn, sPlural):
+    """Winners and wins grouped by one column of the winners' table, such as country or field."""
+    return ("view_wins_by_" + sColumn, "Each " + sColumn + " with how many " + sPlural + " won and how many wins they have, most wins first.",
+            "SELECT coalesce(nullif(trim(s.%s), ''), '(none)') AS %s, count(DISTINCT s.prime) AS %s, count(*) AS wins "
+            "FROM \"%s\" s %s GROUP BY 1 ORDER BY wins DESC, 1 COLLATE NOCASE" % (sColumn, sColumn, sPlural, sSubject, viaMap(sSubject, "won", "wins", "s", "w")))
+
+
+def countView(sName, sDescription, sTable, sColumn, sLabel, sExtra="", sWhere=""):
+    """Records of one table counted by the value of one column, most first. sExtra adds measured columns."""
+    return (sName, sDescription,
+            "SELECT coalesce(nullif(trim(CAST(%s AS TEXT)), ''), '(none)') AS %s, count(*) AS records%s FROM \"%s\"%s GROUP BY 1 ORDER BY records DESC, 1 COLLATE NOCASE"
+            % (sColumn, sLabel, sExtra, sTable, (" WHERE " + sWhere) if sWhere else ""))
+
+
+def pubsViews():
+    """A collection of publications (docCollection): pubs, each mapped to the topics it is about or mentions."""
+    return [
+        ("view_words_by_author", "Each author with how many publications and words they have in the collection, most words first.",
+         "SELECT author, count(*) AS publications, sum(words) AS words, CAST(round(avg(words)) AS INTEGER) AS average_words FROM pubs "
+         "WHERE coalesce(trim(author), '') <> '' GROUP BY author ORDER BY words DESC, author COLLATE NOCASE"),
+        ("view_words_by_kind", "Each kind of publication with how many there are and their words, most words first.",
+         "SELECT coalesce(nullif(trim(kind), ''), '(none)') AS kind, count(*) AS publications, sum(words) AS words, "
+         "CAST(round(avg(words)) AS INTEGER) AS average_words FROM pubs GROUP BY 1 ORDER BY words DESC, 1 COLLATE NOCASE"),
+        ("view_publications_by_size", "Every publication from longest to shortest, with its words and headings.",
+         "SELECT title, words, headings FROM pubs WHERE words > 0 ORDER BY words DESC, title COLLATE NOCASE"),
+        ("view_topics_by_publications", "Each topic with how many publications are about it and how many mention it, most first.",
+         "SELECT t.name AS topic, t.category, %s AS about, %s AS mentions FROM topics t ORDER BY about + mentions DESC, t.name COLLATE NOCASE"
+         % (mapCount("topics", "about", "pubs", "t", False), mapCount("topics", "mentions", "pubs", "t", False))),
+    ]
+
+
+def magazineViews():
+    """A magazine (BrailleForum, BrailleMonitor): issues hold articles, and each article is written_by its writers."""
+    return [
+        ("view_article_counts_by_writer", "Each writer with how many articles they wrote, their total words, and their first and last issue, most articles first.",
+         "SELECT w.name AS writer, count(*) AS articles, sum(a.words) AS words, min(a.published) AS first_published, max(a.published) AS last_published "
+         "FROM writers w JOIN maps m ON m.tbl2 = 'writers' AND m.prime2 = w.prime AND m.kind = 'written_by' AND m.tbl1 = 'articles' "
+         "JOIN articles a ON a.prime = m.prime1 GROUP BY w.writer_id ORDER BY articles DESC, words DESC, w.name COLLATE NOCASE"),
+        ("view_words_by_writer", "Each writer with the total length of their articles in words, and their average, longest total first.",
+         "SELECT w.name AS writer, sum(a.words) AS words, count(*) AS articles, CAST(round(avg(a.words)) AS INTEGER) AS average_words "
+         "FROM writers w JOIN maps m ON m.tbl2 = 'writers' AND m.prime2 = w.prime AND m.kind = 'written_by' AND m.tbl1 = 'articles' "
+         "JOIN articles a ON a.prime = m.prime1 GROUP BY w.writer_id ORDER BY words DESC, w.name COLLATE NOCASE"),
+        ("view_issues_by_size", "Every issue from largest to smallest by words, with how many articles it holds.",
+         "SELECT i.title AS issue, i.published, count(a.article_id) AS articles, sum(a.words) AS words "
+         "FROM issues i JOIN articles a ON a.issue_id = i.issue_id GROUP BY i.issue_id ORDER BY words DESC, articles DESC"),
+        ("view_articles_by_year", "Each year with how many issues, articles, writers and words it has, latest first.",
+         "SELECT substr(a.published, 1, 4) AS year, count(DISTINCT a.issue_id) AS issues, count(*) AS articles, sum(a.words) AS words, "
+         "count(DISTINCT m.prime2) AS writers FROM articles a LEFT JOIN maps m ON m.tbl1 = 'articles' AND m.prime1 = a.prime AND m.kind = 'written_by' "
+         "WHERE a.published IS NOT NULL GROUP BY year ORDER BY year DESC"),
+        countView("view_articles_by_kind", "Each kind of article with how many there are and their words, most first.", "articles", "kind", "kind", ", sum(words) AS words"),
+    ]
+
+
+def resolutionsViews():
+    """The resolutions databases (ACBResolutions, NFBResolutions), one schema for both: resolutions are about topics,
+    cite earlier resolutions, and were considered at a convention; articles discuss them."""
+    return [
+        ("view_resolutions_by_year", "Each convention year with its place and how many resolutions it adopted or not, and their words, latest first.",
+         "SELECT c.year, c.place, count(*) AS resolutions, sum(r.status = 'adopted') AS adopted, sum(r.status <> 'adopted') AS not_adopted, "
+         "sum(r.words) AS words FROM conventions c %s GROUP BY c.convention_id ORDER BY c.year DESC" % viaMap("conventions", "considered", "resolutions", "c", "r")),
+        ("view_resolutions_by_topic", "Each topic with how many resolutions are about it, and the first and last year, most first.",
+         "SELECT t.name AS topic, count(*) AS resolutions, min(r.year) AS first_year, max(r.year) AS last_year FROM topics t "
+         "JOIN maps m ON m.tbl2 = 'topics' AND m.prime2 = t.prime AND m.kind = 'about' AND m.tbl1 = 'resolutions' "
+         "JOIN resolutions r ON r.prime = m.prime1 GROUP BY t.topic_id ORDER BY resolutions DESC, t.name COLLATE NOCASE"),
+        ("view_topics_by_decade", "Each decade with how many resolutions it has on each of the five largest topics, latest first.",
+         "SELECT (r.year / 10) * 10 AS decade, count(DISTINCT r.resolution_id) AS resolutions, "
+         "sum(t.name = 'Technology') AS technology, sum(t.name = 'Employment') AS employment, sum(t.name = 'Braille') AS braille, "
+         "sum(t.name = 'Transportation') AS transportation, sum(t.name = 'Education') AS education FROM resolutions r "
+         "JOIN maps m ON m.tbl1 = 'resolutions' AND m.prime1 = r.prime AND m.kind = 'about' AND m.tbl2 = 'topics' "
+         "JOIN topics t ON t.prime = m.prime2 GROUP BY decade ORDER BY decade DESC"),
+        countView("view_resolutions_by_action", "Each action a resolution takes, such as urge, commend or call upon, with how many take it, most first.",
+                  "resolutions", "action", "action"),
+        countView("view_resolutions_by_status", "Each status, such as adopted or failed, with how many resolutions have it.", "resolutions", "status", "status"),
+        ("view_most_cited_resolutions", "The resolutions later ones name by number, with how many name them, most first.",
+         "SELECT r.number, r.title, %s AS cited_by FROM resolutions r WHERE %s > 0 ORDER BY cited_by DESC, r.number DESC"
+         % (mapCount("resolutions", "cites", "resolutions", "r", False), mapCount("resolutions", "cites", "resolutions", "r", False))),
+        ("view_resolutions_without_topic", "The resolutions whose words match none of the topics, for a curator to place, newest first.",
+         "SELECT number, title FROM resolutions WHERE topics = 'Other' ORDER BY year DESC, sequence"),
+    ]
+
+
+def wcagCriteriaViews():
+    """Views of WCAG's success criteria alone."""
+    return [
+        ("view_criteria_by_principle_and_level", "Each principle with how many success criteria it has at levels A, AA and AAA.",
+         "SELECT principle, sum(level = 'A') AS level_a, sum(level = 'AA') AS level_aa, sum(level = 'AAA') AS level_aaa, count(*) AS criteria "
+         "FROM criteria GROUP BY principle ORDER BY min(seq)"),
+        ("view_criteria_by_guideline", "Each guideline with its principle and how many success criteria it has at each level, most criteria first.",
+         "SELECT guideline, principle, sum(level = 'A') AS level_a, sum(level = 'AA') AS level_aa, sum(level = 'AAA') AS level_aaa, count(*) AS criteria "
+         "FROM criteria GROUP BY guideline ORDER BY criteria DESC, min(seq)"),
+        ("view_criteria_by_version_and_level", "Each WCAG version with how many success criteria it added at each level.",
+         "SELECT version, sum(level = 'A') AS level_a, sum(level = 'AA') AS level_aa, sum(level = 'AAA') AS level_aaa, count(*) AS criteria "
+         "FROM criteria GROUP BY version ORDER BY version"),
+        ("view_criteria_outline", "Every success criterion under its principle and guideline, in WCAG order, as an outline.",
+         "SELECT principle, guideline, number, name, level, version FROM criteria ORDER BY seq"),
+        ("view_criteria_needed_for_AA", "The success criteria a site must meet for level AA conformance, levels A and AA, in WCAG order.",
+         "SELECT number, name, level, version, principle FROM criteria WHERE level IN ('A', 'AA') ORDER BY seq"),
+    ]
+
+
+# ---------------------------------------------------------------- each template's views
+
+dViews = {
+    "ACBResolutions": resolutionsViews(),
+
+    "AliMazrui": pubsViews()[1:],
+
+    "Beatles": [
+        ("view_songs_by_band_member", "Each Beatle with the songs he wrote or co-wrote, the recordings he sang lead on, and the recordings he is credited on.",
+         "SELECT p.name AS member, %s AS songs_written, %s AS lead_vocals, %s AS recordings_credited, %s AS events_named "
+         "FROM people p WHERE p.role = 'Band member' ORDER BY songs_written DESC"
+         % (mapCount("people", "wrote", "songs", "p"), mapCount("people", "sang_lead_on", "recordings", "p"),
+            mapCount("people", "credited_on", "recordings", "p"), mapCount("people", "named_in", "events", "p"))),
+        ("view_songwriting_partnerships", "Each pair of people who wrote songs together, with how many, most first: Lennon and McCartney lead.",
+         "SELECT p1.name AS writer, p2.name AS partner, count(*) AS songs FROM maps a JOIN maps b ON a.tbl2 = 'songs' AND b.tbl2 = 'songs' "
+         "AND a.prime2 = b.prime2 AND a.kind = 'wrote' AND b.kind = 'wrote' AND a.tbl1 = 'people' AND b.tbl1 = 'people' AND a.prime1 < b.prime1 "
+         "JOIN people p1 ON p1.prime = a.prime1 JOIN people p2 ON p2.prime = b.prime1 GROUP BY a.prime1, b.prime1 ORDER BY songs DESC, writer COLLATE NOCASE"),
+        ("view_solo_songs_by_writer", "Each person with how many songs they wrote alone, without a co-writer, most first.",
+         "SELECT p.name AS writer, count(*) AS songs FROM people p %s WHERE (SELECT count(*) FROM maps y WHERE y.tbl2 = 'songs' AND y.prime2 = s.prime "
+         "AND y.kind = 'wrote' AND y.tbl1 = 'people') = 1 GROUP BY p.person_id ORDER BY songs DESC, p.name COLLATE NOCASE" % viaMap("people", "wrote", "songs", "p", "s")),
+        ("view_lead_vocals_by_singer", "Each singer with how many recordings they sang lead on and how many different songs, most first.",
+         "SELECT p.name AS singer, count(*) AS recordings, count(DISTINCT r2.prime2) AS songs FROM people p %s "
+         "LEFT JOIN maps r2 ON r2.tbl1 = 'recordings' AND r2.prime1 = r.prime AND r2.kind = 'records_song' "
+         "GROUP BY p.person_id ORDER BY recordings DESC, p.name COLLATE NOCASE" % viaMap("people", "sang_lead_on", "recordings", "p", "r")),
+        ("view_studio_credits_by_person", "Each producer and engineer with how many recordings they produced and engineered, most first.",
+         "SELECT p.name AS person, p.role, %s AS produced, %s AS engineered FROM people p WHERE produced + engineered > 0 "
+         "ORDER BY produced + engineered DESC, p.name COLLATE NOCASE" % (mapCount("people", "produced", "recordings", "p"), mapCount("people", "engineered", "recordings", "p"))),
+        ("view_events_by_year", "Each year with its concerts, recording sessions, broadcasts, releases and milestones.",
+         "SELECT substr(event_date, 1, 4) AS year, sum(category = 'Concert') AS concerts, sum(category = 'Recording session') AS sessions, "
+         "sum(category = 'Broadcast') AS broadcasts, sum(category = 'Release') AS releases, sum(category = 'Milestone') AS milestones, count(*) AS events "
+         "FROM events WHERE event_date IS NOT NULL GROUP BY year ORDER BY year"),
+        ("view_concerts_by_country", "Each country with how many concerts the Beatles played there and the first and last date, most first.",
+         "SELECT coalesce(nullif(trim(nation), ''), '(unknown)') AS country, count(*) AS concerts, min(event_date) AS first_date, max(event_date) AS last_date "
+         "FROM events WHERE category = 'Concert' GROUP BY 1 ORDER BY concerts DESC, 1 COLLATE NOCASE"),
+        ("view_songs_by_releases", "Each song with how many release tracks present it and on how many releases, most released first.",
+         "SELECT s.title AS song, s.writer, count(*) AS tracks, count(DISTINCT t.album_id) AS releases FROM songs s "
+         "JOIN maps m ON m.tbl2 = 'songs' AND m.prime2 = s.prime AND m.kind = 'presents' AND m.tbl1 = 'tracks' JOIN tracks t ON t.prime = m.prime1 "
+         "GROUP BY s.song_id ORDER BY tracks DESC, s.title COLLATE NOCASE"),
+        ("view_sessions_by_song", "Each song with how many recording sessions worked on it and the first and last session date, most sessions first.",
+         "SELECT s.title AS song, count(*) AS sessions, min(e.event_date) AS first_session, max(e.event_date) AS last_session FROM songs s %s "
+         "WHERE e.category = 'Recording session' GROUP BY s.song_id ORDER BY sessions DESC, s.title COLLATE NOCASE" % viaMap("songs", "worked_on_at", "events", "s", "e")),
+        ("view_songs_without_writer", "The songs no person is linked to as writer, so the credits can be completed.",
+         "SELECT s.title AS song, s.writer, s.category FROM songs s WHERE %s = 0 ORDER BY s.title COLLATE NOCASE" % mapCount("songs", "wrote", "people", "s", False)),
+    ],
+
+    "BlindCreations": [
+        ("view_works_by_creator", "Each creator with how many apps, books and presentations they made, most works first.",
+         "SELECT trim(coalesce(c.first_name, '') || ' ' || coalesce(c.last_name, '')) AS creator, c.roles, %s AS apps, %s AS books, %s AS presentations, "
+         "%s + %s + %s AS works FROM creators c ORDER BY works DESC, c.last_name COLLATE NOCASE, c.first_name COLLATE NOCASE"
+         % (mapCount("creators", "developer_of", "apps", "c"), mapCount("creators", "author_of", "books", "c"), mapCount("creators", "presenter_of", "presentations", "c"),
+            mapCount("creators", "developer_of", "apps", "c"), mapCount("creators", "author_of", "books", "c"), mapCount("creators", "presenter_of", "presentations", "c"))),
+        countView("view_apps_by_category", "Each category of app with how many apps it has, most first.", "apps", "category", "category"),
+        countView("view_apps_by_platform", "Each platform with how many apps run on it, most first.", "apps", "platform", "platform"),
+        countView("view_books_by_category", "Each category of book with how many books it has, most first.", "books", "category", "category"),
+        countView("view_books_by_year", "Each year with how many books by blind authors it has, most first.", "books", "substr(year, 1, 4)", "year"),
+        ("view_apps_without_creator", "The apps no creator is linked to as developer, so the link can be added.",
+         "SELECT a.name AS app, a.by, a.category FROM apps a WHERE %s = 0 ORDER BY a.name COLLATE NOCASE" % mapCount("apps", "developer_of", "creators", "a", False)),
+        ("view_creators_without_works", "The creators linked to no app, book or presentation.",
+         "SELECT trim(coalesce(c.first_name, '') || ' ' || coalesce(c.last_name, '')) AS creator, c.roles FROM creators c "
+         "WHERE NOT EXISTS (SELECT 1 FROM maps x WHERE x.tbl1 = 'creators' AND x.prime1 = c.prime) ORDER BY c.last_name COLLATE NOCASE"),
+    ],
+
+    "BlindSkills": [
+        ("view_lessons_by_skill", "Each skill with how many lessons teach it and their total hours, most lessons first.",
+         "SELECT coalesce(nullif(trim(skill), ''), '(none)') AS skill, count(*) AS lessons, round(sum(minutes) / 60.0, 1) AS hours FROM lessons "
+         "GROUP BY 1 ORDER BY lessons DESC, 1 COLLATE NOCASE"),
+        ("view_lessons_by_presenter", "Each presenter with how many lessons they give and their total hours, most lessons first.",
+         "SELECT coalesce(nullif(trim(presenter), ''), '(none)') AS presenter, count(*) AS lessons, round(sum(minutes) / 60.0, 1) AS hours FROM lessons "
+         "GROUP BY 1 ORDER BY lessons DESC, 1 COLLATE NOCASE"),
+        countView("view_lessons_by_category", "Each category with how many lessons it has, most first.", "lessons", "category", "category", ", round(sum(minutes) / 60.0, 1) AS hours"),
+        countView("view_lessons_by_medium", "Each medium, such as audio or video, with how many lessons use it, most first.", "lessons", "medium", "medium"),
+    ],
+
+    "BookTrail": [
+        countView("view_books_by_status", "Each reading status with how many books have it, most first.", "books", "status", "status"),
+        ("view_books_read_by_year", "Each year with how many books were finished in it and their pages, latest first.",
+         "SELECT substr(date_read, 1, 4) AS year, count(*) AS books, sum(CAST(pages AS INTEGER)) AS pages FROM books "
+         "WHERE coalesce(date_read, '') <> '' GROUP BY year ORDER BY year DESC"),
+        countView("view_books_by_author", "Each author with how many of their books are here, most first.", "books", "author", "author"),
+        countView("view_books_by_genre", "Each genre with how many books it has, most first.", "books", "genre", "genre"),
+        countView("view_books_by_format", "Each format, such as audio or braille, with how many books are in it, most first.", "books", "format", "format"),
+    ],
+
+    "ContactTrail": [
+        ("view_contacts_by_group", "Each group with how many contacts are in it, most first.",
+         "SELECT g.name AS group_name, %s AS contacts FROM groups g ORDER BY contacts DESC, g.name COLLATE NOCASE" % mapCount("groups", "in_group", "contacts", "g", False)),
+        countView("view_contacts_by_state", "Each state with how many contacts live in it, most first.", "contacts", "state", "state"),
+        countView("view_contacts_by_enterprise", "Each employer or organization with how many contacts work there, most first.", "contacts", "enterprise", "enterprise"),
+        ("view_birthdays_by_month", "Every contact with a birthday, by month and day, so the year's birthdays read in order.",
+         "SELECT substr(date_of_birth, 6, 2) AS month, substr(date_of_birth, 9, 2) AS day, trim(coalesce(first_name, '') || ' ' || coalesce(last_name, '')) AS contact "
+         "FROM contacts WHERE length(coalesce(date_of_birth, '')) >= 10 ORDER BY month, day, contact COLLATE NOCASE"),
+    ],
+
+    "DescribedFilms": [
+        ("view_films_by_service", "Each service with how many described films it offers and how many have a synthetic voice, most films first.",
+         "SELECT service, count(DISTINCT film_id) AS films, sum(voice = 'synthetic') AS synthetic_voice FROM offers WHERE coalesce(service, '') <> '' "
+         "GROUP BY service ORDER BY films DESC, service COLLATE NOCASE"),
+        ("view_films_on_most_services", "Each film with how many services offer it described, most services first.",
+         "SELECT f.title, substr(f.year, 1, 4) AS year, count(DISTINCT o.service) AS services, group_concat(DISTINCT o.service) AS service_names "
+         "FROM films f JOIN offers o ON o.film_id = f.film_id GROUP BY f.film_id ORDER BY services DESC, f.title COLLATE NOCASE"),
+        countView("view_films_by_rating", "Each rating, such as PG-13 or TV-MA, with how many described films have it, most first.", "films", "rating", "rating"),
+        ("view_films_by_year", "Each year of release with how many described films it has, latest first.",
+         "SELECT substr(year, 1, 4) AS year, count(*) AS films FROM films WHERE coalesce(year, '') <> '' GROUP BY 1 ORDER BY 1 DESC"),
+        ("view_films_without_offers", "The films with no offer from any service, so where to watch them is unknown.",
+         "SELECT f.title, substr(f.year, 1, 4) AS year, f.services FROM films f WHERE NOT EXISTS (SELECT 1 FROM offers o WHERE o.film_id = f.film_id) "
+         "ORDER BY f.title COLLATE NOCASE"),
+    ],
+
+    "DisabilityEmployment": pubsViews() + [
+        ("view_conditions_by_publications", "Each disability or condition with how many guides are about it and how many publications mention it, most first.",
+         "SELECT c.name AS condition, c.category, %s AS about, %s AS mentions FROM conditions c ORDER BY about + mentions DESC, c.name COLLATE NOCASE"
+         % (mapCount("conditions", "about", "pubs", "c", False), mapCount("conditions", "mentions", "pubs", "c", False))),
+    ],
+
+    "JobTrail": [
+        countView("view_jobs_by_status", "Each status, such as applied or interviewing, with how many jobs have it, most first.", "jobs", "status", "status"),
+        ("view_actions_by_job", "Each job with how many actions were taken on it, how many are done, and the latest date, most recent first.",
+         "SELECT j.employer, j.title, j.status, count(a.action_id) AS actions, sum(a.done) AS done, max(a.action_date) AS latest "
+         "FROM jobs j LEFT JOIN actions a ON a.job_id = j.job_id GROUP BY j.job_id ORDER BY latest DESC, j.employer COLLATE NOCASE"),
+        countView("view_actions_by_kind", "Each kind of action, such as an application or interview, with how many there are and how many are done.",
+                  "actions", "kind", "kind", ", sum(done) AS done"),
+        ("view_actions_by_month", "Each month with how many job-search actions were taken and how many count toward a requirement, latest first.",
+         "SELECT substr(action_date, 1, 7) AS month, count(*) AS actions, sum(counts) AS counted FROM actions WHERE coalesce(action_date, '') <> '' "
+         "GROUP BY 1 ORDER BY 1 DESC"),
+        countView("view_jobs_by_source", "Each source of job leads with how many jobs came from it, most first.", "jobs", "source", "source"),
+    ],
+
+    "LifeSkills": [
+        ("view_resources_by_path", "Each learning path with how many resources it includes and their total minutes.",
+         "SELECT p.title AS path, p.topic, count(*) AS resources, CAST(round(sum(r.seconds) / 60.0) AS INTEGER) AS minutes FROM paths p %s "
+         "GROUP BY p.path_id ORDER BY resources DESC, p.title COLLATE NOCASE" % viaMap("paths", "includes", "resources", "p", "r")),
+        countView("view_resources_by_topic", "Each topic with how many resources cover it, most first.", "resources", "topic", "topic"),
+        countView("view_resources_by_format", "Each format, such as podcast or video, with how many resources are in it, most first.", "resources", "format", "format"),
+        countView("view_resources_by_publisher", "Each publisher with how many resources come from it, most first.", "resources", "publisher", "publisher"),
+    ],
+
+    "MichaelJackson": [
+        ("view_events_by_year", "Each year with how many events it has, by category.",
+         "SELECT substr(event_date, 1, 4) AS year, count(*) AS events, group_concat(DISTINCT category) AS categories FROM events "
+         "WHERE event_date IS NOT NULL GROUP BY year ORDER BY year"),
+        ("view_performances_by_person", "Each person with how many events they performed at, most first.",
+         "SELECT p.name AS person, p.role, count(*) AS performances, min(e.event_date) AS first_date, max(e.event_date) AS last_date FROM people p %s "
+         "GROUP BY p.person_id ORDER BY performances DESC, p.name COLLATE NOCASE" % viaMap("people", "performed_at", "events", "p", "e")),
+        ("view_works_by_director", "Each director with the films and videos they directed, most first.",
+         "SELECT p.name AS director, count(*) AS works, group_concat(w.title, '; ') AS titles FROM people p %s "
+         "GROUP BY p.person_id ORDER BY works DESC, p.name COLLATE NOCASE" % viaMap("people", "directed", "works", "p", "w")),
+        countView("view_events_by_category", "Each category of event with how many there are, most first.", "events", "category", "category"),
+        countView("view_events_by_place", "Each place with how many events happened there, most first.", "events", "place", "place"),
+    ],
+
+    "MusicTrail": [
+        ("view_albums_by_performer", "Each performer with how many of the albums here they recorded and their best rank, most albums first.",
+         "SELECT p.name AS performer, count(*) AS albums, min(a.rank) AS best_rank, min(a.year) AS first_year, max(a.year) AS last_year FROM performers p %s "
+         "GROUP BY p.performer_id ORDER BY albums DESC, best_rank, p.name COLLATE NOCASE" % viaMap("performers", "recorded", "albums", "p", "a")),
+        ("view_albums_by_decade", "Each decade with how many of the albums here came out in it and their average rating.",
+         "SELECT (year / 10) * 10 AS decade, count(*) AS albums, round(avg(rating), 1) AS average_rating FROM albums WHERE year IS NOT NULL "
+         "GROUP BY decade ORDER BY decade"),
+        countView("view_albums_by_genre", "Each genre with how many albums it has, most first.", "albums", "genre", "genre", ", round(avg(rating), 1) AS average_rating"),
+        countView("view_performers_by_nationality", "Each nationality with how many performers have it, most first.", "performers", "nationality", "nationality"),
+        ("view_band_members_by_band", "Each band with its members, from the member_of maps.",
+         "SELECT b.name AS band, count(*) AS members, group_concat(p.name, '; ') AS member_names FROM performers p %s "
+         "GROUP BY b.performer_id ORDER BY members DESC, b.name COLLATE NOCASE" % viaMap("performers", "member_of", "performers", "p", "b")),
+        ("view_albums_without_performer", "The albums no performer is linked to as recording them.",
+         "SELECT a.name AS album, a.artist, a.year FROM albums a WHERE %s = 0 ORDER BY a.name COLLATE NOCASE" % mapCount("albums", "recorded", "performers", "a", False)),
+    ],
+
+    "NFBResolutions": resolutionsViews(),
+
+    "RadioTrail": [
+        ("view_stations_by_country", "Each country with how many stations it has and their votes and clicks, most stations first.",
+         "SELECT coalesce(nullif(trim(country), ''), '(unknown)') AS country, count(*) AS stations, sum(votes) AS votes, sum(clicks) AS clicks "
+         "FROM stations GROUP BY 1 ORDER BY stations DESC, 1 COLLATE NOCASE"),
+        ("view_stations_by_language", "Each language with how many stations broadcast in it, most first.",
+         "SELECT coalesce(nullif(trim(language), ''), '(unknown)') AS language, count(*) AS stations, sum(votes) AS votes FROM stations "
+         "GROUP BY 1 ORDER BY stations DESC, 1 COLLATE NOCASE"),
+        ("view_stations_by_state", "Each state or province with how many stations it has, for the countries that give one, most first.",
+         "SELECT country, state, count(*) AS stations, sum(votes) AS votes FROM stations WHERE coalesce(trim(state), '') <> '' "
+         "GROUP BY country, state ORDER BY stations DESC, country COLLATE NOCASE, state COLLATE NOCASE"),
+        countView("view_stations_by_codec", "Each audio codec, such as MP3 or AAC, with how many stations stream in it, most first.", "stations", "codec", "codec"),
+        countView("view_stations_by_format", "Each format, such as news or country music, with how many stations have it, most first.", "stations", "format", "format"),
+        ("view_stations_without_stream", "The stations with no stream url, so they cannot be played from DbDo.",
+         "SELECT name, country, state, homepage FROM stations WHERE coalesce(trim(stream_url), '') = '' ORDER BY name COLLATE NOCASE"),
+    ],
+
+    "RecipeTrail": [
+        ("view_ingredients_by_recipes", "Each ingredient with how many recipes use it, most used first.",
+         "SELECT i.name AS ingredient, i.category, %s AS recipes FROM ingredients i ORDER BY recipes DESC, i.name COLLATE NOCASE"
+         % mapCount("ingredients", "uses", "recipes", "i", False)),
+        ("view_recipes_by_total_time", "Every recipe from quickest to slowest, with its preparation, cooking and total minutes.",
+         "SELECT name AS recipe, prep_minutes, cook_minutes, coalesce(prep_minutes, 0) + coalesce(cook_minutes, 0) AS total_minutes, servings "
+         "FROM recipes ORDER BY total_minutes, name COLLATE NOCASE"),
+        ("view_recipes_by_ingredient_count", "Every recipe with how many ingredients it uses, fewest first.",
+         "SELECT r.name AS recipe, r.course, %s AS ingredients FROM recipes r ORDER BY ingredients, r.name COLLATE NOCASE" % mapCount("recipes", "uses", "ingredients", "r")),
+        countView("view_recipes_by_cuisine", "Each cuisine with how many recipes it has and their average total minutes.", "recipes", "cuisine", "cuisine",
+                  ", round(avg(coalesce(prep_minutes, 0) + coalesce(cook_minutes, 0))) AS average_minutes"),
+        countView("view_recipes_by_course", "Each course, such as main or dessert, with how many recipes it has.", "recipes", "course", "course"),
+    ],
+
+    "SpeechImpact": [
+        ("view_speeches_by_evidence", "Each speech with how many citations give evidence of its impact, most first.",
+         "SELECT s.title AS speech, s.speaker, substr(s.date, 1, 4) AS year, s.evidence_grade, %s AS citations FROM speeches s "
+         "ORDER BY citations DESC, s.title COLLATE NOCASE" % mapCount("speeches", "has_evidence", "citations", "s")),
+        countView("view_speeches_by_impact_type", "Each type of impact with how many speeches had it, most first.", "speeches", "impact_type", "impact_type"),
+        countView("view_citations_by_kind", "Each kind of citation, such as a news story or a law, with how many there are, most first.", "citations", "kind", "kind"),
+    ],
+
+    "TalkingBookTopics": [
+        ("view_books_by_author", "Each author with how many talking books of theirs the magazine announced, most first.",
+         "SELECT a.name AS author, count(*) AS books, min(a.first_issue) AS first_issue, max(a.last_issue) AS last_issue FROM authors a "
+         "JOIN maps m ON m.tbl2 = 'authors' AND m.prime2 = a.prime AND m.kind = 'written_by' AND m.tbl1 = 'books' GROUP BY a.author_id ORDER BY books DESC, a.name COLLATE NOCASE"),
+        ("view_books_by_narrator", "Each narrator with how many talking books they read, most first.",
+         "SELECT n.name AS narrator, count(*) AS books, min(n.first_issue) AS first_issue, max(n.last_issue) AS last_issue FROM narrators n "
+         "JOIN maps m ON m.tbl2 = 'narrators' AND m.prime2 = n.prime AND m.kind = 'read_by' AND m.tbl1 = 'books' GROUP BY n.narrator_id ORDER BY books DESC, n.name COLLATE NOCASE"),
+        ("view_issues_by_size", "Every issue from most books announced to fewest.",
+         "SELECT i.title AS issue, i.published, count(b.book_id) AS books FROM issues i JOIN books b ON b.issue_id = i.issue_id "
+         "GROUP BY i.issue_id ORDER BY books DESC, i.published DESC"),
+        countView("view_books_by_category", "Each category with how many talking books it has, most first.", "books", "category", "category"),
+        countView("view_books_by_audience", "Each audience, such as adult or young adult, with how many talking books are for it.", "books", "audience", "audience"),
+    ],
+
+    "TechTraining": [
+        ("view_presentations_by_presenter", "Each presenter with how many presentations they gave and their total hours, most first.",
+         "SELECT coalesce(nullif(trim(presenter), ''), '(none)') AS presenter, count(*) AS presentations, round(sum(minutes) / 60.0, 1) AS hours "
+         "FROM presentations GROUP BY 1 ORDER BY presentations DESC, 1 COLLATE NOCASE"),
+        ("view_presentations_by_series", "Each series with how many presentations it has and their total hours, most first.",
+         "SELECT coalesce(nullif(trim(series), ''), '(none)') AS series, count(*) AS presentations, round(sum(minutes) / 60.0, 1) AS hours "
+         "FROM presentations GROUP BY 1 ORDER BY presentations DESC, 1 COLLATE NOCASE"),
+        countView("view_presentations_by_category", "Each category with how many presentations it has, most first.", "presentations", "category", "category",
+                  ", round(sum(minutes) / 60.0, 1) AS hours"),
+        ("view_presentations_by_year", "Each year with how many presentations it has and their total hours, latest first.",
+         "SELECT substr(year, 1, 4) AS year, count(*) AS presentations, round(sum(minutes) / 60.0, 1) AS hours FROM presentations "
+         "WHERE coalesce(year, '') <> '' GROUP BY 1 ORDER BY 1 DESC"),
+    ],
+
+    "WCAG": wcagCriteriaViews() + [
+        ("view_techniques_by_criterion", "Each success criterion with how many sufficient, advisory and failure techniques and ACT rules it has, most first.",
+         "SELECT c.number, c.name, c.level, %s AS sufficient, %s AS advisory, %s AS failures, %s AS act_rules FROM criteria c "
+         "ORDER BY sufficient + advisory + failures DESC, c.seq"
+         % (mapCount("criteria", "sufficient_for", "techniques", "c", False), mapCount("criteria", "advisory_for", "techniques", "c", False),
+            mapCount("criteria", "failure_of", "techniques", "c", False), mapCount("criteria", "tests", "act_rules", "c", False))),
+        ("view_techniques_by_technology", "Each technology, such as HTML or ARIA, with how many techniques it has and how many criteria they serve.",
+         "SELECT t.technology, count(DISTINCT t.technique_id) AS techniques, count(DISTINCT m.prime2) AS criteria FROM techniques t "
+         "LEFT JOIN maps m ON m.tbl1 = 'techniques' AND m.prime1 = t.prime AND m.tbl2 = 'criteria' GROUP BY t.technology ORDER BY techniques DESC"),
+        ("view_terms_by_criteria", "Each defined term with how many success criteria use it, most used first.",
+         "SELECT d.term, %s AS criteria FROM definitions d ORDER BY criteria DESC, d.term COLLATE NOCASE" % mapCount("definitions", "uses_term", "criteria", "d", False)),
+        ("view_failures_by_level", "Each level with how many failure techniques name a success criterion at that level.",
+         "SELECT c.level, count(*) AS failures, count(DISTINCT c.criterion_id) AS criteria FROM criteria c "
+         "JOIN maps m ON m.tbl2 = 'criteria' AND m.prime2 = c.prime AND m.kind = 'failure_of' GROUP BY c.level ORDER BY c.level"),
+        ("view_criteria_by_understanding_length", "Every success criterion from the longest Understanding document to the shortest, in words.",
+         "SELECT number, name, level, words FROM criteria ORDER BY words DESC, seq"),
+        ("view_criteria_without_sufficient_techniques", "The success criteria with no sufficient technique linked, so meeting them rests on the criterion's own words.",
+         "SELECT c.number, c.name, c.level, c.version FROM criteria c WHERE %s = 0 ORDER BY c.seq" % mapCount("criteria", "sufficient_for", "techniques", "c", False)),
+    ],
+
+    "chinook": [
+        ("view_sales_by_country", "Each country with its customers, invoices, total sales and average order, highest sales first.",
+         "SELECT billing_country AS country, count(DISTINCT customer_id) AS customers, count(*) AS invoices, round(sum(total), 2) AS sales, "
+         "round(avg(total), 2) AS average_order FROM invoices GROUP BY billing_country ORDER BY sales DESC"),
+        ("view_sales_by_genre", "Each genre with how many tracks were sold and the sales, highest first.",
+         "SELECT g.name AS genre, sum(ii.quantity) AS tracks_sold, round(sum(ii.unit_price * ii.quantity), 2) AS sales FROM invoice_items ii "
+         "JOIN tracks t ON t.track_id = ii.track_id JOIN genres g ON g.genre_id = t.genre_id GROUP BY g.genre_id ORDER BY sales DESC"),
+        ("view_sales_by_artist", "Each artist with how many of their tracks were sold and the sales, highest first.",
+         "SELECT ar.name AS artist, sum(ii.quantity) AS tracks_sold, round(sum(ii.unit_price * ii.quantity), 2) AS sales FROM invoice_items ii "
+         "JOIN tracks t ON t.track_id = ii.track_id JOIN albums al ON al.album_id = t.album_id JOIN artists ar ON ar.artist_id = al.artist_id "
+         "GROUP BY ar.artist_id ORDER BY sales DESC"),
+        ("view_sales_by_employee", "Each support employee with their customers and those customers' total sales, highest first.",
+         "SELECT e.first_name || ' ' || e.last_name AS employee, count(DISTINCT c.customer_id) AS customers, round(sum(i.total), 2) AS sales "
+         "FROM employees e JOIN customers c ON c.employee_id = e.employee_id JOIN invoices i ON i.customer_id = c.customer_id GROUP BY e.employee_id ORDER BY sales DESC"),
+        ("view_sales_by_customer", "Each customer with their invoices and total spent, highest first.",
+         "SELECT c.first_name || ' ' || c.last_name AS customer, c.country, count(i.invoice_id) AS invoices, round(sum(i.total), 2) AS spent "
+         "FROM customers c JOIN invoices i ON i.customer_id = c.customer_id GROUP BY c.customer_id ORDER BY spent DESC"),
+    ],
+
+    "northwind": [
+        ("view_sales_by_category", "Each category with its products, units sold and sales after discount, highest first.",
+         "SELECT c.name AS category, count(DISTINCT p.product_id) AS products, sum(d.quantity) AS units, "
+         "round(sum(d.unit_price * d.quantity * (1 - coalesce(d.discount, 0))), 2) AS sales FROM order_details d "
+         "JOIN products p ON p.product_id = d.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.category_id ORDER BY sales DESC"),
+        ("view_sales_by_product", "Each product with units sold and sales after discount, highest first.",
+         "SELECT p.name AS product, sum(d.quantity) AS units, round(sum(d.unit_price * d.quantity * (1 - coalesce(d.discount, 0))), 2) AS sales "
+         "FROM order_details d JOIN products p ON p.product_id = d.product_id GROUP BY p.product_id ORDER BY sales DESC"),
+        ("view_sales_by_customer", "Each customer with their orders and sales after discount, highest first.",
+         "SELECT cu.company AS customer, cu.country, count(DISTINCT o.order_id) AS orders, "
+         "round(sum(d.unit_price * d.quantity * (1 - coalesce(d.discount, 0))), 2) AS sales FROM customers cu JOIN orders o ON o.customer_id = cu.customer_id "
+         "JOIN order_details d ON d.order_id = o.order_id GROUP BY cu.customer_id ORDER BY sales DESC"),
+        ("view_sales_by_employee", "Each employee with the orders they took and their sales after discount, highest first.",
+         "SELECT e.first_name || ' ' || e.last_name AS employee, count(DISTINCT o.order_id) AS orders, "
+         "round(sum(d.unit_price * d.quantity * (1 - coalesce(d.discount, 0))), 2) AS sales FROM employees e JOIN orders o ON o.employee_id = e.employee_id "
+         "JOIN order_details d ON d.order_id = o.order_id GROUP BY e.employee_id ORDER BY sales DESC"),
+        ("view_products_above_average_price", "The products priced above the average, most expensive first.",
+         "SELECT name AS product, unit_price FROM products WHERE unit_price > (SELECT avg(unit_price) FROM products) ORDER BY unit_price DESC"),
+    ],
+}
+
+# THE LAST FOUR PERSONAL DATABASES (8 December 2026), from the tables the 11:12 build logged for them.
+dViews["AppHelpGuides"] = [
+    ("view_articles_by_guide", "Each guide with how many articles it holds and their words, most words first.",
+     "SELECT g.name AS guide, count(a.article_id) AS articles, sum(a.words) AS words FROM guides g JOIN articles a ON a.guide_id = g.guide_id "
+     "GROUP BY g.guide_id ORDER BY words DESC, g.name COLLATE NOCASE"),
+    ("view_guides_by_size", "Every guide from largest to smallest by words, with its articles and when it was gathered.",
+     "SELECT name AS guide, title, articles, words, gathered FROM guides ORDER BY words DESC, name COLLATE NOCASE"),
+    countView("view_articles_by_category", "Each category of article with how many there are and their words, most first.", "articles", "category", "category", ", sum(words) AS words"),
+    ("view_longest_articles", "The 100 longest articles, with the guide each is in.",
+     "SELECT title, guide, words FROM articles ORDER BY words DESC LIMIT 100"),
+]
+dViews["AudioVault"] = [
+    countView("view_titles_by_kind", "Each kind of title with how many there are and their total hours, most first.", "titles", "kind", "kind", ", round(sum(minutes) / 60.0, 1) AS hours"),
+    ("view_titles_by_decade", "Each decade with how many titles came out in it, latest first.",
+     "SELECT (CAST(year AS INTEGER) / 10) * 10 AS decade, count(*) AS titles, round(sum(minutes) / 60.0, 1) AS hours FROM titles "
+     "WHERE CAST(year AS INTEGER) > 0 GROUP BY decade ORDER BY decade DESC"),
+    countView("view_titles_by_country", "Each country with how many titles it made, most first.", "titles", "country", "country"),
+    countView("view_titles_by_director", "Each director with how many titles they directed, most first.", "titles", "director", "director", ", round(sum(minutes) / 60.0, 1) AS hours", "coalesce(trim(director), '') <> ''"),
+    countView("view_titles_by_rating", "Each rating, such as PG or TV-14, with how many titles have it, most first.", "titles", "rating", "rating"),
+]
+dViews["DescribedTours"] = [
+    ("view_recordings_by_tour", "Each tour with how many recordings it has and their minutes, most minutes first.",
+     "SELECT t.title AS tour, t.place, count(r.recording_id) AS recordings, sum(r.minutes) AS minutes FROM tours t "
+     "JOIN recordings r ON r.tour_id = t.tour_id GROUP BY t.tour_id ORDER BY minutes DESC, t.title COLLATE NOCASE"),
+    countView("view_tours_by_place", "Each place with how many described tours it has, most first.", "tours", "place", "place", ", sum(minutes) AS minutes"),
+    countView("view_tours_by_category", "Each category of tour with how many there are, most first.", "tours", "category", "category"),
+    countView("view_tours_by_publisher", "Each publisher with how many tours it offers, most first.", "tours", "publisher", "publisher"),
+    countView("view_tours_by_describer", "Each describer with how many tours they described, most first.", "tours", "describer", "describer", "", "coalesce(trim(describer), '') <> ''"),
+]
+dViews["PodcastDirectories"] = [
+    ("view_episodes_by_show", "Each show with how many episodes it has, their hours, and its first and last episode dates, most episodes first.",
+     "SELECT s.name AS show, count(e.episode_id) AS episodes, round(sum(e.minutes) / 60.0, 1) AS hours, min(e.published) AS first_published, "
+     "max(e.published) AS last_published FROM shows s JOIN episodes e ON e.show_id = s.show_id GROUP BY s.show_id ORDER BY episodes DESC, s.name COLLATE NOCASE"),
+    ("view_episodes_by_year", "Each year with how many episodes came out, from how many shows, latest first.",
+     "SELECT substr(published, 1, 4) AS year, count(*) AS episodes, count(DISTINCT show_id) AS shows, round(sum(minutes) / 60.0, 1) AS hours "
+     "FROM episodes WHERE coalesce(published, '') <> '' GROUP BY year ORDER BY year DESC"),
+    ("view_longest_episodes", "The 100 longest episodes, with their shows.",
+     "SELECT title, show, minutes, published FROM episodes WHERE minutes > 0 ORDER BY minutes DESC LIMIT 100"),
+    countView("view_episodes_by_section", "Each section of the directories with how many episodes it holds, most first.", "episodes", "section", "section"),
+]
+
+for sDb in ("BrailleForum", "BrailleMonitor"): dViews[sDb] = magazineViews()
+for sDb in ("AccessICT", "AmericanCivics", "ConsumerPubs", "WritingGuides"): dViews[sDb] = pubsViews()
+dViews["ArtAwards"] = awardsViews("artists", "artist", "name") + [awardsGroupView("artists", "artist", "country", "artists"), awardsGroupView("artists", "artist", "medium", "artists")]
+dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")]
+dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")]
+dViews["JournalismAwards"] = awardsViews("journalists", "journalist", "name") + [awardsGroupView("journalists", "journalist", "country", "journalists")]
+dViews["MusicAwards"] = awardsViews("recordings", "recording", "title") + [awardsGroupView("recordings", "recording", "artist", "recordings"), awardsGroupView("recordings", "recording", "genre", "recordings")]
+dViews["ScienceAwards"] = awardsViews("scientists", "scientist", "name") + [awardsGroupView("scientists", "scientist", "field", "scientists"), awardsGroupView("scientists", "scientist", "country", "scientists")]
+dViews["SportsAwards"] = awardsViews("athletes", "athlete", "name") + [awardsGroupView("athletes", "athlete", "sport", "athletes"), awardsGroupView("athletes", "athlete", "country", "athletes")]
+
+
+# A STARTER TEMPLATE KEEPS A VIEW THAT IS EMPTY NOW. ContactTrail, JobTrail, BookTrail and RecipeTrail are filled by the
+# person using them, so a view that finds nothing in the sample records (no sample contact has a birthday) still earns its
+# place: it fills as they add records. In any other database, a view with no rows shows nothing and is left out.
+lsStarterTemplates = ["BookTrail", "ContactTrail", "JobTrail", "RecipeTrail"]
+
+
+def keepsEmpty(sRoot, sName=""):
+    """True when a view is kept even when it finds no rows: any view of a starter template, and an exception view
+    (_without_) anywhere, since an empty list of exceptions is good news, and the view still catches one that appears."""
+    return sRoot.lower() in [s.lower() for s in lsStarterTemplates] or "_without_" in sName.lower()
+
+
+def viewsFor(sRoot):
+    """The views a template should carry: a list of (name, description, SELECT), or an empty list."""
+    for sKey, lViews in dViews.items():
+        if sKey.lower() == sRoot.lower(): return lViews
+    return []
+
+
+def displayName(sName):
+    """A view's name as DbDo shows and says it: no view_ prefix, spaces for underscores."""
+    sShown = sName[len(ViewPrefix):] if sName.lower().startswith(ViewPrefix) else sName
+    return sShown.replace("_", " ")
+
+
+
+# ---------------------------------------------------------------- the list of views in the user guide
+
+sDocBegin = "<!-- views list begins: written by scripts\\templateViews.py --doc; edit there, not here -->"
+sDocEnd = "<!-- views list ends -->"
+
+
+def publicDatabases(sProject):
+    """The databases configs\\Library.inix names: the ones the guide may name. A personal database is never in it."""
+    import re
+    sPath = os.path.join(sProject, "configs", "Library.inix")
+    if not os.path.isfile(sPath): return []
+    return re.findall(r"(?m)^\[([^\]]+)\]\s*$", open(sPath, encoding="utf-8-sig").read())
+
+
+def docSection(sProject):
+    """THE VIEWS ARE LISTED FOR THE READER (8 December 2026, Jamal: "somewhere the available views must be summarized for
+    the user"). Each public template's views as its database holds them after the build -- a view the build left out is
+    not listed -- with the sentence each says in Open View, alphabetical by database, as DbDo shows and says the names;
+    then its reports and its scripts, statistics and graphics examples among them."""
+    import sqlite3
+    lsOut = [sDocBegin, ""]
+    for sDb in sorted(publicDatabases(sProject), key=str.lower):
+        sPath = os.path.join(sProject, "templates", sDb, sDb + ".db")
+        if not os.path.isfile(sPath): continue
+        try:
+            oDb = sqlite3.connect("file:" + sPath.replace("\\", "/") + "?mode=ro", uri=True)
+            lRows = oDb.execute("SELECT v.name, coalesce((SELECT d.descrip FROM defs d WHERE d.tbl = v.name AND coalesce(d.fld, '') = '' "
+                                "AND coalesce(d.val, '') = '' LIMIT 1), '') FROM sqlite_master v WHERE v.type = 'view' AND lower(v.name) LIKE ?",
+                                (ViewPrefix + "%",)).fetchall()
+            oDb.close()
+        except Exception:
+            continue
+        if not lRows: continue
+        lRows.sort(key=lambda t: displayName(t[0]).lower())
+        lsOut.append("**%s** (%d %s):" % (sDb, len(lRows), "view" if len(lRows) == 1 else "views"))
+        lsOut.append("")
+        for sName, sDescription in lRows: lsOut.append("- **%s** -- %s" % (displayName(sName), sDescription))
+        # WHAT ELSE IT CARRIES (8 December 2026): its reports, for Run Report, and its scripts, for Invoke Script --
+        # among them the statistics and graphics examples scripts\templateExtras writes -- so the list shows each
+        # database as the package it is.
+        sFolder = os.path.dirname(sPath)
+        lsReports = []
+        sReport = os.path.join(sFolder, "report.inix")
+        if os.path.isfile(sReport):
+            import re
+            lsReports = [m.replace("_", " ") for m in re.findall(r"(?m)^\[([^\]]+)\]\s*$", open(sReport, encoding="utf-8-sig", errors="replace").read()) if m.lower() != "global"]
+        lsScripts = sorted((os.path.splitext(f)[0].replace("-", " ") for f in os.listdir(sFolder) if f.lower().endswith((".sql", ".dbdo", ".js"))), key=str.lower)
+        if lsReports: lsOut.append("- Reports, for Run Report (Alt+Shift+R): " + ", ".join(lsReports) + ".")
+        if lsScripts: lsOut.append("- Scripts, for Invoke Script (Alt+V): " + ", ".join(lsScripts) + ".")
+        lsOut.append("")
+    lsOut.append(sDocEnd)
+    return "\n".join(lsOut)
+
+
+def writeDoc(sProject):
+    """Rewrites the list between the markers in help\\DbDo.md; says whether it changed. Exit code 0, or 1 on a problem."""
+    sGuide = os.path.join(sProject, "help", "DbDo.md")
+    raw = open(sGuide, "rb").read()
+    bCrlf = b"\r\n" in raw
+    sText = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    if sDocBegin not in sText or sDocEnd not in sText:
+        print("templateViews --doc: help\\DbDo.md has no views markers, so the list was not written.")
+        return 1
+    iStart, iEnd = sText.index(sDocBegin), sText.index(sDocEnd) + len(sDocEnd)
+    sNew = sText[:iStart] + docSection(sProject) + sText[iEnd:]
+    if sNew == sText:
+        print("templateViews --doc: the list of views in the user guide is current.")
+        return 0
+    open(sGuide, "wb").write(b"\xef\xbb\xbf" + (sNew.replace("\n", "\r\n") if bCrlf else sNew).encode("utf-8"))
+    print("templateViews --doc: the list of views in the user guide was brought up to date.")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    if "--doc" in sys.argv: sys.exit(writeDoc(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    print("templateViews.py names the views each template carries. --doc rewrites the list in help\\DbDo.md.")

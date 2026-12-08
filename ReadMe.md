@@ -67,7 +67,7 @@ Eight things to try:
   every template database, each with a sentence on what it holds. Six come with
   DbDo: JobTrail for a job search, BookTrail for books, MusicTrail, RadioTrail,
   and two knowledge bases searched by whole words -- TalkingBookTopics, sixty
-  thousand talking books, and WCAG, the web accessibility guidelines. Twenty-two
+  thousand talking books, and WCAG, the web accessibility guidelines. Twenty-four
   more, marked not installed, wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary) -- among them AccessICT,
   free guides on accessible technology; DisabilityEmployment, on work and
   disability; DescribedFilms, ten thousand movies with audio description; and

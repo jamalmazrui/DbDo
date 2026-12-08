@@ -112,7 +112,7 @@ dIdPrimeKept = {
     "chinook|invoice_items": "an invoice line is only a track on an invoice",
     "northwind|order_details": "an order line is only a product on an order",
 }
-sVersion = "2026-11-25 version 8: a full-text index and its shadow tables are not checked as tables"
+sVersion = "2026-12-08 version 9: each template carries the views scripts\\templateViews.py defines"
 
 lErrors = []
 lRepairs = []
@@ -511,6 +511,77 @@ def conformFullText(oDb, sRoot):
         repaired(sRoot, sTable + ": a full-text index, " + sFts + ", on " + ", ".join(lsColumns) + ", so Filter Records offers Full-text match")
 
 
+def viewColumns(oDb, sSql):
+    """The tables a view's SELECT names, each with its columns, for a log line that shows what to fix."""
+    lsOut = []
+    for sTable in tables(oDb):
+        if re.search(r'(?i)(\bFROM|\bJOIN)\s+"?' + re.escape(sTable) + r'"?\b', sSql):
+            lsOut.append(sTable + " (" + ", ".join(columnNames(oDb, sTable)) + ")")
+    return "; ".join(lsOut) or "none of its tables is here"
+
+
+def conformViews(oDb, sRoot):
+    """THE VIEWS A TEMPLATE CARRIES (8 December 2026, Jamal: "iterate through all template databases, personal and private,
+    and add one or more views"). scripts\\templateViews.py names each view, says what it shows and gives its SELECT. A view
+    whose SELECT changed is replaced; a view_ view no longer named is dropped; each one's description goes into defs, where
+    DbDo reads what a table or view is for. A view that does not compile, or finds no rows, is left out and logged with the
+    columns of its tables -- never shipped broken, and never a failed build, so the next cycle's log shows what to fix."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import templateViews
+    except Exception as oError:
+        log(sRoot + ": templateViews could not be read, so views are left as they are: " + str(oError))
+        return
+    lWanted = templateViews.viewsFor(sRoot)
+    # SQLite's names ignore case, so a view renamed only in case (view_criteria_needed_for_aa became ..._AA) is the same
+    # view: it is found here by its lower-case name and replaced, not created beside itself.
+    dHave = {}
+    for sHaveName, sHaveSql in oDb.execute("SELECT name, coalesce(sql, '') FROM sqlite_master WHERE type = 'view'").fetchall(): dHave[sHaveName.lower()] = (sHaveName, sHaveSql)
+    if not lWanted:
+        log("VIEWS " + sRoot + ": none defined in templateViews; its tables, for writing some: "
+            + "; ".join(t + " (" + ", ".join(columnNames(oDb, t)) + ")" for t in tables(oDb) if t not in ("defs", "maps")))
+    bDefs = "defs" in tables(oDb) and "descrip" in columnNames(oDb, "defs")
+    lsKept, lsLeftOut = [], []
+    for sName, sDescription, sSelect in lWanted:
+        sCreate = "CREATE VIEW " + quoted(sName) + " AS\n" + sSelect.strip()
+        tHave = dHave.get(sName.lower())
+        bChanged = tHave is None or tHave[1] != sCreate
+        if bChanged:
+            oDb.execute("SAVEPOINT view_try")
+            try:
+                if tHave: oDb.execute("DROP VIEW " + quoted(tHave[0]))
+                oDb.execute(sCreate)
+                iRows = oDb.execute("SELECT count(*) FROM " + quoted(sName)).fetchone()[0]
+                if iRows == 0 and not templateViews.keepsEmpty(sRoot, sName): raise ValueError("it finds no rows")
+                oDb.execute("RELEASE view_try")
+                repaired(sRoot, ("replaced the view " if tHave else "added the view ") + sName + ", " + plural(iRows, "row") + ": " + sDescription)
+            except Exception as oError:
+                oDb.execute("ROLLBACK TO view_try")
+                oDb.execute("RELEASE view_try")
+                lsLeftOut.append(sName)
+                log("VIEW LEFT OUT " + sRoot + "." + sName + ": " + str(oError) + ". Its tables: " + viewColumns(oDb, sSelect))
+                if tHave:
+                    oDb.execute("DROP VIEW " + quoted(tHave[0]))
+                    repaired(sRoot, "dropped the view " + sName + ", which no longer works: " + str(oError))
+                continue
+        lsKept.append(sName)
+        if bDefs:
+            lHave = oDb.execute("SELECT def_id, coalesce(descrip, ''), coalesce(src, ''), tbl FROM defs WHERE tbl = ? COLLATE NOCASE AND coalesce(fld, '') = '' AND coalesce(val, '') = ''", (sName,)).fetchall()
+            if not (len(lHave) == 1 and lHave[0][1] == sDescription and lHave[0][2] == "templateViews" and lHave[0][3] == sName):
+                oDb.execute("DELETE FROM defs WHERE tbl = ? COLLATE NOCASE AND coalesce(fld, '') = '' AND coalesce(val, '') = ''", (sName,))
+                oDb.execute("INSERT INTO defs (src, tbl, descrip) VALUES ('templateViews', ?, ?)", (sName, sDescription))
+                repaired(sRoot, sName + ": its description is in defs, so DbDo says what the view shows")
+    lsNamed = [t[0].lower() for t in lWanted]
+    for sKey in sorted(dHave):
+        sName = dHave[sKey][0]
+        if sKey.startswith(templateViews.ViewPrefix) and sKey not in lsNamed:
+            oDb.execute("DROP VIEW " + quoted(sName))
+            if bDefs: oDb.execute("DELETE FROM defs WHERE tbl = ? AND src = 'templateViews'", (sName,))
+            repaired(sRoot, "dropped the view " + sName + ", which templateViews no longer names")
+    if lWanted:
+        log("VIEWS " + sRoot + ": " + plural(len(lsKept), "view") + " in place" + ((", " + str(len(lsLeftOut)) + " left out: " + ", ".join(lsLeftOut)) if lsLeftOut else ""))
+
+
 def retireIndexes(oDb, sRoot):
     """Drops the indexes the decision above retired: plain, single-column, not unique, not partial."""
     for sTable in indexTables(oDb):
@@ -588,6 +659,7 @@ def repair(sRoot, sDb):
         retireIndexes(oDb, sRoot)
         repairIndexes(oDb, sRoot)
         conformFullText(oDb, sRoot)
+        conformViews(oDb, sRoot)
         analyzeMissing(oDb, sRoot)
         if len(lRepairs) == iBefore:
             oDb.execute("ROLLBACK")   # nothing to repair: the file is left byte for byte as it was, so git sees no change
@@ -771,7 +843,8 @@ def checkReports(sRoot, sFolder, oDb):
     """report.inix: each report names a table it can run on, and its filter, sort, group and fields work there."""
     sPath = os.path.join(sFolder, "report.inix")
     if not os.path.isfile(sPath): return 0
-    lTables, iReports = tables(oDb), 0
+    # A REPORT MAY READ A VIEW (8 December 2026): a view as a document, such as WCAG's criteria by version and level.
+    lTables, iReports = tables(oDb) + [r[0] for r in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'view'")], 0
     for sSection, dKeys in readInix(sPath):
         if not sSection: continue
         iReports += 1
@@ -844,8 +917,26 @@ def readScript(sPath):
 
 def checkScripts(sRoot, sFolder, oDb):
     """Every .dbdo script beside the database: it names a table that exists, and its filter and order run together on
-    it, as Invoke Script would run them (14 October 2026, from an audit by another AI)."""
+    it, as Invoke Script would run them (14 October 2026, from an audit by another AI). And every statistics or graphics
+    example (8 December 2026): the table frm.showTable opens exists, and each column frm.statistics or frm.graphics
+    names is a column of it, so the example runs as written."""
     iScripts = 0
+    lsAll = tables(oDb) + [r[0] for r in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'view'")]
+    for sPath in sorted(glob.glob(os.path.join(sFolder, "*.js"))):
+        sText = open(sPath, encoding="utf-8-sig", errors="replace").read()
+        oShow = re.search(r'frm\.showTable\("([^"]+)"\)', sText)
+        lCalls = re.findall(r'frm\.(statistics|graphics)\("([^"]*)",\s*"([^"]*)"\)', sText)
+        if not oShow or not lCalls: continue
+        iScripts += 1
+        sTable, sName = oShow.group(1), os.path.basename(sPath)
+        if sTable not in lsAll:
+            fail(sRoot, sName + " opens the table " + sTable + ", which is not in the database")
+            continue
+        lCols = columnNames(oDb, sTable)
+        for sCall, sKind, sColumns in lCalls:
+            for sColumn in [c.strip() for c in sColumns.split(",") if c.strip()]:
+                if sColumn.lower() not in lCols: fail(sRoot, sName + " asks for " + sKind + " of " + sColumn + ", which is not a column of " + sTable)
+        log(sRoot + ": " + sName + " checked: " + ", ".join(c[0] + " " + c[1] + " of " + c[2] for c in lCalls) + " in " + sTable)
     for sPath in sorted(glob.glob(os.path.join(sFolder, "*.dbdo"))):
         iScripts += 1
         sName = os.path.basename(sPath)

@@ -1,0 +1,24 @@
+﻿; Report definitions for chinook. Run them with Run Report (Alt+Shift+R); DbDo opens the report's table itself.
+; Written by scripts\templateExtras.py; delete this line to keep your own changes.
+
+FileTask = report
+
+; A view as a document: sales by employee.
+[sales_by_employee]
+@table = view_sales_by_employee
+header = """
+# chinook, sales by employee
+
+Each support employee with their customers and those customers' total sales, highest first.
+
+Prepared {{ new Date().toISOString().substring(0,10) }}.
+"""
+detail = """
+## $employee
+
+- customers: $customers
+- sales: $sales
+"""
+footer = """
+**$count {{ $count == 1 ? "row" : "rows" }}.**
+"""

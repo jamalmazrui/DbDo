@@ -3058,6 +3058,13 @@ namespace DbDo
             catch (Exception ex) { try { DbDoLog.write("Close: PRAGMA optimize not run on " + sFilePath + ": " + ex.Message); } catch { } }
         }
 
+        // forgetCatalog: the ADOX catalog read again at its next use, after a view was added or changed (8 December 2026).
+        public bool forgetCatalog()
+        {
+            releaseCom(oCatalog); oCatalog = null;
+            return true;
+        }
+
         public void close()
         {
             try { releaseFullCache(); } catch { }
@@ -4753,6 +4760,21 @@ namespace DbDo
         // sqlite_ and sqlean_ tables are filtered earlier, in
         // getCatalogObjectNames, because they are not DbDo's either.
         public static readonly string[] lsHiddenTables = new string[] { "defs", "files", "maps" };
+
+        // THE VIEW PREFIX (8 December 2026, Jamal: "I still want Homer to use a convention of beginning the name of a view
+        // with view_ ... However, that prefix does not need to be shown in the UI"). A view's name starts with view_, so
+        // at the dot prompt and in SQL a view is told from a table at a glance; DbDo says and shows it without the prefix
+        // and with spaces for underscores, so view_articles_by_writer is heard as "articles by writer". Whether an object
+        // IS a view is still decided by the catalog (isViewName), never by its name.
+        public const string ViewPrefix = "view_";
+
+        public static string displayName(string sName)
+        {
+            if (string.IsNullOrEmpty(sName)) return sName ?? "";
+            if (sName.Length > ViewPrefix.Length && sName.StartsWith(ViewPrefix, StringComparison.OrdinalIgnoreCase))
+                return sName.Substring(ViewPrefix.Length).Replace('_', ' ');
+            return sName;
+        }
 
         public static bool isHiddenTable(string sName)
         {
@@ -7718,6 +7740,102 @@ namespace DbDo
 
         public bool canUndoDelete { get { return lUndoBatches.Count > 0; } }
 
+        // CLEAR FIELD AND ONE UNDO (8 December 2026, Jamal: "a key for nullifying the current field, that is, setting it
+        // to its default, initial value ... Ideally, Control+Z would restore the value, but I do not want there to be a
+        // confirmation prompt"). A field cleared keeps its old value, as an SQL literal read by quote(), with the record's
+        // key; the last 20 are kept, with the delete batches, in one order of actions, so Undo (Control+Z) puts back
+        // whichever came last -- a cleared field or a delete command's records.
+        private sealed class ClearedField { public string sTable, sKey, sKeyLiteral, sColumn, sOldLiteral; public long iSeq; }
+        private readonly List<ClearedField> lCleared = new List<ClearedField>();
+        private readonly List<long> lUndoBatchSeqs = new List<long>();
+        private static long iUndoSeq = 0;
+
+        public bool canUndo { get { return lUndoBatches.Count > 0 || lCleared.Count > 0; } }
+
+        // undoNextIsClear: true when the last action to undo is a cleared field.
+        public bool undoNextIsClear
+        {
+            get
+            {
+                if (lCleared.Count == 0) return false;
+                if (lUndoBatchSeqs.Count == 0) return true;
+                return lCleared[lCleared.Count - 1].iSeq > lUndoBatchSeqs[lUndoBatchSeqs.Count - 1];
+            }
+        }
+
+        // clearValue: what a field of the current table is set to by Clear Field, as SQL: its declared default; else
+        // 0 for a number column and '' for a text column that may not be empty (NOT NULL); else NULL. sShown is how it
+        // is said: "its default, 0", "empty", "null".
+        public string clearValue(string sColumn, out string sShown)
+        {
+            sShown = "null";
+            int iFound;
+            foreach (string[] aRow in queryRowsSqlOrThrow("SELECT type, \"notnull\", dflt_value FROM pragma_table_info('" + sCurrentTable.Replace("'", "''") + "') WHERE name = '" + sColumn.Replace("'", "''") + "' COLLATE NOCASE", 1, out iFound))
+            {
+                string sType = (aRow[0] ?? "").ToUpperInvariant(), sDefault = aRow.Length > 2 ? (aRow[2] ?? "") : "";
+                bool bNotNull = aRow.Length > 1 && aRow[1] == "1";
+                bool bNumber = sType.Contains("INT") || sType.Contains("REAL") || sType.Contains("NUM") || sType.Contains("FLOA") || sType.Contains("DOUB") || sType.Contains("DEC");
+                if (sDefault.Length > 0 && !string.Equals(sDefault, "NULL", StringComparison.OrdinalIgnoreCase))
+                {
+                    sShown = "its default, " + sDefault.Trim('\'');
+                    return sDefault;
+                }
+                if (bNotNull) { sShown = bNumber ? "0" : "empty"; return bNumber ? "0" : "''"; }
+            }
+            return "NULL";
+        }
+
+        // clearField: the current record's field set to clearValue by the table's primary key, its old value kept for
+        // Undo. Returns how the new value is said, or throws with the reason.
+        public string clearField(string sColumn)
+        {
+            if (!hasRecordset()) throw new InvalidOperationException("No recordset open.");
+            if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
+            if (eof || bof) throw new InvalidOperationException("No current record.");
+            string sTable = sCurrentTable ?? "";
+            string sKey = actualPrimaryKey(sTable) ?? "";
+            if (sTable.Length == 0 || sKey.Length == 0) throw new InvalidOperationException(sTable + " has no primary key, so a field cannot be cleared safely.");
+            if (generatedColumns(sTable).Contains(sColumn)) throw new InvalidOperationException(sColumn + " is computed from other fields, so it is not cleared.");
+            if (string.Equals(sColumn, sKey, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException(sColumn + " is the record's key, so it is not cleared.");
+            object oKey = oRecordset.Fields[sKey].Value;
+            if (oKey == null || oKey is DBNull) throw new InvalidOperationException("The record has no key yet.");
+            string sKeyLiteral = sqlLiteral(oKey);
+            string sQuotedTable = "\"" + sTable.Replace("\"", "\"\"") + "\"", sQuotedColumn = "\"" + sColumn.Replace("\"", "\"\"") + "\"", sQuotedKey = "\"" + sKey.Replace("\"", "\"\"") + "\"";
+            int iFound;
+            List<string[]> lOld = queryRowsSqlOrThrow("SELECT quote(" + sQuotedColumn + ") FROM " + sQuotedTable + " WHERE " + sQuotedKey + " = " + sKeyLiteral, 1, out iFound);
+            if (lOld.Count == 0) throw new InvalidOperationException("The record was not found by its key.");
+            string sShown;
+            string sNew = clearValue(sColumn, out sShown);
+            if (lOld[0][0] == sNew) return "=" + sShown;   // already so: nothing written, nothing to undo
+            int iPosition = 0;
+            try { iPosition = absolutePosition; } catch { }
+            invokeSql("UPDATE " + sQuotedTable + " SET " + sQuotedColumn + " = " + sNew + " WHERE " + sQuotedKey + " = " + sKeyLiteral, TextWriter.Null);
+            bDataModified = true;
+            lCleared.Add(new ClearedField { sTable = sTable, sKey = sKey, sKeyLiteral = sKeyLiteral, sColumn = sColumn, sOldLiteral = lOld[0][0], iSeq = ++iUndoSeq });
+            if (lCleared.Count > iUndoBatches) lCleared.RemoveAt(0);
+            DbDoLog.write("Clear Field: " + sTable + "." + sColumn + " of " + sKey + " " + sKeyLiteral + " set to " + sNew + "; it was " + lOld[0][0]);
+            try { requery(); if (iPosition >= 1 && iPosition <= recordCount) absolutePosition = iPosition; } catch (Exception ex) { DbDoLog.write("Clear Field: requery: " + ex.Message); }
+            return sShown;
+        }
+
+        // undoClear: the last cleared field given its old value again. Returns what was said, such as "notes restored".
+        public string undoClear()
+        {
+            if (lCleared.Count == 0) return "";
+            if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
+            ClearedField o = lCleared[lCleared.Count - 1];
+            lCleared.RemoveAt(lCleared.Count - 1);
+            int iPosition = 0;
+            try { iPosition = absolutePosition; } catch { }
+            string sSql = "UPDATE \"" + o.sTable.Replace("\"", "\"\"") + "\" SET \"" + o.sColumn.Replace("\"", "\"\"") + "\" = " + o.sOldLiteral
+                + " WHERE \"" + o.sKey.Replace("\"", "\"\"") + "\" = " + o.sKeyLiteral;
+            invokeSql(sSql, TextWriter.Null);
+            bDataModified = true;
+            DbDoLog.write("Undo: " + sSql);
+            try { requery(); if (iPosition >= 1 && iPosition <= recordCount) absolutePosition = iPosition; } catch (Exception ex) { DbDoLog.write("Undo: requery: " + ex.Message); }
+            return o.sColumn + " restored" + (string.Equals(o.sTable, sCurrentTable, StringComparison.OrdinalIgnoreCase) ? "" : " in " + o.sTable);
+        }
+
         private HashSet<string> generatedColumns(string sTable)
         {
             HashSet<string> hsOut;
@@ -7790,7 +7908,8 @@ namespace DbDo
                 if (bNewDeleteBatch || lUndoBatches.Count == 0)
                 {
                     lUndoBatches.Add(new List<DeletedRecord>());
-                    if (lUndoBatches.Count > iUndoBatches) lUndoBatches.RemoveAt(0);
+                    lUndoBatchSeqs.Add(++iUndoSeq);
+                    if (lUndoBatches.Count > iUndoBatches) { lUndoBatches.RemoveAt(0); lUndoBatchSeqs.RemoveAt(0); }
                     bNewDeleteBatch = false;
                 }
                 lUndoBatches[lUndoBatches.Count - 1].Add(oRecord);
@@ -7807,6 +7926,7 @@ namespace DbDo
             if (bReadOnly) throw new InvalidOperationException("Database is read-only.");
             List<DeletedRecord> lBatch = lUndoBatches[lUndoBatches.Count - 1];
             lUndoBatches.RemoveAt(lUndoBatches.Count - 1);
+            if (lUndoBatchSeqs.Count > 0) lUndoBatchSeqs.RemoveAt(lUndoBatchSeqs.Count - 1);
             bNewDeleteBatch = true;
             int iRestored = 0;
             foreach (DeletedRecord oRecord in lBatch)
@@ -14566,6 +14686,8 @@ namespace DbDo
         // The static KeyMap keeps the first-registered binding for help,
         // summaries, and conflict detection only.
         private Dictionary<Keys, ToolStripMenuItem> dLocalKeyToMenu = new Dictionary<Keys, ToolStripMenuItem>();
+        // This window's own menu items by command name (8 December 2026), since KeyMap.dMenuToCommand holds every window's.
+        private Dictionary<string, List<ToolStripMenuItem>> dLocalCommandItems = new Dictionary<string, List<ToolStripMenuItem>>(StringComparer.OrdinalIgnoreCase);
         private MenuStrip menuMain;
         private StatusStrip statusBar;
         private ToolStripStatusLabel lblStatus;
@@ -14765,7 +14887,8 @@ namespace DbDo
         private ToolStripMenuItem miRecUnmarkAll;     // Ctrl+Shift+A: Unmark every row in current filtered view
         private ToolStripMenuItem miRecInvertMarked;  // Alt+Shift+I: Invert mark state on every row
         private ToolStripMenuItem miRecRemoveForce;   // Ctrl+Shift+D: Delete without confirmation
-        private ToolStripMenuItem miRecUndoDelete;    // Control+Z: Undo Delete, the last delete command's records put back
+        private ToolStripMenuItem miRecUndoDelete;    // Control+Z: Undo, the last delete command's records or the last cleared field put back
+        private ToolStripMenuItem miRecClearField;    // Control+Backspace: Clear Field, the current field set to its default
         private ToolStripMenuItem miRecOpenUrl;       // Ctrl+Shift+U: Open the 'url' column value
         // miSortRecords retired in v1.0.99 (Sort Records became Order Records).
         private ToolStripMenuItem miOrderRecords;     // Alt+O: Order Records (Names/Picks dialog, asc/desc per column)
@@ -14904,6 +15027,7 @@ namespace DbDo
         private ToolStripMenuItem miWindowCurrent;
         private ToolStripMenuItem miWindowNext;
         private ToolStripMenuItem miWindowOpenTable;
+        private ToolStripMenuItem miWindowOpenView;
         private ToolStripMenuItem miWindowPrevious;
         private ToolStripMenuItem miWindowSayOpen;
         private ToolStripMenuItem miWindowToggle;
@@ -15789,6 +15913,27 @@ namespace DbDo
             catch (Exception ex) { Console.WriteLine("(error: " + ex.Message + ")"); }
         }
 
+        // showTable (8 December 2026): for a database's own scripts -- its statistics and graphics examples -- the table or
+        // view named opened in this window with no filter, as Open Table would, so frm.statistics and frm.graphics work on
+        // every record of it. False when there is no such table or view.
+        public bool showTable(string sTable)
+        {
+            if (this.IsDisposed || db == null || !db.isOpen() || string.IsNullOrEmpty(sTable)) return false;
+            try
+            {
+                if (!string.Equals(sTable, db.currentTable, StringComparison.OrdinalIgnoreCase)) db.selectTable(sTable);
+                db.clearAllFilters();
+                invokeRefresh();
+                announceTableOpened();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                DbDoLog.write("showTable " + sTable + ": " + ex.Message);
+                return false;
+            }
+        }
+
         // invokeEditRecordAt (1 December 2026): for a script that has just written a record, such as JobTrail's
         // Add-Job-from-Posting.js. It opens sTable with no filter, lands on the record whose sField is sValue, and opens
         // Edit Record on it, so what the script filled in is checked by ear before anything else happens. False when the
@@ -16033,6 +16178,8 @@ namespace DbDo
             // OPEN TABLE ON CONTROL+T (24 November 2026): T applies to a table and O to a database, so Control+O opens a
             // database, Control+Shift+O opens a template database, and Control+T opens a table or view. It opens; it never cycles.
             miWindowOpenTable     = addItem(miFile, "Open &Table...",                 "Open Table",            Keys.Control | Keys.T,   windowOpenTableClicked);
+            // OPEN VIEW ON CONTROL+SHIFT+T (8 December 2026, Jamal): a view is a read-only table, so Shift varies T.
+            miWindowOpenView      = addItem(miFile, "Open View...",                   "Open View",             Keys.Control | Keys.Shift | Keys.T,   windowOpenViewClicked);
             addSep(miFile);
             // NO WINDOW MENU (21 November 2026, Jamal's ruling): Alt+W reads wide, so the window commands live here, as
             // in EdSharp and FileDir, before Exit. Every key is a function key, Tab or none, so none takes a letter.
@@ -16070,7 +16217,10 @@ namespace DbDo
             // UNDO DELETE ON CONTROL+Z (29 November 2026): Control+Z is undo in nearly every Windows program, the kind of
             // strong association the Homer key rules allow in place of a letter from the name, as X is for Export. It
             // has no trigger letter: Z is in neither word, and U belongs to Edit url on this menu.
-            miRecUndoDelete  = addItem(miEdit, "Undo Delete",            "Undo Delete",  Keys.Control | Keys.Z, recUndoDeleteClicked);
+            miRecUndoDelete  = addItem(miEdit, "Undo",                    "Undo",         Keys.Control | Keys.Z, recUndoDeleteClicked);
+            // CLEAR FIELD (8 December 2026, Jamal's key): Control+Backspace, as Control+Backspace erases a word in any text
+            // box. No question first; Undo (Control+Z) puts the value back.
+            miRecClearField  = addItem(miEdit, "Clear Field",            "Clear Field",  Keys.Control | Keys.Back, recClearFieldClicked);
             miRecCopy        = addItem(miEdit, "&Copy Record", "Copy Record",         Keys.Control | Keys.Shift | Keys.C, recCopyClicked);
             // Copy Append Record: like Copy Record but adds to the
             // existing clipboard contents rather than replacing.
@@ -16996,8 +17146,10 @@ namespace DbDo
                 "Control+P. Takes the first of stream_url, url, stream, link or address that begins with http, or the current cell. Marked records make a play list, current one first. The player is mpv; if it is not installed, DbDo offers to fetch it.");
             add("Close Database",     "Close the currently open database", "");
             // ===== Window commands, on the File menu since 21 November 2026 =====
-            add("Open Table",         "Open a table or view in a new window",
-                "Open Table (Control+T) opens a table or view in a window of its own, or goes to the window it is already in. Control+Tab moves among the windows, and Control+F4 closes one. F6 cycles the current record's views.");
+            add("Open Table",         "Open a table in a new window",
+                "Open Table (Control+T) opens a table in a window of its own, or goes to the window it is already in. Control+Tab moves among the windows, and Control+F4 closes one. F6 cycles the current record's views. Open View (Control+Shift+T) opens a database's views.");
+            add("Open View",          "Open a view, a read-only table the database computes, in a new window",
+                "Open View (Control+Shift+T) lists the database's views, such as articles counted by writer, and opens the one you choose in a window of its own, or goes to the window it is already in. You can read, move, find, filter, sort, export and query a view, but not add, edit, delete or mark its records, since each row is computed from tables. A view's name starts with view_ in SQL; DbDo leaves that off.");
             add("Current Windows",    "Pick from the list of open recordset windows and activate the chosen one",
                 "F4. Each open recordset (typically a table) is an MDI child window.");
             add("Window Toggle",      "Switch between the two most recently used windows",
@@ -17031,8 +17183,10 @@ namespace DbDo
                 "Opens a single-field dialog for the cell under the Alt+Control+arrow cursor. Same regex validation as the full-row editor but faster when only one value needs to change.");
             add("Delete Record",      "Delete the current record (or marked records, when marks exist)",
                 "Ctrl+D, or the dbDot-style alias 'delete', 'remove', or 'd'. When no records are marked, prompts to delete the current record. When at least one record is marked in the current filtered set, first prompts to choose the scope: current record (default), all N marked records, or cancel.");
-            add("Undo Delete",        "Put back the records the last delete command took",
-                "Control+Z. Each delete command's records are kept while the window is open, the last 20 commands' worth, and come back with their own ids, so their links hold again. A view, a query or a database other than DbDo or SQLite keeps nothing to put back.");
+            add("Undo",               "Put back the last field cleared, or the records the last delete command took",
+                "Control+Z. Clear Field and each delete command are kept while the window is open, the last 20 of each, and Undo puts back whichever came last: a cleared field gets its old value, and deleted records come back with their own ids, so their links hold again. A view, a query or a database other than DbDo or SQLite keeps nothing to put back.");
+            add("Clear Field",        "Set the current field to its starting value, with no question; Undo puts it back",
+                "Control+Backspace. The field becomes what a new record would have: the default the table declares, else 0 or empty when the field may not be left blank, else nothing (null). The record's id, the dates DbDo keeps, marked, look and prime are not cleared, nor is a field of a view. Undo, Control+Z, gives it back its old value.");
             add("Copy Record",        "Copy the current record, or the marked ones, to the clipboard, every field", "");
             add("Mark Record",           "Set the 'marked' flag on the current row", "");
             add("Unmark Record",         "Clear the 'marked' flag on the current row", "");
@@ -17304,6 +17458,8 @@ namespace DbDo
             miParent.DropDownItems.Add(mi);
             KeyMap.register(key, mi, sCommand);
             if (key != Keys.None) dLocalKeyToMenu[key] = mi;
+            if (!dLocalCommandItems.ContainsKey(sCommand)) dLocalCommandItems[sCommand] = new List<ToolStripMenuItem>();
+            dLocalCommandItems[sCommand].Add(mi);
             attachSummary(mi, sCommand, sSummary, sDescription);
             return mi;
         }
@@ -18909,7 +19065,7 @@ namespace DbDo
             // parent supplies the app name; the child supplies the
             // database and table. AccessibleName tracks the caption so
             // the two never diverge.
-            this.Text = sBaseName + sToggleReadOnly + " - " + sTable + sForcedReadOnly;
+            this.Text = sBaseName + sToggleReadOnly + " - " + DbDoManager.displayName(sTable) + sForcedReadOnly;
 
 
             if (!db.hasRecordset())
@@ -19010,6 +19166,7 @@ namespace DbDo
             miRecSet.Enabled = bWritable && bHasTable;
             if (miRecSetCell != null) miRecSetCell.Enabled = bWritable && bHasTable;
             miRecRemove.Enabled = bWritable && bHasTable;
+            if (miRecClearField != null) miRecClearField.Enabled = bWritable && bHasTable;
             if (miEditNotes != null) miEditNotes.Enabled = bWritable && bHasTable;
             if (miEditTags != null) miEditTags.Enabled = bWritable && bHasTable;
             if (miEditUrl != null) miEditUrl.Enabled = bWritable && bHasTable;
@@ -19086,8 +19243,49 @@ namespace DbDo
             if (miPlotColumn != null) miPlotColumn.Enabled = bHasTable;
             miToolsInvokeSql.Enabled = bOpen;
             if (miToolsSqlHistory != null) miToolsSqlHistory.Enabled = bOpen;
+            if (miWindowOpenView != null) miWindowOpenView.Enabled = bOpen;
             // miToolsOpenFolder and miToolsConsole are always enabled.
+            guardViewWindow(bHasTable && db.readOnlyInnate, bWritable);
         }
+
+        // A VIEW WINDOW ONLY READS (8 December 2026, Jamal: "ensure that only read, navigate, and query related operations
+        // are allowed in such a window, not operations that edit the underlying data"). The commands updateMenuEnabled
+        // already ties to bWritable -- New Record, Edit Record, Delete Record, Replace, the marking keys and the rest -- go
+        // off by themselves, since a view is read-only by nature (bReadOnlyInnate). These are the commands that change data
+        // or design and were enabled whatever the table: each goes off in a view's window, with the reason said when its
+        // key is pressed, and comes back in any other window. Reading, moving, searching, filtering, ordering, statistics,
+        // export, copy and print stay, so a view works as a dashboard.
+        private static readonly string[] asViewBlocked = { "Add Table", "Calculate Column", "Complete Mark", "Complete Unmark",
+            "Design Database", "Edit Cell", "Import Data", "Invert Marked", "Mark All", "Pack Files into Database", "Pick Value",
+            "Rename Column", "Start Mark or Unmark", "Start Unmark", "Toggle Mark", "Transfer Import", "Undo", "Unmark All", "Clear Field",
+            "Update from Template" };
+
+        private bool guardViewWindow(bool bView, bool bWritable)
+        {
+            const string sWhy = "This window shows a view, which is read-only. A view is computed from tables, so make changes in a table.";
+            List<ToolStripMenuItem> lItems;
+            foreach (string sCommand in asViewBlocked)
+            {
+                if (!dLocalCommandItems.TryGetValue(sCommand, out lItems)) continue;
+                foreach (ToolStripMenuItem mi in lItems)
+                {
+                    if (bView)
+                    {
+                        mi.Enabled = false;
+                        KeyMap.dDisabledWhy[mi] = sWhy;
+                        hsViewDisabled.Add(mi);
+                    }
+                    else if (hsViewDisabled.Remove(mi))
+                    {
+                        mi.Enabled = bWritable;   // what a table may do: a read-only one (Alt+Z) keeps them off
+                        KeyMap.dDisabledWhy.Remove(mi);
+                    }
+                }
+            }
+            return true;
+        }
+
+        private readonly HashSet<ToolStripMenuItem> hsViewDisabled = new HashSet<ToolStripMenuItem>();
 
         // =====================================================================
         // ProcessCmdKey: the universal keystroke dispatcher. Consults
@@ -23005,8 +23203,9 @@ namespace DbDo
             // is documented as resetting the virtual cursor.
             virtRestoreOrReset();
             int iCount = db.recordCount;
-            string sTable = db.currentTable;
-            string sMsg = sTable + ", " + iCount + (iCount == 1 ? " row" : " rows");
+            string sTable = DbDoManager.displayName(db.currentTable);
+            // A view says so, once, as it opens (8 December 2026): its window is read-only by nature.
+            string sMsg = sTable + (db.currentIsView ? ", view, " : ", ") + iCount + (iCount == 1 ? " row" : " rows");
             // A TABLE THAT REOPENS FILTERED SAYS SO (10 October 2026): RadioTrail came back as "stations, 3 rows",
             // with nothing to say a search was still in force.
             if (db.sqlFilter.Length > 0) sMsg += ", filtered: " + db.sqlFilterSpoken;
@@ -26913,6 +27112,23 @@ namespace DbDo
                 if (string.IsNullOrEmpty(sSection)) return;
             }
 
+            // 1b. THE REPORT'S OWN TABLE (8 December 2026). A report names its table with @table, and refused to run from
+            // any other: "Open that table first". Now the window opens that table, or view, itself, as a person would.
+            try
+            {
+                string sWant = "";
+                foreach (InixCodec.Section secOne in InixCodec.read(sInix))
+                    if (string.Equals(secOne.Name, sSection, StringComparison.OrdinalIgnoreCase)) { sWant = (secOne.get("@table") ?? "").Trim(); break; }
+                if (sWant.Length > 0 && !string.Equals(sWant, db.currentTable, StringComparison.OrdinalIgnoreCase)
+                    && db.getTableAndViewNames().Exists(delegate(string sName) { return string.Equals(sName, sWant, StringComparison.OrdinalIgnoreCase); }))
+                {
+                    db.selectTable(sWant);
+                    invokeRefresh();
+                    DbDoLog.write("Run Report: opened " + sWant + ", the table the report " + sSection + " names");
+                }
+            }
+            catch (Exception exTable) { DbDoLog.write("Run Report: the report's table was not opened: " + exTable.Message); }
+
             // 2. Render over the physical table to Markdown.
             string sMarkdown;
             try { sMarkdown = db.generateReport(sInix, sSection); }
@@ -28446,7 +28662,7 @@ namespace DbDo
             int iMarked = countMarkedInFilter();
             DialogResult res2 = LbcMessage.show(this,
                 "Delete " + iMarked + " marked record" + (iMarked == 1 ? "" : "s") + "?\n\n"
-                + "Undo Delete, Control+Z, puts them back while this window is open.",
+                + "Undo, Control+Z, puts them back while this window is open.",
                 "Delete Marked Records",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (res2 != DialogResult.Yes) return;
@@ -30663,6 +30879,18 @@ namespace DbDo
                 }
             }
             catch (Exception exT) { DbDoLog.write("Upgrade without loss: template fields not added: " + exT.Message); }
+            // THE TEMPLATE'S VIEWS COME WITH IT (8 December 2026). A view loses nothing -- it holds no records, only a SELECT --
+            // so a copy made before its template gained views gets them at its next open, as it gets a new field.
+            try
+            {
+                string sTemplate = ScriptHelper.installedTemplateFor(sPath);
+                if (sTemplate != null && !string.Equals(Path.GetFullPath(sTemplate), Path.GetFullPath(sPath), StringComparison.OrdinalIgnoreCase))
+                {
+                    int iViews = addTemplateViews(sTemplate);
+                    if (iViews > 0) DbDoLog.write("Upgrade without loss: " + (iViews == 1 ? "1 view" : iViews + " views") + " added or brought up to date from " + sTemplate);
+                }
+            }
+            catch (Exception exW) { DbDoLog.write("Upgrade without loss: template views not added: " + exW.Message); }
             // MARKED AS 1 OR 0 (27 November 2026, from the release audit): a copy marked by earlier versions may hold the
             // text 'true' or 'false', which a report's @filter marked = 1 does not see. Each Homer table's marked is set to
             // the number it meant, once; a table with no such values is untouched.
@@ -30741,6 +30969,58 @@ namespace DbDo
             }
             finally { try { db.invokeSql("DETACH DATABASE tplsrc", null); } catch { } }
             return iAdded;
+        }
+
+        // addTemplateViews: every view_ view the template has, made or remade in this copy when its SELECT differs, with its
+        // description in defs. A view this copy's tables cannot serve -- a table renamed or a field removed -- is left out
+        // and logged, so the copy is never left with a view that fails to open. Returns how many views were added or changed.
+        private int addTemplateViews(string sTemplate)
+        {
+            int iDone = 0, iFound;
+            db.attachForReading(sTemplate, "tplviews");
+            try
+            {
+                List<string[]> lTheirs = db.queryRowsSql("SELECT name, sql FROM tplviews.sqlite_master WHERE type = 'view' AND lower(name) LIKE '"
+                    + DbDoManager.ViewPrefix + "%' ORDER BY name", 500, out iFound);
+                if (lTheirs.Count == 0) return 0;
+                Dictionary<string, string> dOurs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string[] aRow in db.queryRowsSql("SELECT name, sql FROM main.sqlite_master WHERE type = 'view'", 500, out iFound))
+                    if (aRow.Length > 1) dOurs[aRow[0]] = aRow[1] ?? "";
+                bool bDefs = db.getColumnsOfTable("defs").Exists(c => string.Equals(c, "descrip", StringComparison.OrdinalIgnoreCase));
+                foreach (string[] aView in lTheirs)
+                {
+                    if (aView.Length < 2 || string.IsNullOrEmpty(aView[1])) continue;
+                    string sName = aView[0], sSql = aView[1], sOurs;
+                    if (dOurs.TryGetValue(sName, out sOurs) && sOurs == sSql) continue;
+                    string sQuoted = "\"" + sName.Replace("\"", "\"\"") + "\"";
+                    try
+                    {
+                        if (dOurs.ContainsKey(sName)) db.invokeSql("DROP VIEW main." + sQuoted, null);
+                        db.invokeSql(sSql, null);
+                        db.queryRowsSqlOrThrow("SELECT count(*) FROM main." + sQuoted, 1, out iFound);
+                        iDone++;
+                        DbDoLog.write("Schema: view " + sName + (dOurs.ContainsKey(sName) ? " brought up to date" : " added") + " from the template");
+                        if (bDefs)
+                        {
+                            string sLit = sName.Replace("'", "''");
+                            db.invokeSql("DELETE FROM main.defs WHERE tbl = '" + sLit + "' COLLATE NOCASE AND coalesce(fld, '') = '' AND coalesce(val, '') = ''", null);
+                            db.invokeSql("INSERT INTO main.defs (src, tbl, descrip) SELECT src, tbl, descrip FROM tplviews.defs WHERE tbl = '" + sLit
+                                + "' AND coalesce(fld, '') = '' AND coalesce(val, '') = '' LIMIT 1", null);
+                        }
+                    }
+                    catch (Exception exView)
+                    {
+                        DbDoLog.write("Schema: view " + sName + " left out, since this copy's tables cannot serve it: " + exView.Message);
+                        try { db.invokeSql("DROP VIEW IF EXISTS main." + sQuoted, null); } catch { }
+                    }
+                }
+            }
+            finally
+            {
+                try { db.invokeSql("DETACH DATABASE tplviews", null); } catch { }
+                if (iDone > 0) db.forgetCatalog();
+            }
+            return iDone;
         }
 
         // rewriteEditedTrigger: trg_<table>_edited, when the table has one, written again to cover every ordinary field
@@ -32027,6 +32307,8 @@ namespace DbDo
             // THE WINDOW DECIDES THE FAMILY (24 November 2026): in a design window, DbDo's own tables (defs, files, maps),
             // as Choose Table offered there; elsewhere the database's own tables.
             lsNames = tableFamilyNames();
+            // VIEWS HAVE THEIR OWN KEY (8 December 2026): Open View, Control+Shift+T, lists them; Open Table lists tables.
+            if (lsNames != null) lsNames.RemoveAll(delegate(string sName) { return db.isViewName(sName); });
             if (lsNames == null || lsNames.Count == 0) { Say.say("No tables found in this database file."); return; }
             // EVERY TABLE IS OFFERED (24 November 2026). Open Table now does Choose Table's job too, so a table already in
             // a window is still listed, and choosing it goes to that window rather than opening a second one.
@@ -32043,6 +32325,51 @@ namespace DbDo
             // The last table chosen here, else the first (26 November 2026), not the first table without a window.
             sChosen = promptListChoice("Open Table", "Choose a table to open in a new window:", lsNames, null, db.getTableDescriptions(lsNames));
             if (string.IsNullOrEmpty(sChosen)) return;
+            DbDoForm formOpen;
+            if (dOpen.TryGetValue(sChosen, out formOpen)) { formOpen.Activate(); return; }
+            frame.openChildWindow(mode, db.filePath, sChosen);
+        }
+
+        // Open View (Control+Shift+T, 8 December 2026): a view is a read-only table -- a saved question the database
+        // answers, such as articles counted by writer -- so Shift varies Open Table's T. The list names each view without
+        // its view_ prefix, with its description when the database gives one; the chosen view opens in a window of its
+        // own, or DbDo goes to the window it is already in. A view's window is read-only by nature (bReadOnlyInnate, which
+        // Alt+Z cannot unlock): reading, moving, finding, filtering, sorting, distinct values, statistics, charts, export
+        // and queries all work; adding, editing, deleting, marking and linking are unavailable, as updateMenuEnabled says.
+        private void windowOpenViewClicked(object sender, EventArgs evArgs)
+        {
+            DbDoFrame frame = mdiFrame();
+            if (frame == null) return;
+            if (db == null || !db.isOpen()) { Say.say("No database open!"); return; }
+            List<string> lsViews = db.getViewNames();
+            if (lsViews == null || lsViews.Count == 0) { Say.say("No views in this database."); return; }
+            lsViews.Sort(delegate(string sA, string sB) { return string.Compare(DbDoManager.displayName(sA), DbDoManager.displayName(sB), StringComparison.OrdinalIgnoreCase); });
+            Dictionary<string, string> dByLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> dHints = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> dDescriptions = db.getTableDescriptions(lsViews);
+            List<string> lsLabels = new List<string>();
+            foreach (string sView in lsViews)
+            {
+                string sLabel = DbDoManager.displayName(sView);
+                if (dByLabel.ContainsKey(sLabel)) sLabel = sView;
+                dByLabel[sLabel] = sView;
+                lsLabels.Add(sLabel);
+                string sHint;
+                if (dDescriptions.TryGetValue(sView, out sHint)) dHints[sLabel] = sHint;
+            }
+            Dictionary<string, DbDoForm> dOpen = new Dictionary<string, DbDoForm>(StringComparer.OrdinalIgnoreCase);
+            foreach (Form frmChild in frame.MdiChildren)
+            {
+                DbDoForm formChild = frmChild as DbDoForm;
+                if (formChild == null || formChild.IsDisposed) continue;
+                if (string.Equals(formChild.openDatabasePath, db.filePath, StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrEmpty(formChild.openTableName) && !dOpen.ContainsKey(formChild.openTableName))
+                    dOpen[formChild.openTableName] = formChild;
+            }
+            string sChosenLabel = promptListChoice("Open View", "Choose a view to open in a new window:", lsLabels, null, dHints);
+            if (string.IsNullOrEmpty(sChosenLabel)) return;
+            string sChosen;
+            if (!dByLabel.TryGetValue(sChosenLabel, out sChosen)) return;
             DbDoForm formOpen;
             if (dOpen.TryGetValue(sChosen, out formOpen)) { formOpen.Activate(); return; }
             frame.openChildWindow(mode, db.filePath, sChosen);
@@ -32180,7 +32507,7 @@ namespace DbDo
             {
                 string sMsg = "No " + sNoun + "s found in this database file.";
                 if (sNoun == "view")
-                    sMsg += " (Views are tables whose names start with 'view_'.)";
+                    sMsg += " A view is a saved query, CREATE VIEW view_name AS SELECT ...; Open View (Control+Shift+T) lists them.";
                 LbcMessage.show(this, sMsg, sCommand,
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Say.say(sMsg);
@@ -32511,8 +32838,19 @@ namespace DbDo
         private void recUndoDeleteClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.isOpen()) return;
-            if (!db.canUndoDelete) { Say.sayForced("Nothing to undo: no record has been deleted in this window."); return; }
-            if (blockIfReadOnly("Undo Delete")) return;
+            if (!db.canUndo) { Say.sayForced("Nothing to undo: no field has been cleared and no record deleted in this window."); return; }
+            if (blockIfReadOnly("Undo")) return;
+            if (db.undoNextIsClear)
+            {
+                try
+                {
+                    string sSaid = db.undoClear();
+                    invokeRefresh();
+                    Say.sayForced(sSaid + ".");
+                }
+                catch (Exception ex) { ErrorDialog.show(this, "Undo", ex, db); }
+                return;
+            }
             try
             {
                 string sTable;
@@ -32524,7 +32862,40 @@ namespace DbDo
                 if (iFailed > 0) sSaid += " " + iFailed + (iFailed == 1 ? " record" : " records") + " could not be restored; the log says why.";
                 Say.sayForced(sSaid);
             }
-            catch (Exception ex) { ErrorDialog.show(this, "Undo Delete", ex, db); }
+            catch (Exception ex) { ErrorDialog.show(this, "Undo", ex, db); }
+        }
+
+        // recClearFieldClicked: Clear Field, Control+Backspace. The field under the virtual cursor set to its starting
+        // value, with no question, since Undo puts it back. The fields DbDo or SQLite keep -- the record's id, added,
+        // edited, marked, look and prime -- are not cleared, nor is a view's.
+        private void recClearFieldClicked(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.hasRecordset()) return;
+            if (blockIfReadOnly("Clear Field")) return;
+            if (db.currentIsView) { Say.sayForced("A view is read-only, so its fields cannot be cleared."); return; }
+            if (db.eof || db.bof) { Say.say("Clear Field: no current record"); return; }
+            if (grid == null || iVirtualCol < 0 || iVirtualCol >= grid.Columns.Count) { Say.say("No column under virtual cursor"); return; }
+            string sColumn = grid.Columns[iVirtualCol].Text;
+            if (string.IsNullOrEmpty(sColumn) || !db.hasField(sColumn)) { Say.say("Field not in current table: " + sColumn); return; }
+            string sLower = sColumn.ToLowerInvariant();
+            if (Metadata.isAdminColumn(sColumn, db.currentTable) || sLower == "look" || sLower == "prime")
+            {
+                Say.sayForced(sColumn + " is kept by the database, so it is not cleared." + (sLower == "marked" ? " Slash unmarks the record." : ""));
+                return;
+            }
+            try
+            {
+                if (iVirtualRow >= 1 && iVirtualRow <= db.recordCount && db.absolutePosition != iVirtualRow) db.absolutePosition = iVirtualRow;
+            }
+            catch { }
+            try
+            {
+                string sShown = db.clearField(sColumn);
+                if (sShown.StartsWith("=")) { Say.sayForced(sColumn + " is already " + sShown.Substring(1) + "."); return; }
+                invokeRefresh();
+                Say.sayForced(sColumn + " cleared: " + sShown + ". Control+Z puts it back.");
+            }
+            catch (Exception ex) { ErrorDialog.show(this, "Clear Field", ex, db); }
         }
 
         private void recRemoveForceClicked(object sender, EventArgs evArgs)
@@ -32992,6 +33363,13 @@ namespace DbDo
             List<string> lAllTables = db.getTableAndViewNames();
             if (lAllTables == null || lAllTables.Count == 0)
             return "no tables";
+            // VIEWS ARE SUMMARIZED APART (8 December 2026, Jamal: the available views must be summarized for the user, "also
+            // in the UI"). A view was listed as a table, under its view_ name, and counted -- which runs its whole query.
+            // Views now have their own line and section after the tables, by the names Open View shows, each with what it
+            // shows, and are not counted.
+            List<string> lViews = lAllTables.FindAll(delegate(string sName) { return db.isViewName(sName); });
+            lAllTables = lAllTables.FindAll(delegate(string sName) { return !db.isViewName(sName); });
+            lViews.Sort(delegate(string sA, string sB) { return string.Compare(DbDoManager.displayName(sA), DbDoManager.displayName(sB), StringComparison.OrdinalIgnoreCase); });
 
             // Order: current table first, then the rest alphabetically.
             string sCurrent = db.currentTable ?? "";
@@ -33095,6 +33473,7 @@ namespace DbDo
             }
             catch { }
             sb.AppendLine("Tables: " + iUserTables + (lAdmin.Count > 0 ? ", and " + lAdmin.Count + " admin" : ""));
+            if (lViews.Count > 0) sb.AppendLine("Views: " + lViews.Count + ", read-only, listed after the tables; Open View (Control+Shift+T) opens one");
             // NO ENGINE OR DRIVER VERSIONS (30 November 2026, Jamal: noise "like the version of SQLite, ODBC, SQLean";
             // "This belongs in Developer.md, not every time someone wants a database summary"). They are in the log's
             // "SQLite driver probe" line at every open, and Developer.md says where to find them. Read-only is still
@@ -33104,8 +33483,24 @@ namespace DbDo
             sb.AppendLine();
             if (sDbDocPrefix.Length > 0) sb.Append(sDbDocPrefix);
             int iTableAt = 0;
+            // The views, after the tables people use and before DbDo's admin tables.
+            StringBuilder sbViews = new StringBuilder();
+            if (lViews.Count > 0)
+            {
+                sbViews.AppendLine("Views, read-only, which Open View (Control+Shift+T) opens:");
+                Dictionary<string, string> dViewAbout = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                try { dViewAbout = db.getTableDescriptions(lViews); } catch { }
+                foreach (string sView in lViews)
+                {
+                    string sAbout;
+                    sbViews.AppendLine(DbDoManager.displayName(sView) + (dViewAbout.TryGetValue(sView, out sAbout) && !string.IsNullOrEmpty(sAbout) ? ": " + sAbout : ""));
+                }
+                sbViews.AppendLine();
+            }
+            bool bViewsSaid = false;
             foreach (string sT in lOrdered)
             {
+                if (iTableAt == iUserTables && !bViewsSaid) { sb.Append(sbViews.ToString()); bViewsSaid = true; }
                 if (iTableAt++ == iUserTables && lAdmin.Count > 0)
                     sb.AppendLine("Admin tables, DbDo's own, which most people can skip:");
                 long nCount = dCounts.ContainsKey(sT) ? dCounts[sT] : -1;
@@ -33205,6 +33600,7 @@ namespace DbDo
                 }
                 sb.AppendLine();
             }
+            if (!bViewsSaid) sb.Append(sbViews.ToString());
 
             return sb.ToString().TrimEnd();
         }
@@ -35288,6 +35684,36 @@ namespace DbDo
         // PROFILE FIRST (23 November 2026, from pandas' info and describe): one line per column is what a data scientist
         // reads first, and one line per column is what a screen reader moves through fastest, line by line.
         private static readonly string[] aStatisticsKinds = { "Profile", "Summary", "Frequency", "Group", "Relation", "Cross-tab" };
+        private sealed class DataSetPreset { public string sKind = ""; public List<string> lsColumns = new List<string>(); }
+        private DataSetPreset oNextPreset = null;
+
+        // statistics and graphics: GENERATE STATISTICS AND GENERATE GRAPHICS FROM A SCRIPT (8 December 2026, Jamal: each
+        // database is to carry "at least one report, one script, one statistics example, and one graphics example").
+        // A .js script calls frm.statistics("Frequency", "status") or frm.graphics("Bar chart", "genre") on the table it
+        // has opened; the kind is one of the dialog's kinds, and the columns, separated by commas, are the dialog's
+        // Which columns (none: the shown columns). Every record in view is used, arranged by column. Each returns what it
+        // did, for the script's output.
+        public string statistics(string sKind, string sColumns)
+        {
+            return runPreset(sKind, sColumns, false);
+        }
+
+        public string graphics(string sKind, string sColumns)
+        {
+            return runPreset(sKind, sColumns, true);
+        }
+
+        private string runPreset(string sKind, string sColumns, bool bGraphics)
+        {
+            if (db == null || !db.hasRecordset()) return "No table is open.";
+            oNextPreset = new DataSetPreset();
+            oNextPreset.sKind = (sKind ?? "").Trim();
+            foreach (string sC in (sColumns ?? "").Split(',')) if (sC.Trim().Length > 0) oNextPreset.lsColumns.Add(sC.Trim());
+            DbDoLog.write((bGraphics ? "graphics" : "statistics") + " from a script: " + oNextPreset.sKind + " of " + (sColumns ?? "the shown columns") + " in " + db.currentTable);
+            if (bGraphics) generateGraphicsClicked(null, EventArgs.Empty); else generateStatisticsClicked(null, EventArgs.Empty);
+            oNextPreset = null;
+            return (bGraphics ? "Drew " : "Showed ") + (sKind ?? "") + " of " + ((sColumns ?? "").Trim().Length > 0 ? sColumns : "the shown columns") + " in " + db.currentTable + ".";
+        }
         private static readonly string[] aGraphicsKinds = { "Bar chart", "Pareto chart", "Pie chart", "Histogram", "Whisker plot", "Scatter plot", "Line chart", "Date chart" };
         private string sLastStatisticsKind = "Profile";
         private string sLastGraphicsKind = "Bar chart";
@@ -35320,6 +35746,23 @@ namespace DbDo
             if (db.recordCount == 0) { LbcMessage.show(this, "No records in the current filter to work with.", sTitle, MessageBoxButtons.OK, MessageBoxIcon.Information); return null; }
             DataSetChoice ds = new DataSetChoice();
             ds.sCurrentCol = currentVirtualColumnName() ?? "";
+            // A SCRIPT ASKS WITHOUT THE DIALOG (8 December 2026): statistics() and graphics(), below, set a preset -- the
+            // kind and the columns -- so a database's own scripts show a statistics report or draw a chart from every
+            // record in view, by column. Everything after the dialog is the same.
+            DataSetPreset oPreset = oNextPreset;
+            oNextPreset = null;
+            if (oPreset != null)
+            {
+                List<string> lKindsAllowed = new List<string>(bGraphics ? aGraphicsKinds : aStatisticsKinds);
+                ds.sKind = lKindsAllowed.Find(delegate(string sK) { return string.Equals(sK, oPreset.sKind, StringComparison.OrdinalIgnoreCase); });
+                if (ds.sKind == null) { Say.sayForced(sTitle + ": " + oPreset.sKind + " is not a kind; the kinds are " + string.Join(", ", lKindsAllowed.ToArray()) + "."); return null; }
+                foreach (string sC in oPreset.lsColumns) if (db.hasField(sC)) ds.lCols.Add(sC); else { Say.sayForced(sTitle + ": " + sC + " is not a field of " + db.currentTable + "."); return null; }
+                if (ds.lCols.Count == 0) ds.lCols = new List<string>(db.getDisplayFieldNames());
+                ds.sCurrentCol = ds.lCols.Count > 0 ? ds.lCols[0] : "";
+                ds.sScopeSaid = string.Join(", ", ds.lCols.ToArray());
+            }
+            else
+            {
             int iMarkedNow = countMarkedInFilter();
             List<string> lArrange = new List<string> { "By column, each column a variable", "By row, each record a series" };
             List<string> lKinds = new List<string>(bGraphics ? aGraphicsKinds : aStatisticsKinds);
@@ -35344,6 +35787,7 @@ namespace DbDo
             }
             bLastByRow = ds.bByRow;
             if (bGraphics) { sLastGraphicsKind = ds.sKind; bLastExcel = ds.bExcel; } else sLastStatisticsKind = ds.sKind;
+            }
             if (ds.lCols.Count == 0) { Say.say("No columns to work with"); return null; }
             // The current column first wherever a column is asked for.
             if (ds.sCurrentCol.Length > 0 && ds.lCols.Contains(ds.sCurrentCol)) { ds.lCols.Remove(ds.sCurrentCol); ds.lCols.Insert(0, ds.sCurrentCol); }
@@ -38205,9 +38649,19 @@ namespace DbDo
             if (db != null && !string.IsNullOrEmpty(db.currentTable))
             {
                 try { sAbout = db.getTableDescription(db.currentTable); } catch { }
-                if (sAbout.Length > 0) sAbout = db.currentTable + ": " + sAbout;
+                if (sAbout.Length > 0) sAbout = (db.currentIsView ? DbDoManager.displayName(db.currentTable) + ", a view" : db.currentTable) + ": " + sAbout;
             }
-            Homer.SuiteCommands.whereAmI(this, new string[] { sMsg, sAbout });
+            // THE VIEWS, NAMED (8 December 2026): how many views the database has and the key that lists them, so a person
+            // finds the dashboards a database carries; Say Database (Shift+D) gives each with what it shows.
+            string sViews = "";
+            try
+            {
+                List<string> lsViews = db != null && db.isOpen() ? db.getViewNames() : null;
+                if (lsViews != null && lsViews.Count > 0)
+                    sViews = (lsViews.Count == 1 ? "1 view" : lsViews.Count + " views") + " in this database; Open View, Control+Shift+T, lists them, and Say Database, Shift+D, says what each shows.";
+            }
+            catch { }
+            Homer.SuiteCommands.whereAmI(this, new string[] { sMsg, sAbout, sViews });
             // Also dump to the StatusStrip label so the user can
             // tab-navigate to it (or use the screen reader's "say
             // status bar" hotkey -- JAWS Insert+PageDown) and have

@@ -5,6 +5,33 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 8 December 2026, evening -- The resolutions of ACB and the NFB
+
+- **Two new databases in the library, ACBResolutions and NFBResolutions,** hold the resolutions adopted at the national conventions of the American Council of the Blind and the National Federation of the Blind: each organization's official policy, year by year, in its own words, searched by full text. Both have the same tables -- resolutions, conventions, topics and articles -- so what works in one works in the other.
+- **Each resolution has its number, title and full text,** with its status, the action it takes (such as urge, commend or call upon), the day and place of the vote, a summary, and its topics. Enter follows its links to its topics, its convention, the earlier resolutions it names, and the Braille Forum or Braille Monitor articles that print or discuss it.
+- **Where the text comes from.** The build reads each organization's resolutions pages at acb.org and nfb.org, and fills in older years from the magazines that printed them. It checks again each month, so a new convention's resolutions come in.
+- **Each carries views, a report, saved searches and statistics and graphics examples,** as every database now does.
+
+## 8 December 2026, afternoon -- Clear Field, Undo, and every database a tour of DbDo
+
+- **Clear Field (Control+Backspace)** empties the current field at once, with no question: it gets the value a new record would have -- the default the table declares, else 0 or empty when the field may not be blank, else nothing. The record's id, added, edited, marked, look and prime are left alone, and so is any field of a view.
+- **Undo (Control+Z)** puts back whichever came last: a cleared field gets its old value, or the records the last delete command took come back. It was Undo Delete.
+- **Every database carries a report, a script, a statistics example and a graphics example,** beside its views, so each one shows every important part of DbDo in its one file. The examples are scripts whose names begin with Statistics and Graphics: each opens a table and runs Generate Statistics or Generate Graphics with its choices made. The build writes them, and a report and a saved question for a database that had none, from what each database holds; a file made by hand is never changed. The user guide lists each database's views, reports and scripts.
+- **Scripts can drive the window:** frm.showTable, frm.statistics and frm.graphics, for a .js script.
+- **Run Report opens the report's own table,** or view, instead of asking you to open it first.
+- **Open View has no menu letter.** Its key is Control+Shift+T, a Shift on Open Table's T, and a menu letter V beside a T key broke the rule that a command's menu letter is its key's letter, so the push's check stopped. It is reached by its key, or by arrowing in the File menu.
+- **Four more databases have views,** written from the tables the last build listed for them.
+
+## 8 December 2026 -- Views: dashboards inside every database
+
+- **Open View (Control+Shift+T)** lists a database's views and opens the one you choose in a window of its own. A view is a table the database computes when it opens: it counts, totals and ranks the records of the real tables, often across several tables through their links. The list gives each view's name and a sentence on what it shows. Open Table (Control+T) now lists tables only.
+- **A view's window only reads.** Reading, moving, searching, filtering, ordering, statistics, charts, copying, export and printing all work. Commands that would change records or the database's design are off there, and their keys say why: editing, deleting, replacing, marking, Import Data, Calculate Column, Rename Column, Pick Value, Undo Delete, Add Table and the rest.
+- **Names without the prefix.** A view's name in the database starts with view_, so it stands apart from a table at the dot prompt. DbDo leaves the prefix off and says the underscores as spaces: view_wins_by_prize is "wins by prize".
+- **Every template has views.** The Beatles by band member, songwriting partnerships, lead vocals and studio credits; WCAG's criteria by principle, guideline, version and level, and the techniques, terms and ACT rules for each criterion; wins by prize, by decade and by winner in the awards databases; sales by country, genre, artist, category, customer and employee in chinook and northwind; and counts by status, author, genre, presenter, service, country or topic in the rest. Each was modeled on the reports people commonly build for that kind of collection. scripts\templateViews.py holds them, and the build puts them in place and tests each one; one that does not work is left out and logged, never shipped.
+- **Your copies get them too.** When DbDo opens your copy of a template, it adds the template's views, as it adds a new field. No record is touched.
+- **The views are listed for you.** Say Database (Shift+D) now names a database's views after its tables, by the names Open View shows, each with what it shows, and no longer counts them as tables. Where Am I (Control+Slash) says how many views a database has and how to reach them. The user guide's section on views lists every view of every database that comes with DbDo, and the build keeps that list up to date.
+- **One WCAG database, kept current.** WCAG.db is DbDo's only WCAG database, built from the W3C's own WCAG repository: WCAG 2.2's success criteria with their Understanding documents, the guidelines, the glossary, the W3C's techniques and failures, its approved ACT rules and WCAG 2.2's other documents, with full-text search and views. The build now checks the W3C's repository again each week and rebuilds WCAG.db only when the W3C changed something. The retired builder from WCAG in a Book is removed, so nothing suggests a second WCAG database.
+
 ## 7 December 2026, evening -- Search indexes, leaner databases and a shorter release
 
 - **Every search index works the same way.** The build makes each database's full-text index index the table's notes and tags, and remember how to rank what it finds, with titles counting most. Eleven indexes changed: four in JobTrail and RadioTrail's learned their ranking, and seven in LifeSkills, SpeechImpact and WCAG now search notes and tags too.

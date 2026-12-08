@@ -350,6 +350,14 @@ matches its hotkey’s letter;</li>
 </ul>
 <p>Run it before a release. It writes
 <code>logs\\DbDo-audit-&lt;date&gt;-&lt;time&gt;.log</code>.</p>
+<p><code>scripts\templateViews.py</code> names the views each template
+carries, with a sentence on what each shows and its SELECT.
+<code>scripts\checkTemplates --repair</code> creates or replaces a view
+whose SELECT changed, tests it, and writes its sentence into defs. A
+view that does not compile, or finds no rows outside a starter template,
+is left out and logged as VIEW LEFT OUT with the columns of its tables,
+and a template with no views has its tables logged under VIEWS, so the
+next cycle’s log shows what to write.</p>
 <h2 id="keys">Keys</h2>
 <p>Every key follows the Homer rules, written out in
 <code>C:\HomerDev\help\HomerDev.md</code>: a letter is the first letter
@@ -382,8 +390,8 @@ the registry it would publish to results-preview.inix. data.inix keeps
 what was measured, so the next build reports each fingerprint as
 unchanged or changed. Nothing is sent to GitHub until cycle 2. Only a
 database named in configs.inix can ever be published.</p>
-<p>Undo Delete’s Control+Z is the one key whose letter starts none of
-its command’s words: Control+Z is Windows’ own undo key, and scripts.py
+<p>Undo’s Control+Z is the one key whose letter starts none of its
+command’s words: Control+Z is Windows’ own undo key, and scripts.py
 allows it for a command whose name begins with Undo.</p>
 <h2 id="releasing">Releasing</h2>
 <p>After a build, <code>scripts\release</code> tags the version stamped

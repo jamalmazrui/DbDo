@@ -13,7 +13,7 @@ WHY (29 November 2026). WCAG.db was built from WCAG in a Book, one Markdown file
 WCAG if also published by the W3C". The W3C's repository, github.com/w3c/wcag, is the source of all of it: each success
 criterion is its own file, in a folder named for the version that added it; the glossary terms are files too; and the
 Understanding documents, the Techniques and the ACT rules mapping are kept beside them. makeWCAGBook.py, the book
-builder, is kept for rollback.
+builder, was removed on 8 December 2026 (Jamal: "There should be a single db for WCAG called WCAG.db"); git keeps it.
 
 WHAT GOES IN, all of it WCAG 2.2 or the W3C's own documents for it:
     criteria     the 86 success criteria of WCAG 2.2, each with its In brief answers, its Understanding document and its
@@ -44,7 +44,7 @@ Recommendation does not yet have. --check fetches https://www.w3.org/TR/WCAG22/ 
 WCAG.db's, logging every difference; build.cmd runs it after a rebuild. Log: logs\DbDo-makeWCAG-yyyyMMdd-HHmmss.log.
 """
 
-import glob, html, json, os, re, shutil, sys, traceback, urllib.request, zipfile
+import glob, hashlib, html, json, os, re, shutil, sys, time, traceback, urllib.request, zipfile
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -140,6 +140,63 @@ def fetchRepository(oKb):
         oKb.log("FETCH failed: %s\n%s" % (oError, traceback.format_exc()))
         oKb.say("The repository could not be fetched: %s" % oError)
         return ""
+
+
+def refreshRepository(oKb, sFolder):
+    """THE LATEST, NOT THE FIRST (8 December 2026, Jamal: WCAG.db "should be the latest and greatest official WCAG-related
+    material from the W3C"). --fetch downloaded the repository only when none was here, so the copy fetched on 2 December
+    would have stayed the source for good while the W3C kept revising techniques, Understanding documents and ACT
+    mappings. The copy --fetch keeps in DbDo's sources folder is now downloaded again when it is over iRefreshDays old.
+    The new zip replaces the old copy only when its bytes differ, so WCAG.db is rebuilt, and the library republishes it,
+    only when the W3C changed something. A repository the person keeps elsewhere (C:\\wcag, the wcag variable) is theirs
+    and is never replaced. Any failure keeps the copy already here. Returns the folder to build from."""
+    sKept = os.path.join(sLocalSources, "wcag-main")
+    sZip = os.path.join(sLocalSources, "wcag-main.zip")
+    if os.path.normcase(os.path.abspath(sFolder)) != os.path.normcase(os.path.abspath(sKept)): return sFolder
+    fAge = (time.time() - os.path.getmtime(sZip)) / 86400 if os.path.isfile(sZip) else iRefreshDays + 1
+    if fAge <= iRefreshDays:
+        print("The W3C's WCAG repository was fetched %d days ago; it is fetched again after %d." % (int(fAge), iRefreshDays))
+        return sFolder
+    oKb.startLog()
+    sNew = sZip + ".new"
+    oKb.say("Checking the W3C's WCAG repository for changes; the copy here is %d days old." % int(fAge))
+    oKb.log("REFRESH %s to %s; the kept copy is %.1f days old" % (sArchiveUrl, sNew, fAge))
+    try:
+        oRequest = urllib.request.Request(sArchiveUrl, headers={"User-Agent": "DbDo-makeWCAG"})
+        with urllib.request.urlopen(oRequest, timeout=300) as oResponse, open(sNew, "wb") as fOut: shutil.copyfileobj(oResponse, fOut)
+        def sha(sPath):
+            oHash = hashlib.sha256()
+            with open(sPath, "rb") as fIn:
+                for bChunk in iter(lambda: fIn.read(1 << 20), b""): oHash.update(bChunk)
+            return oHash.hexdigest()
+        sOld = sha(sZip) if os.path.isfile(sZip) else ""
+        sNewSha = sha(sNew)
+        if sNewSha == sOld:
+            os.remove(sNew)
+            os.utime(sZip, None)
+            oKb.log("REFRESH unchanged since the last fetch (sha256 %s); the copy is kept and its clock restarted" % sNewSha)
+            print("The W3C's WCAG repository has not changed since it was last fetched.")
+            return sFolder
+        with zipfile.ZipFile(sNew) as oZip: oZip.testzip()
+        os.replace(sNew, sZip)
+        shutil.rmtree(sKept)
+        with zipfile.ZipFile(sZip) as oZip: oZip.extractall(sLocalSources)
+        if not isRepository(sKept): raise RuntimeError("the new zip does not hold the repository as expected")
+        oKb.lsSources = sourceFiles(sKept)
+        oKb.log("REFRESH replaced the kept copy: sha256 %s was %s" % (sNewSha, sOld or "none"))
+        oKb.say("The W3C changed its WCAG repository since the last fetch, so WCAG.db is built again from the new copy.")
+        return sKept
+    except Exception as oError:
+        oKb.log("REFRESH failed, so the copy here is kept: %s\n%s" % (oError, traceback.format_exc()))
+        print("The W3C's WCAG repository could not be checked for changes (%s); the copy here is used." % oError)
+        try:
+            if os.path.isfile(sNew): os.remove(sNew)
+        except OSError:
+            pass
+        return sKept if isRepository(sKept) else ""
+
+
+iRefreshDays = 7
 
 
 # ---- reading HTML ------------------------------------------------------------------------------------------------
@@ -884,6 +941,7 @@ def main(lsArgs):
     oKb = kbCore.Builder("WCAG", "wcag", __file__)
     if "--check" in lsArgs: return check(oKb)
     sFolder = findRepository(lsArgs, oKb)
+    if sFolder and "--fetch" in lsArgs: sFolder = refreshRepository(oKb, sFolder)
     if not sFolder and "--fetch" in lsArgs:
         oKb.startLog()
         sFolder = fetchRepository(oKb)
