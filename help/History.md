@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 8 December 2026, night -- Ready for release: views in the walks, a fuller library page
+
+- **The walks teach views.** Walk 6, Explore Music, ends by opening a view: Control+Shift+T, Open View, lists MusicTrail's views, and the albums counted by decade open in a window of their own that only reads. The conclusion's glossary defines a view, and the overview counts twenty-four databases in the library and says a database carries its views and scripts too. Reports and saved searches were already in walks 5 and 7, and statistics and charts in walk 8.
+- **Walk 7 counts WCAG right:** eighty-six success criteria, as its table says, not eighty-seven.
+- **The library's page says what each database holds and does:** under each one, its records and tables, whether it is searched by full text, and its views, reports, saved searches and scripts, with its statistics and graphics examples, read from the database itself.
+- **Setup with /default finishes in one run,** with no attempt to start itself again, which Windows refused every time; the screens are skipped, the last page finishes itself, and DbDo starts. DbDo needs HomerDev 1.424.0 to build.
+
 ## 8 December 2026, evening -- The resolutions of ACB and the NFB
 
 - **Two new databases in the library, ACBResolutions and NFBResolutions,** hold the resolutions adopted at the national conventions of the American Council of the Blind and the National Federation of the Blind: each organization's official policy, year by year, in its own words, searched by full text. Both have the same tables -- resolutions, conventions, topics and articles -- so what works in one works in the other.
@@ -224,7 +231,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 ## 3 December 2026, night -- AliMazrui, SpeechImpact, and fuller music databases
 
 - **A new database in the library, AliMazrui,** holds the writings by and about Ali Mazrui that his son shares on GitHub: essays and lectures, thirty years of family newsletters, his centers' newsletters, poems, and biographies and tributes. Each document's body is the best Markdown its PDF, web page or text file gives. Every word is searched by full text, and topics such as the triple heritage, Islam and Pan-Africanism lead to the documents on them. The build installs it in your own DbDo too. It clones the collection once if it is not on your computer, and the first build that reads every document can take half an hour.
-- **A large document is named before it is converted.** AmericanCivics holds the 2010 CIA World Factbook, 1.8 million words, which takes about three minutes to convert. The build said nothing in that time, so it seemed frozen. Any document over 5 MB is now named, with its size, before its conversion starts.
+- **A large document is named before it is converted.** One knowledge base holds the 2010 CIA World Factbook, 1.8 million words, which takes about three minutes to convert. The build said nothing in that time, so it seemed frozen. Any document over 5 MB is now named, with its size, before its conversion starts.
 - **Beatles builds again.** The fuller facts include a UK release with no date, and the check against MusicBrainz stopped on it. Such a release is now skipped in that check.
 - **MichaelJackson keeps the Jackson 5's collections.** MusicBrainz files the Jackson 5 and the Jacksons as one group, so the earlier fix never applied. A release credited to the Jackson 5 is now kept whole.
 - **A new database in the library, SpeechImpact,** holds speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text to read offline, what it can fairly be said to have done, the limits of that claim, and the evidence. Eight speeches come from a first version made with ChatGPT. Three more are added: Eisenhower's Atoms for Peace, Kennedy's Moon message to Congress, and his report on civil rights. The build checks each recording again every month, and a speech joins only once its recording answers and its text is found. It is an extra in DbDo's library; its section in DbDo.md says more.

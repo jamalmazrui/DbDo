@@ -75,13 +75,13 @@ Hear=
 
 [step]
 
-Say=Twenty-two more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining and the winners of top prizes. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
+Say=Twenty-four more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
 Key=
 Hear=
 
 [step]
 
-Say=A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
+Say=A DbDo database is one file carrying everything it needs, its views, searches, scripts, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
 Key=Control+Shift+G
 Hear=Get Database dialog
 Note=Confirm the wording with a live run: buildTutorials -live.

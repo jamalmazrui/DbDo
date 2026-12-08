@@ -1,8 +1,9 @@
-﻿; Tutorial_6_Explore_Music.inix -- MusicTrail: from an album to the band that made it, to its members, and back; then a genre in rank order.
+﻿; Tutorial_6_Explore_Music.inix -- MusicTrail: from an album to the band that made it, to its members, and back; then a genre in rank order;
+; then a view, the albums counted by decade (added 8 December 2026, so a walk shows Open View).
 
 [about]
 Title=6 - Explore Music
-Intro=MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; and a genre heard in rank order.
+Intro=MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre heard in rank order; and the albums counted by decade in a view.
 Setup=DbDo is open.
 Homework=Pick a genre you love, and follow one album to everyone who made it.
 
@@ -135,6 +136,21 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
+Say=Control plus F4 closes performers. A database can also sum itself up in views: tables it works out each time it opens. Control plus Shift plus T, Open View, lists MusicTrail's, each with what it shows.
+Key=Control+Shift+T
+Hear=Open View dialog
+Hear=albums by decade
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Enter. Each decade, with how many of the albums came out in it. A view only reads, so nothing in it can be changed by mistake; Control plus F4 closes it.
+Key=Enter
+Hear=1950, 5, Row 1 of 8
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
 Say=What this walk taught. I name the command; the reader gives the key.
 Key=
 Hear=
@@ -168,3 +184,9 @@ Hear=Alt plus Backspace
 Say=Open the record's web address.
 Key=
 Hear=Control plus Shift plus U
+
+[step]
+
+Say=Open a view that sums a database up.
+Key=
+Hear=Control plus Shift plus T

@@ -1,5 +1,5 @@
 ﻿#EXTM3U
-#EXTINF:301,0 - Overview
+#EXTINF:306,0 - Overview
 0_Overview.mp3
 #EXTINF:235,1 - User Interface
 1_User_Interface.mp3
@@ -11,11 +11,11 @@
 4_Track_Job_Leads.mp3
 #EXTINF:231,5 - Catalog Your Books
 5_Catalog_Your_Books.mp3
-#EXTINF:212,6 - Explore Music
+#EXTINF:247,6 - Explore Music
 6_Explore_Music.mp3
 #EXTINF:301,7 - Search a Library
 7_Search_a_Library.mp3
 #EXTINF:298,8 - Analyze a Dataset
 8_Analyze_a_Dataset.mp3
-#EXTINF:192,9 - Conclusion
+#EXTINF:199,9 - Conclusion
 9_Conclusion.mp3

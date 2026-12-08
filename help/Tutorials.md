@@ -123,11 +123,11 @@ Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty 
 
 ### Step 11
 
-Twenty-two more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining and the winners of top prizes. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
+Twenty-four more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
 
 ### Step 12: Control+Shift+G
 
-A DbDo database is one file carrying everything it needs, its searches, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
+A DbDo database is one file carrying everything it needs, its views, searches, scripts, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
 
 Screen reader:
 
@@ -1466,7 +1466,7 @@ Screen reader:
 
 ## 6 - Explore Music
 
-MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; and a genre heard in rank order.
+MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre heard in rank order; and the albums counted by decade in a view.
 
 **Before you start:** DbDo is open.
 
@@ -1645,11 +1645,32 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19
+### Step 19: Control+Shift+T
+
+Control plus F4 closes performers. A database can also sum itself up in views: tables it works out each time it opens. Control plus Shift plus T, Open View, lists MusicTrail's, each with what it shows.
+
+Screen reader:
+
+- Open View dialog
+- albums by decade
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 20: Enter
+
+Enter. Each decade, with how many of the albums came out in it. A view only reads, so nothing in it can be changed by mistake; Control plus F4 closes it.
+
+Screen reader:
+
+- 1950, 5, Row 1 of 8
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 21
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 20
+### Step 22
 
 Say what a record leads to.
 
@@ -1657,7 +1678,7 @@ Screen reader:
 
 - Shift plus W
 
-### Step 21
+### Step 23
 
 Go into the related records.
 
@@ -1665,7 +1686,7 @@ Screen reader:
 
 - Enter
 
-### Step 22
+### Step 24
 
 Come back a level.
 
@@ -1673,7 +1694,7 @@ Screen reader:
 
 - Backspace
 
-### Step 23
+### Step 25
 
 Return to the start.
 
@@ -1681,13 +1702,21 @@ Screen reader:
 
 - Alt plus Backspace
 
-### Step 24
+### Step 26
 
 Open the record's web address.
 
 Screen reader:
 
 - Control plus Shift plus U
+
+### Step 27
+
+Open a view that sums a database up.
+
+Screen reader:
+
+- Control plus Shift plus T
 
 **Something to try:** Pick a genre you love, and follow one album to everyone who made it.
 
@@ -1927,7 +1956,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 24: Enter
 
-Enter. One criterion of the eighty-seven, and Control plus Shift plus H would show what the W3C says about it.
+Enter. One criterion of the eighty-six, and Control plus Shift plus H would show what the W3C says about it.
 
 Screen reader:
 
@@ -2495,6 +2524,14 @@ Screen reader:
 
 ### Step 22
 
+view.
+
+Screen reader:
+
+- A table the database works out each time it opens, counting and ranking its records, opened with Control plus Shift plus T.
+
+### Step 23
+
 Last, more information. Help is built in. The guide, and what changed.
 
 Screen reader:
@@ -2502,7 +2539,7 @@ Screen reader:
 - F1, the guide
 - Control plus Shift plus F1, History
 
-### Step 23
+### Step 24
 
 The version, and what any key does without doing it.
 
@@ -2511,11 +2548,11 @@ Screen reader:
 - Alt plus F1, About
 - Control plus F1, Key Describer
 
-### Step 24
+### Step 25
 
 Every command in one list, and these walks again: Alt plus F10, and Play Tutorials on the Help menu.
 
-### Step 25
+### Step 26
 
 DbDo dot md, the guide, explains every command and the ideas behind it; Hotkeys dot md lists every key three ways; and the DbDo page on GitHub, at github dot com slash JamalMazrui slash DbDo, has the newest version.
 

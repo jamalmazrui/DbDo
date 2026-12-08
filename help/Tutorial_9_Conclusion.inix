@@ -144,6 +144,12 @@ Hear=A ready-made database that comes with DbDo, opened with Control plus Shift 
 
 [step]
 
+Say=view.
+Key=
+Hear=A table the database works out each time it opens, counting and ranking its records, opened with Control plus Shift plus T.
+
+[step]
+
 Say=Last, more information. Help is built in. The guide, and what changed.
 Key=
 Hear=F1, the guide
