@@ -1,0 +1,59 @@
+﻿; Report definitions for the BlindVibeCoding template. Run them with Run Report (Alt+Shift+R).
+
+FileTask = report
+
+; Every prompt, by the kind of work it asks for, ready to copy.
+[prompt_book]
+@table = prompts
+@sort = task, title
+header = """
+# Blind Vibe Coding Prompts
+"""
+detail = """
+## $title
+
+$purpose
+
+$body
+
+How to adapt it: $adapt
+"""
+footer = """
+**$count {{ $count == 1 ? "prompt" : "prompts" }}.**
+"""
+
+; Every workflow, with its steps.
+[workflow_guide]
+@table = workflows
+@sort = level, title
+header = """
+# Blind Vibe Coding Workflows
+"""
+detail = """
+## $title
+
+$goal
+
+$steps
+"""
+footer = """
+**$count {{ $count == 1 ? "workflow" : "workflows" }}.**
+"""
+
+; The guidelines, by area, with why each matters.
+[guideline_card]
+@table = guidelines
+@sort = area, title
+header = """
+# Guidelines for Blind Vibe Coding
+"""
+detail = """
+## $title
+
+$guidance
+
+Why: $why
+"""
+footer = """
+**$count {{ $count == 1 ? "guideline" : "guidelines" }}.**
+"""

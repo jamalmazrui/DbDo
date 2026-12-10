@@ -1,0 +1,47 @@
+﻿; BlindVibeCoding.inix -- how this database opens, and how each table is heard.
+;
+; BLINDVIBECODING. A toolbox for blind vibe coders, people who build apps with AI by ear and by touch. The window opens on
+; workflows: step-by-step routes from a first app in a chat window to a long project. Shift+W says a workflow whole;
+; Enter goes to the prompts, skills, files, guidelines and resources it uses, and Backspace comes back.
+;
+; prompts holds text to paste into an AI assistant, and configs holds files to drop into a project: go to the body field
+; and copy it. skills holds agent skills, the Homer Skills in full; guidelines says why each practice matters; resources
+; holds the Blind Vibe Coding directory. Filter Records (Control+F) offers Full-text match on prompts, skills,
+; resources and configs.
+;
+; scripts\makeBlindVibeCoding in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from its lists, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = workflows
+
+[Table:configs]
+
+SelectFields = title, file_name, kind
+OrderFields = kind, title
+
+[Table:guidelines]
+
+SelectFields = title, area
+OrderFields = area, title
+
+[Table:prompts]
+
+SelectFields = title, task, platform
+OrderFields = task, title
+
+[Table:resources]
+
+SelectFields = title, category, level
+OrderFields = category, title
+
+[Table:skills]
+
+SelectFields = title, publisher, topic
+OrderFields = topic, title
+
+[Table:workflows]
+
+SelectFields = title, level

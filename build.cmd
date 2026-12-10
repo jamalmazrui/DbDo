@@ -606,6 +606,19 @@ if exist "!sHere!scripts\makeLifeSkills.py" (
   echo LifeSkills: exit code !iLife!>> "!log!"
   if not "!iLife!"=="0" echo LifeSkills.db was not built; its log in logs names why. The build goes on.
 )
+rem BLINDVIBECODING (10 December 2026, Jamal: "help me design another public db ... that helps a blind vibe coder").
+rem makeBlindVibeCoding builds templates\BlindVibeCoding\BlindVibeCoding.db from the curated lists in
+rem data\BlindVibeCoding -- prompts, configuration files, guidelines, workflows, and the skills and resources of his
+rem A11ySkills and Blind Vibe Coding pages -- and the Homer Skills read from the kit, so a change to a skill rebuilds it.
+rem No network. Pushed with DbDo and published in the library, not shipped by Setup. A failure is reported and logged
+rem but does not stop the build.
+if exist "!sHere!scripts\makeBlindVibeCoding.py" (
+  echo BlindVibeCoding: python scripts\makeBlindVibeCoding.py --due>> "!log!"
+  python "!sHere!scripts\makeBlindVibeCoding.py" --due
+  set "iVibe=!errorlevel!"
+  echo BlindVibeCoding: exit code !iVibe!>> "!log!"
+  if not "!iVibe!"=="0" echo BlindVibeCoding.db was not built; its log in logs names why. The build goes on.
+)
 rem RESOLUTIONS (8 December 2026, Jamal: "add two, optional public databases: ACBResolutions.db and NFBResolutions.db.
 rem Since resolutions are intended as public documents, I approve them now being in a public database ... This should be an
 rem FTS db."). makeResolutions builds both with one schema, from each organization's resolutions pages at acb.org and

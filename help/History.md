@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 10 December 2026, evening -- BlindVibeCoding, a toolbox for building apps by ear
+
+- **A new database in the library, BlindVibeCoding,** is for people who build apps with AI by ear and by touch. It opens on eight workflows, step-by-step routes from a first app in a chat window to a long project, and Enter goes to what each step uses: 41 prompts to paste into an AI assistant, 10 files to copy into a project (AGENTS.md, CLAUDE.md, Copilot instructions, ACCESSIBILITY.md, editor and Git settings, a prompt template, the Camel Type style guide and a skill skeleton), 25 guidelines that say why each practice matters, 188 agent skills about accessibility, and the 64 resources of the Blind Vibe Coding directory. The 24 Homer Skills are kept in full and rebuilt from the kit whenever one changes; the other skills are described and linked. Everything in it is shareable: its own text under CC BY-SA 4.0, the Homer Skills under MIT. It is recommended in the library, not installed with DbDo, so the library now holds 31 databases.
+
 ## 10 December 2026, late afternoon -- Related Tables, and testing that listens closely
 
 - **Enter is Related Tables,** no longer Enter Child Table, and its list says what each choice holds again: the table, then in parentheses how many of its records relate to this one and how, such as "actions (3 records via interview)", "contacts (2 records via presents, incoming)", or "notes (4 records)" for a table that carries this record's key. The list had lost the word records, and a table linked by its key had shown no count at all. Shift+F1 on a choice says what its table holds. Say Related (Shift+Enter) speaks in the same words, and a record with nothing related says "No related tables".

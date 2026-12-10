@@ -1,0 +1,5 @@
+﻿; Windows-Prompts.dbdo -- the prompts written for Windows, by task.
+
+table = prompts
+where = platform = 'Windows'
+order = task, title

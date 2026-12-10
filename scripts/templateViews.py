@@ -32,7 +32,7 @@ shows what to fix. A template with no entry here has its tables and columns logg
 
 import os
 
-sVersion = "1.2.0 (8 December 2026): the resolutions databases"
+sVersion = "1.3.0 (10 December 2026): BlindVibeCoding"
 ViewPrefix = "view_"
 
 
@@ -236,6 +236,26 @@ dViews = {
          "WHERE NOT EXISTS (SELECT 1 FROM maps x WHERE x.tbl1 = 'creators' AND x.prime1 = c.prime) ORDER BY c.last_name COLLATE NOCASE"),
     ],
 
+    "BlindVibeCoding": [
+        ("view_records_by_workflow", "Each workflow with how many prompts, skills, files, guidelines and resources its steps use.",
+         "SELECT w.title AS workflow, w.level, count(*) AS records, sum(m.tbl2 = 'prompts') AS prompts, sum(m.tbl2 = 'skills') AS skills, "
+         "sum(m.tbl2 = 'configs') AS files, sum(m.tbl2 = 'guidelines') AS guidelines, sum(m.tbl2 = 'resources') AS resources FROM workflows w "
+         "JOIN maps m ON m.tbl1 = 'workflows' AND m.prime1 = w.prime AND m.kind = 'uses' GROUP BY w.workflow_id ORDER BY records DESC, w.title COLLATE NOCASE"),
+        ("view_skills_by_publisher", "Each publisher of skills with how many skills it has, how many are kept here in full, and their licenses, most first.",
+         "SELECT publisher, count(*) AS skills, sum(coalesce(body, '') <> '') AS in_full, group_concat(DISTINCT license) AS licenses FROM skills "
+         "GROUP BY publisher ORDER BY skills DESC, publisher COLLATE NOCASE"),
+        countView("view_skills_by_topic", "Each subject group of skills with how many skills are in it, most first.", "skills", "topic", "topic"),
+        countView("view_prompts_by_task", "Each kind of work the prompts ask for, with how many prompts and words, most first.", "prompts", "task", "task",
+                  ", sum(words) AS words"),
+        countView("view_resources_by_category", "Each group of resources with how many are in it, most first.", "resources", "category", "category"),
+        ("view_guidelines_by_practice", "Each guideline with how many prompts and files put it into practice and how many workflows use it, most first.",
+         "SELECT g.title AS guideline, g.area, (SELECT count(*) FROM maps x WHERE x.tbl2 = 'guidelines' AND x.prime2 = g.prime AND x.kind = 'applies') AS practiced, "
+         "(SELECT count(*) FROM maps x WHERE x.tbl2 = 'guidelines' AND x.prime2 = g.prime AND x.kind = 'uses') AS workflows FROM guidelines g "
+         "ORDER BY practiced DESC, workflows DESC, g.title COLLATE NOCASE"),
+        ("view_guidelines_without_practice", "The guidelines no prompt or file puts into practice yet: room for a new prompt.",
+         "SELECT g.title AS guideline, g.area, g.source FROM guidelines g WHERE NOT EXISTS (SELECT 1 FROM maps x WHERE x.tbl2 = 'guidelines' "
+         "AND x.prime2 = g.prime AND x.kind = 'applies') ORDER BY g.area, g.title COLLATE NOCASE"),
+    ],
     "BlindSkills": [
         ("view_lessons_by_skill", "Each skill with how many lessons teach it and their total hours, most lessons first.",
          "SELECT coalesce(nullif(trim(skill), ''), '(none)') AS skill, count(*) AS lessons, round(sum(minutes) / 60.0, 1) AS hours FROM lessons "

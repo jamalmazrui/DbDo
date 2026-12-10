@@ -638,6 +638,18 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): practice list, skills handbook.
 - Scripts, for Invoke Script (Alt+V): Audio Lessons, Graphics Skill Bar Chart, Skill Index, Statistics Minutes Summary, Structured Discovery, With Transcripts.
 
+**BlindVibeCoding** (7 views):
+
+- **guidelines by practice** -- Each guideline with how many prompts and files put it into practice and how many workflows use it, most first.
+- **guidelines without practice** -- The guidelines no prompt or file puts into practice yet: room for a new prompt.
+- **prompts by task** -- Each kind of work the prompts ask for, with how many prompts and words, most first.
+- **records by workflow** -- Each workflow with how many prompts, skills, files, guidelines and resources its steps use.
+- **resources by category** -- Each group of resources with how many are in it, most first.
+- **skills by publisher** -- Each publisher of skills with how many skills it has, how many are kept here in full, and their licenses, most first.
+- **skills by topic** -- Each subject group of skills with how many skills are in it, most first.
+- Reports, for Run Report (Alt+Shift+R): prompt book, workflow guide, guideline card.
+- Scripts, for Invoke Script (Alt+V): Beginner Resources, Find Keyboard, Graphics Task Bar Chart, Homer Skills, Prompts with Answers, Statistics Words Summary, Windows Prompts, Workflow Steps.
+
 **BookAwards** (6 views):
 
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
@@ -1333,7 +1345,7 @@ When the SQLean extension functions are available, they add a large library of S
 
 ### Template databases
 
-DbDo ships with six template databases, and twenty-four more install from its library with Get Database (Control+Shift+G). They follow the same column conventions as your own data, reachable with File, **Open Template Database**, or Control+Shift+O from anywhere. They are the fastest way to see the standard fields, defs, relationships, and reports working together on real records.
+DbDo ships with six template databases, and twenty-five more install from its library with Get Database (Control+Shift+G). They follow the same column conventions as your own data, reachable with File, **Open Template Database**, or Control+Shift+O from anywhere. They are the fastest way to see the standard fields, defs, relationships, and reports working together on real records.
 
 ### Screen-reader settings
 
@@ -1707,13 +1719,14 @@ conference, HomerDev's convention-database skill builds one afresh from its agen
 - **TalkingBookTopics** -- some sixty thousand talking books the National Library Service announced since 1997, searched by full text, with the magazine's own news articles
 - **WCAG** -- WCAG 2.2, the latest official Web Content Accessibility Guidelines, in a database: the 86 success criteria with their W3C Understanding documents and techniques, the guidelines, the glossary, the W3C's techniques and failures, its ACT rules and its other WCAG 2.2 publications, linked together and searched by full text
 
-Twenty-four more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Ten are recommended, since they hold real data worth exploring:
+Twenty-five more are in **DbDo's library**. Open Template Database lists them too, marked not installed, and opening one installs it; Get Database (Control+Shift+G) also lists each one with its size and a sentence on what it holds, and installs the ones you mark. Leaving them out keeps DbDo's installer smaller and its list of templates short. Ten are recommended, since they hold real data worth exploring:
 
 - **ACBResolutions** -- the resolutions of the American Council of the Blind's national conventions, its official policy year by year: each one's full text, status, topics and convention, searched by full text; its own section below says more.
 - **AccessICT** -- over 300 free publications on accessible information and communication technology: guides, checklists, toolkits and standards, each readable as a web page, searched by full text and sorted into 30 topics
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Control+Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
+- **BlindVibeCoding** -- a toolbox for building apps with AI by ear and by touch: 41 prompts to paste, 188 agent skills (the Homer Skills in full), 10 project files such as AGENTS.md and editor settings, 25 guidelines that say why, the 64 resources of the Blind Vibe Coding directory, and 8 workflows that put them in order; its own section below says more.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
@@ -1754,6 +1767,36 @@ Filter Records narrows the list to one system. Categories, platforms, formats an
 roles are also in **tags**, one to a line, so Keywords finds them. Apps-By-Platform counts the apps for each system,
 Kindle-Books lists the books you can read on a Kindle, and the app_list report writes
 up the apps you mark.
+
+#### BlindVibeCoding, a toolbox for building apps by ear
+
+**BlindVibeCoding** is for blind vibe coders: people who build apps with AI by
+ear and by touch. It is the working kit beside the book *Blind Vibe Coding* and
+the Blind Vibe Coding directory: the text to paste, the files to drop into a
+project, and the steps that put them in order.
+
+It opens on **workflows**, eight routes from a first app in a chat window to a
+long project, such as Set up an agent for screen reader work and A Windows
+program with the Homer kit. Shift+W says a workflow whole; Enter goes to the
+records its steps use, and Backspace comes back.
+
+**prompts** holds 41 prompts to paste into an AI assistant, each with its
+purpose and how to adapt it: plans before code, detailed logs, failure reports,
+one AI auditing another, and the author's own prompts for testing tools,
+spreadsheets and guides. **configs** holds ten files to copy into a project,
+among them AGENTS.md, CLAUDE.md, Copilot instructions, ACCESSIBILITY.md,
+.editorconfig and Visual Studio Code settings; each body field is the file's
+exact text. **guidelines** says why each practice matters, and Enter lists the
+prompts and files that put it into practice. **skills** holds 188 agent skills
+about accessibility: the 24 Homer Skills in full, and the rest by their
+description, license and link. **resources** holds the Blind Vibe Coding
+directory's 64 guides, tools, courses, communities, podcasts and papers.
+
+Filter Records (Control+F) offers **Full-text match** on prompts, skills,
+resources and configs. The saved searches (Invoke Script, Alt+V) include
+Beginner-Resources, Find-Keyboard, Homer-Skills, Prompts-with-Answers and
+Workflow-Steps, and Run Report (Alt+Shift+R) writes a prompt book, a workflow
+guide or a guideline card.
 
 #### TechTraining plays what it lists
 

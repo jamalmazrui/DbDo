@@ -123,7 +123,7 @@ Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty 
 
 ### Step 11
 
-Twenty-four more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
+Twenty-five more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
 
 ### Step 12: Control+Shift+G
 

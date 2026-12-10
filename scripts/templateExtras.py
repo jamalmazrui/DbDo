@@ -47,6 +47,7 @@ dChoices = {
     "AudioVault": {"table": "titles", "category": "kind", "number": "minutes"},
     "Beatles": {"table": "events", "category": "category"},
     "BlindCreations": {"table": "apps", "category": "platform"},
+    "BlindVibeCoding": {"table": "prompts", "category": "task", "number": "words"},
     "BlindSkills": {"table": "lessons", "category": "skill", "number": "minutes"},
     "BookAwards": {"table": "books", "category": "genre", "number": "year"},
     "BookTrail": {"table": "books", "category": "status"},

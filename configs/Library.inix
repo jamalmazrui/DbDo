@@ -151,6 +151,24 @@ license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's Blind Skills directory
 
+[BlindVibeCoding]
+; ADDED 10 December 2026 (Jamal: "help me design another public db ... that helps a blind vibe coder ... Everything must
+; be sharable as intellectual property"). His prompts, the configuration files, guidelines and workflows are his own work
+; under CC BY-SA 4.0; the Homer Skills are his, under MIT; every other skill and resource is only described and linked.
+; Recommended rather than shipped: it serves readers of his book Blind Vibe Coding, not every DbDo user.
+title=BlindVibeCoding
+kind=knowledge base
+offer=recommended
+ship=
+summary=A toolbox for building apps with AI by ear: 41 prompts, 188 agent skills, 10 project files, 25 guidelines, 64 resources and 8 workflows.
+approved=2026-12-10
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0; the Homer Skills under MIT
+scope=His prompts, configuration files, guidelines, workflows and descriptions; the Homer Skills in full; the facts, descriptions and links of the other skills and resources
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Jamal Mazrui's Blind Vibe Coding collection
+
 [BookAwards]
 ; ADDED 4 December 2026 (Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary"). Made for
 ; Jamal by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it.

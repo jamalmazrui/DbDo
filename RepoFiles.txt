@@ -106,6 +106,12 @@ scripts/makeMichaelJackson.py
 data/LifeSkills/
 scripts/makeLifeSkills.cmd
 scripts/makeLifeSkills.py
+# BlindVibeCoding (10 December 2026): makeBlindVibeCoding builds the template from the curated lists in
+# data/BlindVibeCoding, which travel with it, and the kit's Homer Skills; the database, about 1.6 MB, is pushed and
+# published in the library.
+data/BlindVibeCoding/
+scripts/makeBlindVibeCoding.cmd
+scripts/makeBlindVibeCoding.py
 # Resolutions (8 December 2026): makeResolutions builds ACBResolutions and NFBResolutions from acb.org, nfb.org and the
 # magazines; the databases and the fetched pages stay here: see LocalFiles.txt.
 scripts/makeResolutions.cmd

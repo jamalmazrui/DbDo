@@ -43,6 +43,7 @@
 !/data/air_quality_pm25_long.csv
 !/data/air_quality_stations.csv
 !/data/Awards/
+!/data/BlindVibeCoding/
 !/data/defs.db
 !/data/iris.csv
 !/data/LifeSkills/
@@ -116,6 +117,8 @@
 !/scripts/makeBeatles.py
 !/scripts/makeBlindSkills.cmd
 !/scripts/makeBlindSkills.py
+!/scripts/makeBlindVibeCoding.cmd
+!/scripts/makeBlindVibeCoding.py
 !/scripts/makeBrailleForum.cmd
 !/scripts/makeBrailleForum.py
 !/scripts/makeBrailleMonitor.cmd
