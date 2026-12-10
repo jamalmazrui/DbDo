@@ -5759,6 +5759,27 @@ namespace DbDo
             return "";
         }
 
+        // tableHint (kit 1.436.0, 10 December 2026): one sentence about a table or view for Shift+F1 in a pick list -- its
+        // description from defs (or the shipped fieldDescriptions.inix), else the fields it has, so a view someone wrote
+        // without a description still says what its rows hold.
+        public string tableHint(string sTbl)
+        {
+            string sAbout = getTableDescription(sTbl);
+            if (sAbout.Length > 0) return sAbout;
+            try
+            {
+                int iFound;
+                List<string> lsFields = new List<string>();
+                foreach (string[] aCol in queryRowsSql("PRAGMA table_info(\"" + (sTbl ?? "").Replace("\"", "\"\"") + "\")", 200, out iFound))
+                    if (aCol.Length > 1 && aCol[1].Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(aCol[1], "^(look|prime|marked)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) lsFields.Add(aCol[1]);
+                if (lsFields.Count == 0) return "";
+                if (lsFields.Count > 8) return "Fields " + string.Join(", ", lsFields.GetRange(0, 8).ToArray()) + " and " + (lsFields.Count - 8) + " more.";
+                return (lsFields.Count == 1 ? "Field " : "Fields ") + string.Join(", ", lsFields.ToArray()) + ".";
+            }
+            catch (Exception exceptionHint) { try { DbDoLog.write("Table hint not read for " + sTbl + ": " + exceptionHint.Message); } catch { } }
+            return "";
+        }
+
         public Dictionary<string, string> getTableDescriptions(IList<string> lsTables)
         {
             Dictionary<string, string> dOut = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -29527,7 +29548,9 @@ namespace DbDo
             string sKey = System.Text.RegularExpressions.Regex.Replace(Path.GetFileNameWithoutExtension(db.filePath ?? "") + "." + (db.currentTable ?? ""), @"[^A-Za-z0-9_.-]", "_");
             string sLast = "";
             try { sLast = IniSession.read(sSection, sKey) ?? ""; } catch { }
-            string sChosen = promptListChoice(sTitle, sPrompt, lItems, lItems.Contains(sLast) ? sLast : null);
+            // Shift+F1 on a field says what it is for, from defs (kit 1.436.0).
+            Dictionary<string, string> dFieldHints = db.getFieldDescriptions(db.currentTable);
+            string sChosen = promptListChoice(sTitle, sPrompt, lItems, lItems.Contains(sLast) ? sLast : null, dFieldHints);
             if (string.IsNullOrEmpty(sChosen)) return null;
             try { IniSession.write(sSection, sKey, sChosen); } catch { }
             return sChosen;
@@ -31587,8 +31610,10 @@ namespace DbDo
                 if (dValues.ContainsKey(sLabel)) continue;
                 lsLabels.Add(sLabel); dValues[sLabel] = sValue;
             }
+            // Shift+F1 on a value says how many records hold it, and what share of the records listed (kit 1.436.0).
+            Func<string, string> fValueHint = countHint(lRows, iFound <= iValueMax);
             string sChosen = promptListChoice("Value List", "Values of " + sCol + ", most common first"
-                + (iFound > iValueMax ? ", the first " + iValueMax : "") + ":", lsLabels, null);
+                + (iFound > iValueMax ? ", the first " + iValueMax : "") + ":", lsLabels, null, fValueHint);
             if (string.IsNullOrEmpty(sChosen) || !dValues.ContainsKey(sChosen)) return false;
             string sPicked = dValues[sChosen];
             if (sPicked.Length == 0)
@@ -32323,7 +32348,7 @@ namespace DbDo
                     dOpen[formChild.openTableName] = formChild;
             }
             // The last table chosen here, else the first (26 November 2026), not the first table without a window.
-            sChosen = promptListChoice("Open Table", "Choose a table to open in a new window:", lsNames, null, db.getTableDescriptions(lsNames));
+            sChosen = promptListChoice("Open Table", "Choose a table to open in a new window:", lsNames, null, (Func<string, string>) db.tableHint);
             if (string.IsNullOrEmpty(sChosen)) return;
             DbDoForm formOpen;
             if (dOpen.TryGetValue(sChosen, out formOpen)) { formOpen.Activate(); return; }
@@ -32366,7 +32391,9 @@ namespace DbDo
                     && !string.IsNullOrEmpty(formChild.openTableName) && !dOpen.ContainsKey(formChild.openTableName))
                     dOpen[formChild.openTableName] = formChild;
             }
-            string sChosenLabel = promptListChoice("Open View", "Choose a view to open in a new window:", lsLabels, null, dHints);
+            // Shift+F1 on a view says its description from defs, else its fields (kit 1.436.0).
+            string sChosenLabel = promptListChoice("Open View", "Choose a view to open in a new window:", lsLabels, null,
+                delegate(string sItem) { string sViewName; return dByLabel.TryGetValue(sItem, out sViewName) ? db.tableHint(sViewName) : ""; });
             if (string.IsNullOrEmpty(sChosenLabel)) return;
             string sChosen;
             if (!dByLabel.TryGetValue(sChosenLabel, out sChosen)) return;
@@ -32387,7 +32414,9 @@ namespace DbDo
             if (lsTitles.Count == 0) { Say.say("No windows!"); return; }
             List<string> lsLabels = windowLabels(lsTitles);
             int iCurrent = lsTitles.IndexOf(this.Text);
-            sChosen = promptListChoice("Current Windows", "Choose a window:", lsLabels, iCurrent >= 0 ? lsLabels[iCurrent] : "");
+            // Shift+F1 on a window says what its table holds and which database it is in (kit 1.436.0).
+            sChosen = promptListChoice("Current Windows", "Choose a window:", lsLabels, iCurrent >= 0 ? lsLabels[iCurrent] : "",
+                delegate(string sItem) { int iLabel = lsLabels.IndexOf(sItem); return iLabel < 0 ? "" : windowHintFor(frame, lsTitles[iLabel]); });
             if (string.IsNullOrEmpty(sChosen)) return;
             int iChosen = lsLabels.IndexOf(sChosen);
             if (iChosen >= 0) frame.activateByTitle(lsTitles[iChosen]);
@@ -32398,6 +32427,24 @@ namespace DbDo
         // time. With every window in one database, each is named by its table alone; with windows from several, the
         // database follows the table ("apps in BlindCreations.db"), so the deciding word still comes first. A title
         // without " - " is kept as it is. The labels are in the same order as the titles they stand for.
+        // windowHintFor: one sentence about an open window, for Shift+F1 in Current Windows -- its table's description (or
+        // fields) and the database file it belongs to.
+        private string windowHintFor(DbDoFrame frame, string sTitle)
+        {
+            foreach (Form frmChild in frame.MdiChildren)
+            {
+                DbDoForm formChild = frmChild as DbDoForm;
+                if (formChild == null || formChild.IsDisposed || formChild.Text != sTitle) continue;
+                string sTable = formChild.openTableName ?? "";
+                string sFile = System.IO.Path.GetFileName(formChild.openDatabasePath ?? "");
+                string sAbout = (sTable.Length > 0 && db != null && db.isOpen()
+                    && string.Equals(formChild.openDatabasePath, db.filePath, StringComparison.OrdinalIgnoreCase)) ? db.tableHint(sTable) : "";
+                if (sAbout.Length > 0) return sAbout.TrimEnd('.') + (sFile.Length > 0 ? ", in " + sFile : "") + ".";
+                return sFile.Length > 0 ? (sTable.Length > 0 ? DbDoManager.displayName(sTable) + " in " : "") + sFile + "." : "";
+            }
+            return "";
+        }
+
         private static List<string> windowLabels(List<string> lsTitles)
         {
             List<string> lsDatabases = new List<string>();
@@ -32514,8 +32561,7 @@ namespace DbDo
                 return;
             }
             string sChosen = promptListChoice(sCommand,
-                "Choose a " + sNoun + ":", lNames, db.currentTable,
-                sNoun == "table" ? db.getTableDescriptions(lNames) : null);
+                "Choose a " + sNoun + ":", lNames, db.currentTable, (Func<string, string>) db.tableHint);
             if (string.IsNullOrEmpty(sChosen)) return;
             try
             {
@@ -33856,8 +33902,15 @@ namespace DbDo
             string sCurrent = virtCurrentColumnName();
             if (!lCandidates.Contains(sCurrent)) sCurrent = lCandidates[0];
 
+            // Shift+F1 on a column says what the field is for, else what the table it points to holds (kit 1.436.0).
+            Dictionary<string, string> dRelatedFields = db.getFieldDescriptions(db.currentTable);
             string sChosen = promptListChoice("Related Records",
-                "Choose a foreign-key column:", lCandidates, sCurrent);
+                "Choose a foreign-key column:", lCandidates, sCurrent, delegate(string sItem)
+                {
+                    string sFieldAbout;
+                    if (dRelatedFields.TryGetValue(sItem, out sFieldAbout) && sFieldAbout.Length > 0) return sFieldAbout;
+                    return sItem.Length > Metadata.PrimaryKeySuffix.Length ? db.tableHint(sItem.Substring(0, sItem.Length - Metadata.PrimaryKeySuffix.Length)) : "";
+                });
             if (string.IsNullOrEmpty(sChosen)) return;
 
             // Compute target table: column name minus '_id' suffix.
@@ -35454,14 +35507,43 @@ namespace DbDo
         }
         // =====================================================================
 
+        // countHint: for a list of values labelled "value (count)", one sentence saying how many records hold the value and,
+        // when every value is listed, what percent of all the records that is (kit 1.436.0).
+        private static Func<string, string> countHint(List<string[]> lRows, bool bComplete)
+        {
+            long iTotal = 0;
+            if (lRows != null) foreach (string[] aRow in lRows) { long iOne; if (aRow.Length > 1 && long.TryParse(aRow[1], out iOne)) iTotal += iOne; }
+            return delegate(string sItem)
+            {
+                System.Text.RegularExpressions.Match oCount = System.Text.RegularExpressions.Regex.Match(sItem ?? "", @"\((\d+)\)\s*$");
+                long iCount;
+                if (!oCount.Success || !long.TryParse(oCount.Groups[1].Value, out iCount)) return "";
+                string sText = iCount.ToString("N0") + (iCount == 1 ? " record holds" : " records hold") + " this value";
+                if (bComplete && iTotal > 0) sText += ", " + Math.Round(100.0 * iCount / iTotal).ToString("0") + "% of " + iTotal.ToString("N0");
+                return sText + ".";
+            };
+        }
+
         private string promptListChoice(string sTitle, string sPrompt, List<string> lItems, string sCurrent)
         {
-            return promptListChoice(sTitle, sPrompt, lItems, sCurrent, null);
+            return promptListChoice(sTitle, sPrompt, lItems, sCurrent, (Func<string, string>) null);
         }
 
         // With item hints (3 November 2026): Shift+F1 on the list says the hint for the item selected -- a table's
         // description in Choose Table and Open Table -- twice adds the list's own tip, three times its keys.
         private string promptListChoice(string sTitle, string sPrompt, List<string> lItems, string sCurrent, Dictionary<string, string> dItemHints)
+        {
+            Func<string, string> fHint = null;
+            if (dItemHints != null && dItemHints.Count > 0)
+                fHint = delegate(string sItem) { string sOne; return dItemHints.TryGetValue(sItem, out sOne) ? sOne : ""; };
+            return promptListChoice(sTitle, sPrompt, lItems, sCurrent, fHint);
+        }
+
+        // EVERY PICK LIST HINTS ITS ITEMS (kit 1.436.0, 10 December 2026). Jamal: Shift+F1 on an item of a pick list,
+        // such as a view in Open View, should say one sentence about that item, to help decide whether to open it. fHint
+        // is asked only when Shift+F1 is pressed, so a hint that costs a query is paid for only when wanted; LbcForm
+        // answers the key through the kit's LbcHints, which also says something about a file or folder path by itself.
+        private string promptListChoice(string sTitle, string sPrompt, List<string> lItems, string sCurrent, Func<string, string> fHint)
         {
             using (Form dlg = new LbcForm())
             {
@@ -35500,16 +35582,7 @@ namespace DbDo
                 else if (lb.Items.Count > 0) lb.SelectedIndex = 0;
                 lb.DoubleClick += (s, e) => { dlg.DialogResult = DialogResult.OK; dlg.Close(); };
                 dlg.Controls.Add(lb);
-                if (dItemHints != null && dItemHints.Count > 0)
-                {
-                    Homer.LbcHints.setItemHints(lb, dItemHints);
-                    dlg.KeyDown += (s, e) =>
-                    {
-                        if (e.KeyData != (Keys.Shift | Keys.F1)) return;
-                        e.Handled = true; e.SuppressKeyPress = true;
-                        Homer.LbcHints.answer(dlg, "Shift+F1", "What This Does", Homer.LbcHints.allLevels(delegate(int iLevel) { return Homer.LbcHints.hintFor(lb, "Enter chooses the one you are on.", iLevel); }));
-                    };
-                }
+                if (fHint != null) Homer.LbcHints.setItemDescriber(lb, fHint);
 
                 Button btnOk = new Button();
                 btnOk.Text = "OK";
@@ -37345,7 +37418,7 @@ namespace DbDo
             string sPrompt = "Values in " + sField + ", most common first"
                 + (bTruncated ? " (showing the first " + iFacetMax + ")" : "")
                 + " -- pick one to filter:";
-            string sChosen = promptListChoice("Facet " + sField, sPrompt, lDisplay, null);
+            string sChosen = promptListChoice("Facet " + sField, sPrompt, lDisplay, null, countHint(lRows, !bTruncated));
             if (string.IsNullOrEmpty(sChosen) || !dDisplayToValue.ContainsKey(sChosen)) return;
             string sPicked = dDisplayToValue[sChosen];
 

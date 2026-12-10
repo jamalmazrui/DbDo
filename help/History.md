@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 10 December 2026 -- Shift+F1 on an item of a pick list
+
+- **Shift+F1 says one sentence about the item you are on** in a pick list, to help you decide whether to choose it. In Open View (Control+Shift+T) and Open Table (Control+T), it is what the view or table holds: its description from the database's defs table, or, when it has none, its fields. In Current Windows, it is what the window's table holds and which database it is in. In Value List and Facet Column, it is how many records hold the value and what share of them that is. In Related Records, it is what the field is for, and in a list of fields, what each field is for. Every Homer app gets the same for its own lists, and a list of files or folders says what each one holds and when it changed. DbDo needs HomerDev 1.436.0 to build.
+
 ## 8 December 2026, night -- Ready for release: views in the walks, a fuller library page
 
 - **The walks teach views.** Walk 6, Explore Music, ends by opening a view: Control+Shift+T, Open View, lists MusicTrail's views, and the albums counted by decade open in a window of their own that only reads. The conclusion's glossary defines a view, and the overview counts twenty-four databases in the library and says a database carries its views and scripts too. Reports and saved searches were already in walks 5 and 7, and statistics and charts in walk 8.
