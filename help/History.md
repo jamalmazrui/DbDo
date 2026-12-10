@@ -5,7 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
-## 10 December 2026 -- Shift+F1 on an item of a pick list
+## 10 December 2026, late afternoon -- Related Tables, and testing that listens closely
+
+- **Enter is Related Tables,** no longer Enter Child Table, and its list says what each choice holds again: the table, then in parentheses how many of its records relate to this one and how, such as "actions (3 records via interview)", "contacts (2 records via presents, incoming)", or "notes (4 records)" for a table that carries this record's key. The list had lost the word records, and a table linked by its key had shown no count at all. Shift+F1 on a choice says what its table holds. Say Related (Shift+Enter) speaks in the same words, and a record with nothing related says "No related tables".
+- **The JobTrail walk is retired;** it had done its job. A new live test, itemHints, opens a copy of MusicTrail and listens to Shift+F1 in Open View and Open Table, and to Say Related. The kit now plays such a feature test first, and tries one family of DbDo's keys each build. DbDo needs HomerDev 1.437.0 to build.
+
+## 10 December 2026, afternoon -- Shift+F1 on an item of a pick list
 
 - **Shift+F1 says one sentence about the item you are on** in a pick list, to help you decide whether to choose it. In Open View (Control+Shift+T) and Open Table (Control+T), it is what the view or table holds: its description from the database's defs table, or, when it has none, its fields. In Current Windows, it is what the window's table holds and which database it is in. In Value List and Facet Column, it is how many records hold the value and what share of them that is. In Related Records, it is what the field is for, and in a list of fields, what each field is for. Every Homer app gets the same for its own lists, and a list of files or folders says what each one holds and when it changed. DbDo needs HomerDev 1.436.0 to build.
 

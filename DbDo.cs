@@ -16451,7 +16451,7 @@ namespace DbDo
             // all the way back to the first window. They were Alt+RightArrow, Alt+LeftArrow and Alt+Home, with Enter and
             // Backspace as second keys; the Alt arrows now go back and forward through the windows you have visited, as in
             // every Homer MDI app (the kit's window history), so a key means the same thing across the suite.
-            miRecEnterChild      = addItem(miNavigate, "Enter Child Table...", "Enter Child Table",      Keys.Enter,            recEnterChildClicked);
+            miRecEnterChild      = addItem(miNavigate, "Related Tables...",    "Related Tables",         Keys.Enter,            recEnterChildClicked);
             miRecExitChild       = addItem(miNavigate, "Exit Child Table",        "Exit Child Table",       Keys.Back,             recExitChildClicked);
             miRecExitChildToRoot = addItem(miNavigate, "Exit to Root Table",    "Exit to Root Table", Keys.Alt | Keys.Back,  recExitChildToRootClicked);
             // INITIAL CHANGE (25 November 2026, the menu review): FileDir's name for the same move, on the same menu,
@@ -17384,7 +17384,7 @@ namespace DbDo
             add("Record Macro",       "Start recording a macro of record moves, or stop and save it, or stop one that is playing", "");
             add("Play Macro",         "Play the macro you recorded or loaded last", "");
             add("Save Macro",         "Save the macro you recorded or loaded last in the Scripts folder", "");
-            add("Enter Child Table",        "Go into the records related to this one", "");
+            add("Related Tables",           "Go into the records related to this one", "");
             add("Exit Child Table",         "Return from a child drill-down to the parent table", "");
             add("Exit to Root Table",   "Go back to the first table", "");
             add("Invoke SQL",         "Run an ad-hoc SQL statement against the open database", "");
@@ -20770,7 +20770,7 @@ namespace DbDo
                         if (!bHasKey) continue;
                         int iFound;
                         db.queryColumnValues(sChild, sKey, sKey, sKeyValue, 1, out iFound);
-                        if (iFound > 0) lParts.Add(sChild + ", " + Str.plural("record", iFound));
+                        if (iFound > 0) lParts.Add(sChild + " (" + Str.plural("record", iFound) + ")");
                     }
                 string sPrime = sCurrentPrmValue();
                 if (!string.IsNullOrEmpty(sPrime) && db.hasMapsTable())
@@ -20779,11 +20779,16 @@ namespace DbDo
                     List<string> lOrder = new List<string>();
                     foreach (string[] aRelation in db.lMapsRelations(db.currentTable, sPrime, 200))
                     {
-                        string sLabel = aRelation[1] + " via " + aRelation[0] + (aRelation[3] == "object" ? " incoming" : "");
+                        string sLabel = aRelation[1] + "\x01" + aRelation[0] + (aRelation[3] == "object" ? ", incoming" : "");
                         if (!dCounts.ContainsKey(sLabel)) { dCounts[sLabel] = 0; lOrder.Add(sLabel); }
                         dCounts[sLabel]++;
                     }
-                    foreach (string sLabel in lOrder) lParts.Add(sLabel + ", " + Str.plural("record", dCounts[sLabel]));
+                    // The same words as Related Tables' choices (10 December 2026): "actions (3 records via interview)".
+                    foreach (string sLabel in lOrder)
+                    {
+                        string[] aLabel = sLabel.Split('\x01');
+                        lParts.Add(aLabel[0] + " (" + Str.plural("record", dCounts[sLabel]) + " via " + aLabel[1] + ")");
+                    }
                 }
             }
             catch (Exception ex) { try { DbDoLog.write("Say Related: " + ex.Message); } catch { } }
@@ -34167,7 +34172,7 @@ namespace DbDo
             {
                 try { frmChild.Close(); } catch { }
                 try { DbDoLog.write("Drill: could not open related table '" + sTargetTable + "': " + ex.Message); } catch { }
-                ErrorDialog.show(this, "Enter Child Table", "Could not open related table: " + ex.Message);
+                ErrorDialog.show(this, "Related Tables", "Could not open related table: " + ex.Message);
                 return;
             }
             frmChild.frmDrillCaller = this;
@@ -34260,8 +34265,8 @@ namespace DbDo
                 }
                 if (db.eof || db.bof)
                 {
-                    LbcMessage.show(this, "No current row to drill from.",
-                        "Enter Child Table", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LbcMessage.show(this, "No current record to go from.",
+                        "Related Tables", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
             }
@@ -34278,7 +34283,7 @@ namespace DbDo
                     "Cannot determine the primary-key column for '" + sParentTable + "'.\n\n"
                     + "Enter-Child uses the convention '<table>_id' (or 'id') for the\n"
                     + "primary key. The current table has no column matching this pattern.",
-                    "Enter Child Table", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Related Tables", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -34290,7 +34295,7 @@ namespace DbDo
                 LbcMessage.show(this,
                     "The current row has no value for '" + sParentPk + "'.\n\n"
                     + "Enter-Child requires the parent row to have a primary-key value.",
-                    "Enter Child Table", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Related Tables", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -34325,7 +34330,24 @@ namespace DbDo
             // (incoming, 3 records)" and "locations via located_at
             // (1 record)".
             const int iMapsDrillCap = 200;
-            List<string> lChoices = new List<string>(lChildren);
+            // RELATED TABLES SAY WHAT THEY HOLD (10 December 2026, Jamal: Enter "used to say the number of records and the
+            // kind, e.g., 'Actions (3 records via interview)' ... It must be both informative and succinct. Call the command
+            // 'Related Tables'"). Each choice is the table, then in parentheses its count of related records and, for a maps
+            // relation, how the record relates: "actions (3 records via interview)", "contacts (2 records via presents,
+            // incoming)", "locations (1 record via events)" for two steps through events, and "notes (4 records)" for a
+            // table that carries this record's key. The list had lost the word records and a key table's count.
+            List<string> lChoices = new List<string>();
+            Dictionary<string, string> dFkChoices = new Dictionary<string, string>();
+            foreach (string sChild in lChildren)
+            {
+                int iFkFound = 0;
+                try { db.queryColumnValues(sChild, sParentPk, sParentPk, sParentPkValue, 1, out iFkFound); }
+                catch (Exception exFkCount) { DbDoLog.write("Related Tables: " + sChild + " not counted: " + exFkCount.Message); }
+                string sFkLabel = sChild + " (" + Str.plural("record", iFkFound) + ")";
+                if (dFkChoices.ContainsKey(sFkLabel)) continue;
+                dFkChoices[sFkLabel] = sChild;
+                lChoices.Add(sFkLabel);
+            }
             Dictionary<string, string[]> dMapsChoices = new Dictionary<string, string[]>();
             Dictionary<string, string[]> dTwoHopChoices = new Dictionary<string, string[]>();
             string sPrmValue = sCurrentPrmValue();
@@ -34356,9 +34378,8 @@ namespace DbDo
                 {
                     string[] aParts = sKey.Split('\x01');
                     string sKind = aParts[0], sOther = aParts[1], sDir = aParts[2];
-                    string sLabel = sOther + " via " + sKind
-                        + ((sDir == "object") ? " incoming" : "")
-                        + " (" + dCounts[sKey] + ")";
+                    string sLabel = sOther + " (" + Str.plural("record", dCounts[sKey]) + " via " + sKind
+                        + ((sDir == "object") ? ", incoming" : "") + ")";
                     if (!dMapsChoices.ContainsKey(sLabel))
                     {
                         dMapsChoices[sLabel] = new string[] { sKind, sOther, sDir };
@@ -34393,7 +34414,7 @@ namespace DbDo
                     // <intermediate>", matching the maps relations above:
                     // the path is the useful orientation, so it is shown
                     // every time, not only to break a collision.
-                    string sLabel = sTarget + " via " + sVia + " (" + dHopCounts[sKey] + ")";
+                    string sLabel = sTarget + " (" + Str.plural("record", dHopCounts[sKey]) + " via " + sVia + ")";
                     if (!dTwoHopChoices.ContainsKey(sLabel))
                     {
                         dTwoHopChoices[sLabel] = new string[] { sVia, sTarget };
@@ -34414,7 +34435,7 @@ namespace DbDo
                     foreach (string[] aSel in dMapsChoices.Values)
                         if (aSel[0] == aKind[0] && string.Equals(aSel[1], aKind[1], StringComparison.OrdinalIgnoreCase) && aSel[2] == aKind[2]) { bHave = true; break; }
                     if (bHave) continue;
-                    string sLabel = aKind[1] + " via " + aKind[0] + ((aKind[2] == "object") ? " incoming" : "") + " (0)";
+                    string sLabel = aKind[1] + " (0 records via " + aKind[0] + ((aKind[2] == "object") ? ", incoming" : "") + ")";
                     if (dMapsChoices.ContainsKey(sLabel)) continue;
                     dMapsChoices[sLabel] = new string[] { aKind[0], aKind[1], aKind[2] };
                     lChoices.Add(sLabel);
@@ -34433,8 +34454,8 @@ namespace DbDo
                 // ordinary answer, and it came as an error dialog to close. It is now
                 // said; the diagnosis that explains it goes to the log, where a
                 // stale file or a schema mismatch can still be read.
-                Say.say("No child records");
-                DbDoLog.write("Enter Child: no related tables for this row. "
+                Say.say("No related tables");
+                DbDoLog.write("Related Tables: none for this row. "
                     + "Database file: " + (string.IsNullOrEmpty(sDbPath) ? "(unknown)" : sDbPath) + "\r\n"
                     + "Table: " + sParentTable + "; primary key " + sParentPk + " = " + sParentPkValue + "\r\n"
                     + "Tables referencing " + sParentPk + ": none\r\n"
@@ -34453,8 +34474,13 @@ namespace DbDo
             }
             else
             {
-                sChosen = promptListChoice("Enter Child Table",
-                    "Choose a related table to drill into:", lChoices, lChoices[0]);
+                // Shift+F1 on a choice says what its table holds (kit 1.436.0).
+                sChosen = promptListChoice("Related Tables",
+                    "Choose a related table to go into:", lChoices, lChoices[0], delegate(string sItem)
+                    {
+                        int iParen = sItem.LastIndexOf(" (");
+                        return iParen > 0 ? db.tableHint(sItem.Substring(0, iParen)) : "";
+                    });
                 if (string.IsNullOrEmpty(sChosen)) return;
             }
 
@@ -34530,12 +34556,14 @@ namespace DbDo
                     DrillLink oFk = new DrillLink();
                     oFk.sKind = "fk"; oFk.sParentTable = sParentTable; oFk.sParentPrime = sPrmValue;
                     oFk.sFkColumn = sParentPk; oFk.sFkValue = sParentPkValue;
-                    openDrillChild(sChosen, sFkFilter, oFk);
+                    string sFkTable;
+                    if (!dFkChoices.TryGetValue(sChosen, out sFkTable)) sFkTable = sChosen;
+                    openDrillChild(sFkTable, sFkFilter, oFk);
                 }
             }
             catch (Exception ex)
             {
-                ErrorDialog.show(this, "Enter Child Table", "Could not open related table: " + ex.Message);
+                ErrorDialog.show(this, "Related Tables", "Could not open related table: " + ex.Message);
             }
         }
 

@@ -548,6 +548,13 @@ if exist "!sHere!scripts\makeWCAGBook.py" (
   del /q "!sHere!scripts\makeWCAGBook.py"
   echo Retired scripts\makeWCAGBook.py: WCAG.db is built from the W3C's repository by makeWCAG alone.>> "!log!"
 )
+rem THE JOBTRAIL WALK IS RETIRED (10 December 2026, Jamal: "You do not have to continue the test about JobTrail. I just
+rem wanted to make sure all its parts were working."). Its 29 steps played after every build. The kit's exploreUi now tries
+rem one family of keys each build instead, and scripts\tests keeps the tests of new features. Git's history keeps it.
+if exist "!sHere!scripts\tests\jobTrailWalk.inix" (
+  del /q "!sHere!scripts\tests\jobTrailWalk.inix"
+  echo Retired scripts\tests\jobTrailWalk.inix: the JobTrail walk had done its job.>> "!log!"
+)
 if exist "!sHere!scripts\makeWCAG.py" (
   echo WCAG: python scripts\makeWCAG.py --due --fetch>> "!log!"
   python "!sHere!scripts\makeWCAG.py" --due --fetch

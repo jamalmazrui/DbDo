@@ -12,7 +12,7 @@
 ; HEAR ONE. Shift+W says the whole record and ends with what it is related to. The question mark says its notes
 ; without leaving DbDo; Control+Shift+H shows them as a web page with links. Control+Shift+U opens its source.
 ;
-; FOLLOW ONE. Enter (Enter Child Table) goes from a song to its recordings, writers, tracks, sessions and videos;
+; FOLLOW ONE. Enter (Related Tables) goes from a song to its recordings, writers, tracks, sessions and videos;
 ; from a release to its tracks; from a track to its song; from a person to what they are credited on. Backspace comes
 ; back.
 ;

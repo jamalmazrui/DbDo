@@ -257,9 +257,14 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
-<li><a href="#december-2026-shiftf1-on-an-item-of-a-pick-list"
-id="toc-december-2026-shiftf1-on-an-item-of-a-pick-list">10 December
-2026 – Shift+F1 on an item of a pick list</a></li>
+<li><a
+href="#december-2026-late-afternoon-related-tables-and-testing-that-listens-closely"
+id="toc-december-2026-late-afternoon-related-tables-and-testing-that-listens-closely">10
+December 2026, late afternoon – Related Tables, and testing that listens
+closely</a></li>
+<li><a href="#december-2026-afternoon-shiftf1-on-an-item-of-a-pick-list"
+id="toc-december-2026-afternoon-shiftf1-on-an-item-of-a-pick-list">10
+December 2026, afternoon – Shift+F1 on an item of a pick list</a></li>
 <li><a
 href="#december-2026-night-ready-for-release-views-in-the-walks-a-fuller-library-page"
 id="toc-december-2026-night-ready-for-release-views-in-the-walks-a-fuller-library-page">8
@@ -1392,8 +1397,28 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
-<h2 id="december-2026-shiftf1-on-an-item-of-a-pick-list">10 December
-2026 – Shift+F1 on an item of a pick list</h2>
+<h2
+id="december-2026-late-afternoon-related-tables-and-testing-that-listens-closely">10
+December 2026, late afternoon – Related Tables, and testing that listens
+closely</h2>
+<ul>
+<li><strong>Enter is Related Tables,</strong> no longer Enter Child
+Table, and its list says what each choice holds again: the table, then
+in parentheses how many of its records relate to this one and how, such
+as “actions (3 records via interview)”, “contacts (2 records via
+presents, incoming)”, or “notes (4 records)” for a table that carries
+this record’s key. The list had lost the word records, and a table
+linked by its key had shown no count at all. Shift+F1 on a choice says
+what its table holds. Say Related (Shift+Enter) speaks in the same
+words, and a record with nothing related says “No related tables”.</li>
+<li><strong>The JobTrail walk is retired;</strong> it had done its job.
+A new live test, itemHints, opens a copy of MusicTrail and listens to
+Shift+F1 in Open View and Open Table, and to Say Related. The kit now
+plays such a feature test first, and tries one family of DbDo’s keys
+each build. DbDo needs HomerDev 1.437.0 to build.</li>
+</ul>
+<h2 id="december-2026-afternoon-shiftf1-on-an-item-of-a-pick-list">10
+December 2026, afternoon – Shift+F1 on an item of a pick list</h2>
 <ul>
 <li><strong>Shift+F1 says one sentence about the item you are
 on</strong> in a pick list, to help you decide whether to choose it. In

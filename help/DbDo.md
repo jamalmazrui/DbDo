@@ -477,7 +477,7 @@ The same commands follow both:
 - **Say Whole Record** (Shift+W) ends with what the current record is related to, by foreign key and by map, each related record by its look. Records related through another record name the table they go through, such as books through authors for a book's other books by the same author. When nothing is related, nothing more is said.
 - **Related Records** (Query menu) shows the same list in a window.
 - **Say Related** (Shift+Enter) says where Enter would take you, without moving: each related table, with how many records it holds for the current one.
-- **Enter Child Table** (Enter) follows a relationship into the related records in another table, opening them filtered to the record you came from.
+- **Related Tables** (Enter) follows a relationship into the related records in another table, opening them filtered to the record you came from. When there is more than one, you choose from a list that says what each holds, such as "actions (3 records via interview)": the table, how many of its records relate to this one, and how they relate. Shift+F1 on a choice says what its table holds.
 - **Say Parent** (Shift+Backspace) says where Backspace would take you, without moving: the table and record you came from, or, in a window you did not enter from another, the records the current one points to.
 - **Exit Child Table** (Backspace) returns to the record you came from; **Exit to Root Table** (Alt+Backspace) returns all the way up a chain.
 
@@ -1117,7 +1117,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Forward Find with Regex | Control+F3 |
 | Reverse Find with Regex | Control+Shift+F3 |
 | Search Next / Previous | F3 / Shift+F3 |
-| Enter Child Table | Enter |
+| Related Tables | Enter |
 | Exit Child Table | Backspace |
 | Exit to Root Table | Alt+Backspace |
 

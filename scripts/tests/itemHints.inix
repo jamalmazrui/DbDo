@@ -1,0 +1,42 @@
+﻿; itemHints.inix -- a live test of a new feature: Shift+F1 on an item of a pick list, and Related Tables' words.
+;
+; WHY (10 December 2026, Jamal: "Priority should go to a new feature. I thought, for example, that you were going to test
+; Shift+F1 in a listbox, but you did not."). Kit 1.436.0 made Shift+F1 on an item of a pick list say one sentence about
+; that item, and DbDo's Open View says a view's description from defs. This test opens a scratch copy of MusicTrail,
+; whose views carry descriptions, and listens for one; then the same in Open Table, and Say Related's new words.
+;
+; New = the day the feature came: the kit plays a test this new after any change to DbDo's code, ahead of the
+; rotation, for three weeks; after that it plays only when this file changes, or now and then.
+; Play it by hand with: scripts\runMacro scripts\tests\itemHints.inix
+
+FileTask = macroScript
+App = DbDo
+Name = Shift+F1 says what a pick list's item holds
+Scratch = templates\MusicTrail
+Listen = 8
+New = 2026-12-10
+
+[steps]
+Press Escape twice
+Open Database
+Expect window Open Database
+Type "{scratch}\MusicTrail.db"
+Press Enter
+Wait 3
+; OPEN VIEW: the list opens on the view chosen last, so Home goes to the first, albums by decade, whose description in
+; defs begins "Each decade with how many of the albums here came out in it".
+Open View
+Expect window Open View
+Press Home
+Press Shift+F1
+Expect speech each decade | albums
+Press Escape
+; OPEN TABLE: Shift+F1 on a table says its description, or its fields when it has none.
+Open Table
+Expect window Open Table
+Press Shift+F1
+Expect speech album | performer | band | field | record
+Press Escape
+; SAY RELATED speaks in Related Tables' words: "albums (2 records via member_of)", or none.
+Say Related
+Expect speech record | none

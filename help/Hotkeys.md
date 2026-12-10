@@ -309,9 +309,6 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 
 ### Navigate
 
-- Enter Child Table\
-  Go into the records related to this one. Enter goes into a record's related records, as it opens a folder in FileDir.\
-  Enter
 - Exit Child Table\
   Return from a child drill-down to the parent table. Backspace goes back up a level, as in FileDir and Windows Explorer.\
   Backspace
@@ -330,6 +327,9 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Go to Record\
   Go to a record by its number, a move or a percent, or a column by text. G for Go, as Control+G goes to a line in Windows editors.\
   Control+G
+- Related Tables\
+  Go into the records related to this one. Enter goes into a record's related records, as it opens a folder in FileDir.\
+  Enter
 - Reverse Find with Regex\
   Go to the nearest record before the current one that matches a regular expression. F3 searches; Control makes it a pattern and Shift reverses it.\
   Control+Shift+F3
@@ -938,7 +938,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Exit Child Table
 - Enter\
   Go into the records related to this one.\
-  Enter Child Table
+  Related Tables
 
 ### Shift
 
@@ -1115,9 +1115,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Elevate Version\
   Check for a newer version on GitHub and offer to install it.\
   F11
-- Enter Child Table\
-  Go into the records related to this one.\
-  Enter
 - Evaluate Expression\
   Control+Equals
 - Exit Child Table\
@@ -1297,6 +1294,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Refresh Records\
   Refresh the records' values from the database.\
   F5
+- Related Tables\
+  Go into the records related to this one.\
+  Enter
 - Replace\
   Replace text in the current field of the current or marked records, after a test that shows every change.\
   Control+R
