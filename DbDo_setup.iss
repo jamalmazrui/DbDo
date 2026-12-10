@@ -217,6 +217,8 @@ Type: filesandordirs; Name: "{app}\templates\DescribedFilms"
 Type: filesandordirs; Name: "{app}\templates\DisabilityEmployment"
 Type: filesandordirs; Name: "{app}\templates\BlindCreations"
 Type: filesandordirs; Name: "{app}\templates\BlindSkills"
+; BLINDVIBECODING (10 December 2026) is library only; the release of that evening carried it by mistake, so its copy goes.
+Type: filesandordirs; Name: "{app}\templates\BlindVibeCoding"
 Type: filesandordirs; Name: "{app}\templates\chinook"
 Type: filesandordirs; Name: "{app}\templates\ContactTrail"
 Type: filesandordirs; Name: "{app}\templates\northwind"
@@ -471,7 +473,7 @@ Source: "data\defs.db"; DestDir: "{app}\data"; Flags: ignoreversion
 ; only the six the tutorials walk -- BookTrail, JobTrail, MusicTrail, RadioTrail, TalkingBookTopics and WCAG. BlindCreations,
 ; BlindSkills, chinook, ContactTrail, northwind, RecipeTrail and TechTraining joined the library-only list. The build's
 ; library measure checks that this line and Library.inix agree.
-Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\Beatles,\MichaelJackson,\DescribedFilms,\DisabilityEmployment,\LifeSkills,\SpeechImpact,\AliMazrui,\BlindCreations,\BlindSkills,\chinook,\ContactTrail,\northwind,\RecipeTrail,\TechTraining,\ArtAwards,\BookAwards,\FilmAwards,\JournalismAwards,\MusicAwards,\ScienceAwards,\SportsAwards,\ACBResolutions,\NFBResolutions"
+Source: "templates\*"; DestDir: "{app}\templates"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv,logs,*.log,*.db-wal,*.db-shm,*.db-journal,*.building,\BrailleForum,\BrailleMonitor,\AppHelpGuides,\PodcastDirectories,\ConsumerPubs,\AudioVault,\DescribedTours,\AmericanCivics,\WritingGuides,\AccessICT,\Beatles,\MichaelJackson,\DescribedFilms,\DisabilityEmployment,\LifeSkills,\SpeechImpact,\AliMazrui,\BlindCreations,\BlindSkills,\BlindVibeCoding,\chinook,\ContactTrail,\northwind,\RecipeTrail,\TechTraining,\ArtAwards,\BookAwards,\FilmAwards,\JournalismAwards,\MusicAwards,\ScienceAwards,\SportsAwards,\ACBResolutions,\NFBResolutions"
 ; ALWAYS REPLACED (7 November 2026). This copy is the program's own: its [Hotkeys] descriptions feed the
 ; Key Describer, and onlyifdoesntexist kept the FIRST install's copy forever, so removed keys went on being
 ; described. A person's settings live in %LOCALAPPDATA%\DbDo\DbDo.inix, which this line never touches.

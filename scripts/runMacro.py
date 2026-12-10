@@ -690,11 +690,14 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
         lsDue, lGuards = [], []
         oToday = datetime.date.today()
         for sTest in lsTests:
+            # THE TEST FILE'S OWN PRINT FIRST (kit 1.439.0): a fingerprint call leaves its file list behind for isCurrent to
+            # say what changed, so the whole-input print must come last. Taken the other way round, DbDo's build of
+            # 10 December 2026 said every input but the test was "gone".
+            sFilePrint = oCache.fingerprint([sTest], [])
             sPrint = oCache.fingerprint([s for s in lsInputs + [sTest] if s and os.path.isfile(s)], ["kit " + sKitVersion])
             sKey = "live test " + os.path.basename(sTest)
             sName = os.path.basename(sTest)
             dOne = dState.setdefault(sName, {})
-            sFilePrint = oCache.fingerprint([sTest], [])
             dHeader, _ = readMacro(sTest)
             oNew = None
             try: oNew = datetime.date.fromisoformat((dHeader.get("new", "") or "").strip()[:10])
