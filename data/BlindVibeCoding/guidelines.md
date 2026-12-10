@@ -152,3 +152,27 @@ checklist of the Blind Vibe Coding directory; the rest from the working rules of
 - source: Homer Development Kit
 - guidance: When you ask for the same kind of work again and again, have the AI write it as an agent skill, and add the lessons of each mistake.
 - why: A skill loads only when a task needs it, so a session starts knowing how without a long prompt.
+
+## Review in a fresh session
+- area: Working with AI
+- source: BITS Development list
+- guidance: Have a new session, with none of the building session's history, review the finished work, and test it yourself before you merge it.
+- why: The session that wrote the code shares its own assumptions; a fresh one reads the code as it is.
+
+## Keep session briefings
+- area: Working with AI
+- source: BITS Development list
+- guidance: Keep a briefings folder in the project. Start each session by having the AI read the latest briefing, and end it by having the AI write what happened since.
+- why: A briefing keeps a session's start short and cheap, and leaves a searchable record of each session.
+
+## Bring users in early
+- area: Planning
+- source: BITS Development list
+- guidance: Show a plan or an early build to a few of the people who will use the app, before the design is settled, not only after it ships.
+- why: Users who do not code still know what they need, and a change is cheapest while the design is open.
+
+## Turn on the agent's screen reader mode
+- area: Tools
+- source: Homer Development Kit
+- guidance: Use the screen reader mode your coding agent offers, such as Claude Code's axScreenReader setting, and turn down motion and chatter.
+- why: Plain, labeled lines and numbered menus are far faster to follow by ear than redrawn boxes and spinners.

@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 10 December 2026, night -- BlindVibeCoding grows from the BITS Development list
+
+- **BlindVibeCoding adds what blind developers shared on the BITS Development list,** each written in its own words: Claude Code's settings for its screen reader mode, with less motion and a quieter view; a short output style for replies heard by ear; prompts to start every reply with a landmark, to write a feature's specification before any code, and to summarize a change by file; four guidelines, among them reviewing work in a fresh session and keeping session briefings; and a ninth workflow, a large feature built spec first. It now holds 44 prompts, 12 project files, 29 guidelines and 9 workflows.
+
 ## 10 December 2026, evening -- BlindVibeCoding, a toolbox for building apps by ear
 
 - **A new database in the library, BlindVibeCoding,** is for people who build apps with AI by ear and by touch. It opens on eight workflows, step-by-step routes from a first app in a chat window to a long project, and Enter goes to what each step uses: 41 prompts to paste into an AI assistant, 10 files to copy into a project (AGENTS.md, CLAUDE.md, Copilot instructions, ACCESSIBILITY.md, editor and Git settings, a prompt template, the Camel Type style guide and a skill skeleton), 25 guidelines that say why each practice matters, 188 agent skills about accessibility, and the 64 resources of the Blind Vibe Coding directory. The 24 Homer Skills are kept in full and rebuilt from the kit whenever one changes; the other skills are described and linked. Everything in it is shareable: its own text under CC BY-SA 4.0, the Homer Skills under MIT. It is recommended in the library, not installed with DbDo, so the library now holds 31 databases.

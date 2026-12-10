@@ -1726,7 +1726,7 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **AliMazrui** -- writings by and about Ali Mazrui (1933-2014), political scientist: his essays and lectures on Africa, Islam, culture and politics, his annual family newsletters, his centers' newsletters, a few poems, and biographies and tributes by others, each readable as a web page and searched by full text; its own section below says more.
 - **BlindCreations** -- the apps, books, presentations and creators of the Blind directories on GitHub Pages, linked to the people who made them; its own section below says more.
 - **BlindSkills** -- 84 free videos and podcast episodes that teach blindness skills, from the Blind Skills directory: cane travel, guiding, braille, cooking, dressing, labeling, money, crafts and more, in twelve skill groups, each lesson with the task it teaches. Play Media (Control+P) plays a lesson and marked ones play as a list; none come marked. Control+Shift+Enter on transcript_url opens a transcript. Skill-Index lists lessons by task, With-Transcripts those you can read, and the skills_handbook report writes up the whole set by group. scripts\checkBlindSkillsMedia, in DbDo's development folder, asks every lesson for the start of its stream, with no sign-in, as an anonymous player would, and writes a play list of those that answer with audio or video.
-- **BlindVibeCoding** -- a toolbox for building apps with AI by ear and by touch: 41 prompts to paste, 188 agent skills (the Homer Skills in full), 10 project files such as AGENTS.md and editor settings, 25 guidelines that say why, the 64 resources of the Blind Vibe Coding directory, and 8 workflows that put them in order; its own section below says more.
+- **BlindVibeCoding** -- a toolbox for building apps with AI by ear and by touch: 44 prompts to paste, 188 agent skills (the Homer Skills in full), 12 project files such as AGENTS.md, Claude Code's screen reader settings and editor settings, 29 guidelines that say why, the 64 resources of the Blind Vibe Coding directory, and 9 workflows that put them in order; its own section below says more.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
@@ -1775,17 +1775,18 @@ ear and by touch. It is the working kit beside the book *Blind Vibe Coding* and
 the Blind Vibe Coding directory: the text to paste, the files to drop into a
 project, and the steps that put them in order.
 
-It opens on **workflows**, eight routes from a first app in a chat window to a
+It opens on **workflows**, nine routes from a first app in a chat window to a
 long project, such as Set up an agent for screen reader work and A Windows
 program with the Homer kit. Shift+W says a workflow whole; Enter goes to the
 records its steps use, and Backspace comes back.
 
-**prompts** holds 41 prompts to paste into an AI assistant, each with its
+**prompts** holds 44 prompts to paste into an AI assistant, each with its
 purpose and how to adapt it: plans before code, detailed logs, failure reports,
 one AI auditing another, and the author's own prompts for testing tools,
-spreadsheets and guides. **configs** holds ten files to copy into a project,
-among them AGENTS.md, CLAUDE.md, Copilot instructions, ACCESSIBILITY.md,
-.editorconfig and Visual Studio Code settings; each body field is the file's
+spreadsheets and guides. **configs** holds twelve files to copy into a project,
+among them AGENTS.md, CLAUDE.md, Claude Code's screen reader settings,
+Copilot instructions, ACCESSIBILITY.md, .editorconfig and Visual Studio Code
+settings; each body field is the file's
 exact text. **guidelines** says why each practice matters, and Enter lists the
 prompts and files that put it into practice. **skills** holds 188 agent skills
 about accessibility: the 24 Homer Skills in full, and the rest by their

@@ -18,9 +18,9 @@ and publisher, such as {skills: homer-new-app, HomerDev}.
 ## Set up an agent for screen reader work
 - level: Intermediate
 - goal: Give a coding agent standing instructions, so every session starts knowing how you work.
-1. Check that you can run the agent by ear, with {guidelines: Choose a tool you can operate} and {resources: Use Claude Code with a Screen Reader} or {resources: Git, GitHub CLI, and Copilot CLI}.
+1. Check that you can run the agent by ear, with {guidelines: Choose a tool you can operate}, {guidelines: Turn on the agent's screen reader mode} and {resources: Use Claude Code with a Screen Reader} or {resources: Git, GitHub CLI, and Copilot CLI}.
 2. Put {configs: Project Instructions for Any Agent} in the project folder as AGENTS.md.
-3. For Claude Code, add {configs: Claude Code Project Memory}; for Copilot, add {configs: GitHub Copilot Accessibility Instructions}.
+3. For Claude Code, add {configs: Claude Code Project Memory}, {configs: Claude Code Settings for a Screen Reader} and {configs: A Quiet Output Style for Listening}; for Copilot, add {configs: GitHub Copilot Accessibility Instructions}.
 4. Add {configs: Editor Settings for Listening to Code} and {configs: Git Line Endings for Windows Scripts}.
 5. In Visual Studio Code, merge {configs: Visual Studio Code Settings for Screen Readers} into your settings.
 6. If you like its rules, give the agent {configs: Camel Type Coding Style}.
@@ -77,7 +77,16 @@ and publisher, such as {skills: homer-new-app, HomerDev}.
 - level: Advanced
 - goal: Carry decisions and lessons across many sessions and chats.
 1. Keep decisions in the project's own files, with {configs: Project Instructions for Any Agent}.
-2. Near the end of a long chat, send {prompts: Write a Transition Brief}, as {guidelines: Move long work with a brief} says.
+2. Near the end of a long chat, send {prompts: Write a Transition Brief}, as {guidelines: Move long work with a brief} says. In a project folder, {guidelines: Keep session briefings} does the same at every session's start and end.
 3. Turn repeated work into skills, as {guidelines: Turn routines into skills} says.
 4. Share what several apps need, as {guidelines: Share what other apps can use} says.
 5. Before running anything unfamiliar, send {prompts: Check a Command Before Running It}.
+
+## A large feature, spec first
+- level: Advanced
+- goal: Build a large feature in separate sessions: a spec, the build, your own testing, and a fresh review.
+1. Describe the feature, then send {prompts: Write a Feature Spec First} and answer its questions.
+2. Start a new session and have it build from the approved spec, following {prompts: Ask for a Detailed Log}.
+3. Test the feature yourself, by keyboard and screen reader, as {guidelines: Check without sight} says.
+4. In another new session, ask for a review, as {guidelines: Review in a fresh session} says, using {prompts: Summarize a Change by Ear}.
+5. Show the result to a few users before release, as {guidelines: Bring users in early} says.
