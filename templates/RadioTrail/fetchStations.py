@@ -1323,7 +1323,10 @@ def cleanCopy(sDb, bTemplate, logLine, say):
 # it is what Radio Browser and the listener's saved choices know the station by.
 def brandItems(sValue):
     """The brands in an infobox branding field, one each; "Seattle Sports 710" gives one."""
-    return [s.strip(' ."') for s in re.split(r"\s*[,;]\s*", sValue or "") if 2 < len(s.strip(' ."')) <= 60]
+    # A NOTE IN PARENTHESES IS NOT THE NAME (10 December 2026): KIRO-FM's box reads 'KIRO Newsradio 97.3 FM ("KIRO"
+    # pronounced as "Cairo")', and the first reading filed all of it.
+    sValue = re.sub(r"\s*\([^)]*\)", "", sValue or "")
+    return [s.strip(' ."') for s in re.split(r"\s*[,;]\s*", sValue) if 2 < len(s.strip(' ."')) <= 60]
 
 def isPlaceholderSlogan(sSlogan, sCall, sName):
     """True when a slogan says nothing of its own: empty, or only the call sign (with AM, FM or a stream suffix) or the name."""
@@ -1338,6 +1341,11 @@ def applyBrand(c, iId, lsBrands):
     oRow = c.execute("select slogan, call_sign, name, tags from stations where station_id=?", (iId,)).fetchone()
     if not oRow: return False
     sSlogan, sCall, sName, sTags = [v or "" for v in oRow]
+    # The first reading's brand with its note in parentheses goes, from the tags and the slogan alike.
+    lsBrandsLower = [s.lower() for s in lsBrands]
+    def noted(sLine): return "(" in sLine and re.sub(r"\s*\([^)]*\)", "", sLine).strip(' ."').lower() in lsBrandsLower
+    sTags = "\n".join(s for s in sTags.split("\n") if not noted(s))
+    if noted(sSlogan): sSlogan = lsBrands[0]
     sTagsNew = addLines(sTags, lsBrands)
     sSloganNew = lsBrands[0] if isPlaceholderSlogan(sSlogan, sCall, sName) and lsBrands[0].lower() not in sName.lower() else sSlogan
     if sTagsNew == sTags and sSloganNew == sSlogan: return False
@@ -1426,7 +1434,7 @@ def affiliations(sDb, logLine, say):
         time.sleep(dWikiPause)
     c.close()
     say("Affiliations: %d articles name networks; %d stations gained %d tags. Branding: %d stations gained the name they use on the air." % (iArticles, iStations, iTags, iBranded))
-    noteStamp("BrandsRead", datetime.date.today().isoformat())
+    noteStamp("BrandsRead2", datetime.date.today().isoformat())
     return 0
 
 
@@ -2280,7 +2288,8 @@ def mainCore(lsArgs):
     if bBrandsDue:
         # MONTHLY, AND AT ONCE THE FIRST TIME (10 December 2026): the affiliations step, which now also files each
         # station's branding, runs when data\RadioTrail.inix has no BrandsRead date or one over thirty days old.
-        sRead = stampValue("BrandsRead")
+        # BrandsRead2 (10 December 2026): a new key, so the reading that drops notes in parentheses runs at once.
+        sRead = stampValue("BrandsRead2")
         try: bRecent = bool(sRead) and (datetime.date.today() - datetime.date.fromisoformat(sRead)).days < 30
         except ValueError: bRecent = False
         if bRecent: return 0
