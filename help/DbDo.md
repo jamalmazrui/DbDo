@@ -728,7 +728,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
 - Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
-- Scripts, for Invoke Script (Alt+V): Bill Szymczyk Productions, Concerts, Graphics Kind Bar Chart, Henley Frey Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Bill Szymczyk Productions, Concerts, Glyn Johns Productions, Graphics Kind Bar Chart, Henley Frey Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **FilmAwards** (6 views):
 
@@ -854,7 +854,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
 - Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
-- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jagger Richards Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jagger Richards Songs, Jimmy Miller Productions, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **ScienceAwards** (6 views):
 

@@ -335,6 +335,7 @@ class Band:
         self.sMbDir = os.path.join(self.sDataDir, "mb")
         self.sStamp = os.path.join(self.sDataDir, "fetched.inix")
         self.bOffline = "--offline" in lsArgs
+        self.bFull = "--refresh" in lsArgs or not os.path.isdir(os.path.join(kbCore.sProject, "data", sDb, "mb"))
         self.bFetch = self.fetchDue(lsArgs)
         self.iFetched = self.iFailed = self.iCached = self.iGaps = 0
         self.lsFailed = []
@@ -351,6 +352,14 @@ class Band:
         missing from the cache is fetched on any run but an --offline one, so a gap a busy server left is filled."""
         dParams = dict(dParams, fmt="json")
         sCache = self.cachePath(sPath, dParams)
+        # A MONTHLY REFRESH ASKS ONLY WHAT CHANGES (11 December 2026). An edition's tracks and credits, and which
+        # editions a release group has, seldom change once entered, and asking again for all of them took the Rolling
+        # Stones three hours. A refresh asks again for the band, its list of release groups and its events, so new
+        # releases arrive and are then read; the saved answer about an edition stays. --refresh still asks for all.
+        bKeep = sPath == "release" or sPath.startswith("release/")
+        if self.bFetch and bKeep and not self.bFull and os.path.isfile(sCache):
+            self.iCached += 1
+            return json.loads(io.open(sCache, encoding="utf-8").read())
         if not self.bFetch and os.path.isfile(sCache):
             self.iCached += 1
             return json.loads(io.open(sCache, encoding="utf-8").read())
@@ -430,6 +439,10 @@ class Band:
             lGroups += lPage
             iOffset += len(lPage)
         self.oKb.log("RELEASE GROUPS %s: %d of %d" % (dArtist.get("name"), len(lGroups), iTotal))
+        # OLDEST FIRST, ORIGINALS BEFORE COMPILATIONS (11 December 2026): a recording's credits are read where it is
+        # first met, so it should be met on the album it was made for, not a later compilation or live set. A
+        # date of only a year sorts after the full dates of that year.
+        lGroups.sort(key=lambda d: ((d.get("first-release-date") or "9999")[:10].ljust(10, "~"), bool(d.get("secondary-types")), (d.get("title") or "").lower()))
         return lGroups
 
     def chooseRelease(self, dGroup):
@@ -468,6 +481,7 @@ class Band:
         dRows["people"][dBand["id"]]["role"] = "Artist"
         # THE MEMBERS, with their years and instruments in the link's notes and in their own notes.
         iMembers = 0
+        setProduced = set()
         for dRel in dBand.get("relations", []):
             if dRel.get("type") != "member of band" or not dRel.get("artist") or dRel.get("direction") != "backward": continue
             sYears = "-".join(s for s in (dRel.get("begin") or "", dRel.get("end") or "") if s) or ""
@@ -512,6 +526,8 @@ class Band:
                 if dCredit.get("artist"): lLinks.append(("people", person(dCredit["artist"], "Artist"), "recorded", "albums", dGroup["id"], ""))
             for dRel in dRelease.get("relations", []):
                 if dRel.get("artist") and dRel.get("type") in ("producer", "executive producer", "co-producer"):
+                    if (dRel["artist"].get("id"), dGroup["id"]) in setProduced: continue
+                    setProduced.add((dRel["artist"].get("id"), dGroup["id"]))
                     lLinks.append(("people", person(dRel["artist"], "Producer"), "produced", "albums", dGroup["id"], dRel["type"]))
             sEdition = " / ".join(s for s in (sArtistCredit, dRelease.get("country"), dRelease.get("date"), dRows["albums"][dGroup["id"]]["catalogue"]) if s)
             for dMedium in dRelease.get("media", []):
@@ -539,6 +555,12 @@ class Band:
                                 sPersonRole = {"producer": "Producer", "engineer": "Engineer", "mix": "Engineer", "recording": "Engineer",
                                                "vocal": "Singer", "instrument": "Musician", "arranger": "Arranger"}.get(sType, "Musician")
                                 lLinks.append(("people", person(dRel["artist"], sPersonRole), "credited_on", "recordings", sRec, sRole))
+                                # A PRODUCER OF A TRACK PRODUCED ITS RELEASE (11 December 2026). The Doors' producers are
+                                # credited on each release, but the Eagles' and the Rolling Stones' on each recording, so
+                                # their producer view had one row and Jimmy Miller's productions none.
+                                if sType in ("producer", "co-producer") and (dRel["artist"].get("id"), dGroup["id"]) not in setProduced:
+                                    setProduced.add((dRel["artist"].get("id"), dGroup["id"]))
+                                    lLinks.append(("people", person(dRel["artist"], sPersonRole), "produced", "albums", dGroup["id"], sType))
                             elif dRel.get("work"):
                                 dWork = dRel["work"]
                                 dSong = dRows["songs"].setdefault(dWork["id"], {"title": dWork.get("title"), "url": sMbSite + "work/" + dWork["id"], "lsWriters": []})

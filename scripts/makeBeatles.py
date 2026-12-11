@@ -68,6 +68,13 @@ sMusicBrainz = os.path.join(sDataDir, "musicbrainz.json")
 sSources = os.path.join(sHere, "beatlesSources.json")
 sHarvester = os.path.join(sHere, "harvestBeatles.py")
 nLastRequest = 0.0
+# THE PACE FOLLOWS THE SERVER (11 December 2026). The first Rolling Stones build asked MusicBrainz 2,869 times and
+# got 1,161 busy answers (HTTP 503, Retry-After 1), each then waited out for five seconds or more: three hours where
+# one would do. Now a busy answer slows every later request by a third of a second, up to three seconds apart, and
+# each run of 100 answered requests speeds up a tenth of a second again, never below nPause; a retry waits what
+# Retry-After asks plus a second, at least two seconds a try.
+nPace, iCalm = 0.0, 0
+nMaxPace = 3.0
 
 # (fields, look, prime) for each table; every table then has notes, tags and url, as DbDo's do.
 dSpecs = {
@@ -254,26 +261,34 @@ def isChallenge(binBody):
 
 def getUrl(sUrl, oKb):
     """The body at sUrl, one request a second at most, with up to three tries; (bytes, "") or (None, reason)."""
-    global nLastRequest
+    global nLastRequest, nPace, iCalm
     sReason = ""
+    if nPace < nPause: nPace = nPause
     for iTry in range(1, iTries + 1):
-        nWait = nPause - (time.time() - nLastRequest)
+        nWait = nPace - (time.time() - nLastRequest)
         if nWait > 0: time.sleep(nWait)
         nLastRequest = time.time()
         try:
             oRequest = urllib.request.Request(sUrl, headers={"User-Agent": sAgent, "Accept": "text/html,application/json;q=0.9,*/*;q=0.8"})
             with urllib.request.urlopen(oRequest, timeout=iTimeout) as oResponse: binBody = oResponse.read()
             if isChallenge(binBody): raise ValueError("a browser-check page came instead of the content")
+            iCalm += 1
+            if iCalm >= 100 and nPace > nPause:
+                nPace, iCalm = max(nPause, round(nPace - 0.1, 2)), 0
+                oKb.log("PACE %.1f seconds between requests, after 100 answered in a row" % nPace)
             return binBody, ""
         except urllib.error.HTTPError as oError:
             sReason = "HTTP %d" % oError.code
             if oError.code not in (408, 429, 500, 502, 503, 504): break
             # A BUSY SERVER SAYS WHEN TO COME BACK (4 December 2026): five tries, waiting as long as Retry-After asks,
-            # and never less than five seconds more each time, so a minute of MusicBrainz's 503s is waited out.
+            # plus a second, and at least two seconds a try (the pace note above nLastRequest says why it is no longer five).
             try: nAfter = float(oError.headers.get("Retry-After") or 0)
             except (TypeError, ValueError): nAfter = 0
             oKb.log("TRY %d of %d failed for %s: %s%s" % (iTry, iTries, sUrl, sReason, (", Retry-After %g" % nAfter) if nAfter else ""))
-            if iTry < iTries: time.sleep(min(max(nAfter, 5 * iTry), 60))
+            if oError.code in (429, 503) and nPace < nMaxPace:
+                nPace, iCalm = min(nMaxPace, round(nPace + 0.3, 2)), 0
+                oKb.log("PACE %.1f seconds between requests, since the server is busy" % nPace)
+            if iTry < iTries: time.sleep(min(max(nAfter + 1, 2 * iTry), 60))
             continue
         except Exception as oError:
             sReason = str(oError)

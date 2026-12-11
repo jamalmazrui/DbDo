@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 11 December 2026 -- the bands, built and tuned
+
+- **The three bands are built.** RollingStones holds 895 releases, 14,244 tracks, 1,251 songs, 611 people and 157 concerts (41.6 MB); Doors holds 139 releases and 302 songs (9.2 MB); Eagles holds 63 releases and 130 songs (3.3 MB). Every database check passed.
+- **Producers now count on the albums they made.** The Eagles' and the Rolling Stones' producers are credited on each recording rather than on each release, so their producer view had one row and the Jimmy Miller search found nothing. A producer of a track now counts as a producer of its album, and the albums are read oldest first, originals before compilations, so a song's credits attach to the album it was made for.
+- **MusicBrainz is asked at the pace it can bear.** The first Rolling Stones build took three hours, largely waiting after busy answers. Each busy answer now slows later requests a little, and calm stretches speed them up again. A monthly refresh asks only for the band, its list of releases and its concerts, keeping what it already knows about each edition, so it takes minutes instead of hours.
+- **Setup no longer carries the bands.** They are library extras, but the installer was packing them, about 54 MB. Setup now leaves them out, as the library check asked.
+
 ## 10 December 2026, near midnight -- three more bands in the library
 
 - **RollingStones, Eagles and Doors join DbDo's library as extras.** Each holds one band's whole music career from MusicBrainz, whose data is free to share: every official album, single and EP, the tracks, the recordings and who made them, the songs and their writers, the members with their years and instruments, and the concerts MusicBrainz knows. Play Media (Control+P) plays any song, track or recording. Each comes with its own saved searches -- Jagger-Richards-Songs, Henley-Frey-Songs and Jim-Morrison-Songs among them -- two reports, six views and a statistics and a graphics example.
