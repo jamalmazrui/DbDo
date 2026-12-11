@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 11 December 2026, morning -- Game Day in RadioTrail
+
+- **A Game-Day search for football fans.** RadioTrail's new saved search lists every station that carries an NFL team's games on its radio network, team by team, from the network each station's Wikipedia article names. Within a team, the stations whose stream was confirmed working most recently come first. Pick one and press Control+P to play it. If a station goes quiet when the game starts -- many United States stations carry other programs on their web streams during NFL games -- play the next one down; a station in another market, or outside the United States, often carries the game, as Toronto's TSN 1050 does for the Bills.
+
 ## 11 December 2026 -- the bands, built and tuned
 
 - **The three bands are built.** RollingStones holds 895 releases, 14,244 tracks, 1,251 songs, 611 people and 157 concerts (41.6 MB); Doors holds 139 releases and 302 songs (9.2 MB); Eagles holds 63 releases and 130 songs (3.3 MB). Every database check passed.
