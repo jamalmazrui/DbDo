@@ -328,9 +328,18 @@ def packCarried(sDb, sTemplate, bDry):
     its files table, so the .db alone carries everything; DbDo reads a file beside a database first, the carried copy
     when there is none. A row is rewritten only when its text has changed. Answers how many rows were written."""
     sFolder = os.path.dirname(sDb); sOwnInix = os.path.splitext(os.path.basename(sDb))[0].lower() + ".inix"
+    # REPORTS ARE MARKDOWN WITH HANDLEBARS TAGS (11 December 2026). A report.inix, the retired banded reports, is turned
+    # into Report-<Name>.md files here, the one place every template's files are packed, so every builder that still
+    # writes one (makeBand, makeAwards and the rest) gives the new reports without changing; its row leaves the files
+    # table below. convertReports says how a band becomes Markdown.
+    lsRetired = []
+    if not bDry:
+        import convertReports
+        lsRetired = convertReports.convertFolder(sFolder, lambda s: logLine("%s: %s" % (sTemplate, s)))
     lPaths = [os.path.join(sFolder, n) for n in sorted(os.listdir(sFolder), key=str.lower)
-              if n.lower().endswith((".sql", ".dbdo", ".js", ".inix")) and os.path.isfile(os.path.join(sFolder, n))]
-    if not lPaths: return 0
+              if (n.lower().endswith((".sql", ".dbdo", ".js", ".inix")) or (n.lower().startswith("report-") and n.lower().endswith(".md")))
+              and os.path.isfile(os.path.join(sFolder, n))]
+    if not lPaths and not lsRetired: return 0
     oTypes = kitColumnTypes()
     oConn = sqlite3.connect(sDb)
     try:
@@ -340,6 +349,15 @@ def packCarried(sDb, sTemplate, bDry):
             if lsCols and "kind" not in lsCols: oConn.execute("DROP TABLE files"); logLine("%s: files table remade with kind" % sTemplate)
             for sSql in lsFilesTableSql: oConn.execute(sSql)
         iWritten = 0
+        # The retired report files' rows go, and any carried report.inix whose file is gone, so a database carries only
+        # the reports Run Report reads.
+        if not bDry:
+            for (sCarried,) in oConn.execute("SELECT name FROM files").fetchall():
+                sLower = (sCarried or "").lower()
+                if (sLower == "report.inix" or sLower.endswith(".report.inix") or sLower.endswith(".reports.inix")) and not os.path.isfile(os.path.join(sFolder, sCarried)):
+                    oConn.execute("DELETE FROM files WHERE name = ?", (sCarried,))
+                    iWritten += 1
+                    logLine("%s: no longer carries %s, turned into Report files" % (sTemplate, sCarried))
         for sPath in lPaths:
             sName = os.path.basename(sPath)
             if sName.lower() == sOwnInix: sName = "settings.inix"

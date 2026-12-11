@@ -688,9 +688,10 @@ def checkMarkedValue():
     sTemplates = os.path.join(sRoot, "templates")
     for sDirPath, lsDirs, lsNames in os.walk(sTemplates):
         for sName in lsNames:
-            if sName.lower() != "report.inix": continue
+            # Report files (11 December 2026) say "filter: ..." in their front matter; a report.inix not yet turned, "@filter = ...".
+            if sName.lower() != "report.inix" and not (sName.lower().startswith("report-") and sName.lower().endswith(".md")): continue
             for iLine, sLine in enumerate(readText(os.path.join(sDirPath, sName)).split("\n"), 1):
-                if re.match(r"\s*@filter\s*=.*\bmarked\b", sLine, re.I):
+                if re.match(r"\s*(@filter\s*=|filter\s*:).*\bmarked\b", sLine, re.I):
                     iReports += 1
                     if re.search(r"'true'|\btrue\b", sLine, re.I):
                         lsBad.append("%s line %d filters marked by a word: %s" % (os.path.relpath(os.path.join(sDirPath, sName), sRoot), iLine, sLine.strip()))

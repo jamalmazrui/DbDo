@@ -215,6 +215,35 @@ def sqlText(sFile, dChoice, sRoot):
             "SELECT count(*) AS records FROM %s;\r\n") % (sFile, sMarker, quoted(sTable))
 
 
+def writeExampleReports(sFolder, sReport, lsOld, bDry, sRoot):
+    """THE EXAMPLE AS REPORT FILES, WRITTEN ONLY WHEN THEY CHANGE (11 December 2026). The example is made as a report.inix
+    and turned into Report-<Name>.md files here, with convertReports, in a scratch folder; the template's files are
+    touched only when the turned files differ from the example files already there. The first build after the report
+    language wrote a report.inix every time, which describeFields then turned again: 13 removed and rewritten per build."""
+    import shutil, tempfile
+    sys.path.insert(0, sHere)
+    import convertReports
+    sScratch = tempfile.mkdtemp(prefix="DbDo-templateExtras-")
+    try:
+        with open(os.path.join(sScratch, "report.inix"), "wb") as f: f.write(b"\xef\xbb\xbf" + sReport.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+        convertReports.convertFolder(sScratch)
+        dNew = {n: open(os.path.join(sScratch, n), encoding="utf-8-sig").read() for n in os.listdir(sScratch) if n.lower().startswith("report-")}
+        dOld = {os.path.basename(p): open(p, encoding="utf-8-sig", errors="replace").read() for p in lsOld if os.path.basename(p).lower() != "report.inix"}
+        if dNew == dOld and not any(os.path.basename(p).lower() == "report.inix" for p in lsOld): return 0
+        if bDry:
+            log("%s: would write the example reports %s" % (sRoot, ", ".join(sorted(dNew))))
+            return len(dNew)
+        for sPath in lsOld:
+            if os.path.basename(sPath) not in dNew: os.remove(sPath); log("%s: removed the earlier example %s" % (sRoot, os.path.basename(sPath)))
+        for sName in sorted(dNew):
+            if dOld.get(sName) != dNew[sName]:
+                shutil.copyfile(os.path.join(sScratch, sName), os.path.join(sFolder, sName))
+                log("%s: wrote the example report %s" % (sRoot, sName))
+        return len(dNew)
+    finally:
+        shutil.rmtree(sScratch, ignore_errors=True)
+
+
 def writeFile(sFolder, sName, sText, bDry, sRoot):
     """Writes a file this script owns: a new one, or one that still carries the marker and differs. Says what it did."""
     sPath = os.path.join(sFolder, sName)
@@ -271,9 +300,15 @@ def extras(sFolder, bDry):
         else:
             log("%s: no column suits a chart, so no graphics example" % sRoot)
         # A report and a script, only for a template that has none of its own.
-        if not os.path.isfile(os.path.join(sFolder, "report.inix")) or sMarker in open(os.path.join(sFolder, "report.inix"), encoding="utf-8-sig", errors="replace").read():
+        # REPORT FILES COUNT AS REPORTS (11 December 2026): a report is now a Report-<Name>.md file, turned from a
+        # report.inix by describeFields when it packs the template, so a template's own reports are those files, or a
+        # report.inix, without this script's marker. The example is still written as a report.inix, and turned like
+        # any other; the example files it made before are removed first, so a renamed example leaves none behind.
+        lsReports = glob.glob(os.path.join(sFolder, "Report-*.md")) + [os.path.join(sFolder, "report.inix")]
+        lsOwnReports = [s for s in lsReports if os.path.isfile(s) and sMarker not in open(s, encoding="utf-8-sig", errors="replace").read()]
+        if not lsOwnReports:
             sReport = reportText(oDb, sRoot, dChoice)
-            if sReport: iWritten += writeFile(sFolder, "report.inix", sReport, bDry, sRoot)
+            if sReport: iWritten += writeExampleReports(sFolder, sReport, [s for s in lsReports if os.path.isfile(s)], bDry, sRoot)
         lsScripts = [s for s in glob.glob(os.path.join(sFolder, "*")) if s.lower().endswith((".sql", ".dbdo")) or (s.lower().endswith(".js") and not os.path.basename(s).startswith(("Statistics-", "Graphics-")))]
         lsOwn = [s for s in lsScripts if sMarker not in open(s, encoding="utf-8-sig", errors="replace").read()]
         if not lsOwn:

@@ -21,7 +21,7 @@ WHAT IT CHECKS, for each templates\\<root>\\<root>.db:
     rule DbDo uses when it creates a table. Marking a row is deliberately not an edit.
   - Every SQL file in the folder: each statement runs, read-only, and returns at least one row.
   - <root>.inix: every SelectFields and OrderFields column exists in its table, and WhereFilter is valid SQL.
-  - report.inix: every report names its @table, which exists; @filter, @sort and @group work on it; and every $field
+  - Report-<Name>.md: every report names its table, which exists; its filter, sort and group work on it; its tags balance; and every field
     the bands use is a column of it.
   - The views table inside the database: each table it describes exists, its columns exist and its filter runs.
   - Every .dbdo script, in either form: its table exists, and its filter and order run together.
@@ -840,37 +840,57 @@ def checkSettings(sRoot, sFolder, oDb):
 
 
 def checkReports(sRoot, sFolder, oDb):
-    """report.inix: each report names a table it can run on, and its filter, sort, group and fields work there."""
-    sPath = os.path.join(sFolder, "report.inix")
-    if not os.path.isfile(sPath): return 0
+    """REPORTS ARE MARKDOWN WITH HANDLEBARS TAGS (11 December 2026). Each Report-<Name>.md names a table it can run on, its
+    filter, sort and group work there, its block tags are balanced, and every field it names is a column of that table.
+    A report.inix still beside a template is a failure: describeFields turns them into Report files when it packs."""
+    for sName in sorted(os.listdir(sFolder), key=str.lower):
+        if sName.lower() == "report.inix" or sName.lower().endswith((".report.inix", ".reports.inix")):
+            fail(sRoot, sName + " is still here; describeFields turns it into Report-<Name>.md files when it packs the template")
+    lsFiles = sorted([n for n in os.listdir(sFolder) if n.lower().startswith("report-") and n.lower().endswith(".md")], key=str.lower)
+    if not lsFiles: return 0
     # A REPORT MAY READ A VIEW (8 December 2026): a view as a document, such as WCAG's criteria by version and level.
     lTables, iReports = tables(oDb) + [r[0] for r in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'view'")], 0
-    for sSection, dKeys in readInix(sPath):
-        if not sSection: continue
+    setWords = {"each", "if", "unless", "else", "with", "key", "count", "records", "groups", "today", "table", "this", "plural", "sum", "avg", "min", "max", "js", "lookup", "log"}
+    for sFile in lsFiles:
         iReports += 1
-        sTable = dKeys.get("@table", "").strip()
+        sText = open(os.path.join(sFolder, sFile), encoding="utf-8-sig").read().replace("\r\n", "\n")
+        dKeys, sBody = {}, sText
+        oFront = re.match(r"---\n(.*?)\n---\n", sText, re.S)
+        if oFront:
+            sBody = sText[oFront.end():]
+            for sLine in oFront.group(1).split("\n"):
+                if ":" in sLine and not sLine.strip().startswith("#"): dKeys[sLine.split(":", 1)[0].strip().lower()] = sLine.split(":", 1)[1].strip()
+        sTable = dKeys.get("table", "")
         if not sTable:
-            fail(sRoot, "report " + sSection + " names no @table, so it runs on whatever table happens to be open")
+            fail(sRoot, "report " + sFile + " names no table in its front matter, so it runs on whatever table happens to be open")
             continue
         if sTable not in lTables:
-            fail(sRoot, "report " + sSection + " is for the table " + sTable + ", which is not in the database")
+            fail(sRoot, "report " + sFile + " is for the table " + sTable + ", which is not in the database")
             continue
         lCols = columnNames(oDb, sTable)
         sSql = "SELECT * FROM " + quoted(sTable)
-        if dKeys.get("@filter", "").strip(): sSql += " WHERE " + dKeys["@filter"].strip()
-        if dKeys.get("@sort", "").strip(): sSql += " ORDER BY " + dKeys["@sort"].strip()
+        if dKeys.get("filter"): sSql += " WHERE " + dKeys["filter"]
+        if dKeys.get("sort"): sSql += " ORDER BY " + dKeys["sort"]
         try:
             iRows = len(oDb.execute(sSql).fetchall())
-            log(sRoot + ": report " + sSection + " reads " + plural(iRows, "row") + " of " + sTable)
+            log(sRoot + ": report " + sFile + " reads " + plural(iRows, "row") + " of " + sTable)
         except Exception as oError:
-            fail(sRoot, "report " + sSection + " @filter or @sort does not run: " + str(oError))
-        sGroup = dKeys.get("@group", "").strip().lower()
-        if sGroup and sGroup not in lCols: fail(sRoot, "report " + sSection + " groups by " + sGroup + ", which is not a column of " + sTable)
-        for sBand in lBandKeys:
-            sText = re.sub(r"\{\{.*?\}\}", "", dKeys.get(sBand, ""), flags=re.S)
-            for sField in re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", sText):
-                if sField.lower() == "count" or re.match(r"(sum|avg|min|max)_", sField, re.I): continue
-                if sField.lower() not in lCols: fail(sRoot, "report " + sSection + " " + sBand + " uses $" + sField + ", which is not a column of " + sTable)
+            fail(sRoot, "report " + sFile + " filter or sort does not run: " + str(oError))
+        sGroup = dKeys.get("group", "").lower()
+        if sGroup and sGroup not in lCols: fail(sRoot, "report " + sFile + " groups by " + sGroup + ", which is not a column of " + sTable)
+        sTags = re.sub(r"\{\{!--.*?--\}\}|\{\{!.*?\}\}", "", sBody, flags=re.S)
+        lsOpen = []
+        for oTag in re.finditer(r"\{\{([#/])([A-Za-z]+)", sTags):
+            if oTag.group(1) == "#": lsOpen.append(oTag.group(2))
+            elif not lsOpen or lsOpen.pop() != oTag.group(2): fail(sRoot, "report " + sFile + " closes {{/" + oTag.group(2) + "}} where it was not opened"); break
+        if lsOpen: fail(sRoot, "report " + sFile + " leaves {{#" + lsOpen[-1] + "}} open")
+        for oTag in re.finditer(r"\{\{(?:#if |#unless |else if )?\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}", sTags):
+            sField = oTag.group(1).lower()
+            if sField in setWords: continue
+            if sField not in lCols: fail(sRoot, "report " + sFile + " uses {{" + oTag.group(1) + "}}, which is not a column of " + sTable)
+        for oTag in re.finditer(r"\{\{(?:plural|sum|avg|min|max) (?:records )?\"([A-Za-z_][A-Za-z0-9_]*)\"", sTags):
+            if oTag.group(0).startswith("{{plural"): continue
+            if oTag.group(1).lower() not in lCols: fail(sRoot, "report " + sFile + " totals " + oTag.group(1) + ", which is not a column of " + sTable)
     return iReports
 
 

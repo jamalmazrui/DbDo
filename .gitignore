@@ -89,6 +89,8 @@
 !/scripts/checkTemplates.py
 !/scripts/checkTutorial.cmd
 !/scripts/checkTutorial.py
+!/scripts/convertReports.cmd
+!/scripts/convertReports.py
 !/scripts/describeFields.cmd
 !/scripts/describeFields.py
 !/scripts/docCollection.py

@@ -572,7 +572,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **resolutions by year** -- Each convention year with its place and how many resolutions it adopted or not, and their words, latest first.
 - **resolutions without topic** -- The resolutions whose words match none of the topics, for a curator to place, newest first.
 - **topics by decade** -- Each decade with how many resolutions it has on each of the five largest topics, latest first.
-- Reports, for Run Report (Alt+Shift+R): latest resolutions, marked resolutions.
+- Reports, for Run Report (Alt+Shift+R): Latest Resolutions, Marked Resolutions.
 - Scripts, for Invoke Script (Alt+V): Commendations, Find Braille, Graphics Action Bar Chart, Latest Convention, Most Cited, Statistics Words Summary, Technology.
 
 **AccessICT** (3 views):
@@ -580,7 +580,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **publications by size** -- Every publication from longest to shortest, with its words and headings.
 - **topics by publications** -- Each topic with how many publications are about it and how many mention it, most first.
 - **words by kind** -- Each kind of publication with how many there are and their words, most words first.
-- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Reports, for Run Report (Alt+Shift+R): Words By Kind.
 - Scripts, for Invoke Script (Alt+V): By Topic, Checklists, Graphics Kind Bar Chart, Screen Reader Testing, Statistics Words Summary.
 
 **AliMazrui** (3 views):
@@ -588,7 +588,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **publications by size** -- Every publication from longest to shortest, with its words and headings.
 - **topics by publications** -- Each topic with how many publications are about it and how many mention it, most first.
 - **words by kind** -- Each kind of publication with how many there are and their words, most words first.
-- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Reports, for Run Report (Alt+Shift+R): Words By Kind.
 - Scripts, for Invoke Script (Alt+V): By Topic, Family Newsletters, Graphics Kind Bar Chart, Poems, Statistics Words Summary, Triple Heritage.
 
 **ArtAwards** (6 views):
@@ -599,7 +599,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by medium** -- Each medium with how many artists won and how many wins they have, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Artist, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
 
 **Beatles** (10 views):
@@ -614,7 +614,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **songs without writer** -- The songs no person is linked to as writer, so the credits can be completed.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first: Lennon and McCartney lead.
 - **studio credits by person** -- Each producer and engineer with how many recordings they produced and engineered, most first.
-- Reports, for Run Report (Alt+Shift+R): timeline, marked songs, reference shelf.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Reference Shelf, Timeline.
 - Scripts, for Invoke Script (Alt+V): Abbey Road Side Order, George Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track Lists, Latest Releases, Playable Songs, Search Recording Credits, Statistics Category Frequency, This Week in History.
 
 **BlindCreations** (7 views):
@@ -626,7 +626,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **books by year** -- Each year with how many books by blind authors it has, most first.
 - **creators without works** -- The creators linked to no app, book or presentation.
 - **works by creator** -- Each creator with how many apps, books and presentations they made, most works first.
-- Reports, for Run Report (Alt+Shift+R): app list.
+- Reports, for Run Report (Alt+Shift+R): App List.
 - Scripts, for Invoke Script (Alt+V): Apps By Platform, Graphics Platform Bar Chart, Kindle Books, Statistics Platform Frequency.
 
 **BlindSkills** (4 views):
@@ -635,7 +635,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **lessons by medium** -- Each medium, such as audio or video, with how many lessons use it, most first.
 - **lessons by presenter** -- Each presenter with how many lessons they give and their total hours, most lessons first.
 - **lessons by skill** -- Each skill with how many lessons teach it and their total hours, most lessons first.
-- Reports, for Run Report (Alt+Shift+R): practice list, skills handbook.
+- Reports, for Run Report (Alt+Shift+R): Practice List, Skills Handbook.
 - Scripts, for Invoke Script (Alt+V): Audio Lessons, Graphics Skill Bar Chart, Skill Index, Statistics Minutes Summary, Structured Discovery, With Transcripts.
 
 **BlindVibeCoding** (7 views):
@@ -647,7 +647,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **resources by category** -- Each group of resources with how many are in it, most first.
 - **skills by publisher** -- Each publisher of skills with how many skills it has, how many are kept here in full, and their licenses, most first.
 - **skills by topic** -- Each subject group of skills with how many skills are in it, most first.
-- Reports, for Run Report (Alt+Shift+R): prompt book, workflow guide, guideline card.
+- Reports, for Run Report (Alt+Shift+R): Guideline Card, Prompt Book, Workflow Guide.
 - Scripts, for Invoke Script (Alt+V): Beginner Resources, Find Keyboard, Graphics Task Bar Chart, Homer Skills, Prompts with Answers, Statistics Words Summary, Windows Prompts, Workflow Steps.
 
 **BookAwards** (6 views):
@@ -658,7 +658,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by genre** -- Each genre with how many books won and how many wins they have, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Book, Graphics Genre Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
 
 **BookTrail** (5 views):
@@ -668,7 +668,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **books by genre** -- Each genre with how many books it has, most first.
 - **books by status** -- Each reading status with how many books have it, most first.
 - **books read by year** -- Each year with how many books were finished in it and their pages, latest first.
-- Reports, for Run Report (Alt+Shift+R): reading log.
+- Reports, for Run Report (Alt+Shift+R): Reading Log.
 - Scripts, for Invoke Script (Alt+V): Graphics Status Bar Chart, Reading By Year, Reading List, Statistics Status Frequency.
 
 **chinook** (5 views):
@@ -678,7 +678,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **sales by customer** -- Each customer with their invoices and total spent, highest first.
 - **sales by employee** -- Each support employee with their customers and those customers' total sales, highest first.
 - **sales by genre** -- Each genre with how many tracks were sold and the sales, highest first.
-- Reports, for Run Report (Alt+Shift+R): sales by employee.
+- Reports, for Run Report (Alt+Shift+R): Sales By Employee.
 - Scripts, for Invoke Script (Alt+V): Graphics Milliseconds Histogram, Statistics Milliseconds Summary, Tracks Top Milliseconds.
 
 **ContactTrail** (4 views):
@@ -687,7 +687,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **contacts by enterprise** -- Each employer or organization with how many contacts work there, most first.
 - **contacts by group** -- Each group with how many contacts are in it, most first.
 - **contacts by state** -- Each state with how many contacts live in it, most first.
-- Reports, for Run Report (Alt+Shift+R): address book.
+- Reports, for Run Report (Alt+Shift+R): Address Book.
 - Scripts, for Invoke Script (Alt+V): Emergency Contacts, Graphics State Bar Chart, Group Roster, Import Outlook Contacts, Phone List, Statistics State Frequency.
 
 **DescribedFilms** (5 views):
@@ -697,7 +697,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **films by year** -- Each year of release with how many described films it has, latest first.
 - **films on most services** -- Each film with how many services offer it described, most services first.
 - **films without offers** -- The films with no offer from any service, so where to watch them is unknown.
-- Reports, for Run Report (Alt+Shift+R): watch list.
+- Reports, for Run Report (Alt+Shift+R): Watch List.
 - Scripts, for Invoke Script (Alt+V): Documentaries, Free To Watch, Graphics Rating Bar Chart, Newest, Services Count, Statistics Rating Frequency.
 
 **DisabilityEmployment** (3 views):
@@ -705,7 +705,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **conditions by publications** -- Each disability or condition with how many guides are about it and how many publications mention it, most first.
 - **publications by size** -- Every publication from longest to shortest, with its words and headings.
 - **words by kind** -- Each kind of publication with how many there are and their words, most words first.
-- Reports, for Run Report (Alt+Shift+R): words by kind.
+- Reports, for Run Report (Alt+Shift+R): Words By Kind.
 - Scripts, for Invoke Script (Alt+V): Accommodation Series, By Agency, Graphics Kind Bar Chart, Hiring, Job Seekers, Statistics Words Summary.
 
 **Doors** (6 views):
@@ -716,7 +716,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
 - **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
-- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jim Morrison Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Paul Rothchild Productions, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **Eagles** (6 views):
@@ -727,7 +727,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
 - **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
-- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Bill Szymczyk Productions, Concerts, Glyn Johns Productions, Graphics Kind Bar Chart, Henley Frey Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **FilmAwards** (6 views):
@@ -738,7 +738,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by director** -- Each director with how many films won and how many wins they have, most wins first.
 - **wins by film** -- Each film, with the number of wins, the first and last year, and the prizes, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Film, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
 
 **JobTrail** (5 views):
@@ -748,7 +748,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **actions by month** -- Each month with how many job-search actions were taken and how many count toward a requirement, latest first.
 - **jobs by source** -- Each source of job leads with how many jobs came from it, most first.
 - **jobs by status** -- Each status, such as applied or interviewing, with how many jobs have it, most first.
-- Reports, for Run Report (Alt+Shift+R): work search record, other activity, pipeline summary, follow up schedule, contact directory, application history, interview preparation.
+- Reports, for Run Report (Alt+Shift+R): Application History, Contact Directory, Follow Up Schedule, Interview Preparation, Other Activity, Pipeline Summary, Work Search Record.
 - Scripts, for Invoke Script (Alt+V): Accommodation Requests, Add Job from Posting, Ats Experience, Concerns, Disclosure By Job, Graphics Status Bar Chart, Import Outlook Contacts, Neglected Contacts, Stale Applications, Statistics Status Frequency, Today, Weekly Count.
 
 **JournalismAwards** (5 views):
@@ -758,7 +758,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by journalist** -- Each journalist, with the number of wins, the first and last year, and the prizes, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Journalist, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
 
 **LifeSkills** (4 views):
@@ -767,7 +767,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **resources by path** -- Each learning path with how many resources it includes and their total minutes.
 - **resources by publisher** -- Each publisher with how many resources come from it, most first.
 - **resources by topic** -- Each topic with how many resources cover it, most first.
-- Reports, for Run Report (Alt+Shift+R): practice paths, marked sources.
+- Reports, for Run Report (Alt+Shift+R): Marked Sources, Practice Paths.
 - Scripts, for Invoke Script (Alt+V): Compare Planning, Find Listening, Government Guidance, Graphics Format Bar Chart, Research and Practice, Statistics Seconds Summary, With Playback.
 
 **MichaelJackson** (5 views):
@@ -777,7 +777,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **events by year** -- Each year with how many events it has, by category.
 - **performances by person** -- Each person with how many events they performed at, most first.
 - **works by director** -- Each director with the films and videos they directed, most first.
-- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Jackson 5 Years, Longest Tracks, Most Recorded Songs, Music Videos, Official Videos, Playable Songs, Quincy Jones Productions, Songs He Wrote, Statistics Category Frequency, Studio Albums, Tour Dates.
 
 **MusicAwards** (6 views):
@@ -788,7 +788,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by genre** -- Each genre with how many recordings won and how many wins they have, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
 - **wins by recording** -- Each recording, with the number of wins, the first and last year, and the prizes, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Recording, Graphics Genre Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Year Summary, Wins by Year.
 
 **MusicTrail** (6 views):
@@ -799,7 +799,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **albums without performer** -- The albums no performer is linked to as recording them.
 - **band members by band** -- Each band with its members, from the member_of maps.
 - **performers by nationality** -- Each nationality with how many performers have it, most first.
-- Reports, for Run Report (Alt+Shift+R): listening list.
+- Reports, for Run Report (Alt+Shift+R): Listening List.
 - Scripts, for Invoke Script (Alt+V): Albums By Decade, Graphics Genre Bar Chart, Statistics Year Summary, Top 5 By Genre.
 
 **NFBResolutions** (7 views):
@@ -811,7 +811,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **resolutions by year** -- Each convention year with its place and how many resolutions it adopted or not, and their words, latest first.
 - **resolutions without topic** -- The resolutions whose words match none of the topics, for a curator to place, newest first.
 - **topics by decade** -- Each decade with how many resolutions it has on each of the five largest topics, latest first.
-- Reports, for Run Report (Alt+Shift+R): latest resolutions, marked resolutions.
+- Reports, for Run Report (Alt+Shift+R): Latest Resolutions, Marked Resolutions.
 - Scripts, for Invoke Script (Alt+V): Commendations, Find Braille, Graphics Action Bar Chart, Latest Convention, Most Cited, Statistics Words Summary, Technology.
 
 **northwind** (5 views):
@@ -821,7 +821,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **sales by customer** -- Each customer with their orders and sales after discount, highest first.
 - **sales by employee** -- Each employee with the orders they took and their sales after discount, highest first.
 - **sales by product** -- Each product with units sold and sales after discount, highest first.
-- Reports, for Run Report (Alt+Shift+R): products above average price.
+- Reports, for Run Report (Alt+Shift+R): Products Above Average Price.
 - Scripts, for Invoke Script (Alt+V): Graphics Unit Price Histogram, NorthwindRowCounts, RecentOrders, Statistics Unit Price Summary.
 
 **RadioTrail** (6 views):
@@ -832,7 +832,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **stations by language** -- Each language with how many stations broadcast in it, most first.
 - **stations by state** -- Each state or province with how many stations it has, for the countries that give one, most first.
 - **stations without stream** -- The stations with no stream url, so they cannot be played from DbDo.
-- Reports, for Run Report (Alt+Shift+R): favorites playlist, most played, favorites guide.
+- Reports, for Run Report (Alt+Shift+R): Favorites Guide, Favorites Playlist, Most Played.
 - Scripts, for Invoke Script (Alt+V): English Around the World, Game Day, Graphics Codec Bar Chart, Most Voted, News and Talk, Statistics Votes Summary.
 
 **RecipeTrail** (5 views):
@@ -842,7 +842,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **recipes by cuisine** -- Each cuisine with how many recipes it has and their average total minutes.
 - **recipes by ingredient count** -- Every recipe with how many ingredients it uses, fewest first.
 - **recipes by total time** -- Every recipe from quickest to slowest, with its preparation, cooking and total minutes.
-- Reports, for Run Report (Alt+Shift+R): cookbook.
+- Reports, for Run Report (Alt+Shift+R): Cookbook.
 - Scripts, for Invoke Script (Alt+V): Graphics Cuisine Bar Chart, Quick Meals, Recipe Ingredients, Shopping List, Statistics Cook Minutes Summary.
 
 **RollingStones** (6 views):
@@ -853,7 +853,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
 - **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
 - **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
-- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jagger Richards Songs, Jimmy Miller Productions, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **ScienceAwards** (6 views):
@@ -864,7 +864,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by field** -- Each field with how many scientists won and how many wins they have, most wins first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
 - **wins by scientist** -- Each scientist, with the number of wins, the first and last year, and the prizes, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Scientist, Graphics Field Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
 
 **SpeechImpact** (3 views):
@@ -872,7 +872,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **citations by kind** -- Each kind of citation, such as a news story or a law, with how many there are, most first.
 - **speeches by evidence** -- Each speech with how many citations give evidence of its impact, most first.
 - **speeches by impact type** -- Each type of impact with how many speeches had it, most first.
-- Reports, for Run Report (Alt+Shift+R): speeches by date.
+- Reports, for Run Report (Alt+Shift+R): Speeches By Date.
 - Scripts, for Invoke Script (Alt+V): Diplomatic Responses, Find Transcript, Graphics Impact Type Bar Chart, Impact Index, Source Trail, Statistics Impact Type Frequency.
 
 **SportsAwards** (6 views):
@@ -883,7 +883,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by prize** -- Each prize with how many wins it has, how many different winners, and the years it covers, most wins first.
 - **wins by sport** -- Each sport with how many athletes won and how many wins they have, most wins first.
-- Reports, for Run Report (Alt+Shift+R): wins by year.
+- Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Athlete, Graphics Sport Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
 
 **TalkingBookTopics** (5 views):
@@ -893,7 +893,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **books by category** -- Each category with how many talking books it has, most first.
 - **books by narrator** -- Each narrator with how many talking books they read, most first.
 - **issues by size** -- Every issue from most books announced to fewest.
-- Reports, for Run Report (Alt+Shift+R): wish list.
+- Reports, for Run Report (Alt+Shift+R): Wish List.
 - Scripts, for Invoke Script (Alt+V): Blindness, Books By Year, Civil War Nonfiction, Digital Players, Graphics Annotation Source Bar Chart, Guide Dogs, Mysteries in Scotland, Narrators, No Strong Language, Space Flight, Statistics Annotation Source Frequency.
 
 **TechTraining** (4 views):
@@ -902,7 +902,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **presentations by presenter** -- Each presenter with how many presentations they gave and their total hours, most first.
 - **presentations by series** -- Each series with how many presentations it has and their total hours, most first.
 - **presentations by year** -- Each year with how many presentations it has and their total hours, latest first.
-- Reports, for Run Report (Alt+Shift+R): listening list.
+- Reports, for Run Report (Alt+Shift+R): Listening List.
 - Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Newest, Quick Lessons, Statistics Minutes Summary.
 
 **WCAG** (11 views):
@@ -918,7 +918,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **techniques by criterion** -- Each success criterion with how many sufficient, advisory and failure techniques and ACT rules it has, most first.
 - **techniques by technology** -- Each technology, such as HTML or ARIA, with how many techniques it has and how many criteria they serve.
 - **terms by criteria** -- Each defined term with how many success criteria use it, most used first.
-- Reports, for Run Report (Alt+Shift+R): criteria by version and level.
+- Reports, for Run Report (Alt+Shift+R): Criteria By Version And Level.
 - Scripts, for Invoke Script (Alt+V): By Guideline, Failures By Criterion, Graphics Level Bar Chart, Level AA Checklist, New Since 2.0, Statistics Words Summary.
 
 <!-- views list ends -->
@@ -930,7 +930,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 ### To produce something to keep or share
 
 - **Export Data** (Control+Shift+X) writes the grid -- shown columns, kept records -- to a file: CSV, TSV, Markdown, a web page, Excel, Word, JSON, an .inix table, or another database. It is the one way to write data to a file.
-- **Run Report** (Alt+Shift+R) writes a designed document from a report definition, the same way every time, from the whole table rather than the grid. Definitions live in report.inix beside the database (see "The report-template language" in Part 6); BookTrail, ContactTrail, RadioTrail and TechTraining come with some.
+- **Run Report** (Alt+Shift+R) writes a designed document from a saved report, the same way every time, from the whole table rather than the grid. Each report is a Markdown file named Report-<Name>.md beside the database, or carried inside it (see "The report language" in Part 6); every database that comes with DbDo has at least one.
 - **Print** (File menu, no key) prints the current record or the marked ones. Control+P plays media, as in every Homer app.
 - **The clipboard:** Copy Cell (Control+C) and Copy Append (Alt+C); Copy Append Record (Alt+Shift+C); and, on the Misc menu, Copy Column, Copy Grid, and Copy Visible Cells, as text that pastes into a spreadsheet. See "Separators for copies and text files" in Part 4.
 - **Save As** (Control+Shift+S) copies the whole database, to keep it or to change its format.
@@ -943,7 +943,7 @@ A **script** is a file that does a task again, run with **Invoke Script** (Alt+V
 - **.dbdo -- a saved sequence of DbDo commands,** one per line, as typed at the dot prompt: filter, order, select columns, export. For a routine you would otherwise do by hand each week, such as JobTrail's Stale Applications.
 - **.js -- a program,** in JScript .NET, for work that needs decisions and loops: reading and changing records one by one, or bringing data in from another program, such as ContactTrail's Import Outlook Contacts.
 
-The same JScript .NET works inside Evaluate Expression and in a report definition's {{ ... }} expressions, so learning it once serves all three.
+The same JScript .NET works inside Evaluate Expression and in a report's {{js}} expressions, so learning it once serves all three.
 
 A .js script can also drive the window it runs in. **frm.showTable("albums")** opens a table or view, with no filter. **frm.statistics("Frequency", "genre")** shows Generate Statistics' report, and **frm.graphics("Bar chart", "genre")** draws Generate Graphics' chart, from every record in view, with no dialog: the first word is one of the dialog's kinds, and the second names the columns, separated by commas, or is empty for the shown columns. The Statistics and Graphics scripts every database carries are written this way.
 
@@ -991,7 +991,7 @@ Think of a well-made database as a small app. A knowledge base of guides can car
 - **Your own choices stay yours.** The columns, orders and filters you pick are saved beside your copy, never inside the .db, so opening a shared database never changes it.
 - **Every template carries its own files,** so a template copied anywhere keeps its scripts and reports.
 
-Each carried file's **kind** names its format in the same words a column's declared type uses -- TEXTSQL for a question, TEXTDBDO for a routine, TEXTJSCRIPT for a program, TEXTINIX for a report definition or settings -- since one column holds them all. DbDo knows forty column types, from the kit's vocabulary, and offers every one when you define a table. A name's first word says how it is stored -- TEXT for text, BLOB for bytes -- and the rest names the format by its usual file extension, as downloads do: TEXTJSON, TEXTICS and TEXTSQL hold text in those formats and are edited on several lines; BLOBPNG, BLOBPDF and BLOBMP3 hold pictures, documents and sound; and TEXTURL, TEXTEMAIL, TEXTPHONE and TEXTPATH hold a single web address, email address, phone number or file path, each with its natural action.
+Each carried file's **kind** names its format in the same words a column's declared type uses -- TEXTSQL for a question, TEXTDBDO for a routine, TEXTJSCRIPT for a program, TEXTMARKDOWN for a report, TEXTINIX for settings -- since one column holds them all. DbDo knows forty column types, from the kit's vocabulary, and offers every one when you define a table. A name's first word says how it is stored -- TEXT for text, BLOB for bytes -- and the rest names the format by its usual file extension, as downloads do: TEXTJSON, TEXTICS and TEXTSQL hold text in those formats and are edited on several lines; BLOBPNG, BLOBPDF and BLOBMP3 hold pictures, documents and sound; and TEXTURL, TEXTEMAIL, TEXTPHONE and TEXTPATH hold a single web address, email address, phone number or file path, each with its natural action.
 
 The files are kept in DbDo's own table, **files**, beside defs and maps; DbDo leaves all three out of Open Table, as tables of its own, except in a design window, where Open Table lists only them. A program in another language, such as RadioTrail's fetchStations.py, which needs Python to refresh the station list, is not carried: it is a tool, not part of the database.
 
@@ -1061,7 +1061,7 @@ DbDo runs your SQL against the live connection, so queries see uncommitted conte
 
 ### The scripting engine
 
-DbDo's scripting language is **JScript .NET**. The same engine powers three things, so learning it once pays off in all of them: **Invoke Script** for `.js` scripts, **Evaluate Expression** (Control+Equals) for one-off calculations, and the `{{ ... }}` expressions inside report templates.
+DbDo's scripting language is **JScript .NET**. The same engine powers three things, so learning it once pays off in all of them: **Invoke Script** for `.js` scripts, **Evaluate Expression** (Control+Equals) for one-off calculations, and the `{{js}}` expressions inside reports.
 
 - **Evaluate Expression** (Control+Equals) prompts for an expression, evaluates it, and speaks and shows the result — `2+2*10`, string manipulation, date math. The result is shown rather than only copied, so it stays reachable even where clipboard access is restricted. The last expression is remembered for quick tweaking.
 - In scripts and report expressions, field values are available for substitution and computation, so an expression can combine, format, or conditionally choose field values.
@@ -1336,33 +1336,29 @@ When DbDo starts, it checks the web for a newer version. A few seconds after the
 | NUMERIC | number | number |
 | BLOB | binary | — |
 
-### The report-template language
+### The report language
 
-A report definition is a `[section]` in a **report.inix** file beside the database. Directives configure the source; bands lay out the text.
+A report is one Markdown file named **Report-<Name>.md** beside the database, such as Report-Reading-Log.md, which Run Report (Alt+Shift+R) lists as Reading Log. It is written in Markdown with Handlebars tags, a language many people already know, and you read it top to bottom in the order its output takes.
 
-**Directives** (at the top of the section):
+**The front matter** comes first, between two lines of three hyphens:
 
-- `@table` — the table to read.
-- `@group` — a field to group by (implies sorting by that field).
-- `@filter` — an optional Where condition.
-- `@sort` — an optional sort order.
+- `table:` -- the table or view the report reads.
+- `filter:` -- an optional Where condition, such as `status = 'favorite'`.
+- `sort:` -- an optional order, such as `name`.
+- `group:` -- an optional field to group by.
+- `description:` -- one sentence, said by Shift+F1 in Run Report's list.
 
-**Bands** (each is a block of literal text with substitutions):
+**The tags:**
 
-- `header` / `footer` — once at the top and bottom of the report.
-- `detail` — repeated once per record.
-- `separator` — between detail records.
-- `group_header` / `group_footer` — at the start and end of each group.
+- `{{field}}` -- the value of a field.
+- `{{#each records}}` ... `{{/each}}` -- lines repeated for each record. `{{#each groups}}` repeats for each group, with `{{key}}` its value.
+- `{{#if field}}` ... `{{/if}}` -- lines written only when the field has a value, so an empty field leaves no line.
+- `{{count}}` -- how many records; `{{plural count "book"}}` -- book or books, to match.
+- `{{sum records "pages"}}` -- a total; `avg`, `min` and `max` work the same way.
+- `{{today}}` -- the date.
+- `{{!-- a note --}}` -- a comment, omitted from output.
 
-**Inside a band:**
-
-- `$field` or `${field}` — insert the value of a field.
-- `{{ expression }}` — evaluate a JScript expression (field values are in scope).
-- `{# comment #}` — a comment, omitted from output.
-- Footer bands can use aggregates: `$count`, `$sum_<field>`, `$avg_<field>`, `$min_<field>`, `$max_<field>`.
-- A line that resolves to blank can be suppressed, and runs of whitespace normalized, so grouped output stays tidy.
-
-Reports render to Markdown, which you can convert to HTML, DOCX, or PDF.
+A tag alone on its line leaves no line behind, so spacing and indentation are yours to choose. Reports are saved as Markdown, which you can convert to HTML, DOCX, or PDF. Developer.md describes the language in full, with examples.
 
 ### The .inix configuration format
 
@@ -1688,7 +1684,7 @@ database:
 
     BookTrail\BookTrail.db      the database
     BookTrail\BookTrail.inix    which table it opens on, and what each row says
-    BookTrail\report.inix       its reports, if it has any
+    BookTrail\Report-*.md       its reports, if it has any
     BookTrail\*.dbdo, *.sql     its own scripts
 
 DbDo finds them by the folder, so two databases never read each other's

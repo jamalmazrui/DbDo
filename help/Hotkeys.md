@@ -185,7 +185,7 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   R for Recent.\
   Alt+R
 - Run Report\
-  Render a saved report definition to a Markdown document. A report reads the whole physical table, not the grid view, so it comes out the same whatever your filter or order. R for Run.\
+  Write a saved report of the whole table, the same whatever your filter or order. R for Run.\
   Alt+Shift+R
 - Save\
   Save changes to disk (writes an open workbook back to its .xlsx; a .db is already saved as you go). S for Save.\
@@ -370,13 +370,13 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Order the records by the fields you choose. O for Order.\
   Alt+O
 - Query History\
-  Q for Query.\
+  Run again an SQL statement you ran before. Q for Query.\
   Alt+Shift+Q
 - Reverse Order\
   Reverse the order of the records. O for Order. Shift reverses Order Records.\
   Alt+Shift+O
 - Run Query\
-  Q for Query.\
+  Run an SQL statement against the open database; a SELECT opens its rows in a new window. Q for Query.\
   Control+Q
 - Table Properties\
   Alt+Enter
@@ -653,9 +653,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Reverse the order of the records.\
   Reverse Order
 - Alt+Shift+Q\
+  Run again an SQL statement you ran before.\
   Query History
 - Alt+Shift+R\
-  Render a saved report definition to a Markdown document. A report reads the whole physical table, not the grid view, so it comes out the same whatever your filter or order.\
+  Write a saved report of the whole table, the same whatever your filter or order.\
   Run Report
 - Alt+Shift+S\
   Read statistics of the records and columns you choose: profile, summary, frequency, group, relation or cross-tab.\
@@ -734,6 +735,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Play the current record's stream address in the Homer Player; with records marked, play all of them.\
   Play Media
 - Control+Q\
+  Run an SQL statement against the open database; a SELECT opens its rows in a new window.\
   Run Query
 - Control+R\
   Replace text in the current field of the current or marked records, after a test that shows every change.\
@@ -1233,6 +1235,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Activate the previous open window.\
   Control+Shift+Tab
 - Query History\
+  Run again an SQL statement you ran before.\
   Alt+Shift+Q
 - Read Bookmarked Records\
   Read the bookmarked records in view, from the first, every shown column.\
@@ -1316,9 +1319,10 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Reverse the order of the records.\
   Alt+Shift+O
 - Run Query\
+  Run an SQL statement against the open database; a SELECT opens its rows in a new window.\
   Control+Q
 - Run Report\
-  Render a saved report definition to a Markdown document. A report reads the whole physical table, not the grid view, so it comes out the same whatever your filter or order.\
+  Write a saved report of the whole table, the same whatever your filter or order.\
   Alt+Shift+R
 - Save\
   Save changes to disk (writes an open workbook back to its .xlsx; a .db is already saved as you go).\

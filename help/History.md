@@ -5,8 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 11 December 2026, midday -- reports in Markdown with Handlebars tags
+
+- **A report is now one Markdown file.** Each report is a file named Report-<Name>.md, such as Report-Reading-Log.md, which Run Report (Alt+Shift+R) lists as Reading Log. You read it top to bottom in the order of its output: a few lines of front matter naming its table, filter, sort and group, then Markdown with Handlebars tags, a language many people already know. `{{field}}` writes a value, `{{#each records}}` repeats lines for each record, and `{{#if field}}` writes lines only when the field has a value. DbDo adds `{{plural count "book"}}` to match a noun to its count, `{{sum records "pages"}}` and its partners for totals, and `{{js}}` for a JScript expression.
+- **Spacing is yours.** A tag alone on its line leaves no line behind, so you may lay tags out as reads best. A dollar sign stays a dollar sign, and a nested list keeps its indentation; the old language erased a "$5" and flattened indented lines.
+- **Every report was converted.** The build turned all 48 reports of the 32 databases that had them into Report files, and packs them inside each database. JobTrail's pipeline summary now prints the date a job was applied for; the old report printed the field's name instead.
+- **Shift+F1 in Run Report's list** says what each report holds, from its description.
+- **A report of your own** made before today, in a report.inix, is no longer read; Developer.md says how to convert it.
+
 ## 11 December 2026, morning -- Game Day in RadioTrail
 
+- **Run Query is described again.** The description of Run Query (Control+Q) still sat under its retired name, Invoke SQL, so Key Describer, Shift+F1 and the Alternate Menu had nothing to say about it or Query History, and its dialog was titled Invoke SQL. Both commands are described now, and the dialog is titled Run Query.
 - **A Game-Day search for football fans.** RadioTrail's new saved search lists every station that carries an NFL team's games on its radio network, team by team, from the network each station's Wikipedia article names. Within a team, the stations whose stream was confirmed working most recently come first. Pick one and press Control+P to play it. If a station goes quiet when the game starts -- many United States stations carry other programs on their web streams during NFL games -- play the next one down; a station in another market, or outside the United States, often carries the game, as Toronto's TSN 1050 does for the Bills.
 
 ## 11 December 2026 -- the bands, built and tuned

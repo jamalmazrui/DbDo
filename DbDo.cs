@@ -1796,85 +1796,10 @@ namespace DbDo
         }
     }
 
-    // ReportEngine: render a report template band against one record's
-    // fields. A band is multi-line text in which $field / ${field}
-    // expand to the record's values and {{ jscript-expression }} is
-    // evaluated by JScriptExpr (the same engine transfer maps use).
-    // {# ... #} is an inline comment. The rendering is line-oriented and
-    // mail-merge style: a line that carried a substitution token but came
-    // out blank is suppressed (so an absent field leaves no gap) and a
-    // surviving data line is trimmed with interior runs of spaces
-    // collapsed; a line with no token is emitted verbatim, preserving
-    // literal blank lines and Markdown structure.
-    public static class ReportEngine
-    {
-        private static readonly System.Text.RegularExpressions.Regex rxComment =
-            new System.Text.RegularExpressions.Regex("\\{#.*?#\\}");
-        private static readonly System.Text.RegularExpressions.Regex rxExpr =
-            new System.Text.RegularExpressions.Regex("\\{\\{(.*?)\\}\\}");
-        private static readonly System.Text.RegularExpressions.Regex rxField =
-            new System.Text.RegularExpressions.Regex("\\$\\{(\\w+)\\}|\\$(\\w+)");
-        private static readonly System.Text.RegularExpressions.Regex rxPlace =
-            new System.Text.RegularExpressions.Regex("\u0000(\\d+)\u0001");
-        private static readonly System.Text.RegularExpressions.Regex rxSpaces =
-            new System.Text.RegularExpressions.Regex(" {2,}");
-
-        // Render a whole band; returns its lines joined with CRLF (empty
-        // when the band is null/blank).
-        public static string renderBand(string sBand, Dictionary<string, string> dRow)
-        {
-            if (string.IsNullOrEmpty(sBand)) return "";
-            string[] aLines = sBand.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
-            List<string> lOut = new List<string>();
-            foreach (string sLine in aLines)
-            {
-                string sR = renderLine(sLine, dRow);
-                if (sR != null) lOut.Add(sR);
-            }
-            return string.Join("\r\n", lOut.ToArray());
-        }
-
-        // Render one line. Returns null to mean "suppress this line".
-        public static string renderLine(string sLine, Dictionary<string, string> dRow)
-        {
-            bool bHad = false;
-            string s = rxComment.Replace(sLine ?? "", "");
-
-            // {{ expression }} -> evaluate, stash, leave a placeholder so
-            // the $field pass below doesn't touch the result text.
-            List<string> lResults = new List<string>();
-            s = rxExpr.Replace(s, delegate(System.Text.RegularExpressions.Match m)
-            {
-                bHad = true;
-                string r = JScriptExpr.eval(m.Groups[1].Value.Trim(), "", dRow);
-                lResults.Add(r ?? "");
-                return "\u0000" + (lResults.Count - 1).ToString() + "\u0001";
-            });
-
-            // $field / ${field}
-            s = rxField.Replace(s, delegate(System.Text.RegularExpressions.Match m)
-            {
-                bHad = true;
-                string sName = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
-                string sVal;
-                return (dRow != null && dRow.TryGetValue(sName, out sVal) && sVal != null) ? sVal : "";
-            });
-
-            // Restore the {{ }} results.
-            s = rxPlace.Replace(s, delegate(System.Text.RegularExpressions.Match m)
-            {
-                int i = int.Parse(m.Groups[1].Value);
-                return (i >= 0 && i < lResults.Count) ? lResults[i] : "";
-            });
-
-            if (bHad)
-            {
-                string sNorm = rxSpaces.Replace(s, " ").Trim();
-                return (sNorm.Length == 0) ? null : sNorm;
-            }
-            return s;
-        }
-    }
+    // REPORTS ARE MARKDOWN WITH HANDLEBARS TAGS (11 December 2026). The banded report engine that stood here, with its
+    // $field and {{ jscript }} substitution, is retired: Jamal asked for a language that is not whitespace-dependent
+    // and joins Markdown with Handlebars. The kit's Homer.ReportTemplate is that language; DbDoManager.renderReport
+    // feeds it the records, and JScriptExpr still runs a report's {{js "..."}} expressions.
 
     public class DbDoManager : IDisposable
     {
@@ -10799,211 +10724,59 @@ namespace DbDo
             return iInserted;
         }
 
-        // generateReport: render a report template (.inix section) over the
-        // whole physical table (optionally scoped by @filter and ordered by
-        // @sort / @group), and return the resulting Markdown. Bands are
-        // header (once), detail (per record), separator (between records),
-        // footer (once), plus group_header/group_footer when @group is set.
-        // A report is reproducible: it does NOT depend on the current grid
-        // filter or sort (that is Generate from Grid's job). The live cursor is
-        // untouched. See ReportEngine for the per-line substitution rules.
-        public string generateReport(string sInixPath, string sSection)
+        // renderReport: a report, Markdown with Handlebars tags (Homer.ReportTemplate, kit 1.450.0), over the WHOLE
+        // physical table its front matter names -- not the grid's filter or order, so it comes out the same every time;
+        // Generate from Grid (Alt+Shift+G) is the one that follows the grid. The front matter's filter is an SQL Where
+        // condition and its sort an Order By list; with group, the records come in that field's order first, so each
+        // group is together however the sort reads. Every field of the table is in each record, by name. A report's
+        // {{js "..."}} runs in JScriptExpr, where $field is a field of the record (or group) it is used in. The live
+        // cursor is untouched.
+        public string renderReport(ReportTemplate oReport)
         {
             if (!hasRecordset()) throw new InvalidOperationException("No recordset open. Open a table first.");
-            if (string.IsNullOrEmpty(sInixPath) || !File.Exists(sInixPath))
-                throw new FileNotFoundException("Report template (.inix) not found.", sInixPath);
-
-            InixCodec.Section sec = null;
-            foreach (InixCodec.Section s in InixCodec.read(sInixPath))
-                if (string.Equals(s.Name, sSection, StringComparison.OrdinalIgnoreCase)) { sec = s; break; }
-            if (sec == null) throw new Exception("The report file has no section named [" + sSection + "].");
-
-            string sWantTable = sec.get("@table");
-            if (!string.IsNullOrEmpty(sWantTable) && !string.IsNullOrEmpty(sCurrentTable)
-                && !string.Equals(sWantTable.Trim(), sCurrentTable, StringComparison.OrdinalIgnoreCase))
-                throw new Exception("This report is for table '" + sWantTable.Trim()
-                    + "'. Open that table first (the current table is '" + sCurrentTable + "').");
-
-            string sHeader = sec.get("header");
-            string sDetail = sec.get("detail");
-            string sFooter = sec.get("footer");
-            string sGroupHeader = sec.get("group_header");
-            string sGroupFooter = sec.get("group_footer");
-            string sSeparator = resolveSeparator(sec.get("separator"));
-
-            // Optional single-level grouping. When set, the report is
-            // sorted by the group field automatically (so it is never wrong
-            // because the user forgot to sort), and the group_header /
-            // group_footer bands fire as the key changes. With no @group a
-            // report is exactly the flat header/detail/footer it was before.
-            string sGroup = sec.get("@group");
-            sGroup = string.IsNullOrEmpty(sGroup) ? null : sGroup.Trim();
-
+            string sWantTable = oReport.setting("table");
+            if (sWantTable.Length > 0 && !string.IsNullOrEmpty(sCurrentTable) && !string.Equals(sWantTable, sCurrentTable, StringComparison.OrdinalIgnoreCase))
+                throw new Exception("This report is for the " + sWantTable + " table, and the window shows " + sCurrentTable + ".");
             List<string> lFields = getFieldNames();
-            if (sGroup != null)
-            {
-                bool bFound = false;
-                foreach (string sFn in lFields)
-                    if (string.Equals(sFn, sGroup, StringComparison.OrdinalIgnoreCase)) { bFound = true; break; }
-                if (!bFound) throw new Exception("This report groups by '" + sGroup
-                    + "', which is not a column of '" + sCurrentTable + "'.");
-            }
-
-            // Read the WHOLE physical table -- not the current filtered
-            // grid view -- so a report is reproducible and independent of
-            // whatever filter/sort the user happens to have on screen. This
-            // is the deliberate contrast with Generate from Grid (Alt+Shift+G),
-            // which acts on the virtual grid. Optional @filter (a SQL WHERE
-            // fragment) and @sort (an ORDER BY fragment) let a report scope
-            // and order itself. queryRowsSql runs on the shared connection
-            // and never disturbs the live cursor.
-            string sFilter = sec.get("@filter"); sFilter = string.IsNullOrEmpty(sFilter) ? null : sFilter.Trim();
-            string sSort   = sec.get("@sort");   sSort   = string.IsNullOrEmpty(sSort) ? null : sSort.Trim();
-            StringBuilder sbCols = new StringBuilder();
-            foreach (string sFn in lFields)
-            {
-                if (sbCols.Length > 0) sbCols.Append(", ");
-                sbCols.Append("\"").Append(sFn.Replace("\"", "\"\"")).Append("\"");
-            }
-            StringBuilder sbSql = new StringBuilder();
-            sbSql.Append("SELECT ").Append(sbCols).Append(" FROM \"")
-                 .Append(sCurrentTable.Replace("\"", "\"\"")).Append("\"");
-            if (sFilter != null) sbSql.Append(" WHERE ").Append(sFilter);
-            if (sSort != null) sbSql.Append(" ORDER BY ").Append(sSort);
-
-            List<Dictionary<string, string>> lRows = new List<Dictionary<string, string>>();
-            int iFound;
-            List<string[]> lRaw = queryRowsSql(sbSql.ToString(), int.MaxValue, out iFound);
-            foreach (string[] aRow in lRaw)
-            {
-                Dictionary<string, string> dRow = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                for (int i = 0; i < lFields.Count; i++)
-                    dRow[lFields[i]] = (i < aRow.Length && aRow[i] != null) ? aRow[i] : "";
-                lRows.Add(dRow);
-            }
-
-            if (sGroup != null && lRows.Count > 1) stableSortByField(lRows, sGroup);
-
-            Dictionary<string, string> dEmpty = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, string> dGrand = computeAggregates(lRows, lFields);
-
-            List<string> lBlocks = new List<string>();
-            string sHd = ReportEngine.renderBand(sHeader, mergeDicts(dEmpty, dGrand));
-            if (!string.IsNullOrEmpty(sHd)) lBlocks.Add(sHd);
-
-            if (sGroup == null)
-            {
-                appendDetailBlocks(lBlocks, sDetail, lRows, sSeparator);
-            }
-            else
-            {
-                int i = 0;
-                while (i < lRows.Count)
-                {
-                    string sKey; lRows[i].TryGetValue(sGroup, out sKey); sKey = sKey ?? "";
-                    List<Dictionary<string, string>> lGroup = new List<Dictionary<string, string>>();
-                    while (i < lRows.Count)
-                    {
-                        string sK2; lRows[i].TryGetValue(sGroup, out sK2); sK2 = sK2 ?? "";
-                        if (!string.Equals(sK2, sKey, StringComparison.OrdinalIgnoreCase)) break;
-                        lGroup.Add(lRows[i]); i++;
-                    }
-                    // Group context: the group's first row (for fields like
-                    // the group key itself) overlaid with the group's totals.
-                    Dictionary<string, string> dGroupCtx = mergeDicts(lGroup[0], computeAggregates(lGroup, lFields));
-                    string sGh = ReportEngine.renderBand(sGroupHeader, dGroupCtx);
-                    if (!string.IsNullOrEmpty(sGh)) lBlocks.Add(sGh);
-                    appendDetailBlocks(lBlocks, sDetail, lGroup, sSeparator);
-                    string sGf = ReportEngine.renderBand(sGroupFooter, dGroupCtx);
-                    if (!string.IsNullOrEmpty(sGf)) lBlocks.Add(sGf);
-                }
-            }
-
-            string sFt = ReportEngine.renderBand(sFooter, mergeDicts(dEmpty, dGrand));
-            if (!string.IsNullOrEmpty(sFt)) lBlocks.Add(sFt);
-
-            DbDoLog.write("generateReport: [" + sSection + "] over " + lRows.Count + " record(s)"
-                + (sGroup == null ? "" : " grouped by " + sGroup));
-            return string.Join("\r\n\r\n", lBlocks.ToArray()) + "\r\n";
-        }
-
-        // Render each row's detail band into a block and append to lBlocks,
-        // inserting the separator between consecutive detail blocks.
-        private void appendDetailBlocks(List<string> lBlocks, string sDetail,
-            List<Dictionary<string, string>> lRows, string sSeparator)
-        {
-            List<string> lDetail = new List<string>();
-            foreach (Dictionary<string, string> dRow in lRows)
-            {
-                string sBlock = ReportEngine.renderBand(sDetail, dRow);
-                if (!string.IsNullOrEmpty(sBlock)) lDetail.Add(sBlock);
-            }
-            for (int i = 0; i < lDetail.Count; i++)
-            {
-                if (i > 0 && !string.IsNullOrEmpty(sSeparator)) lBlocks.Add(sSeparator);
-                lBlocks.Add(lDetail[i]);
-            }
-        }
-
-        // Overlay dExtra onto a copy of dBase (dExtra wins on conflict).
-        private static Dictionary<string, string> mergeDicts(
-            Dictionary<string, string> dBase, Dictionary<string, string> dExtra)
-        {
-            Dictionary<string, string> d = new Dictionary<string, string>(dBase, StringComparer.OrdinalIgnoreCase);
-            foreach (KeyValuePair<string, string> kvp in dExtra) d[kvp.Key] = kvp.Value;
-            return d;
-        }
-
-        // Stable in-place sort of rows by a field, case-insensitive, ties
-        // broken by original position (so within a group the current order
-        // is preserved).
-        private static void stableSortByField(List<Dictionary<string, string>> lRows, string sField)
-        {
-            List<KeyValuePair<int, Dictionary<string, string>>> lIdx =
-                new List<KeyValuePair<int, Dictionary<string, string>>>();
-            for (int i = 0; i < lRows.Count; i++)
-                lIdx.Add(new KeyValuePair<int, Dictionary<string, string>>(i, lRows[i]));
-            lIdx.Sort(delegate(KeyValuePair<int, Dictionary<string, string>> a,
-                               KeyValuePair<int, Dictionary<string, string>> b)
-            {
-                string ka; a.Value.TryGetValue(sField, out ka); ka = ka ?? "";
-                string kb; b.Value.TryGetValue(sField, out kb); kb = kb ?? "";
-                int c = string.Compare(ka, kb, StringComparison.OrdinalIgnoreCase);
-                return (c != 0) ? c : a.Key.CompareTo(b.Key);
-            });
-            lRows.Clear();
-            foreach (KeyValuePair<int, Dictionary<string, string>> kv in lIdx) lRows.Add(kv.Value);
-        }
-
-        // Compute aggregate pseudo-fields over a set of rows: $count, and
-        // for every field $sum_/$avg_/$min_/$max_ over the values that parse
-        // as numbers (blanks and non-numbers ignored). These become ordinary
-        // $-fields in the header/footer and group_header/group_footer bands.
-        private static Dictionary<string, string> computeAggregates(
-            List<Dictionary<string, string>> lRows, List<string> lFields)
-        {
-            Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            d["count"] = lRows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string sGroup = oReport.setting("group");
+            if (sGroup.Length > 0 && !lFields.Exists(delegate(string sName) { return string.Equals(sName, sGroup, StringComparison.OrdinalIgnoreCase); }))
+                throw new Exception("This report groups by " + sGroup + ", which is not a field of " + sCurrentTable + ".");
+            StringBuilder sbColumns = new StringBuilder();
             foreach (string sField in lFields)
             {
-                double dSum = 0, dMin = 0, dMax = 0;
-                int n = 0;
-                foreach (Dictionary<string, string> dRow in lRows)
-                {
-                    string sVal; double v;
-                    if (dRow.TryGetValue(sField, out sVal) && tryParseNumber(sVal, out v))
-                    {
-                        if (n == 0) { dMin = v; dMax = v; }
-                        else { if (v < dMin) dMin = v; if (v > dMax) dMax = v; }
-                        dSum += v; n++;
-                    }
-                }
-                d["sum_" + sField] = formatNumber(dSum);
-                d["avg_" + sField] = (n > 0) ? formatNumber(dSum / n) : "";
-                d["min_" + sField] = (n > 0) ? formatNumber(dMin) : "";
-                d["max_" + sField] = (n > 0) ? formatNumber(dMax) : "";
+                if (sbColumns.Length > 0) sbColumns.Append(", ");
+                sbColumns.Append("\"").Append(sField.Replace("\"", "\"\"")).Append("\"");
             }
-            return d;
+            StringBuilder sbSql = new StringBuilder();
+            sbSql.Append("SELECT ").Append(sbColumns).Append(" FROM \"").Append(sCurrentTable.Replace("\"", "\"\"")).Append("\"");
+            string sFilter = oReport.setting("filter");
+            if (sFilter.Length > 0) sbSql.Append(" WHERE ").Append(sFilter);
+            string sSort = oReport.setting("sort");
+            List<string> lsOrder = new List<string>();
+            if (sGroup.Length > 0) lsOrder.Add("\"" + sGroup.Replace("\"", "\"\"") + "\" COLLATE NOCASE");
+            if (sSort.Length > 0) lsOrder.Add(sSort);
+            if (lsOrder.Count > 0) sbSql.Append(" ORDER BY ").Append(string.Join(", ", lsOrder.ToArray()));
+            int iFound;
+            List<string[]> lRaw = queryRowsSql(sbSql.ToString(), int.MaxValue, out iFound);
+            List<Dictionary<string, object>> lRecords = new List<Dictionary<string, object>>();
+            foreach (string[] aRow in lRaw)
+            {
+                Dictionary<string, object> dRecord = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < lFields.Count; i++) dRecord[lFields[i]] = (i < aRow.Length && aRow[i] != null) ? aRow[i] : "";
+                lRecords.Add(dRecord);
+            }
+            Func<string, IDictionary<string, object>, string> fnScript = delegate(string sExpr, IDictionary<string, object> dHere)
+            {
+                Dictionary<string, string> dText = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (KeyValuePair<string, object> kvp in dHere)
+                    if (kvp.Value == null || kvp.Value is string || kvp.Value.GetType().IsPrimitive)
+                        dText[kvp.Key] = kvp.Value == null ? "" : Convert.ToString(kvp.Value, System.Globalization.CultureInfo.InvariantCulture);
+                return JScriptExpr.eval(sExpr, "", dText);
+            };
+            string sText = oReport.render(lRecords, fnScript);
+            DbDoLog.write("renderReport: " + Path.GetFileName(oReport.sPath) + " over " + lRecords.Count + " record(s) of " + sCurrentTable
+                + (sGroup.Length > 0 ? ", grouped by " + sGroup : "") + "; SQL " + sbSql);
+            return sText;
         }
 
         private static bool tryParseNumber(string s, out double v)
@@ -11021,18 +10794,6 @@ namespace DbDo
             return v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        // Resolve a separator value: a keyword maps to its Markdown/text,
-        // anything else is treated as literal separator text; null means
-        // no separator was specified.
-        private static string resolveSeparator(string sRaw)
-        {
-            if (sRaw == null) return null;
-            string sKey = sRaw.Trim().ToLowerInvariant();
-            if (sKey == "blank") return "";       // rely on the inter-block blank line
-            if (sKey == "rule") return "---";     // Markdown thematic break
-            if (sKey == "page") return "\f";      // form feed (plain-text page break)
-            return sRaw;                          // literal separator text
-        }
 
         private void exportHtml(string sDestPath)
         {
@@ -17362,8 +17123,8 @@ namespace DbDo
                 "Alt+Shift+D. A button dialog: Add table, Defs table, Files table, Maps table and Table properties. DbDo's own tables open in a design window, where Open Table (Control+T) lists those three. With no database open, it offers New database and Open template database.");
             add("Generate Statistics",        "Read statistics of the records and columns you choose: profile, summary, frequency, group, relation or cross-tab", "Alt+Shift+S. The dataset dialog asks which columns, which records (all in view, the marked ones, or the current one), whether to arrange by column or by row, and the kind. The report opens in a window to read.");
             add("Generate Graphics",          "Draw a chart of the records and columns you choose, as a picture, a web page and an Excel workbook", "Alt+Shift+G. The same dataset dialog as Generate Statistics, with a Drawn by choice: Python draws a PNG, an SVG, a page with the takeaway and the numbers as a table, and a workbook with a native chart, into Documents, DbDo Charts; Excel draws the chart in Excel when Microsoft Office is installed.");
-            add("Run Report",              "Render a saved report definition to a Markdown document. A report reads the whole physical table, not the grid view, so it comes out the same whatever your filter or order.",
-                "Report definitions live in an .inix file beside the database whose [Global] section declares FileTask = report (each [section] is one report, with header/detail/footer/group bands, $field and {{ jscript }} substitution, and footer aggregates like $count and $sum_<field>). DbDo lists only the FileTask = report files -- so a transfer map or settings file in the same folder is never offered -- then writes Markdown you can convert to HTML/DOCX/PDF. A legacy file with report bands but no FileTask still works. The contrast to remember: Generate from Grid = analyze what you SEE (virtual grid, ad-hoc); Run Report = produce a DEFINED document from the physical table (reproducible).");
+            add("Run Report",              "Write a saved report of the whole table, the same whatever your filter or order",
+                "Alt+Shift+R. A report is a file named Report-<Name>.md, beside the database or carried inside it: Markdown with Handlebars tags, its front matter naming its table, filter, sort and group. Shift+F1 on a report in the list says what it holds. The report is saved where you choose and opens in your editor. Generate from Grid follows the grid instead; Developer.md describes the report language.");
             add("Graphics Column",           "Plot the column under the virtual cursor as an Excel chart",
                 "Type-aware: numeric -> histogram or box plot, date -> timeline or seasonal, boolean -> pie, text -> Pareto bar.");
             add("Copy Cell",          "Copy the value of the cell under the virtual cursor to the clipboard", "");
@@ -17387,7 +17148,12 @@ namespace DbDo
             add("Related Tables",           "Go into the records related to this one", "");
             add("Exit Child Table",         "Return from a child drill-down to the parent table", "");
             add("Exit to Root Table",   "Go back to the first table", "");
-            add("Invoke SQL",         "Run an ad-hoc SQL statement against the open database", "");
+            // THE NAME IT HAS (11 December 2026, Jamal noticed "Invoke SQL" left over): the command is Run Query, Q for
+            // Control+Q, and Query History is its partner; the description sat under the retired name, so neither was
+            // described in Key Describer, Shift+F1 or the Alternate Menu.
+            add("Run Query",          "Run an SQL statement against the open database; a SELECT opens its rows in a new window",
+                "Control+Q. A SELECT or WITH opens its rows in a window of their own: editable when they come from one table, read-only when they join tables or compute values. Any other statement runs, and DbDo says how many records it changed.");
+            add("Query History",      "Run again an SQL statement you ran before", "Alt+Shift+Q. Lists your recent statements, newest first; Enter runs the one you choose, the same way Run Query does.");
             add("Invoke Script",      "Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix)",
                 "The picker shows every .js (JScript .NET), .sql (SQL batch), and .dbdo (DbDo command batch) file in %LOCALAPPDATA%\\DbDo\\scripts, and every .inix file that is a macro (FileTask = macro). Type to filter the list; press Enter to run. The file extension determines the engine: .js gets full computational power and host objects (db, frm); .sql runs a semicolon-separated batch of statements; .dbdo dispatches each line through the dot-prompt as if you had typed it.");
 
@@ -27096,208 +26862,108 @@ namespace DbDo
             }
         }
 
-        // Produce Report: render a report template (.inix) over the
-        // current filtered set to a Markdown file and open it. The
-        // template language is documented in DbDo.md ("Report
-        // templates"); it reuses the same $field / {{ jscript }}
-        // substitution as transfer maps, and Markdown output converts
-        // cleanly to HTML, DOCX, or plain text with your own tools.
-        // Run Report (Alt+Shift+R): render a saved report definition over
-        // the whole PHYSICAL table to a Markdown file and open it. Report
-        // definitions live in a report.inix (or *.report.inix /
-        // *.reports.inix) file beside the database; each [section] is one
-        // report. We discover those files automatically and present a
-        // pick-list, falling back to a file browser only when none are
-        // found. This is the reproducible, definition-driven counterpart to
-        // Generate from Grid (Alt+Shift+G), which is ad-hoc over the grid view.
+        // Run Report (Alt+Shift+R): a report over the whole table it names, saved as a file and opened in the editor.
+        // REPORTS ARE MARKDOWN WITH HANDLEBARS TAGS (11 December 2026, Jamal: "I prefer something that integrates Markdown
+        // and Handlebars"). Each report is one file named Report-<Name>.md, beside the database or carried inside it,
+        // heard by its name as DbDo's other scripts are ("Favorite Stations"); its front matter names its table, filter,
+        // sort and group, and the description Shift+F1 says in the list. Its language is in Developer.md. A report reads
+        // the whole table, not the grid, so it comes out the same every time; Generate from Grid follows the grid. The
+        // banded report.inix of before is retired: DbDo's build turns each one into Report files.
         private void produceReportClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset())
             {
-                LbcMessage.show(this, "Open a database and pick a table first.",
+                LbcMessage.show(this, "Open a database and pick a table first.", "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            List<string> lsFiles = discoverReports();
+            if (lsFiles.Count == 0)
+            {
+                LbcMessage.show(this, "This database has no reports. A report is a file named Report-<Name>.md beside the database; Developer.md describes its language.",
                     "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
-            // 1. Find report definitions in the expected location and pick one.
-            string sInix = null, sSection = null;
-            List<string[]> lReports = discoverReports();   // each: {label, file, section}
-            if (lReports.Count > 0)
+            List<string> lsLabels = new List<string>();
+            Dictionary<string, string> dHints = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, ReportTemplate> dReports = new Dictionary<string, ReportTemplate>(StringComparer.OrdinalIgnoreCase);
+            foreach (string sFile in lsFiles)
             {
-                List<string> lLabels = new List<string>();
-                foreach (string[] r in lReports) lLabels.Add(r[0]);
-                string sPicked = (lLabels.Count == 1)
-                    ? lLabels[0]
-                    : promptListChoice("Run Report", "Choose a report:", lLabels, lLabels[0]);
-                if (string.IsNullOrEmpty(sPicked)) return;
-                int iIdx = lLabels.IndexOf(sPicked);
-                if (iIdx < 0) return;
-                sInix = lReports[iIdx][1];
-                sSection = lReports[iIdx][2];
+                ReportTemplate oOne;
+                try { oOne = ReportTemplate.load(sFile); }
+                catch (Exception exRead) { DbDoLog.write("Run Report: could not read " + sFile + ": " + exRead.Message); continue; }
+                string sLabel = ReportTemplate.nameFromFile(sFile);
+                if (dReports.ContainsKey(sLabel)) continue;
+                dReports[sLabel] = oOne;
+                lsLabels.Add(sLabel);
+                string sAbout = oOne.setting("description");
+                if (sAbout.Length > 0) dHints[sLabel] = sAbout;
             }
-            else
-            {
-                // No report.inix beside the database -- let the user browse.
-                using (OpenFileDialog dlgMap = new OpenFileDialog())
-                {
-                    dlgMap.Title = "Choose a report definition (no report.inix found beside this database)";
-                    prepareFileDialog(dlgMap);
-                    dlgMap.Filter = "Report definition (*.inix)|*.inix|All Files (*.*)|*.*";
-                    dlgMap.DefaultExt = "inix";
-                    dlgMap.InitialDirectory = IniFolders.bestDirectory(IniFolders.importFolder, db.filePath);
-                    if (dlgMap.ShowDialog(this) != DialogResult.OK) return;
-                    sInix = dlgMap.FileName;
-                    IniFolders.importFolder = Path.GetDirectoryName(sInix);
-                }
-                List<string> lSections = new List<string>();
-                try
-                {
-                    foreach (InixCodec.Section s in InixCodec.read(sInix))
-                        if (!string.Equals(s.Name, "Global", StringComparison.OrdinalIgnoreCase) && sectionHasBand(s))
-                            lSections.Add(s.Name);
-                }
-                catch (Exception ex) { ErrorDialog.show(this, "Run Report", ex.Message); return; }
-                if (lSections.Count == 0)
-                {
-                    LbcMessage.show(this, "That .inix has no report sections.",
-                        "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                sSection = (lSections.Count == 1)
-                    ? lSections[0]
-                    : promptListChoice("Run Report", "Choose a report:", lSections, lSections[0]);
-                if (string.IsNullOrEmpty(sSection)) return;
-            }
+            if (lsLabels.Count == 0) { LbcMessage.show(this, "No report could be read. The log says why.", "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            lsLabels.Sort(StringComparer.OrdinalIgnoreCase);
+            string sPicked = lsLabels.Count == 1 ? lsLabels[0] : promptListChoice("Run Report", "Choose a report:", lsLabels, lsLabels[0], dHints);
+            if (string.IsNullOrEmpty(sPicked) || !dReports.ContainsKey(sPicked)) return;
+            ReportTemplate oReport = dReports[sPicked];
 
-            // 1b. THE REPORT'S OWN TABLE (8 December 2026). A report names its table with @table, and refused to run from
-            // any other: "Open that table first". Now the window opens that table, or view, itself, as a person would.
+            // THE REPORT'S OWN TABLE (8 December 2026): the window opens the table, or view, the report names, as a person would.
+            string sWant = oReport.setting("table");
             try
             {
-                string sWant = "";
-                foreach (InixCodec.Section secOne in InixCodec.read(sInix))
-                    if (string.Equals(secOne.Name, sSection, StringComparison.OrdinalIgnoreCase)) { sWant = (secOne.get("@table") ?? "").Trim(); break; }
                 if (sWant.Length > 0 && !string.Equals(sWant, db.currentTable, StringComparison.OrdinalIgnoreCase)
                     && db.getTableAndViewNames().Exists(delegate(string sName) { return string.Equals(sName, sWant, StringComparison.OrdinalIgnoreCase); }))
                 {
                     db.selectTable(sWant);
                     invokeRefresh();
-                    DbDoLog.write("Run Report: opened " + sWant + ", the table the report " + sSection + " names");
+                    DbDoLog.write("Run Report: opened " + sWant + ", the table the report " + sPicked + " names");
                 }
             }
             catch (Exception exTable) { DbDoLog.write("Run Report: the report's table was not opened: " + exTable.Message); }
 
-            // 2. Render over the physical table to Markdown.
-            string sMarkdown;
-            try { sMarkdown = db.generateReport(sInix, sSection); }
+            string sText;
+            try { sText = db.renderReport(oReport); }
             catch (Exception ex) { ErrorDialog.show(this, "Run Report", ex.Message); return; }
 
-            // 3. Save the Markdown and open it in the editor.
+            // The file takes the type the front matter's output names (m3u for a play list), Markdown otherwise.
+            string sType = oReport.setting("output").Trim().TrimStart('.').ToLowerInvariant();
+            if (sType.Length == 0) sType = "md";
             using (SaveFileDialog dlgOut = new SaveFileDialog())
             {
-                dlgOut.Title = "Save report as Markdown";
-                dlgOut.Filter = "Markdown (*.md)|*.md|All Files (*.*)|*.*";
-                dlgOut.DefaultExt = "md";
-                dlgOut.FileName = sSection + ".md";
+                dlgOut.Title = "Save report";
+                dlgOut.Filter = (sType == "md" ? "Markdown (*.md)|*.md" : sType + " file (*." + sType + ")|*." + sType) + "|All Files (*.*)|*.*";
+                dlgOut.DefaultExt = sType;
+                dlgOut.FileName = sPicked.Replace(' ', '-') + "." + sType;
                 dlgOut.InitialDirectory = IniFolders.bestDirectory(IniFolders.exportFolder, db.filePath);
                 if (dlgOut.ShowDialog(this) != DialogResult.OK) return;
                 IniFolders.exportFolder = Path.GetDirectoryName(dlgOut.FileName);
                 try
                 {
-                    File.WriteAllText(dlgOut.FileName, sMarkdown, new UTF8Encoding(true));
-                    DbDoLog.write("Run Report: [" + sSection + "] -> " + dlgOut.FileName);
+                    File.WriteAllText(dlgOut.FileName, sText, new UTF8Encoding(true));
+                    DbDoLog.write("Run Report: " + sPicked + " -> " + dlgOut.FileName);
                     ScriptHelper.openInEditor(dlgOut.FileName);
                 }
                 catch (Exception ex) { ErrorDialog.show(this, "Run Report", ex.Message); }
             }
         }
 
-        // discoverReports: scan the database's folder for report-definition
-        // files (report.inix, *.report.inix, *.reports.inix) and return one
-        // entry per report section, {label, file, section}. When more than
-        // one file contributes, the label is disambiguated with the file
-        // name. A section counts as a report only if it has at least one
-        // band, so a stray [Global] or settings section is never listed.
-        private List<string[]> discoverReports()
+        // discoverReports: the database's Report-<Name>.md files, those beside it first, then those it carries with no file
+        // of the same name beside it.
+        private List<string> discoverReports()
         {
-            List<string[]> lFound = new List<string[]>();
+            List<string> lsFound = new List<string>();
             string sDb = (db != null) ? db.filePath : null;
-            if (string.IsNullOrEmpty(sDb)) return lFound;
+            if (string.IsNullOrEmpty(sDb)) return lsFound;
             string sFolder = Path.GetDirectoryName(sDb);
-            if (string.IsNullOrEmpty(sFolder) || !Directory.Exists(sFolder)) return lFound;
-
-            // Every .inix beside the database is a candidate. A file is a
-            // report file when its [Global] section declares FileTask =
-            // report -- that is the convention that lets one folder hold
-            // several .inix files for different tasks (reports, transfer
-            // maps, settings) and still show only the right ones here.
-            // Files that predate the FileTask convention are still accepted
-            // when they declare no task at all yet carry report bands, so
-            // existing report.inix definitions keep working; a file that
-            // declares some other task is never offered as a report.
-            List<string> lFiles = new List<string>();
             try
             {
-                foreach (string sF in Directory.GetFiles(sFolder, "*.inix"))
-                    if (!lFiles.Contains(sF)) lFiles.Add(sF);
-                // The report files the database carries, where no file of the same name is beside it (5 November 2026).
+                if (!string.IsNullOrEmpty(sFolder) && Directory.Exists(sFolder))
+                    foreach (string sFile in Directory.GetFiles(sFolder, ReportTemplate.sFilePrefix + "*.md"))
+                        if (ReportTemplate.isReportFile(sFile)) lsFound.Add(sFile);
                 string sCarried = db.carriedFolder();
                 if (!string.IsNullOrEmpty(sCarried) && Directory.Exists(sCarried))
-                    foreach (string sF in Directory.GetFiles(sCarried, "*.inix"))
-                    {
-                        string sNameOnly = Path.GetFileName(sF);
-                        if (string.Equals(sNameOnly, DbDoManager.sCarriedSettingsName, StringComparison.OrdinalIgnoreCase)) continue;
-                        if (!File.Exists(Path.Combine(sFolder, sNameOnly))) lFiles.Add(sF);
-                    }
+                    foreach (string sFile in Directory.GetFiles(sCarried, ReportTemplate.sFilePrefix + "*.md"))
+                        if (ReportTemplate.isReportFile(sFile) && !File.Exists(Path.Combine(sFolder ?? "", Path.GetFileName(sFile)))) lsFound.Add(sFile);
             }
-            catch { }
-
-            // First pass: decide which files are reports and keep their
-            // parsed sections so the label pass does not re-read them.
-            List<string> lReportFiles = new List<string>();
-            Dictionary<string, List<InixCodec.Section>> dSecs =
-                new Dictionary<string, List<InixCodec.Section>>();
-            foreach (string sFile in lFiles)
-            {
-                List<InixCodec.Section> lSecs;
-                try { lSecs = InixCodec.read(sFile); } catch { continue; }
-                string sTask = InixCodec.fileTask(lSecs);
-                bool bIsReport;
-                if (sTask.Length > 0)
-                    bIsReport = string.Equals(sTask, "report", StringComparison.OrdinalIgnoreCase);
-                else
-                {
-                    bIsReport = false;
-                    foreach (InixCodec.Section sec in lSecs)
-                        if (!string.Equals(sec.Name, "Global", StringComparison.OrdinalIgnoreCase)
-                            && sectionHasBand(sec)) { bIsReport = true; break; }
-                }
-                if (!bIsReport) continue;
-                lReportFiles.Add(sFile);
-                dSecs[sFile] = lSecs;
-            }
-
-            bool bMulti = lReportFiles.Count > 1;
-            foreach (string sFile in lReportFiles)
-            {
-                foreach (InixCodec.Section sec in dSecs[sFile])
-                {
-                    if (string.Equals(sec.Name, "Global", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!sectionHasBand(sec)) continue;
-                    string sLabel = bMulti ? (sec.Name + "  (" + Path.GetFileName(sFile) + ")") : sec.Name;
-                    lFound.Add(new string[] { sLabel, sFile, sec.Name });
-                }
-            }
-            return lFound;
-        }
-
-        // sectionHasBand: true when an .inix section carries at least one
-        // report band, which is how a report is told apart from an ordinary
-        // settings section.
-        private static bool sectionHasBand(InixCodec.Section sec)
-        {
-            string[] aBands = { "detail", "header", "footer", "group_header", "group_footer" };
-            foreach (string b in aBands) if (!string.IsNullOrEmpty(sec.get(b))) return true;
-            return false;
+            catch (Exception ex) { DbDoLog.write("Run Report: reports not listed: " + ex.Message); }
+            return lsFound;
         }
 
         // Import Data (Control+Shift+I): build a brand-new DbDo database from another file
@@ -37222,7 +36888,7 @@ namespace DbDo
             if (lHistory.Count == 0)
             {
                 LbcMessage.show(this,
-                    "No custom queries yet. Run one with Query (Control+Q) to start the history.",
+                    "No queries yet. Run one with Run Query (Control+Q) to start the history.",
                     "Query History", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -37317,7 +36983,7 @@ namespace DbDo
         {
             using (Form dlg = new LbcForm())
             {
-                dlg.Text = "Invoke SQL";
+                dlg.Text = "Run Query";
                 dlg.StartPosition = FormStartPosition.CenterParent;
                 dlg.ClientSize = new Size(640, 320);
                 dlg.FormBorderStyle = FormBorderStyle.Sizable;
@@ -37327,7 +36993,7 @@ namespace DbDo
                 dlg.KeyPreview = true;
 
                 Label lbl = new Label();
-                lbl.Text = "Enter a &SQL command (Ctrl+Enter to run):";
+                lbl.Text = "Enter an &SQL statement (Control+Enter runs it):";
                 lbl.Location = new Point(12, 12);
                 lbl.Size = new Size(616, 20);
                 dlg.Controls.Add(lbl);

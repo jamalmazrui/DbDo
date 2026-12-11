@@ -187,7 +187,8 @@ rem 1.371.0 (3 December 2026): MenuSpeech.watchItem, so menu descriptions are sa
 rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each failure in one message box.
 rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
-set "kitNeeded=1.424.0"
+rem 1.450.0 (11 December 2026): ReportTemplate.cs, the report language, and scripts\getNuGet, which fetches Handlebars.Net.
+set "kitNeeded=1.450.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -212,6 +213,7 @@ findstr /c:"public static class ColumnTypes" "!homerDev!\exec\CSharp\Schema.cs" 
 findstr /c:"string expect(MacroStep macroStep);" "!homerDev!\exec\CSharp\Macro.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the macro engine's audit (Macro.cs, kit 1.231.0)"
 findstr /c:"public static bool drawChart(" "!homerDev!\exec\CSharp\DataReport.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the chart engine (DataReport.cs, kit 1.269.0)"
 findstr /c:"public Button addChoiceButton(" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! addChoiceButton (Lbc.cs, kit 1.278.0)"
+findstr /c:"public sealed class ReportTemplate" "!homerDev!\exec\CSharp\ReportTemplate.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the report language (ReportTemplate.cs, kit 1.450.0)"
 if defined kitMissing (
   echo ERROR: C:\HomerDev says !homerVer! but its code lacks:!kitMissing! >> "!log!"
   echo.
@@ -266,6 +268,8 @@ set "homerSources=!homerSources! "!homerDev!\exec\CSharp\ConversionPdf.cs" "!hom
 rem Voice.cs too (kit 1.84.0): ConversionMedia transcribes speech through Voice.transcribe.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Voice.cs""
 rem Quality.cs too (kit 1.92.0): extCheck's rules, which judge every file Conversion makes.
+rem ReportTemplate.cs too (kit 1.450.0, 11 December 2026): Run Report's language, Markdown with Handlebars tags.
+set "homerSources=!homerSources! "!homerDev!\exec\CSharp\ReportTemplate.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Quality.cs""
 rem ELEVATE GOES WHEREVER LBC GOES (kit 1.31 and later): Lbc's Help box carries
 rem the version section and the F11 update offer, which are Elevate's.
@@ -953,6 +957,21 @@ set "homerRefs=/reference:System.IO.Compression.dll /reference:System.IO.Compres
 set "homerRefs=!homerRefs! /reference:System.Core.dll /reference:System.Net.Http.dll"
 set "homerRefs=!homerRefs! /reference:System.Web.Extensions.dll"
 
+rem ---- Handlebars.Net, for the report language (kit 1.450.0, 11 December 2026) ---------------------------------
+rem Jamal asked for reports written as Markdown with Handlebars tags. The kit's ReportTemplate.cs is that language, and
+rem Handlebars.Net (MIT) is its engine. PINNED AT 2.1.4: its .NET Framework 4.6 build needs only System.ValueTuple,
+rem which exec already holds for PdfPig; 2.1.6 and later ship .NET Standard only, which on .NET Framework would bring
+rem System.Text.Json and its chain of assemblies. Raise it deliberately, and change this comment when you do. Fetched
+rem before PdfPig, so getPdfPig's DbDo.exe.config carries its binding redirect too.
+>> "!log!" echo Handlebars.Net: !homerDev!\scripts\getNuGet.ps1 -Id Handlebars.Net -Version 2.1.4 -Dll Handlebars.dll
+powershell -NoProfile -ExecutionPolicy Bypass -File "!homerDev!\scripts\getNuGet.ps1" -Id Handlebars.Net -Version 2.1.4 -Dll Handlebars.dll >> "!log!" 2>&1
+>> "!log!" echo Ran: getNuGet Handlebars.Net, exit code !errorlevel!
+if not exist "exec\Handlebars.dll" (
+  echo Handlebars.Net could not be fetched, so reports could not be run. The log says what was tried.
+  >> "!log!" echo ERROR: exec\Handlebars.dll missing after getNuGet
+  goto :build_failed
+)
+
 rem ---- PdfPig, for the kit's own PdfReader (kit 1.88.0; DbDo from 22 October 2026) -------------------
 rem Every converting Homer app reads a PDF with the kit's PdfReader, the one technique;
 rem PdfPig (Apache 2.0) is what it reads with. The kit's getPdfPig fetches it, pinned, with
@@ -986,6 +1005,7 @@ if not exist "exec\DbDo.exe.config" (
   goto :build_failed
 )
 for %%F in (exec\*PdfPig*.dll) do set "homerRefs=!homerRefs! /reference:"%%~fF""
+set "homerRefs=!homerRefs! /reference:"%CD%\exec\Handlebars.dll""
 rem The companions are named bare, so each is found in exec by its full path there; %%~fF
 rem would resolve a bare name against the project folder (BatCon's first build, 22 October 2026).
 for %%F in (Microsoft.Bcl.HashCode.dll System.Buffers.dll System.Memory.dll System.Numerics.Vectors.dll System.Runtime.CompilerServices.Unsafe.dll System.ValueTuple.dll) do if exist "exec\%%F" set "homerRefs=!homerRefs! /reference:"%CD%\exec\%%F""

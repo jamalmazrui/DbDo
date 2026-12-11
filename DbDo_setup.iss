@@ -359,6 +359,8 @@ Source: "exec\DbDo.exe";    DestDir: "{app}\exec"; Flags: ignoreversion
 ; binding redirects added (1.88.0); PdfPig and its companions beside it, for the kit's PdfReader.
 Source: "exec\DbDo.exe.config"; DestDir: "{app}\exec"; Flags: ignoreversion
 Source: "exec\UglyToad.PdfPig*.dll"; DestDir: "{app}\exec"; Flags: ignoreversion
+; Handlebars.Net (MIT), the engine of the report language, Run Report's Markdown with Handlebars tags (11 December 2026).
+Source: "exec\Handlebars.dll"; DestDir: "{app}\exec"; Flags: ignoreversion
 Source: "exec\Microsoft.Bcl.HashCode.dll"; DestDir: "{app}\exec"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "exec\System.Buffers.dll"; DestDir: "{app}\exec"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "exec\System.Memory.dll"; DestDir: "{app}\exec"; Flags: ignoreversion skipifsourcedoesntexist

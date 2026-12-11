@@ -54,6 +54,9 @@ RepoFiles.txt
 scripts/acceptCheck.cmd
 scripts/describeFields.cmd
 scripts/describeFields.py
+# convertReports (11 December 2026) turns a retired report.inix into Report-<Name>.md files; describeFields runs it when it packs.
+scripts/convertReports.cmd
+scripts/convertReports.py
 # retypeText (1 December 2026) keeps Markdown for long or structured text in the templates.
 scripts/retypeText.cmd
 scripts/retypeText.py

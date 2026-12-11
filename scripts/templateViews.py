@@ -634,8 +634,11 @@ def docSection(sProject):
         # database as the package it is.
         sFolder = os.path.dirname(sPath)
         lsReports = []
+        # REPORT FILES (11 December 2026): each Report-<Name>.md is a report, heard by its name as Run Report lists it.
+        lsReports = sorted((os.path.splitext(f)[0][len("Report-"):].replace("-", " ") for f in os.listdir(sFolder)
+                            if f.lower().startswith("report-") and f.lower().endswith(".md")), key=str.lower)
         sReport = os.path.join(sFolder, "report.inix")
-        if os.path.isfile(sReport):
+        if not lsReports and os.path.isfile(sReport):
             import re
             lsReports = [m.replace("_", " ") for m in re.findall(r"(?m)^\[([^\]]+)\]\s*$", open(sReport, encoding="utf-8-sig", errors="replace").read()) if m.lower() != "global"]
         lsScripts = sorted((os.path.splitext(f)[0].replace("-", " ") for f in os.listdir(sFolder) if f.lower().endswith((".sql", ".dbdo", ".js"))), key=str.lower)

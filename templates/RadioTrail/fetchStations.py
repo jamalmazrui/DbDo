@@ -2037,12 +2037,14 @@ def buildFromSchema(sDb, sSchema):
 
 def copyCompanions(sDb):
     """The template's companion files beside a new copy at sDb. RadioTrail.inix, its settings, comes with every new copy
-    as it always has; report.inix, the report definitions, comes only when the folder has none, so a report the
+    as it always has; each Report-<Name>.md report comes only when the folder has none of that name, so a report the
     listener has edited is kept. BOTH PATHS BRING THEM (12 October 2026, from an audit): a database built from the
     schema returned before the settings were copied, so it opened without them."""
     import shutil
     sFrom, sTo = os.path.dirname(templatePath()), os.path.dirname(sDb)
-    for sName, bAlways in (("RadioTrail.inix", True), ("report.inix", False)):
+    # REPORT FILES (11 December 2026): the reports are Report-<Name>.md files now, each brought when the copy lacks it.
+    lsReports = [s for s in os.listdir(sFrom) if s.lower().startswith("report-") and s.lower().endswith(".md")] if os.path.isdir(sFrom) else []
+    for sName, bAlways in [("RadioTrail.inix", True)] + [(s, False) for s in lsReports]:
         sSource, sTarget = os.path.join(sFrom, sName), os.path.join(sTo, sName)
         if os.path.isfile(sSource) and os.path.normcase(os.path.abspath(sSource)) != os.path.normcase(os.path.abspath(sTarget)) and (bAlways or not os.path.isfile(sTarget)):
             shutil.copy2(sSource, sTarget)

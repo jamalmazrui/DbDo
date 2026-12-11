@@ -257,6 +257,11 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a
+href="#december-2026-midday-reports-in-markdown-with-handlebars-tags"
+id="toc-december-2026-midday-reports-in-markdown-with-handlebars-tags">11
+December 2026, midday – reports in Markdown with Handlebars
+tags</a></li>
 <li><a href="#december-2026-morning-game-day-in-radiotrail"
 id="toc-december-2026-morning-game-day-in-radiotrail">11 December 2026,
 morning – Game Day in RadioTrail</a></li>
@@ -1422,9 +1427,44 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-midday-reports-in-markdown-with-handlebars-tags">11
+December 2026, midday – reports in Markdown with Handlebars tags</h2>
+<ul>
+<li><strong>A report is now one Markdown file.</strong> Each report is a
+file named Report-<Name>.md, such as Report-Reading-Log.md, which Run
+Report (Alt+Shift+R) lists as Reading Log. You read it top to bottom in
+the order of its output: a few lines of front matter naming its table,
+filter, sort and group, then Markdown with Handlebars tags, a language
+many people already know. <code>{{field}}</code> writes a value,
+<code>{{#each records}}</code> repeats lines for each record, and
+<code>{{#if field}}</code> writes lines only when the field has a value.
+DbDo adds <code>{{plural count "book"}}</code> to match a noun to its
+count, <code>{{sum records "pages"}}</code> and its partners for totals,
+and <code>{{js}}</code> for a JScript expression.</li>
+<li><strong>Spacing is yours.</strong> A tag alone on its line leaves no
+line behind, so you may lay tags out as reads best. A dollar sign stays
+a dollar sign, and a nested list keeps its indentation; the old language
+erased a “$5” and flattened indented lines.</li>
+<li><strong>Every report was converted.</strong> The build turned all 48
+reports of the 32 databases that had them into Report files, and packs
+them inside each database. JobTrail’s pipeline summary now prints the
+date a job was applied for; the old report printed the field’s name
+instead.</li>
+<li><strong>Shift+F1 in Run Report’s list</strong> says what each report
+holds, from its description.</li>
+<li><strong>A report of your own</strong> made before today, in a
+report.inix, is no longer read; Developer.md says how to convert
+it.</li>
+</ul>
 <h2 id="december-2026-morning-game-day-in-radiotrail">11 December 2026,
 morning – Game Day in RadioTrail</h2>
 <ul>
+<li><strong>Run Query is described again.</strong> The description of
+Run Query (Control+Q) still sat under its retired name, Invoke SQL, so
+Key Describer, Shift+F1 and the Alternate Menu had nothing to say about
+it or Query History, and its dialog was titled Invoke SQL. Both commands
+are described now, and the dialog is titled Run Query.</li>
 <li><strong>A Game-Day search for football fans.</strong> RadioTrail’s
 new saved search lists every station that carries an NFL team’s games on
 its radio network, team by team, from the network each station’s

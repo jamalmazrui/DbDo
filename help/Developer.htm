@@ -206,6 +206,27 @@ and the order they run in</a></li>
 <li><a href="#keys" id="toc-keys">Keys</a></li>
 <li><a href="#tutorials" id="toc-tutorials">Tutorials</a></li>
 <li><a href="#the-library" id="toc-the-library">The library</a></li>
+<li><a href="#reports-markdown-with-handlebars-tags"
+id="toc-reports-markdown-with-handlebars-tags">Reports: Markdown with
+Handlebars tags</a>
+<ul>
+<li><a href="#where-reports-live" id="toc-where-reports-live">Where
+reports live</a></li>
+<li><a href="#the-front-matter" id="toc-the-front-matter">The front
+matter</a></li>
+<li><a href="#what-the-template-sees"
+id="toc-what-the-template-sees">What the template sees</a></li>
+<li><a href="#the-tags" id="toc-the-tags">The tags</a></li>
+<li><a href="#the-helpers-dbdo-adds" id="toc-the-helpers-dbdo-adds">The
+helpers DbDo adds</a></li>
+<li><a href="#whitespace-is-not-syntax"
+id="toc-whitespace-is-not-syntax">Whitespace is not syntax</a></li>
+<li><a href="#an-example" id="toc-an-example">An example</a></li>
+<li><a href="#the-retired-report.inix"
+id="toc-the-retired-report.inix">The retired report.inix</a></li>
+<li><a href="#checks-1" id="toc-checks-1">Checks</a></li>
+<li><a href="#building-it" id="toc-building-it">Building it</a></li>
+</ul></li>
 <li><a href="#releasing" id="toc-releasing">Releasing</a></li>
 <li><a href="#learnings-from-dbdialog"
 id="toc-learnings-from-dbdialog">Learnings from DbDialog</a>
@@ -393,6 +414,198 @@ database named in configs.inix can ever be published.</p>
 <p>Undo’s Control+Z is the one key whose letter starts none of its
 command’s words: Control+Z is Windows’ own undo key, and scripts.py
 allows it for a command whose name begins with Undo.</p>
+<h2 id="reports-markdown-with-handlebars-tags">Reports: Markdown with
+Handlebars tags</h2>
+<p>Run Report (Alt+Shift+R) writes a saved report of a whole table.
+Since 11 December 2026 a report is one Markdown file with Handlebars
+tags. Jamal asked for a language that is not whitespace-dependent, like
+Python’s indentation, and that joins Markdown with Handlebars. The
+language is the kit’s <code>ReportTemplate.cs</code> (kit 1.450.0),
+whose engine is Handlebars.Net 2.1.4 (MIT). The tags are the ones the <a
+href="https://handlebarsjs.com/guide/">Handlebars guide</a> documents;
+this section covers what DbDo adds.</p>
+<h3 id="where-reports-live">Where reports live</h3>
+<ul>
+<li><strong>The file name.</strong> Each report is a file named
+<code>Report-&lt;Name&gt;.md</code>, beside the database. Run Report
+hears it by its name, hyphens as spaces, so
+<code>Report-Favorite-Stations.md</code> is “Favorite Stations”.</li>
+<li><strong>Inside the database.</strong> The build packs every
+template’s report files into its <code>files</code> table, so the
+<code>.db</code> alone carries them. Run Report lists the files beside
+the database first, then the carried ones that have no file of the same
+name beside it.</li>
+<li><strong>The list.</strong> Run Report lists the reports
+alphabetically. Shift+F1 on one says its description.</li>
+</ul>
+<h3 id="the-front-matter">The front matter</h3>
+<p>The file starts with front matter: a line of three hyphens,
+<code>name: value</code> lines, and another line of three hyphens. A
+line starting with <code>#</code> is a comment.</p>
+<ul>
+<li><strong>table</strong> – the table or view the report reads. Run
+Report opens it in the window first.</li>
+<li><strong>filter</strong> – an SQL Where condition, such as
+<code>status = 'favorite'</code> or <code>marked = 1</code>.</li>
+<li><strong>sort</strong> – an SQL Order By list, such as
+<code>name</code> or <code>votes DESC, name</code>.</li>
+<li><strong>group</strong> – a field to group by. The records come in
+that field’s order first, so each group is together.</li>
+<li><strong>description</strong> – one sentence, said by Shift+F1 in Run
+Report’s list.</li>
+<li><strong>output</strong> – the file type to save, such as
+<code>m3u</code> for a play list. Markdown when left out.</li>
+</ul>
+<p>A report reads the whole table, not the grid. It comes out the same
+whatever your filter or order. Generate from Grid (Alt+Shift+G) is the
+command that follows the grid.</p>
+<h3 id="what-the-template-sees">What the template sees</h3>
+<ul>
+<li><strong>records</strong> – the records, each with every field of the
+table by name. Case is ignored.</li>
+<li><strong>count</strong> – how many records there are.</li>
+<li><strong>groups</strong> – with <code>group</code> in the front
+matter, one entry for each value, in order. Each has <code>key</code>
+(the value), <code>records</code>, <code>count</code>, and the fields of
+its first record.</li>
+<li><strong>today</strong> – the date, as yyyy-mm-dd.</li>
+<li><strong>table</strong> – the table the front matter names.</li>
+</ul>
+<h3 id="the-tags">The tags</h3>
+<ul>
+<li><code>{{field}}</code> writes a field’s value. Inside
+<code>{{#each records}}</code> it is the current record’s field.</li>
+<li><code>{{#each records}}</code> … <code>{{/each}}</code> repeats its
+lines for each record. <code>{{#each groups}}</code> repeats for each
+group.</li>
+<li><code>{{#if field}}</code> … <code>{{else}}</code> …
+<code>{{/if}}</code> writes its lines only when the field has a value.
+<code>{{else if other}}</code> tries another field.
+<code>{{#unless field}}</code> is the opposite of if.</li>
+<li><code>{{!-- a note --}}</code> is a comment for whoever edits the
+report. It writes nothing.</li>
+</ul>
+<h3 id="the-helpers-dbdo-adds">The helpers DbDo adds</h3>
+<ul>
+<li><code>{{plural count "station"}}</code> writes station or stations,
+by the number. A third word gives an irregular plural:
+<code>{{plural count "entry" "entries"}}</code>. This keeps the noun
+matched to the count.</li>
+<li><code>{{sum records "votes"}}</code> writes the total of a field
+over the records. <code>avg</code>, <code>min</code> and
+<code>max</code> work the same way. Inside a group, <code>records</code>
+is the group’s records, so the total is the group’s.</li>
+<li><code>{{js '$votes &gt; 100 ? "popular" : ""'}}</code> runs a
+JScript expression, the same JScript as transfer maps. Inside it,
+<code>$field</code> is a field of the record, or group, where the helper
+is used. Use it only when the tags above cannot say it: a report that
+needs no script is easier to read.</li>
+</ul>
+<h3 id="whitespace-is-not-syntax">Whitespace is not syntax</h3>
+<ul>
+<li><strong>Tags on their own lines vanish.</strong> A line holding only
+a block tag, such as <code>{{#each records}}</code>,
+<code>{{else}}</code> or <code>{{/if}}</code>, leaves no line in the
+output. You may indent tags, or not, as reads best.</li>
+<li><strong>Blank lines are tidied.</strong> After rendering, a run of
+blank lines becomes one blank line, and trailing spaces go. A field
+skipped with <code>{{#if}}</code> leaves no gap.</li>
+<li><strong>Your text is kept.</strong> A dollar sign is just a dollar
+sign. Markdown’s own indentation, in a nested list or a code block, is
+written exactly as you typed it. Output is never HTML-escaped, so
+<code>R&amp;B</code> stays <code>R&amp;B</code>.</li>
+</ul>
+<h3 id="an-example">An example</h3>
+<pre><code>---
+table: stations
+filter: status = &#39;favorite&#39;
+sort: name
+description: Every favorite station, with its city and stream.
+---
+# My Stations
+
+Prepared {{today}} from RadioTrail.
+
+{{#each records}}
+## {{name}}
+
+{{#if city}}
+- City: {{city}}
+{{else if state}}
+- State: {{state}}
+{{/if}}
+- Stream: {{stream_url}}
+
+{{/each}}
+{{count}} {{plural count &quot;station&quot;}}.</code></pre>
+<p>A grouped report adds <code>group: genre</code> to the front matter,
+and loops twice:</p>
+<pre><code>{{#each groups}}
+## {{key}}
+
+{{#each records}}
+- {{name}}
+{{/each}}
+
+{{count}} {{plural count &quot;station&quot;}} in this genre.
+
+{{/each}}</code></pre>
+<h3 id="the-retired-report.inix">The retired report.inix</h3>
+<p>DbDo’s first report language put bands (header, detail, footer, group
+header and footer) in an <code>.inix</code> file, with
+<code>$field</code> and <code>{{ jscript }}</code> substitution. It
+erased a literal <code>$5</code>, read as a field named 5, and stripped
+the indentation of any line with a substitution.
+<code>scripts\convertReports.py</code> turns each
+<code>report.inix</code> into Report files. describeFields’ packCarried
+calls it before it packs a template, so the scripts that still write a
+<code>report.inix</code> keep working unchanged:</p>
+<ul>
+<li><span class="citation" data-cites="table">@table</span>, <span
+class="citation" data-cites="filter">@filter</span>, <span
+class="citation" data-cites="sort">@sort</span> and <span
+class="citation" data-cites="group">@group</span> become the front
+matter. The comment above each section becomes its description.</li>
+<li><code>$field</code> becomes <code>{{field}}</code>, and
+<code>$sum_&lt;field&gt;</code> becomes
+<code>{{sum records "&lt;field&gt;"}}</code>.</li>
+<li>The common JScript patterns become tags: the date becomes
+<code>{{today}}</code>; a count’s word becomes <code>{{plural}}</code>;
+a field’s line shown only when it has a value becomes
+<code>{{#if}}</code>, on lines of its own, so an empty field leaves no
+line. Anything else would become <code>{{js}}</code>, though none of the
+48 template reports needed it.</li>
+<li>A header holding <code>#EXTM3U</code> gives the front matter
+<code>output: m3u</code>.</li>
+</ul>
+<p>DbDo no longer reads a <code>report.inix</code>. A database of your
+own made before 11 December 2026 needs its reports written as Report
+files; <code>scripts\convertReports.py &lt;folder&gt;</code> does that
+for any folder.</p>
+<h3 id="checks-1">Checks</h3>
+<ul>
+<li><strong>The kit’s build</strong> compiles
+<code>ReportTemplate.cs</code> and runs
+<code>scripts\testReportTemplate</code>. It checks the front matter,
+standalone tags, plurals, totals, groups, scripts, dollar signs,
+indentation and HTML escaping, with Handlebars.Net fetched the way
+DbDo’s build fetches it.</li>
+<li><strong>The template check</strong>
+(<code>scripts\checkTemplates.py</code>) checks each Report file: its
+table exists, its filter, sort and group run there, its block tags
+balance, and every field it names is a column of its table. A
+<code>report.inix</code> left beside a template fails.</li>
+<li><strong>The pattern audit</strong> checks that a report’s filter
+tests <code>marked</code> as a number.</li>
+</ul>
+<h3 id="building-it">Building it</h3>
+<p><code>build.cmd</code> fetches Handlebars.Net with the kit’s
+<code>scripts\getNuGet.ps1</code>, pinned at 2.1.4. Its .NET Framework
+4.6 build needs only System.ValueTuple, which <code>exec</code> already
+holds for PdfPig; versions 2.1.6 and later ship .NET Standard only,
+which would bring System.Text.Json and its chain. The fetch runs before
+getPdfPig, so <code>DbDo.exe.config</code> gets its binding redirect
+too. The installer ships <code>exec\Handlebars.dll</code>.</p>
 <h2 id="releasing">Releasing</h2>
 <p>After a build, <code>scripts\release</code> tags the version stamped
 in <code>DbDo_setup.exe</code>, creates the GitHub release, and checks
