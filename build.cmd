@@ -395,6 +395,16 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templat
   python "!sHere!templates\RadioTrail\fetchStations.py" --twins-due "!sHere!templates\RadioTrail\RadioTrail.db"
   echo RadioTrail twins: exit code !errorlevel!>> "!log!"
 )
+rem ON-AIR NAMES, MONTHLY (10 December 2026). A station Radio Browser knows by an old name -- KIRO 710 ESPN Seattle,
+rem now Seattle Sports 710 -- gains the branding its Wikipedia infobox gives, as a tag and as its slogan when the slogan
+rem only repeated the call sign, so a search by the name a listener hears on the air finds it. fetchStations
+rem --brands-due reads the matched articles fifty a request, a few minutes, and returns at once when the last reading,
+rem kept in data\RadioTrail.inix, is under thirty days old.
+if exist "!sHere!templates\RadioTrail\fetchStations.py" if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
+  echo RadioTrail: fetchStations --brands-due >> "!log!"
+  python "!sHere!templates\RadioTrail\fetchStations.py" --brands-due "!sHere!templates\RadioTrail\RadioTrail.db"
+  echo RadioTrail brands: exit code !errorlevel!>> "!log!"
+)
 rem WORLD SOURCES, MONTHLY (2 December 2026). fetchStations --world-due adds English-speaking countries' stations that
 rem Radio Browser lacks: BlindRadio's curated networks, IPRD's directory and Wikidata's stream addresses. Each new
 rem stream is asked whether it answers, forty at a time, and only those that do come in. It says nothing and returns

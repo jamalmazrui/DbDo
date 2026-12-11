@@ -68,7 +68,10 @@
 #   fetchStations --clean               repairs alone: wrong article matches, leaked markup, duplicate
 #                                       rows; for the shipped template, nobody's own stations or plays
 #   fetchStations --affiliations        the networks each matched article names
-#                                       (Seahawks Radio Network, ESPN Radio), as tags
+#                                       (Seahawks Radio Network, ESPN Radio), as tags, and the
+#                                       name it uses on the air (Seattle Sports 710)
+#   fetchStations --brands-due          the same, with each station's on-air branding, when last read over thirty
+#                                       days ago (the build runs this)
 #   fetchStations --no-official         skip step 4
 #   fetchStations --twins               merge a dead stream into its live twin: same name, same home page
 #   fetchStations --twins-due           the same, when the last check is over thirty days old (the build runs this)
@@ -1310,6 +1313,59 @@ def cleanCopy(sDb, bTemplate, logLine, say):
     return 0
 
 
+# THE NAME A STATION USES ON THE AIR (10 December 2026, Jamal: RadioTrail would not find "Seattle Sports Radio" for a
+# Seahawks game). Radio Browser named the station "KIRO 710 ESPN Seattle", its brand before 2022, and its slogan was
+# the stream's "KIROAM", so nothing a listener sees said Seattle Sports, though Alexa found it by that name. Wikipedia's
+# infobox keeps the current brand in its branding field -- "Seattle Sports 710" -- and the affiliations step, which
+# already reads the box of every matched article, now files it: as a tag always, so Any Field, Keywords and the
+# full-text index find it, and as the slogan when the slogan is empty or only repeats the call sign or the name, so the
+# profile and the reader say it. A slogan a station or a listener wrote is never replaced, and the name is kept, since
+# it is what Radio Browser and the listener's saved choices know the station by.
+def brandItems(sValue):
+    """The brands in an infobox branding field, one each; "Seattle Sports 710" gives one."""
+    return [s.strip(' ."') for s in re.split(r"\s*[,;]\s*", sValue or "") if 2 < len(s.strip(' ."')) <= 60]
+
+def isPlaceholderSlogan(sSlogan, sCall, sName):
+    """True when a slogan says nothing of its own: empty, or only the call sign (with AM, FM or a stream suffix) or the name."""
+    def letters(s): return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+    sHave = letters(sSlogan)
+    if not sHave or sHave == letters(sName): return True
+    sCallLetters = letters(sCall)
+    return bool(sCallLetters) and re.fullmatch(re.escape(sCallLetters) + r"(am|fm|hd\d?)?(aac|mp3|sc)?", sHave) is not None
+
+def applyBrand(c, iId, lsBrands):
+    """Files a station's brands as tags, and the first as its slogan when the slogan is a placeholder. True on a change."""
+    oRow = c.execute("select slogan, call_sign, name, tags from stations where station_id=?", (iId,)).fetchone()
+    if not oRow: return False
+    sSlogan, sCall, sName, sTags = [v or "" for v in oRow]
+    sTagsNew = addLines(sTags, lsBrands)
+    sSloganNew = lsBrands[0] if isPlaceholderSlogan(sSlogan, sCall, sName) and lsBrands[0].lower() not in sName.lower() else sSlogan
+    if sTagsNew == sTags and sSloganNew == sSlogan: return False
+    c.execute("update stations set slogan=?, tags=? where station_id=?", (sSloganNew, sTagsNew, iId))
+    return True
+
+def stampValue(sKey):
+    """A value fetchStations keeps between builds in data\\RadioTrail.inix, or empty."""
+    try:
+        for sLine in open(twinsStampPath(), encoding="utf-8-sig"):
+            m = re.match(r"\s*" + re.escape(sKey) + r"\s*=\s*(.*?)\s*$", sLine)
+            if m: return m.group(1)
+    except Exception: pass
+    return ""
+
+def noteStamp(sKey, sValue):
+    """Sets one value in data\\RadioTrail.inix, keeping every other line."""
+    sPath = twinsStampPath()
+    try:
+        lsLines = open(sPath, encoding="utf-8-sig").read().splitlines() if os.path.isfile(sPath) else ["; RadioTrail.inix -- what fetchStations keeps between builds.", "[RadioTrail]"]
+        lsLines = [s for s in lsLines if not re.match(r"\s*" + re.escape(sKey) + r"\s*=", s)]
+        if not any(s.strip().lower() == "[radiotrail]" for s in lsLines): lsLines.append("[RadioTrail]")
+        lsLines.append(sKey + " = " + sValue)
+        os.makedirs(os.path.dirname(sPath), exist_ok=True)
+        with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as f: f.write("\n".join(lsLines) + "\n")
+    except Exception: pass
+
+
 def affiliations(sDb, logLine, say):
     """--affiliations: WHICH NETWORKS CARRY A STATION (11 October 2026). A listener asked for the station carrying his
     team's game, and a station rarely says so itself: KTMT in Medford carries the Seahawks, yet nothing in its stream
@@ -1332,7 +1388,7 @@ def affiliations(sDb, logLine, say):
         say("No station here has its Wikipedia article yet; run fetchStations --official-only first."); c.close(); return 0
     iMinutes = max(1, -(-(len(lsTitles) // 50 + 1) * 2 // 60))
     say("Reading the affiliations of %d Wikipedia article%s, fifty a request, one request a second: about %d minute%s." % (len(lsTitles), "" if len(lsTitles) == 1 else "s", iMinutes, "" if iMinutes == 1 else "s"))
-    iStations = iTags = iArticles = 0
+    iStations = iTags = iArticles = iBranded = 0
     for iStart in range(0, len(lsTitles), 50):
         lsBatch = lsTitles[iStart:iStart + 50]
         dParams = {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(lsBatch)}
@@ -1352,7 +1408,11 @@ def affiliations(sDb, logLine, say):
             except Exception:
                 try: sText = oPage["revisions"][0].get("content", "") or oPage["revisions"][0].get("*", "")
                 except Exception: pass
-            lsItems = affiliationItems(infoboxFields(sText).get("affiliations", "") or infoboxFields(sText).get("network", ""))
+            dBox = infoboxFields(sText)
+            lsItems = affiliationItems(dBox.get("affiliations", "") or dBox.get("network", ""))
+            lsBrands = brandItems(dBox.get("branding", ""))
+            for iId in dByTitle.get(oPage.get("title", ""), []):
+                if lsBrands and applyBrand(c, iId, lsBrands): iBranded += 1; logLine("branding %d %s: %s" % (iId, oPage.get("title", ""), "; ".join(lsBrands)))
             if not lsItems: continue
             iArticles += 1
             for iId in dByTitle.get(oPage.get("title", ""), []):
@@ -1365,7 +1425,8 @@ def affiliations(sDb, logLine, say):
         c.commit()
         time.sleep(dWikiPause)
     c.close()
-    say("Affiliations: %d articles name networks; %d stations gained %d tags." % (iArticles, iStations, iTags))
+    say("Affiliations: %d articles name networks; %d stations gained %d tags. Branding: %d stations gained the name they use on the air." % (iArticles, iStations, iTags, iBranded))
+    noteStamp("BrandsRead", datetime.date.today().isoformat())
     return 0
 
 
@@ -1822,12 +1883,8 @@ def twinsLastChecked():
     return None
 
 def noteTwinsChecked():
-    sPath = twinsStampPath()
-    try:
-        os.makedirs(os.path.dirname(sPath), exist_ok=True)
-        with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as f:
-            f.write("; RadioTrail.inix -- what fetchStations keeps between builds.\n[RadioTrail]\nTwinsChecked = " + datetime.date.today().isoformat() + "\n")
-    except Exception: pass
+    # ONE KEY AT A TIME (10 December 2026): this wrote the whole file, which would have dropped BrandsRead.
+    noteStamp("TwinsChecked", datetime.date.today().isoformat())
 
 # LANGUAGE CODES WHEN THE WORDS ARE BLANK (2 December 2026). Radio Browser keeps a station's language twice: as the
 # words its submitter typed (language) and as ISO 639 codes (languagecodes). Thousands of stations left the words blank
@@ -2153,6 +2210,7 @@ def mainCore(lsArgs):
     bWorldDue = False
     bTwins = False
     bTwinsDue = False
+    bBrandsDue = False
     bHistory = False
     bHistoryDue = False
     sImport = ""
@@ -2189,6 +2247,7 @@ def mainCore(lsArgs):
         if sArg == "--world-due": bWorld = True; bWorldDue = True; i += 1; continue
         if sArg == "--twins": bTwins = True; i += 1; continue
         if sArg == "--twins-due": bTwins = True; bTwinsDue = True; i += 1; continue
+        if sArg == "--brands-due": bAffiliations = True; bBrandsDue = True; i += 1; continue
         if sArg == "--history": bHistory = True; i += 1; continue
         if sArg == "--history-due": bHistory = True; bHistoryDue = True; i += 1; continue
         if sArg.startswith("-"):
@@ -2218,6 +2277,13 @@ def mainCore(lsArgs):
         # thirty days old returns at once, before a log is opened or a line is printed.
         dtWorld = worldLastRead(sDb)
         if dtWorld and (datetime.date.today() - dtWorld).days < iWorldDays: return 0
+    if bBrandsDue:
+        # MONTHLY, AND AT ONCE THE FIRST TIME (10 December 2026): the affiliations step, which now also files each
+        # station's branding, runs when data\RadioTrail.inix has no BrandsRead date or one over thirty days old.
+        sRead = stampValue("BrandsRead")
+        try: bRecent = bool(sRead) and (datetime.date.today() - datetime.date.fromisoformat(sRead)).days < 30
+        except ValueError: bRecent = False
+        if bRecent: return 0
     if bTwinsDue:
         # NOT DUE, NOT A WORD (26 November 2026): the build asks every time, so a check made in the last thirty days
         # returns at once, before a log is opened or a line is printed, keeping the build's console short.
