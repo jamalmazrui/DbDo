@@ -101,6 +101,9 @@ scripts/makeBeatles.py
 # saved searches; the database and its folder are made here and kept off GitHub: see LocalFiles.txt.
 scripts/makeMichaelJackson.cmd
 scripts/makeMichaelJackson.py
+# The bands (10 December 2026): makeBand builds RollingStones, Eagles and Doors from MusicBrainz, one script for every band.
+scripts/makeBand.cmd
+scripts/makeBand.py
 # LifeSkills (3 December 2026): makeLifeSkills builds the template from the curated lists in data/LifeSkills, which travel
 # with it; the database, about 0.3 MB, is pushed and published in the library.
 data/LifeSkills/

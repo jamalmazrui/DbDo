@@ -531,6 +531,32 @@ dViews["PodcastDirectories"] = [
 
 for sDb in ("BrailleForum", "BrailleMonitor"): dViews[sDb] = magazineViews()
 for sDb in ("AccessICT", "AmericanCivics", "ConsumerPubs", "WritingGuides"): dViews[sDb] = pubsViews()
+# THE BANDS (10 December 2026): RollingStones, Eagles and Doors, made by makeBand with one shape, share their views.
+def bandViews():
+    """A band's database (makeBand): members, writers, producers, releases by decade and concerts by year."""
+    return [
+        ("view_members_and_their_work", "Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.",
+         "SELECT p.name AS member, p.born, p.died, %s AS songs_written, %s AS recordings_credited FROM people p WHERE p.role = 'Member' "
+         "ORDER BY songs_written DESC, p.name COLLATE NOCASE" % (mapCount("people", "wrote", "songs", "p"), mapCount("people", "credited_on", "recordings", "p"))),
+        ("view_songwriting_partnerships", "Each pair of people who wrote songs together, with how many, most first.",
+         "SELECT p1.name AS writer, p2.name AS partner, count(*) AS songs FROM maps a JOIN maps b ON a.tbl2 = 'songs' AND b.tbl2 = 'songs' "
+         "AND a.prime2 = b.prime2 AND a.kind = 'wrote' AND b.kind = 'wrote' AND a.tbl1 = 'people' AND b.tbl1 = 'people' AND a.prime1 < b.prime1 "
+         "JOIN people p1 ON p1.prime = a.prime1 JOIN people p2 ON p2.prime = b.prime1 GROUP BY a.prime1, b.prime1 ORDER BY songs DESC, writer COLLATE NOCASE"),
+        ("view_songs_by_writer", "Each writer with how many songs here they wrote or co-wrote, most first.",
+         "SELECT p.name AS writer, count(*) AS songs, min(s.first_released) AS first_song FROM people p %s "
+         "GROUP BY p.person_id ORDER BY songs DESC, p.name COLLATE NOCASE" % viaMap("people", "wrote", "songs", "p", "s")),
+        ("view_releases_by_producer", "Each producer with how many releases they produced and the years they span, most first.",
+         "SELECT p.name AS producer, count(*) AS releases, min(a.release_date) AS first_release, max(a.release_date) AS last_release FROM people p %s "
+         "GROUP BY p.person_id ORDER BY releases DESC, p.name COLLATE NOCASE" % viaMap("people", "produced", "albums", "p", "a")),
+        ("view_releases_by_decade", "Each decade with how many albums, singles and EPs came out, and how many tracks they hold.",
+         "SELECT substr(release_date, 1, 3) || '0s' AS decade, count(*) AS releases, sum(kind = 'Album') AS studio_albums, sum(track_count) AS tracks "
+         "FROM albums WHERE release_date IS NOT NULL GROUP BY decade ORDER BY decade"),
+        ("view_concerts_by_year", "Each year with how many concerts and festivals the band played, and where the first was.",
+         "SELECT substr(event_date, 1, 4) AS year, count(*) AS events, min(place) AS a_place FROM events WHERE event_date IS NOT NULL GROUP BY year ORDER BY year"),
+    ]
+
+
+for sBand in ("RollingStones", "Eagles", "Doors"): dViews[sBand] = bandViews()
 dViews["ArtAwards"] = awardsViews("artists", "artist", "name") + [awardsGroupView("artists", "artist", "country", "artists"), awardsGroupView("artists", "artist", "medium", "artists")]
 dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")]
 dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")]

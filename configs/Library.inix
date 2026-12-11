@@ -253,6 +253,44 @@ scope=The publications of the Disability Employment collection, as the build con
 license=Public documents from government agencies and nonprofits, shared for their educational purposes
 source=Jamal Mazrui's Disability Employment collection
 
+[Doors]
+; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build
+; makes it with scripts\makeBand and installs it on Jamal's computer. Its source is MusicBrainz, whose core data the
+; MetaBrainz Foundation, a charitable nonprofit, puts in the public domain under CC0, so Jamal's standing authorization
+; covers it.
+title=Doors
+kind=knowledge base
+offer=extra
+ship=
+summary=The Doors' whole music career: releases, tracks, recordings, songs and their writers, the members and everyone credited, and concerts.
+approved=2026-12-10
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged; MusicBrainz core data is CC0
+scope=The MusicBrainz data on the Doors, as the build gathers it
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz
+sourceUrl=https://musicbrainz.org
+
+[Eagles]
+; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build
+; makes it with scripts\makeBand and installs it on Jamal's computer. Its source is MusicBrainz, whose core data the
+; MetaBrainz Foundation, a charitable nonprofit, puts in the public domain under CC0, so Jamal's standing authorization
+; covers it.
+title=Eagles
+kind=knowledge base
+offer=extra
+ship=
+summary=The Eagles' whole music career: releases, tracks, recordings, songs and their writers, the members and everyone credited, and concerts.
+approved=2026-12-10
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged; MusicBrainz core data is CC0
+scope=The MusicBrainz data on the Eagles, as the build gathers it
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz
+sourceUrl=https://musicbrainz.org
+
 [FilmAwards]
 ; ADDED 4 December 2026 (Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary"). Made for
 ; Jamal by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it.
@@ -343,6 +381,7 @@ licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
 source=MusicBrainz, Wikipedia and YouTube
 sourceUrl=https://musicbrainz.org
 
+
 [MusicAwards]
 ; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal
 ; by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it, as it
@@ -432,6 +471,24 @@ scope=The template and its sample records
 license=MIT License (DbDo)
 source=DbDo, by Jamal Mazrui
 
+[RollingStones]
+; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build
+; makes it with scripts\makeBand and installs it on Jamal's computer. Its source is MusicBrainz, whose core data the
+; MetaBrainz Foundation, a charitable nonprofit, puts in the public domain under CC0, so Jamal's standing authorization
+; covers it.
+title=RollingStones
+kind=knowledge base
+offer=extra
+ship=
+summary=The Rolling Stones' whole music career: releases, tracks, recordings, songs and their writers, the members and everyone credited, and concerts.
+approved=2026-12-10
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged; MusicBrainz core data is CC0
+scope=The MusicBrainz data on the Rolling Stones, as the build gathers it
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz
+sourceUrl=https://musicbrainz.org
 [SpeechImpact]
 ; ADDED 3 December 2026 (Jamal: "extend and incorporate this optional db from ChatGPT work"). Made for Jamal by ChatGPT
 ; and extended by Claude: the summaries of each speech's effect are his own work, the speech texts are U.S. government

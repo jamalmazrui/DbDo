@@ -687,6 +687,19 @@ if exist "!sHere!scripts\makeMichaelJackson.py" (
   echo MichaelJackson: exit code !iJackson!>> "!log!"
   if not "!iJackson!"=="0" echo MichaelJackson.db was not built; its log in logs names why. The build goes on.
 )
+rem THE BANDS (10 December 2026, Jamal: "do optional dbs for a few more of my favorite bands: RollingStones.db,
+rem Eagles.db, and Doors.db. Go ahead and make this Homer proud"). makeBand builds each band named in its dBands from
+rem MusicBrainz, makeMichaelJackson's way: one request a second, every answer kept in data\<Band>, asked again monthly,
+rem gaps filled, and a saved search kept only when it finds records. Each band's first run takes 10 to 30 minutes. The
+rem install step below puts each in %LOCALAPPDATA%\DbDo\templates. A failure leaves no half-made template folder, is
+rem reported and logged, and does not stop the build.
+if exist "!sHere!scripts\makeBand.py" (
+  echo Bands: python scripts\makeBand.py --all --due>> "!log!"
+  python "!sHere!scripts\makeBand.py" --all --due
+  set "iBands=!errorlevel!"
+  echo Bands: exit code !iBands!>> "!log!"
+  if not "!iBands!"=="0" echo A band's database was not built; its log in logs names why. The build goes on.
+)
 rem APP HELP GUIDES (27 November 2026, Jamal: "create AppHelpGuides.db as part of the build_release process, and like
 rem the Braille Forum/Monitor dbs, make it personal to me"). makeAppHelpGuides reads every guide in the AppHelpGuides
 rem folder into templates\AppHelpGuides\AppHelpGuides.db with a full-text index. LocalFiles.txt keeps the script and the
@@ -832,7 +845,7 @@ rem the shipped ones beside the program and %LOCALAPPDATA%\DbDo\templates, the p
 rem from the program. This puts the master copy there, only what is newer, leaving out the copy being built and any
 rem stray logs; the next time DbDo lists its templates, it seeds its own copy into the data folder as it does any other.
 rem robocopy's exit codes below 8 mean success.
-for %%M in (AliMazrui Beatles MichaelJackson BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
+for %%M in (AliMazrui Beatles MichaelJackson RollingStones Eagles Doors BrailleForum BrailleMonitor TalkingBookTopics DisabilityEmployment AppHelpGuides PodcastDirectories ConsumerPubs AudioVault DescribedTours AmericanCivics WritingGuides) do (
   if exist "!sHere!templates\%%M\%%M.db" (
     set "sUserTemplates=%LOCALAPPDATA%\DbDo\templates\%%M"
     robocopy "!sHere!templates\%%M" "!sUserTemplates!" /E /XO /XD logs /XF *.building *.db-journal *.db-wal *.db-shm /R:2 /W:2 /NP /NJH /NJS /NDL >> "!log!" 2>&1

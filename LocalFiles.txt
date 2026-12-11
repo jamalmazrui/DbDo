@@ -94,6 +94,13 @@ templates/SportsAwards/SportsAwards.db.building
 # makeMichaelJackson writes, database, settings and saved searches alike.
 data/MichaelJackson/
 templates/MichaelJackson/
+# The bands (10 December 2026): MusicBrainz's answers and the template folders makeBand writes.
+data/RollingStones/
+templates/RollingStones/
+data/Eagles/
+templates/Eagles/
+data/Doors/
+templates/Doors/
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.

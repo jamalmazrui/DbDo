@@ -708,6 +708,28 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): words by kind.
 - Scripts, for Invoke Script (Alt+V): Accommodation Series, By Agency, Graphics Kind Bar Chart, Hiring, Job Seekers, Statistics Words Summary.
 
+**Doors** (6 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **members and their work** -- Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jim Morrison Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Paul Rothchild Productions, Playable Songs, Statistics Track Count Summary, Studio Albums.
+
+**Eagles** (6 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **members and their work** -- Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Scripts, for Invoke Script (Alt+V): Bill Szymczyk Productions, Concerts, Graphics Kind Bar Chart, Henley Frey Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
+
 **FilmAwards** (6 views):
 
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
@@ -822,6 +844,17 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **recipes by total time** -- Every recipe from quickest to slowest, with its preparation, cooking and total minutes.
 - Reports, for Run Report (Alt+Shift+R): cookbook.
 - Scripts, for Invoke Script (Alt+V): Graphics Cuisine Bar Chart, Quick Meals, Recipe Ingredients, Shopping List, Statistics Cook Minutes Summary.
+
+**RollingStones** (6 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **members and their work** -- Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- Reports, for Run Report (Alt+Shift+R): studio albums, marked songs.
+- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Jagger Richards Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
 **ScienceAwards** (6 views):
 
@@ -1733,17 +1766,20 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Fourteen are extras. ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles and MichaelJackson are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Seventeen are extras. ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
 - **Beatles** -- the Beatles' songs, their releases in 44 markets, recordings and credits, the people, and a dated history, all linked; its own section below says more.
 - **BookAwards** -- English-language books that won a top book prize, from the Booker and the Pulitzer to the Hugo and the Newbery; its own section below says more.
+- **Doors** -- the Doors' whole music career; the section on the three bands below says more.
+- **Eagles** -- the Eagles' whole music career; the section on the three bands below says more.
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
 - **FilmAwards** -- English-language films that won Best Picture or another top film prize; its own section below says more.
 - **JournalismAwards** -- journalists and newsrooms that won a Pulitzer Prize or another top prize for English-language journalism; its own section below says more.
 - **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
 - **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
 - **RecipeTrail** -- recipes, their ingredients and the amounts each needs. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
+- **RollingStones** -- the Rolling Stones' whole music career; the section on the three bands below says more.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
 - **ScienceAwards** -- scientists who won a Nobel Prize, the Fields Medal, the Turing Award or another top prize in the natural or social sciences, mathematics, medicine or computing; its own section below says more.
 - **SportsAwards** -- athletes who won a most valuable player award or another top sports prize; its own section below says more.
@@ -2266,6 +2302,35 @@ Most-Recorded-Songs, Playable-Songs, Longest-Tracks, Tour-Dates, Music-Videos
 and Official-Videos; a search is left out
 when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums or
 your marked songs.
+
+#### RollingStones, Eagles and Doors, three bands' careers
+
+**RollingStones**, **Eagles** and **Doors** each hold one band's music career,
+from its first records to its latest: every official album, single and EP, the
+tracks on each, the recordings and who produced, wrote, sang and played on them,
+the songs and their writers, the members with their years and instruments, and
+the concerts and tours MusicBrainz knows. All of it comes from MusicBrainz, the
+open music encyclopedia, whose data is free for anyone to share. Each record's
+url is its source, so Control+Shift+U opens it.
+
+The three are built alike, with the same tables and the same keys, so what you
+learn in one works in the others. DbDo opens on **albums**, oldest first. Shift+W
+says a whole record, ending with what it is related to. Enter goes from an album
+to its tracks, producers and artist; from a track to its recording; from a
+recording to its song and its credits; from a person to what they made; and from
+a member to the band. Backspace comes back. Play Media (Control+P) plays a song,
+track or recording: a free official stream when MusicBrainz knows one, else the
+top match of a YouTube search for it by its artist.
+
+Filter Records (Control+F) offers **Full-text match** on albums, songs,
+recordings and people. The saved searches (Invoke Script, Alt+V) can include
+Studio-Albums, Live-Albums, Members, Most-Recorded-Songs, Longest-Tracks,
+Concerts and Playable-Songs in each, with the band's own songwriters and
+producers: Jagger-Richards-Songs and Jimmy-Miller-Productions in RollingStones;
+Henley-Frey-Songs, Bill-Szymczyk-Productions and Glyn-Johns-Productions in Eagles;
+and Jim-Morrison-Songs and Paul-Rothchild-Productions in Doors. A search is left
+out when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums
+or your marked songs.
 
 #### WCAG, the accessibility guidelines
 
