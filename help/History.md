@@ -5,6 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 10 December 2026, late night -- Shift+F1 on the library's databases, and tutorials for building with AI
+
+- **BlindCreations follows the directories:** Sina Bahram joins as a developer with Anova Oven Bridge, and Quin Gillespie's MacDirStat is added, from the Top Tech Tidbits issue of 10 December; the build rebuilds the database when the pages change.
+- **Walk 9, the Conclusion, now shows the help keys instead of only naming them.** With the Key Describer on, F1, Alt+Shift+F1, Control+Shift+F1, Alt+F1, Shift+F1, Control+Slash, Alt+F12 and Shift+F10 each say what they do without doing it; the commands with no key are on the Help menu and in Alt+F10.
+- **Walk 1 names the right key for the history of changes,** Control+Shift+F1, where it had said Shift+F1.
+- **Shift+F1 describes a database in Get Database's list** before you choose it: its kind, its license and where it comes from, then either how much choosing it downloads or, once installed, where it is on disk.
+- **Walk 1, The User Interface,** shows Shift+F1 on an item in any list, here a window in Current Windows.
+- **Walk 9, Conclusion,** finds BlindVibeCoding in Get Database, hears Shift+F1 describe it, and points to its workflows for building an app with an AI.
+- **The guide's Related Tables section** now names the command by its current name.
+- **What This Does** is described the same way in all four Homer apps: it says what the control with focus does, or what the item you are on in a list is.
+
 ## 10 December 2026, night -- BlindVibeCoding grows from the BITS Development list
 
 - **BlindVibeCoding adds what blind developers shared on the BITS Development list,** each written in its own words: Claude Code's settings for its screen reader mode, with less motion and a quieter view; a short output style for replies heard by ear; prompts to start every reply with a landmark, to write a feature's specification before any code, and to summarize a change by file; four guidelines, among them reviewing work in a fresh session and keeping session briefings; and a ninth workflow, a large feature built spec first. It now holds 44 prompts, 12 project files, 29 guidelines and 9 workflows.

@@ -389,13 +389,23 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15: Escape
+### Step 15: Shift+F1
+
+In any list, Shift plus F1 says what the item you are on is. Here, what the window's table holds, and its database.
+
+Screen reader:
+
+- Internet radio stations from Radio Browser and SomaFM, with your own verdicts and notes, in RadioTrail.db.
+
+Kit 1.436.0 and later: Current Windows describes each window (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 16: Escape
 
 Escape closes it.
 
 Back in the list, the reader says the current record again; its words depend on the data, and DbDo itself says nothing, so no Hear line (23 November 2026).
 
-### Step 16: Control+F1
+### Step 17: Control+F1
 
 Control plus F1 is the Key Describer: each key says what it does instead of doing it.
 
@@ -403,7 +413,7 @@ Screen reader:
 
 - Key Describer On
 
-### Step 17: Control+O
+### Step 18: Control+O
 
 Now Control plus O only describes itself.
 
@@ -411,7 +421,7 @@ Screen reader:
 
 - Open Database. Control+O.
 
-### Step 18: Control+F1
+### Step 19: Control+F1
 
 Control plus F1 again, and it is off.
 
@@ -419,7 +429,7 @@ Screen reader:
 
 - No Key Describer
 
-### Step 19: Alt+F10
+### Step 20: Alt+F10
 
 When a key will not come to mind, Alt plus F10, the Alternate Menu, lists every command in one list you can search, with its key beside it.
 
@@ -428,7 +438,7 @@ Screen reader:
 - Alternate Menu
 - Commands, list box
 
-### Step 20: Control+F
+### Step 21: Control+F
 
 Control plus F filters the list: it asks for words.
 
@@ -438,7 +448,7 @@ Screen reader:
 
 Typing a letter in the list jumps to the next command with that first letter; Control+F is what narrows it (23 November 2026, recordWalk heard Yield with Regex after typing play).
 
-### Step 21: Enter
+### Step 22: Enter
 
 I type the word play and press Enter, and the list narrows to the commands with that word.
 
@@ -448,7 +458,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22: Escape
+### Step 23: Escape
 
 Escape closes the list without running anything. Help lives in four places, the same in every Homer program. I say which; the reader says the key. The guide.
 
@@ -456,15 +466,15 @@ Screen reader:
 
 - F1
 
-### Step 23
+### Step 24
 
 The changes, release by release.
 
 Screen reader:
 
-- Shift plus F1
+- Control plus Shift plus F1
 
-### Step 24
+### Step 25
 
 The version.
 
@@ -472,7 +482,7 @@ Screen reader:
 
 - Alt plus F1
 
-### Step 25
+### Step 26
 
 Where you are, then every key, in a window you can search.
 
@@ -480,11 +490,11 @@ Screen reader:
 
 - Control plus slash, pressed twice, Where Am I
 
-### Step 26
+### Step 27
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 27
+### Step 28
 
 Say how many records are in view.
 
@@ -492,7 +502,7 @@ Screen reader:
 
 - Alt plus Y
 
-### Step 28
+### Step 29
 
 Pick a field's fixed value.
 
@@ -500,7 +510,7 @@ Screen reader:
 
 - Control plus F2
 
-### Step 29
+### Step 30
 
 Unmark, the reverse of Mark.
 
@@ -508,7 +518,7 @@ Screen reader:
 
 - Slash
 
-### Step 30
+### Step 31
 
 Every command in one list.
 
@@ -2398,11 +2408,47 @@ Screen reader:
 - Update from Template: Alt plus H, then U
 - Get Database: Control plus Shift plus G
 
-### Step 6
+### Step 6: Control+Shift+O
+
+One more, for anyone who builds programs with an AI assistant: BlindVibeCoding, in DbDo's library. Control plus Shift plus O lists it with the rest.
+
+Screen reader:
+
+- Open Template Database dialog
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 7: Control+F
+
+Control plus F narrows the list; I type vibe and press Enter.
+
+Screen reader:
+
+- BlindVibeCoding, not installed, recommended, 409 KB: A toolbox for building apps with AI by ear
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 8: Shift+F1
+
+Shift plus F1 says what the line does not: the kind of database, its license, and what choosing it would download.
+
+Screen reader:
+
+- Knowledge base, shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
+
+The hint comes from the library's list (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 9: Escape
+
+Escape, for now. Opened, it starts on its workflows, from a first app in a chat window to a long project, and Enter on one goes to the prompts to paste, the project files and the skills its steps use.
+
+Escape closes the list and returns to the window; DbDo says nothing new, so no Hear line.
+
+### Step 10
 
 Now the words, in alphabetical order. I say the term; the reader says what it means.
 
-### Step 7
+### Step 11
 
 filter.
 
@@ -2410,7 +2456,7 @@ Screen reader:
 
 - A condition that hides the records not matching it, until it is cleared.
 
-### Step 8
+### Step 12
 
 full-text search.
 
@@ -2418,7 +2464,7 @@ Screen reader:
 
 - A search of whole words through an index, across every record at once: a phrase, either word, a word left out, the best matches first.
 
-### Step 9
+### Step 13
 
 link.
 
@@ -2426,7 +2472,7 @@ Screen reader:
 
 - A row in the maps table that ties one record to another, with a kind, such as recorded or member of.
 
-### Step 10
+### Step 14
 
 mark.
 
@@ -2434,7 +2480,7 @@ Screen reader:
 
 - A flag on a record, for a later command to act on; Semicolon sets it, and Slash clears it.
 
-### Step 11
+### Step 15
 
 order.
 
@@ -2442,7 +2488,7 @@ Screen reader:
 
 - The sort of the list, by a column, ascending or reversed.
 
-### Step 12
+### Step 16
 
 pick list.
 
@@ -2450,7 +2496,7 @@ Screen reader:
 
 - A field's fixed values, offered by Control plus F2, so nothing is mistyped.
 
-### Step 13
+### Step 17
 
 prime.
 
@@ -2458,7 +2504,7 @@ Screen reader:
 
 - The key DbDo builds from a record itself, by which links and merges find it.
 
-### Step 14
+### Step 18
 
 query.
 
@@ -2466,7 +2512,7 @@ Screen reader:
 
 - A question in SQL, answered as a table.
 
-### Step 15
+### Step 19
 
 record.
 
@@ -2474,7 +2520,7 @@ Screen reader:
 
 - One row: one station, one job, one book.
 
-### Step 16
+### Step 20
 
 related records.
 
@@ -2482,7 +2528,7 @@ Screen reader:
 
 - The records a record leads to, through a link or a shared key.
 
-### Step 17
+### Step 21
 
 report.
 
@@ -2490,7 +2536,7 @@ Screen reader:
 
 - A saved layout that writes records as a document.
 
-### Step 18
+### Step 22
 
 Say key.
 
@@ -2498,7 +2544,7 @@ Screen reader:
 
 - Shift and a letter: it asks and changes nothing.
 
-### Step 19
+### Step 23
 
 script.
 
@@ -2506,7 +2552,7 @@ Screen reader:
 
 - A saved question beside a database, run with Alt plus V.
 
-### Step 20
+### Step 24
 
 SQLite.
 
@@ -2514,7 +2560,7 @@ Screen reader:
 
 - The database format DbDo opens: one file, with its tables inside.
 
-### Step 21
+### Step 25
 
 template database.
 
@@ -2522,7 +2568,7 @@ Screen reader:
 
 - A ready-made database that comes with DbDo, opened with Control plus Shift plus O; you work in your own copy of it.
 
-### Step 22
+### Step 26
 
 view.
 
@@ -2530,29 +2576,103 @@ Screen reader:
 
 - A table the database works out each time it opens, counting and ranking its records, opened with Control plus Shift plus T.
 
-### Step 23
+### Step 27: Control+F1
 
-Last, more information. Help is built in. The guide, and what changed.
-
-Screen reader:
-
-- F1, the guide
-- Control plus Shift plus F1, History
-
-### Step 24
-
-The version, and what any key does without doing it.
+Last, help: built in, and the same in every Homer program. With the Key Describer on, Control plus F1, each help key says what it does instead of doing it.
 
 Screen reader:
 
-- Alt plus F1, About
-- Control plus F1, Key Describer
+- Key Describer On
 
-### Step 25
+### Step 28: F1
 
-Every command in one list, and these walks again: Alt plus F10, and Play Tutorials on the Help menu.
+The guide.
 
-### Step 26
+Screen reader:
+
+- Documentation|F1|Open the DbDo guide.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 29: Alt+Shift+F1
+
+The quick start.
+
+Screen reader:
+
+- ReadMe|Alt plus Shift plus F1|Open the quick start.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 30: Control+Shift+F1
+
+What changed, newest first.
+
+Screen reader:
+
+- History of Changes|Control plus Shift plus F1|Open the history of DbDo's changes, newest first.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 31: Alt+F1
+
+The version.
+
+Screen reader:
+
+- About|Alt plus F1|Say DbDo's version and release date.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 32: Shift+F1
+
+What the control or the item with focus is.
+
+Screen reader:
+
+- What This Does|Shift plus F1|Say what the control with focus does, or what the item you are on in a list is.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 33: Control+Slash
+
+Where you are; pressed twice, every key, in a window you can search.
+
+Screen reader:
+
+- Where Am I|Control plus slash|Say where you are, what has focus and its keys.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 34: Alt+F12
+
+These walks.
+
+Screen reader:
+
+- Play Tutorials|Alt plus F12|Play the spoken tutorials.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 35: Shift+F10
+
+Commands that have no key, each with a letter.
+
+Screen reader:
+
+- Context Menu|Shift plus F10|Pick from a menu of the commands that have no key.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 36: Control+F1
+
+Control plus F1 again, and keys act again. The commands with no key, such as Hotkeys, the tutorials' text and this version's announcement, are on the Help menu and in Alt plus F10.
+
+Screen reader:
+
+- No Key Describer
+
+### Step 37
 
 DbDo dot md, the guide, explains every command and the ideas behind it; Hotkeys dot md lists every key three ways; and the DbDo page on GitHub, at github dot com slash JamalMazrui slash DbDo, has the newest version.
 

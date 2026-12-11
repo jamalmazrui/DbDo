@@ -48,6 +48,35 @@ Hear=Get Database: Control plus Shift plus G
 
 [step]
 
+Say=One more, for anyone who builds programs with an AI assistant: BlindVibeCoding, in DbDo's library. Control plus Shift plus O lists it with the rest.
+Key=Control+Shift+O
+Hear=Open Template Database dialog
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Control plus F narrows the list; I type vibe and press Enter.
+Key=Control+F
+Type=vibe
+Key=Enter
+Hear=BlindVibeCoding, not installed, recommended, 409 KB: A toolbox for building apps with AI by ear
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Shift plus F1 says what the line does not: the kind of database, its license, and what choosing it would download.
+Key=Shift+F1
+Hear=Knowledge base, shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
+Note=The hint comes from the library's list (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Escape, for now. Opened, it starts on its workflows, from a first app in a chat window to a long project, and Enter on one goes to the prompts to paste, the project files and the skills its steps use.
+Key=Escape
+Note=Escape closes the list and returns to the window; DbDo says nothing new, so no Hear line.
+
+[step]
+
 Say=Now the words, in alphabetical order. I say the term; the reader says what it means.
 Key=
 Hear=
@@ -150,23 +179,71 @@ Hear=A table the database works out each time it opens, counting and ranking its
 
 [step]
 
-Say=Last, more information. Help is built in. The guide, and what changed.
-Key=
-Hear=F1, the guide
-Hear=Control plus Shift plus F1, History
+Say=Last, help: built in, and the same in every Homer program. With the Key Describer on, Control plus F1, each help key says what it does instead of doing it.
+Key=Control+F1
+Hear=Key Describer On
 
 [step]
 
-Say=The version, and what any key does without doing it.
-Key=
-Hear=Alt plus F1, About
-Hear=Control plus F1, Key Describer
+Say=The guide.
+Key=F1
+Hear=Documentation|F1|Open the DbDo guide.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Every command in one list, and these walks again: Alt plus F10, and Play Tutorials on the Help menu.
-Key=
-Hear=
+Say=The quick start.
+Key=Alt+Shift+F1
+Hear=ReadMe|Alt plus Shift plus F1|Open the quick start.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=What changed, newest first.
+Key=Control+Shift+F1
+Hear=History of Changes|Control plus Shift plus F1|Open the history of DbDo's changes, newest first.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=The version.
+Key=Alt+F1
+Hear=About|Alt plus F1|Say DbDo's version and release date.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=What the control or the item with focus is.
+Key=Shift+F1
+Hear=What This Does|Shift plus F1|Say what the control with focus does, or what the item you are on in a list is.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Where you are; pressed twice, every key, in a window you can search.
+Key=Control+Slash
+Hear=Where Am I|Control plus slash|Say where you are, what has focus and its keys.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=These walks.
+Key=Alt+F12
+Hear=Play Tutorials|Alt plus F12|Play the spoken tutorials.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Commands that have no key, each with a letter.
+Key=Shift+F10
+Hear=Context Menu|Shift plus F10|Pick from a menu of the commands that have no key.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Control plus F1 again, and keys act again. The commands with no key, such as Hotkeys, the tutorials' text and this version's announcement, are on the Help menu and in Alt plus F10.
+Key=Control+F1
+Hear=No Key Describer
 
 [step]
 

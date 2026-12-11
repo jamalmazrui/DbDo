@@ -103,6 +103,13 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
+Say=In any list, Shift plus F1 says what the item you are on is. Here, what the window's table holds, and its database.
+Key=Shift+F1
+Hear=Internet radio stations from Radio Browser and SomaFM, with your own verdicts and notes, in RadioTrail.db.
+Note=Kit 1.436.0 and later: Current Windows describes each window (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
 Say=Escape closes it.
 Key=Escape
 Note=Back in the list, the reader says the current record again; its words depend on the data, and DbDo itself says nothing, so no Hear line (23 November 2026).
@@ -157,7 +164,7 @@ Hear=F1
 
 Say=The changes, release by release.
 Key=
-Hear=Shift plus F1
+Hear=Control plus Shift plus F1
 
 [step]
 

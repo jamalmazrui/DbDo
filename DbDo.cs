@@ -26399,6 +26399,21 @@ namespace DbDo
                 + "-- the first run fetches two voices and takes a few minutes.");
         }
 
+        // libraryFacts: a library entry's kind, license and source, as one or two sentences ending in a space; "" when it
+        // says none of them.
+        private static string libraryFacts(LibraryEntry entry)
+        {
+            if (entry == null) return "";
+            string sKind = (entry.sKind ?? "").Trim();
+            string sLicense = (entry.sLicense ?? "").Trim();
+            string sSource = (entry.sSource ?? "").Trim();
+            string sText = sKind.Length > 0 ? char.ToUpperInvariant(sKind[0]) + sKind.Substring(1) : "";
+            if (sLicense.Length > 0) sText += (sText.Length > 0 ? ", shared under " : "Shared under ") + sLicense;
+            if (sText.Length > 0) sText += ". ";
+            if (sSource.Length > 0) sText += "From " + sSource + ". ";
+            return sText;
+        }
+
         private void openTemplateDbClicked(object sender, EventArgs evArgs)
         {
             string[] aPaths = ScriptHelper.listSampleDatabases();
@@ -26473,9 +26488,25 @@ namespace DbDo
             }
             List<string> lNames = new List<string>(dLabels.Values);
             if (lNames.Count == 0) return;
+            // SHIFT+F1 ON A DATABASE (10 December 2026): the list already says what each holds, so the hint says what
+            // the line does not -- its kind, license and source, and for one installed its size and when it changed,
+            // for one not installed what choosing it downloads.
+            Func<string, string> fTemplateHint = delegate(string sItem)
+            {
+                LibraryEntry entryShown;
+                string sPathShown;
+                if (dLabelEntry.TryGetValue(sItem, out entryShown))
+                    return libraryFacts(entryShown) + "Choosing it downloads " + librarySize(entryShown.iSize) + " from DbDo's library and opens it.";
+                if (!dLabelPath.TryGetValue(sItem, out sPathShown)) return "";
+                LibraryEntry entryKnown;
+                string sId = System.IO.Path.GetFileNameWithoutExtension(sPathShown);
+                string sFacts = dLibrary.TryGetValue(sId, out entryKnown) ? libraryFacts(entryKnown) : "";
+                string sFile = Homer.LbcHints.pathHint(sPathShown);
+                return (sFacts + (sFile.Length > 0 ? "Installed. " + sFile : "Installed.")).Trim();
+            };
             string sChosen = promptListChoice("Template Databases",
                 dLabelEntry.Count > 0 ? "Choose a template database to open. One not installed is downloaded from DbDo's library first:" : "Choose a template database to open:",
-                lNames, lNames[0]);
+                lNames, lNames[0], fTemplateHint);
             if (string.IsNullOrEmpty(sChosen)) return;
             LibraryEntry entryToGet;
             if (dLabelEntry.TryGetValue(sChosen, out entryToGet))

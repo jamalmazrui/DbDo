@@ -489,7 +489,7 @@ New Record (Control+N) and New Copy (Control+Shift+N) work in every window, howe
 - **By a map.** In a window opened through a map, such as events via presents, DbDo adds the map that links the new record to the record you came from, and says so.
 - **Through another table.** In a window opened two steps away, such as locations via events, DbDo cannot tell which record in the middle to use. It adds the record and says it is not linked yet.
 
-A related table with no records yet still opens, so you can add the first one. Enter Child also offers a map kind that other records of the table use but this one does not yet, with a count of 0, so its first such link can be made the same way.
+A related table with no records yet still opens, so you can add the first one. Related Tables also offers a map kind that other records of the table use but this one does not yet, with a count of 0, so its first such link can be made the same way.
 
 In any record form, a link field shows the linked record's look, Control+F2 picks another, and Edit Cell on a link column works the same way.
 

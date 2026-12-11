@@ -1,7 +1,7 @@
 ﻿#EXTM3U
 #EXTINF:306,0 - Overview
 0_Overview.mp3
-#EXTINF:235,1 - User Interface
+#EXTINF:250,1 - User Interface
 1_User_Interface.mp3
 #EXTINF:239,2 - Install and Tune In
 2_Install_and_Tune_In.mp3
@@ -17,5 +17,5 @@
 7_Search_a_Library.mp3
 #EXTINF:298,8 - Analyze a Dataset
 8_Analyze_a_Dataset.mp3
-#EXTINF:199,9 - Conclusion
+#EXTINF:322,9 - Conclusion
 9_Conclusion.mp3

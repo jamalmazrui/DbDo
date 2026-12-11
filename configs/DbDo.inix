@@ -331,7 +331,7 @@ Key Describer Toggle=Control+F1, Turn key describing on or off: a key says its c
 
 ; ===== Help menu =====
 Documentation=F1, Open the DbDo guide
-What This Does=Shift+F1, Say what the control with focus does
+What This Does=Shift+F1, Say what the control with focus does, or what the item you are on in a list is
 Hotkey Summary=None, List every command with its key and description
 Open Command Prompt=Control+Backslash, Open a command prompt in the open database's folder
 History of Changes=Control+Shift+F1, Open the history of DbDo's changes, newest first
