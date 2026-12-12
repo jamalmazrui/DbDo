@@ -29,13 +29,13 @@ This matters for a screen-reader user because it keeps each table's state — it
 
 The window commands live on the **File menu**, just before Exit DbDo. DbDo has no Window menu, so Alt+W is free to read the grid wide (see "Reading the grid aloud: wide, lean and yield", below):
 
-- **Current Windows** (F4) lists every open window; pick one to jump to it.
+- **Current Windows** (F4) lists every open window, each with its records and the columns it shows, such as "articles, 51 records (title, writer, issue)"; pick one to jump to it.
 - **Next Window** (Control+Tab) and **Previous Window** (Control+Shift+Tab) cycle through them.
 - **Go Back** (Alt+LeftArrow) returns to the window you were in before, and **Go Forward** (Alt+RightArrow) undoes a Go Back, as in a web browser and in every Homer program with windows. A window counts as a visit once it has stayed in front for a moment, and a window closed since your visit is stepped over.
 - **Say Windows Open** (Shift+F4) speaks how many windows are open and their titles.
 - **Close Window** (Control+F4) closes the current one; **Close All but Current Window** (Control+Shift+F4) leaves only the active one. Closing the last window exits DbDo, because the menu bar lives in the window.
 
-**Open Table** (Control+T, T for Table) opens a table in a *new window*, so you can keep several on screen. **Open View** (Control+Shift+T) does the same for a view, a read-only table the database computes. A table already open in a window is still listed; choosing it goes to that window. Control+T only opens; Control+Tab and Control+Shift+Tab move among the windows, and Control+F4 closes one you no longer want. O is for a database: **Open Database** (Control+O) opens a file, and **Open Template Database** (Control+Shift+O), a variation of Open, opens one of the databases that come with DbDo.
+**Open Table** (Control+T, T for Table) opens a table in a *new window*, so you can keep several on screen. **Open View** (Control+Shift+T) does the same for a view, a read-only table the database computes. Each item gives the table's name, how many records it has, and the columns its window will show, such as "articles, 51 records (title, writer, issue)". A table already open in a window is still listed; choosing it goes to that window. Control+T only opens; Control+Tab and Control+Shift+Tab move among the windows, and Control+F4 closes one you no longer want. O is for a database: **Open Database** (Control+O) opens a file, and **Open Template Database** (Control+Shift+O), a variation of Open, opens one of the databases that come with DbDo.
 
 ### The data list
 
@@ -686,9 +686,11 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Guideline Card, Prompt Book, Workflow Guide.
 - Scripts, for Invoke Script (Alt+V): Beginner Resources, Find Keyboard, Graphics Task Bar Chart, Homer Skills, Prompts with Answers, Statistics Words Summary, Windows Prompts, Workflow Steps.
 
-**BookAwards** (6 views):
+**BookAwards** (8 views):
 
+- **people by country** -- Each country with how many of the people who made winning books are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **winning books by person** -- Each person with how many winning books they made, and their roles, most first.
 - **wins by author** -- Each author with how many books won and how many wins they have, most wins first.
 - **wins by book** -- Each book, with the number of wins, the first and last year, and the prizes, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
@@ -766,9 +768,11 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Bill Szymczyk Productions, Concerts, Glyn Johns Productions, Graphics Kind Bar Chart, Henley Frey Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums.
 
-**FilmAwards** (6 views):
+**FilmAwards** (8 views):
 
+- **people by country** -- Each country with how many of the people who made winning films are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **winning films by person** -- Each person with how many winning films they made, and their roles, most first.
 - **wins by country** -- Each country with how many films won and how many wins they have, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by director** -- Each director with how many films won and how many wins they have, most wins first.
@@ -816,9 +820,11 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Jackson 5 Years, Longest Tracks, Most Recorded Songs, Music Videos, Official Videos, Playable Songs, Quincy Jones Productions, Songs He Wrote, Statistics Category Frequency, Studio Albums, Tour Dates.
 
-**MusicAwards** (6 views):
+**MusicAwards** (8 views):
 
+- **people by country** -- Each country with how many of the people who made winning recordings are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
+- **winning recordings by person** -- Each person with how many winning recordings they made, and their roles, most first.
 - **wins by artist** -- Each artist with how many recordings won and how many wins they have, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by genre** -- Each genre with how many recordings won and how many wins they have, most wins first.
@@ -1060,7 +1066,7 @@ Four commands move data in and out of DbDo. Open and Save work on a whole file. 
 
 ### Separators for copies and text files
 
-Copy Grid, Copy Visible Cells, Copy Column and Copy Record put a **field separator** between values and a **record separator** between records. So do Export Data and Merge Data with a `.txt` file. Edit Settings, General Options, sets both. They start as **Tab** and **Newline**, which paste well into a spreadsheet, a Word table or an editor.
+Copy Grid, Copy Visible Cells, Copy Column and Copy Record put a **field separator** between values and a **record separator** between records. So do Export Data and Merge Data with a `.txt` file. Edit Settings, General Options, sets both. In General Options, each choice is a pick box: Control+F2, F4 or Alt+DownArrow opens its list, the same keys that pick a value in a record form and in Edit Settings in EdSharp and FileDir. They start as **Tab** and **Newline**, which paste well into a spreadsheet, a Word table or an editor.
 
 DbDo never changes a value to fit. When a value holds a tab or a line break, as a note or a Markdown field may, that copy or file uses two characters made for this job instead: the ASCII **unit separator** (character 31) between values, and the ASCII **record separator** (character 30, then a line break) between records. No one types them, so every value goes in whole -- several lines, Markdown, urls and all -- with nothing escaped. DbDo says when it does this. A spreadsheet will not split such text into cells, but Merge Data reads it back.
 
@@ -2286,7 +2292,7 @@ English-language works, by the prize's rules. Journalism is here when it ran in
 English. Artists, scientists and athletes have no language, so any of them can
 be here.
 
-Each database has the same three tables. The first holds the winners, by title
+Each database has the same three main tables. The first holds the winners, by title
 or name: **books**, **films**, **recordings**, **artists**, **journalists**,
 **scientists** or **athletes**.
 **wins** holds each win, with the prize and the year, and **prizes** each prize,
@@ -2298,6 +2304,15 @@ official list. Filter Records (Control+F) offers **Full-text match**. The saved
 searches (Invoke Script, Alt+V) are the same in all seven: Multiple-Wins,
 Prize-Counts, Wins-by-Year, a Find search by word, and Recent-Wins, the wins of
 2020 and later. Run Report (Alt+Shift+R) writes every win, newest first.
+
+Who the winners are. In ArtAwards, JournalismAwards, ScienceAwards and
+SportsAwards, each winner also has a few words on who they are, the year they
+died, what they do and their other awards, from Wikidata, and the question mark
+reads the opening of their Wikipedia article. BookAwards, FilmAwards and
+MusicAwards have a fourth table, **people**: the authors and illustrators,
+directors and screenwriters, performers, composers and lyricists of the winning
+works, with the same facts. Enter on a winning book lists its author, and Enter
+on the author lists the author's winning books.
 
 The facts come from Wikipedia's lists of winners and from Wikidata, each record
 linked to its source. The fields follow two public

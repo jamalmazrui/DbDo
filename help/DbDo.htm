@@ -445,8 +445,9 @@ before Exit DbDo. DbDo has no Window menu, so Alt+W is free to read the
 grid wide (see “Reading the grid aloud: wide, lean and yield”,
 below):</p>
 <ul>
-<li><strong>Current Windows</strong> (F4) lists every open window; pick
-one to jump to it.</li>
+<li><strong>Current Windows</strong> (F4) lists every open window, each
+with its records and the columns it shows, such as “articles, 51 records
+(title, writer, issue)”; pick one to jump to it.</li>
 <li><strong>Next Window</strong> (Control+Tab) and <strong>Previous
 Window</strong> (Control+Shift+Tab) cycle through them.</li>
 <li><strong>Go Back</strong> (Alt+LeftArrow) returns to the window you
@@ -464,8 +465,10 @@ menu bar lives in the window.</li>
 <p><strong>Open Table</strong> (Control+T, T for Table) opens a table in
 a <em>new window</em>, so you can keep several on screen. <strong>Open
 View</strong> (Control+Shift+T) does the same for a view, a read-only
-table the database computes. A table already open in a window is still
-listed; choosing it goes to that window. Control+T only opens;
+table the database computes. Each item gives the table’s name, how many
+records it has, and the columns its window will show, such as “articles,
+51 records (title, writer, issue)”. A table already open in a window is
+still listed; choosing it goes to that window. Control+T only opens;
 Control+Tab and Control+Shift+Tab move among the windows, and Control+F4
 closes one you no longer want. O is for a database: <strong>Open
 Database</strong> (Control+O) opens a file, and <strong>Open Template
@@ -2173,10 +2176,14 @@ Workflow Guide.</li>
 Keyboard, Graphics Task Bar Chart, Homer Skills, Prompts with Answers,
 Statistics Words Summary, Windows Prompts, Workflow Steps.</li>
 </ul>
-<p><strong>BookAwards</strong> (6 views):</p>
+<p><strong>BookAwards</strong> (8 views):</p>
 <ul>
+<li><strong>people by country</strong> – Each country with how many of
+the people who made winning books are its citizens, most first.</li>
 <li><strong>winners of several prizes</strong> – The winners of more
 than one different prize, with the prizes, most prizes first.</li>
+<li><strong>winning books by person</strong> – Each person with how many
+winning books they made, and their roles, most first.</li>
 <li><strong>wins by author</strong> – Each author with how many books
 won and how many wins they have, most wins first.</li>
 <li><strong>wins by book</strong> – Each book, with the number of wins,
@@ -2316,10 +2323,14 @@ Concerts, Glyn Johns Productions, Graphics Kind Bar Chart, Henley Frey
 Songs, Live Albums, Longest Tracks, Members, Most Recorded Songs,
 Playable Songs, Statistics Track Count Summary, Studio Albums.</li>
 </ul>
-<p><strong>FilmAwards</strong> (6 views):</p>
+<p><strong>FilmAwards</strong> (8 views):</p>
 <ul>
+<li><strong>people by country</strong> – Each country with how many of
+the people who made winning films are its citizens, most first.</li>
 <li><strong>winners of several prizes</strong> – The winners of more
 than one different prize, with the prizes, most prizes first.</li>
+<li><strong>winning films by person</strong> – Each person with how many
+winning films they made, and their roles, most first.</li>
 <li><strong>wins by country</strong> – Each country with how many films
 won and how many wins they have, most wins first.</li>
 <li><strong>wins by decade</strong> – Each decade with how many wins and
@@ -2413,10 +2424,15 @@ Jackson 5 Years, Longest Tracks, Most Recorded Songs, Music Videos,
 Official Videos, Playable Songs, Quincy Jones Productions, Songs He
 Wrote, Statistics Category Frequency, Studio Albums, Tour Dates.</li>
 </ul>
-<p><strong>MusicAwards</strong> (6 views):</p>
+<p><strong>MusicAwards</strong> (8 views):</p>
 <ul>
+<li><strong>people by country</strong> – Each country with how many of
+the people who made winning recordings are its citizens, most
+first.</li>
 <li><strong>winners of several prizes</strong> – The winners of more
 than one different prize, with the prizes, most prizes first.</li>
+<li><strong>winning recordings by person</strong> – Each person with how
+many winning recordings they made, and their roles, most first.</li>
 <li><strong>wins by artist</strong> – Each artist with how many
 recordings won and how many wins they have, most wins first.</li>
 <li><strong>wins by decade</strong> – Each decade with how many wins and
@@ -2958,8 +2974,11 @@ text files</h3>
 <strong>field separator</strong> between values and a <strong>record
 separator</strong> between records. So do Export Data and Merge Data
 with a <code>.txt</code> file. Edit Settings, General Options, sets
-both. They start as <strong>Tab</strong> and <strong>Newline</strong>,
-which paste well into a spreadsheet, a Word table or an editor.</p>
+both. In General Options, each choice is a pick box: Control+F2, F4 or
+Alt+DownArrow opens its list, the same keys that pick a value in a
+record form and in Edit Settings in EdSharp and FileDir. They start as
+<strong>Tab</strong> and <strong>Newline</strong>, which paste well into
+a spreadsheet, a Word table or an editor.</p>
 <p>DbDo never changes a value to fit. When a value holds a tab or a line
 break, as a note or a Markdown field may, that copy or file uses two
 characters made for this job instead: the ASCII <strong>unit
@@ -5266,21 +5285,31 @@ own records, or, for a prize such as the Booker or the Pulitzer that
 takes only English-language works, by the prize’s rules. Journalism is
 here when it ran in English. Artists, scientists and athletes have no
 language, so any of them can be here.</p>
-<p>Each database has the same three tables. The first holds the winners,
-by title or name: <strong>books</strong>, <strong>films</strong>,
-<strong>recordings</strong>, <strong>artists</strong>,
-<strong>journalists</strong>, <strong>scientists</strong> or
-<strong>athletes</strong>. <strong>wins</strong> holds each win, with
-the prize and the year, and <strong>prizes</strong> each prize, with who
-presents it, what it covers and how English is decided. DbDo opens on
-the winners. The question mark reads a winner’s wins; Control+Shift+H
-shows the same as a web page. Enter goes from a winner to its wins and
-from a win to its prize. Control+Shift+U opens the winner’s Wikipedia
-article, or a prize’s official list. Filter Records (Control+F) offers
-<strong>Full-text match</strong>. The saved searches (Invoke Script,
-Alt+V) are the same in all seven: Multiple-Wins, Prize-Counts,
-Wins-by-Year, a Find search by word, and Recent-Wins, the wins of 2020
-and later. Run Report (Alt+Shift+R) writes every win, newest first.</p>
+<p>Each database has the same three main tables. The first holds the
+winners, by title or name: <strong>books</strong>,
+<strong>films</strong>, <strong>recordings</strong>,
+<strong>artists</strong>, <strong>journalists</strong>,
+<strong>scientists</strong> or <strong>athletes</strong>.
+<strong>wins</strong> holds each win, with the prize and the year, and
+<strong>prizes</strong> each prize, with who presents it, what it covers
+and how English is decided. DbDo opens on the winners. The question mark
+reads a winner’s wins; Control+Shift+H shows the same as a web page.
+Enter goes from a winner to its wins and from a win to its prize.
+Control+Shift+U opens the winner’s Wikipedia article, or a prize’s
+official list. Filter Records (Control+F) offers <strong>Full-text
+match</strong>. The saved searches (Invoke Script, Alt+V) are the same
+in all seven: Multiple-Wins, Prize-Counts, Wins-by-Year, a Find search
+by word, and Recent-Wins, the wins of 2020 and later. Run Report
+(Alt+Shift+R) writes every win, newest first.</p>
+<p>Who the winners are. In ArtAwards, JournalismAwards, ScienceAwards
+and SportsAwards, each winner also has a few words on who they are, the
+year they died, what they do and their other awards, from Wikidata, and
+the question mark reads the opening of their Wikipedia article.
+BookAwards, FilmAwards and MusicAwards have a fourth table,
+<strong>people</strong>: the authors and illustrators, directors and
+screenwriters, performers, composers and lyricists of the winning works,
+with the same facts. Enter on a winning book lists its author, and Enter
+on the author lists the author’s winning books.</p>
 <p>The facts come from Wikipedia’s lists of winners and from Wikidata,
 each record linked to its source. The fields follow two public
 standards, schema.org’s names for books, films, recordings and people,

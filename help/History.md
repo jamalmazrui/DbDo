@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 12 December 2026, late afternoon -- picking settings
+
+- **Control+F2 opens a pick box in Edit Settings,** beside F4 and Alt+DownArrow, so General Options picks the UI mode and the separators with the same key as Pick Value in a record form. EdSharp and FileDir's Edit Settings pick the same way. Needs HomerDev 1.456.0.
+
+## 12 December 2026, afternoon -- who the prize winners are
+
+- **The window lists say what is inside.** In Open Table (Control+T), Open View (Control+Shift+T) and Current Windows (F4), each item now follows the table's name with how many records it has and the columns its window shows, such as "articles, 51 records (title, writer, issue)". Current Windows counts the records a window's filter leaves.
+- **The award databases say who the winners are.** In ArtAwards, JournalismAwards, ScienceAwards and SportsAwards, each winner now has a few words on who they are, the year they died, what they do and their other awards, from Wikidata, and the opening of their Wikipedia article in the notes. BookAwards, FilmAwards and MusicAwards gain a people table of the authors, illustrators, directors, screenwriters, performers, composers and lyricists of the winning works, each linked to the works, so Enter goes from a book to its author and from the author to the author's winning books. Two views in each show who made the most winners and where they come from.
+- **Builds say when they really convert.** A database built from documents now says it is converting a large file only when it has not been converted before; it says how many files came from the store of converted copies kept on your computer, which is never published.
+
 ## 12 December 2026, early afternoon -- AmericanPlaces in the library, and more views
 
 - **BestBooks keeps its catalog facts on every rebuild.** A rebuild could not read the answers it had saved from the catalogs, so every book lost its published date, pages and e-book access; it reads them again now.

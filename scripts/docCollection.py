@@ -91,6 +91,15 @@ def cacheFolder():
     return os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "DbDo", "cache", "bestMarkdown")
 
 
+def isCached(sPath):
+    """True when bestMarkdown's cache already holds this file's Markdown or its failure."""
+    try:
+        sCache = bestMarkdown.cachePath(cacheFolder(), sPath)
+        return os.path.isfile(sCache + ".md") or os.path.isfile(sCache + ".fail")
+    except Exception:
+        return False
+
+
 def isPublication(sName):
     sLower = sName.lower()
     sStem, sExt = os.path.splitext(sLower)
@@ -205,14 +214,23 @@ def build(oKb, dSpec, sDescriptor="publications"):
     iWords, iFlat, iRepeats, iEmpty, dAgencyCounts, dFrom = 0, 0, 0, 0, {}, {}
     sBase, setTracked = publicBase(os.path.dirname(oKb.lsSources[0]), oKb.log)
     iPublic, iLocal, iNoLink = 0, 0, 0
+    dCacheCounts = {"cached": 0, "converted": 0}
     for iPub, (sStem, lsFiles) in enumerate(lPubs, 1):
         sTitle, sAuthor = splitAuthor(titleOf(sStem, lsFiles))
         # A LARGE ONE IS NAMED FIRST (4 December 2026). AmericanCivics' 2010 CIA World Factbook, 1.8 million words, takes three
         # minutes to convert, and the build said nothing in that time, so it seemed to have frozen and was stopped. A
         # publication with a file over 5 MB is now named before its conversion starts.
-        iLargest = max([os.path.getsize(s) for s in lsFiles if os.path.isfile(s)] or [0])
+        # ONLY WHAT IS REALLY CONVERTED IS ANNOUNCED (12 December 2026, Jamal: "I do not understand why the build script
+        # seems to find the best Markdown for some dbs each time it runs, when some of those collections have not
+        # changed"). bestMarkdown keeps each file's Markdown in %LOCALAPPDATA%\DbDo\cache\bestMarkdown -- outside every
+        # project, so it is never pushed -- under a key of the file's path, size and time and the module's version, and
+        # an unchanged file is never converted again. But this line said "converting" for every large file, cached or
+        # not, which made a rebuild sound like a reconversion. It is now said only for a file the cache lacks, and the
+        # log counts the files the cache answered.
+        iLargest = max([os.path.getsize(s) for s in lsFiles if os.path.isfile(s) and not isCached(s)] or [0])
         if iLargest > 5 * 1024 * 1024: oKb.say("  %s: converting %s, %d MB; a large one can take a few minutes." % (oKb.sName, sTitle, iLargest // (1024 * 1024)))
         dBest = bestMarkdown.pick(lsFiles, fnLog=oKb.log, sCacheDir=cacheFolder(), sPandoc=sPandoc)
+        for dOne in dBest.get("candidates", []): dCacheCounts["cached" if dOne.get("cached") else "converted"] += 1
         sBody = dBest["markdown"]
         sFrom = conversion.typeOf(dBest["path"]) if dBest["path"] else "none"
         dFrom[sFrom] = dFrom.get(sFrom, 0) + 1
@@ -246,6 +264,8 @@ def build(oKb, dSpec, sDescriptor="publications"):
         if splitAuthor(sName)[0] != sTitle: lCandidates[-1]["log"] += "; titled from the page, since its file name is not a title"
         elif isCode(sName): lCandidates[-1]["log"] += "; KEPT FILE NAME: neither the file name nor the page gives a title, so renaming the file would help"
         oKb.heartbeat("  %d of %d publications ..." % (iPub, len(lPubs)), iPub % 25 == 0)
+    oKb.log("CACHE %d files' Markdown came from the cache and %d were converted afresh" % (dCacheCounts["cached"], dCacheCounts["converted"]))
+    oKb.say("  %s: %s from the cache, %s converted afresh." % (oKb.sName, kbCore.plural(dCacheCounts["cached"], "file"), kbCore.plural(dCacheCounts["converted"], "file")))
     # BOILERPLATE IS NOT SHARED TEXT. A series repeats its own paragraphs -- every Job Accommodation Network guide ends
     # with the same paragraphs on JAN and the ADA -- so two guides on different conditions shared half their text, and
     # the first build linked 1,937 pairs. A five-word run found in four or more publications is boilerplate, and is left

@@ -188,6 +188,25 @@ dKinds = {
 }
 lsDatabases = sorted(dKinds)
 
+# WHO MADE THEM, AND WHO THEY ARE (12 December 2026, Jamal: "Did you enrich metadata about authors/writers/winners in the
+# Best and Awards related dbs as well?"). BestBooks had a writers table with each writer's description, life, country,
+# occupation, awards and the opening of their Wikipedia article; the award databases had only a winner's country, birth
+# year and field. Now, from the same free sources and through the same 30-day cache:
+#   the four databases of people (ArtAwards, JournalismAwards, ScienceAwards, SportsAwards) give each winner a
+#   description, death year, occupation and other awards, and the opening of their Wikipedia article in the notes;
+#   the three databases of works (BookAwards, FilmAwards, MusicAwards) gain a people table -- the authors and
+#   illustrators, directors and screenwriters, performers, composers and lyricists Wikidata names -- each linked to the
+#   works by a made_by map whose notes give the role, so Enter on a book lists its author and Enter on the author lists
+#   the author's winning books.
+dKinds["BookAwards"]["makers"] = [("P50", "author"), ("P110", "illustrator")]
+dKinds["FilmAwards"]["makers"] = [("P57", "director"), ("P58", "screenwriter")]
+dKinds["MusicAwards"]["makers"] = [("P175", "performer"), ("P86", "composer"), ("P676", "lyricist")]
+lsPersonFields = ["died", "description", "occupation", "awards"]
+for sPeopleDb in ("ArtAwards", "JournalismAwards", "ScienceAwards", "SportsAwards"):
+    dKinds[sPeopleDb]["about"] = True
+    dKinds[sPeopleDb]["fields"] = [f for f in dKinds[sPeopleDb]["fields"] if f != "wikidata"] + lsPersonFields + ["wikidata"]
+iMaxAwards, iSummaryChars = 15, 700
+
 
 def sNumber(iCount):
     return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][iCount] if iCount <= 10 else str(iCount)
@@ -202,7 +221,8 @@ dTypes = {"name": "TEXTLINE", "title": "TEXTLINE", "year": "INTEGER", "director"
           "born": "INTEGER", "position": "TEXTLINE", "medium": "TEXTLINE", "ceremony": "TEXTLINE", "category": "TEXTLINE", "presenter": "TEXTLINE",
           "english_rule": "TEXTMEMO", "scope": "TEXTMEMO", "reference_url": "TEXTURL", "prize": "TEXTLINE", "year_label": "TEXTLINE",
           "ceremony_year": "INTEGER", "work": "TEXTLINE", "outlet": "TEXTLINE", "credits": "TEXTMEMO", "source": "TEXTLINE", "ceremony_url": "TEXTURL",
-          "field": "TEXTLINE", "citation": "TEXTMEMO", "institution": "TEXTLINE"}
+          "field": "TEXTLINE", "citation": "TEXTMEMO", "institution": "TEXTLINE", "died": "INTEGER", "description": "TEXTLINE",
+          "occupation": "TEXTLINE", "awards": "TEXTMEMO", "role": "TEXTLINE", "wikipedia": "TEXTURL"}
 
 dRules = {
     "yes": "Its rules take only works written in English, so a winner whose records give no language counts as English.",
@@ -427,6 +447,80 @@ class Wikidata:
                 if isinstance(vValue, dict) and vValue.get("id"): return vValue["id"]
         return ""
 
+    def makers(self, lsIds, lMakers):
+        """{work Q-id: [(person Q-id, name, role)]}: the people Wikidata names as the work's makers, in lMakers' order."""
+        dOut = {}
+        dRole = dict(lMakers)
+        for lsPart in batches(lsIds):
+            sQuery = ("SELECT ?work ?p ?who ?whoLabel WHERE { VALUES ?work { %s } VALUES ?p { %s } ?work ?p ?who . ?who wdt:P31 wd:Q5 . "
+                      "SERVICE wikibase:label { bd:serviceParam wikibase:language 'en' . } }"
+                      % (" ".join("wd:" + s for s in lsPart), " ".join("wdt:" + p for p, _ in lMakers)))
+            for d in self.rows(sQuery, "the makers of %d winners" % len(lsPart)):
+                sWork, sWho, sProp = qidOf(d.get("work")), qidOf(d.get("who")), d.get("p", "").rsplit("/", 1)[-1]
+                sName = d.get("whoLabel", "").strip()
+                if not sWork or not sWho or not sName or re.match(r"^Q\d+$", sName): continue
+                lHave = dOut.setdefault(sWork, [])
+                if not any(t[0] == sWho and t[2] == dRole.get(sProp) for t in lHave): lHave.append((sWho, sName, dRole.get(sProp, "maker")))
+        for lHave in dOut.values(): lHave.sort(key=lambda t: [r for _, r in lMakers].index(t[2]) if t[2] in [r for _, r in lMakers] else 99)
+        return dOut
+
+    def people(self, lsIds):
+        """{person Q-id: {name, description, born, died, country, occupation, awards, wikipedia, about}} from Wikidata and
+        the opening of the person's English Wikipedia article."""
+        dOut = {}
+        for lsPart in batches(lsIds):
+            sQuery = ("SELECT ?who ?whoLabel ?desc (MIN(?b) AS ?born) (MIN(?d) AS ?died) ?article "
+                      "(GROUP_CONCAT(DISTINCT ?countryLabel; separator='; ') AS ?countries) (GROUP_CONCAT(DISTINCT ?occLabel; separator='; ') AS ?occs) "
+                      "WHERE { VALUES ?who { %s } "
+                      "OPTIONAL { ?who schema:description ?desc . FILTER(lang(?desc) = 'en') } "
+                      "OPTIONAL { ?who wdt:P569 ?b } OPTIONAL { ?who wdt:P570 ?d } "
+                      "OPTIONAL { ?who wdt:P27 ?c . ?c rdfs:label ?countryLabel . FILTER(lang(?countryLabel) = 'en') } "
+                      "OPTIONAL { ?who wdt:P106 ?o . ?o rdfs:label ?occLabel . FILTER(lang(?occLabel) = 'en') } "
+                      "OPTIONAL { ?article schema:about ?who ; schema:isPartOf <https://en.wikipedia.org/> . } "
+                      "SERVICE wikibase:label { bd:serviceParam wikibase:language 'en' . } } GROUP BY ?who ?whoLabel ?desc ?article"
+                      % " ".join("wd:" + s for s in lsPart))
+            for d in self.rows(sQuery, "who %d people are" % len(lsPart)):
+                sId = qidOf(d.get("who"))
+                if not sId or sId in dOut: continue
+                dOut[sId] = {"name": d.get("whoLabel", ""), "description": d.get("desc", ""), "born": yearOf(d.get("born")) or "",
+                             "died": yearOf(d.get("died")) or "", "country": "; ".join(d.get("countries", "").split("; ")[:2]),
+                             "occupation": "; ".join(d.get("occs", "").split("; ")[:3]), "wikipedia": d.get("article", ""), "awards": "", "about": ""}
+            sQuery = ("SELECT ?who ?awardLabel (MIN(?t) AS ?when) WHERE { VALUES ?who { %s } ?who p:P166 ?st . ?st ps:P166 ?award . "
+                      "OPTIONAL { ?st pq:P585 ?t } SERVICE wikibase:label { bd:serviceParam wikibase:language 'en' . } } GROUP BY ?who ?awardLabel"
+                      % " ".join("wd:" + s for s in lsPart))
+            dAwards = {}
+            for d in self.rows(sQuery, "the awards of %d people" % len(lsPart)):
+                sId, sAward = qidOf(d.get("who")), d.get("awardLabel", "").strip()
+                if sId and sAward and not re.match(r"^Q\d+$", sAward): dAwards.setdefault(sId, []).append((yearOf(d.get("when")) or 9999, sAward))
+            for sId, lAwards in dAwards.items():
+                if sId in dOut:
+                    dOut[sId]["awards"] = "\n".join(("%s (%d)" % (a, y)) if y != 9999 else a for y, a in sorted(lAwards)[:iMaxAwards])
+        dTitles = {homerWiki.titleFromUrl(d["wikipedia"]): sId for sId, d in dOut.items() if d["wikipedia"]}
+        for sTitle, sText in self.summaries(sorted(t for t in dTitles if t)).items():
+            if dTitles.get(sTitle) in dOut: dOut[dTitles[sTitle]]["about"] = sText
+        return dOut
+
+    def summaries(self, lsTitles):
+        """{article title: its opening, a few sentences} from Wikipedia, twenty articles a question."""
+        dOut = {}
+        for lsPart in batches(lsTitles, 20):
+            dDoc = self.json("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+                "action": "query", "prop": "extracts", "exintro": "1", "explaintext": "1", "exlimit": "20", "redirects": "1",
+                "titles": "|".join(lsPart), "format": "json", "formatversion": "2"}), "the openings of %d Wikipedia articles" % len(lsPart))
+            dQuery = dDoc.get("query", {})
+            dFrom = {}
+            for dStep in dQuery.get("normalized", []) + dQuery.get("redirects", []): dFrom[dStep["to"]] = dFrom.get(dStep["from"], dStep["from"])
+            for dPage in dQuery.get("pages", []):
+                sText = re.sub(r"\s+", " ", dPage.get("extract", "") or "").strip()
+                if not sText: continue
+                if len(sText) > iSummaryChars:
+                    sCut = sText[:iSummaryChars]
+                    sText = sCut[:sCut.rfind(". ") + 1] if ". " in sCut else sCut.rstrip() + " ..."
+                sTitle = dPage.get("title", "")
+                for _ in range(3): sTitle = dFrom.get(sTitle, sTitle)
+                dOut[sTitle] = sText
+        return dOut
+
     def details(self, lsIds, lProps):
         """{Q-id: {field: value}} from the properties named; where two fill one field, the first named wins."""
         dOut = {}
@@ -591,11 +685,34 @@ def extend(sDb, dKind, lPrizes, dWinners, lWins, bOffline, oKb):
             if sValue and not str(dRow.get(sField) or "").strip():
                 dRow[sField] = sValue
                 iFilled += 1
+    # WHO THEY ARE: for a database of people, each winner; for a database of works, each work's makers.
+    dPeople, dMakers, iAbout = {}, {}, 0
+    if dKind.get("about"):
+        dPeople = oWd.people(sorted(dById))
+        for sId, sKey in dById.items():
+            dRow, dPerson = dWinners.get(sKey), dPeople.get(sId)
+            if not dRow or not dPerson: continue
+            for sField in lsPersonFields + ["country", "born"]:
+                if dPerson.get(sField) and not str(dRow.get(sField) or "").strip():
+                    dRow[sField] = dPerson[sField]
+                    iFilled += 1
+            if dPerson.get("about"):
+                dRow["about"] = dPerson["about"]
+                iAbout += 1
+            if dPerson.get("wikipedia") and not dRow.get("url"): dRow["url"] = dPerson["wikipedia"]
+    elif dKind.get("makers"):
+        dByWork = oWd.makers(sorted(dById), dKind["makers"])
+        for sId, sKey in dById.items():
+            if dByWork.get(sId): dMakers[sKey] = dByWork[sId]
+        dPeople = oWd.people(sorted({t[0] for l in dMakers.values() for t in l}))
+        iAbout = sum(1 for d in dPeople.values() if d.get("about"))
     dSummary = {"prizes found": len(dPrizeIds), "prizes not found": len(lsMissing), "new winners": len(dAdded), "new wins": iWinsAdded, "citations filled": iCited,
-                "statements with a role left out": iRoles, "fields filled": iFilled, "questions asked": oWd.iAsked}
+                "statements with a role left out": iRoles, "fields filled": iFilled, "questions asked": oWd.iAsked,
+                "people described": len(dPeople), "Wikipedia openings": iAbout, "works with makers": len(dMakers)}
     dSummary.update({"left out: " + k: v for k, v in dWhy.items()})
     oKb.log("WIKIDATA " + "; ".join("%s %s" % (k, v) for k, v in sorted(dSummary.items())))
     oWd.oCache.save()
+    dSummary["_people"], dSummary["_makers"] = dPeople, dMakers
     return dSummary
 
 
@@ -732,7 +849,7 @@ def build(sDb, oKb, bOffline):
         return oDb.execute('INSERT INTO "%s" (%s) VALUES (%s) RETURNING prime' % (
             sInto, ", ".join('"%s"' % k for k in dValues), ", ".join("?" for _ in dValues)), list(dValues.values())).fetchone()[0]
 
-    dWinsOf, dCount = {}, {}
+    dWinsOf, dCount, dPrimeOf = {}, {}, {}
     for d in lWins:
         dWinsOf.setdefault(d["work_key"], []).append(d)
         dCount[d["prize_key"]] = dCount.get(d["prize_key"], 0) + 1
@@ -750,7 +867,9 @@ def build(sDb, oKb, bOffline):
     for sKey, d in sorted(dWinners.items(), key=lambda kv: kv[1]["title"].lower()):
         lMine = sorted(dWinsOf.get(sKey, []), key=lambda w: (str(w["year"]), dPrizes[w["prize_key"]]["name"]))
         if not lMine: continue
-        dValues = {f: tidy(d.get(f)) for f in dKind["fields"] if f not in ("year", "born", "wikidata", "name")}
+        dValues = {f: tidy(d.get(f)) for f in dKind["fields"] if f not in ("year", "born", "died", "wikidata", "name", "awards")}
+        if "died" in dKind["fields"]: dValues["died"] = yearOf(d.get("died"))
+        if "awards" in dKind["fields"]: dValues["awards"] = (d.get("awards") or "").strip()
         dValues[sName] = tidy(d["title"])
         if "year" in dKind["fields"]: dValues["year"] = yearOf(d.get("work_year")) or yearOf(d.get("published")) or yearOf(d.get("released"))
         if "born" in dKind["fields"]: dValues["born"] = yearOf(d.get("born"))
@@ -764,6 +883,8 @@ def build(sDb, oKb, bOffline):
         if dKind["language"]:
             lsNotes += ["", "## Language", "", d.get("language_basis") or "Its prize's winners are in English as a matter of course."]
             if d.get("language_url") and d.get("language_url") != d.get("url"): lsNotes.append("[Evidence](%s)" % d["language_url"])
+        if d.get("about"): lsNotes += ["", "## About", "", d["about"], "", "From [Wikipedia](%s), under CC BY-SA 4.0." % (d.get("url") or "https://en.wikipedia.org/")]
+        if dValues.get("awards"): lsNotes += ["", "## Awards, from Wikidata", ""] + ["- " + s for s in dValues["awards"].split("\n") if s.strip()]
         lsTags = [dPrizes[w["prize_key"]]["name"] for w in lMine]
         if dValues.get("year"): lsTags.append("%d0s" % (dValues["year"] // 10))
         for sField in ("genre", "sport", "medium", "kind", "field"):
@@ -774,6 +895,7 @@ def build(sDb, oKb, bOffline):
         except Exception as oError:
             oKb.log("TWIN %s %s: %s" % (sOne, d["title"], oError))
             continue
+        dPrimeOf[sKey] = sPrime
         for w in lMine:
             dPrize = dPrizes[w["prize_key"]]
             iYear = int(w["year"]) if str(w["year"]).isdigit() else None
@@ -792,6 +914,7 @@ def build(sDb, oKb, bOffline):
                 continue
             oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES (?, ?, 'won', 'wins', ?)", (sTable, sPrime, sWin))
             oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2) VALUES ('wins', ?, 'prize', 'prizes', ?)", (sWin, dPrizePrime[w["prize_key"]]))
+    iPeople, iMade = addPeople(oDb, oKb, dKind, dSummary.get("_people", {}), dSummary.get("_makers", {}), dPrimeOf, insert)
     # GATES: every winner has a win, and every win a winner and a prize.
     lsBare = [r[0] for r in oDb.execute('SELECT "%s" FROM "%s" t WHERE NOT EXISTS (SELECT 1 FROM maps m WHERE m.tbl1 = ? AND m.prime1 = t.prime AND m.kind = \'won\')' % (sName, sTable), (sTable,))]
     if lsBare: raise ValueError("a %s has no win: %s" % (sOne, "; ".join(lsBare[:10])))
@@ -838,6 +961,17 @@ def build(sDb, oKb, bOffline):
         dDescriptions.update({("wins", "work"): "The winning piece, where the prize names one.", ("wins", "outlet"): "Where the winning work ran: a newspaper, magazine, agency or station."})
     if "citation" in dKind["winsExtra"]: dDescriptions[("wins", "citation")] = "What the prize was for, in the prize committee's words."
     if "institution" in dKind["winsExtra"]: dDescriptions[("wins", "institution")] = "Where the winner worked when the prize was given."
+    for sField, sText in {"died": "The year of death, from Wikidata.", "description": "A few words on who they are, from Wikidata.",
+                          "occupation": "What they do, from Wikidata.", "awards": "Their awards and honors, with years, from Wikidata; one to a line."}.items():
+        if sField in dKind["fields"]: dDescriptions[(sTable, sField)] = sText
+    if iPeople:
+        dDescriptions.update({
+            ("people", ""): "The people who made the winning %ss: who they are, their lives and awards, and the opening of their Wikipedia article in the notes. Enter lists their winning %ss." % (sOne, sOne),
+            ("people", "name"): "The person's name.", ("people", "role"): "What they did on the winning works, such as author or director. Control+F2 lists them.",
+            ("people", "description"): "A few words on who they are, from Wikidata.", ("people", "born"): "The year of birth.",
+            ("people", "died"): "The year of death.", ("people", "country"): "The countries they are citizens of.",
+            ("people", "occupation"): "What they do, from Wikidata.", ("people", "awards"): "Their awards and honors, with years, from Wikidata; one to a line.",
+            ("people", "wikipedia"): "Their Wikipedia article.", ("people", "wikidata"): "Their Wikidata page, where their facts are kept."})
     oKb.describe(oDb, dDescriptions)
     lPicks = [("wins", ["prize", "source"]), ("prizes", ["ceremony", "presenter"]), (sTable, [f for f in ("kind", "sport", "field") if f in dKind["fields"]])]
     for sInto, lsFields in lPicks:
@@ -845,7 +979,9 @@ def build(sDb, oKb, bOffline):
             lsValues = sorted({r[0] for r in oDb.execute('SELECT "%s" FROM "%s" WHERE coalesce("%s", \'\') <> \'\'' % (sField, sInto, sField))}, key=str.lower)
             for iOrdinal, sValue in enumerate(lsValues, 1):
                 oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal) VALUES ('makeAwards', ?, ?, ?, ?)", (sInto, sField, sValue, iOrdinal))
-    for iOrdinal, (sMapKind, sText) in enumerate(sorted({"prize": "The prize a win is of.", "won": "A win of this %s." % sOne}.items()), 1):
+    dMapKinds = {"prize": "The prize a win is of.", "won": "A win of this %s." % sOne}
+    if iPeople: dMapKinds["made_by"] = "A person who made this %s; the link's notes give the role, such as author or director." % sOne
+    for iOrdinal, (sMapKind, sText) in enumerate(sorted(dMapKinds.items()), 1):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES ('makeAwards', 'maps', 'kind', ?, ?, ?)", (sMapKind, iOrdinal, sText))
     oKb.facts(oDb, {
         "license": "CC BY-SA 4.0",
@@ -878,7 +1014,49 @@ def build(sDb, oKb, bOffline):
     if dSummary:
         oKb.say("%s: Wikidata added %s and %s, and filled %s." % (sDb, kbCore.plural(dSummary.get("new winners", 0), sOne),
                 kbCore.plural(dSummary.get("new wins", 0), "win"), kbCore.plural(dSummary.get("fields filled", 0), "empty field")))
+        if dSummary.get("people described"):
+            oKb.say("%s: %s described, %s with the opening of their Wikipedia article%s." % (sDb, kbCore.plural(dSummary["people described"], "person", "people"),
+                    kbCore.plural(dSummary.get("Wikipedia openings", 0), "person", "people"), (", linked to their works by %s" % kbCore.plural(iMade, "link")) if iMade else ""))
     return oKb.finish(oDb, "%s, %s of %s" % (kbCore.plural(iWinners, sOne), kbCore.plural(iWins, "win"), kbCore.plural(iPrizes, "prize")))
+
+
+def addPeople(oDb, oKb, dKind, dPeople, dMakers, dPrimeOf, insert):
+    """The people table of a database of works, each person linked to the works they made; answers (people, links)."""
+    if not dKind.get("makers") or not dMakers: return 0, 0
+    sTable, sOne = dKind["table"], dKind["one"]
+    oKb.table(oDb, "people", "person_id", ["name", "role", "description", "born", "died", "country", "occupation", "awards", "wikipedia", "wikidata"],
+              ["name"], ["name", "wikidata"], dTypes, ["role"])
+    dRoles, dWorks = {}, {}
+    for sKey, lMade in dMakers.items():
+        if sKey not in dPrimeOf: continue
+        for sWho, sName, sRole in lMade:
+            dRoles.setdefault(sWho, [])
+            if sRole not in dRoles[sWho]: dRoles[sWho].append(sRole)
+            dWorks.setdefault(sWho, []).append((sKey, sRole))
+    dPersonPrime, iMade = {}, 0
+    for sWho in sorted(dRoles, key=lambda s: (dPeople.get(s, {}).get("name") or s).lower()):
+        dP = dPeople.get(sWho, {})
+        lMade = [tMade for lHave in dMakers.values() for tMade in lHave if tMade[0] == sWho]
+        sName = dP.get("name") or (lMade[0][1] if lMade else sWho)
+        lsNotes = ["%s%s." % (sName, (", " + dP["description"]) if dP.get("description") else "")]
+        if dP.get("about"): lsNotes += ["", "## About", "", dP["about"], "", "From [Wikipedia](%s), under CC BY-SA 4.0." % dP["wikipedia"]]
+        if dP.get("awards"): lsNotes += ["", "## Awards, from Wikidata", ""] + ["- " + s for s in dP["awards"].split("\n") if s.strip()]
+        dValues = {"name": sName, "role": "; ".join(dRoles[sWho]), "description": dP.get("description", ""), "born": dP.get("born") or None,
+                   "died": dP.get("died") or None, "country": dP.get("country", ""), "occupation": dP.get("occupation", ""), "awards": dP.get("awards", ""),
+                   "wikipedia": dP.get("wikipedia", ""), "wikidata": "https://www.wikidata.org/wiki/" + sWho,
+                   "url": dP.get("wikipedia") or "https://www.wikidata.org/wiki/" + sWho, "notes": "\n".join(lsNotes),
+                   "tags": "\n".join(dict.fromkeys(dRoles[sWho] + [s.strip() for s in (dP.get("occupation") or "").split(";") if s.strip()][:2]))}
+        try:
+            dPersonPrime[sWho] = insert("people", dValues)
+        except Exception as oError:
+            oKb.log("PERSON TWIN %s: %s" % (sName, oError))
+            continue
+        for sKey, sRole in dWorks[sWho]:
+            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2, notes) VALUES (?, ?, 'made_by', 'people', ?, ?)",
+                        (sTable, dPrimeOf[sKey], dPersonPrime[sWho], sRole))
+            iMade += 1
+    oKb.log("PEOPLE %s, linked to the %ss they made by %s" % (kbCore.plural(len(dPersonPrime), "person", "people"), sOne, kbCore.plural(iMade, "link")))
+    return len(dPersonPrime), iMade
 
 
 def due(oKb, sDb, lsFlags):

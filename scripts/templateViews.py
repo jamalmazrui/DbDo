@@ -74,6 +74,19 @@ def awardsViews(sSubject, sSingular, sLabel):
     ]
 
 
+def awardsPeopleViews(sSubject, sSingular, sLabel):
+    """A database of winning works with its people table (makeAwards, 12 December 2026): who made the most winners."""
+    sJoin = ("JOIN maps m ON m.tbl2 = 'people' AND m.prime2 = p.prime AND m.kind = 'made_by' AND m.tbl1 = '%s' JOIN \"%s\" s ON s.prime = m.prime1 "
+             % (sSubject, sSubject))
+    return [
+        ("view_winning_" + sSubject + "_by_person", "Each person with how many winning " + sSubject + " they made, and their roles, most first.",
+         "SELECT p.name AS person, p.description, group_concat(DISTINCT m.notes) AS roles, count(DISTINCT s.prime) AS " + sSubject + ", "
+         "group_concat(DISTINCT s.%s) AS titles FROM people p %sGROUP BY p.person_id ORDER BY %s DESC, p.name COLLATE NOCASE" % (sLabel, sJoin, sSubject)),
+        ("view_people_by_country", "Each country with how many of the people who made winning " + sSubject + " are its citizens, most first.",
+         "SELECT coalesce(nullif(trim(country), ''), '(none)') AS country, count(*) AS people FROM people GROUP BY 1 ORDER BY people DESC, 1 COLLATE NOCASE"),
+    ]
+
+
 def awardsGroupView(sSubject, sSingular, sColumn, sPlural):
     """Winners and wins grouped by one column of the winners' table, such as country or field."""
     return ("view_wins_by_" + sColumn, "Each " + sColumn + " with how many " + sPlural + " won and how many wins they have, most wins first.",
@@ -638,10 +651,10 @@ def bandViews():
 
 for sBand in ("RollingStones", "Eagles", "Doors"): dViews[sBand] = bandViews()
 dViews["ArtAwards"] = awardsViews("artists", "artist", "name") + [awardsGroupView("artists", "artist", "country", "artists"), awardsGroupView("artists", "artist", "medium", "artists")]
-dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")]
-dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")]
+dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")] + awardsPeopleViews("books", "book", "title")
+dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")] + awardsPeopleViews("films", "film", "title")
 dViews["JournalismAwards"] = awardsViews("journalists", "journalist", "name") + [awardsGroupView("journalists", "journalist", "country", "journalists")]
-dViews["MusicAwards"] = awardsViews("recordings", "recording", "title") + [awardsGroupView("recordings", "recording", "artist", "recordings"), awardsGroupView("recordings", "recording", "genre", "recordings")]
+dViews["MusicAwards"] = awardsViews("recordings", "recording", "title") + [awardsGroupView("recordings", "recording", "artist", "recordings"), awardsGroupView("recordings", "recording", "genre", "recordings")] + awardsPeopleViews("recordings", "recording", "title")
 dViews["ScienceAwards"] = awardsViews("scientists", "scientist", "name") + [awardsGroupView("scientists", "scientist", "field", "scientists"), awardsGroupView("scientists", "scientist", "country", "scientists")]
 dViews["SportsAwards"] = awardsViews("athletes", "athlete", "name") + [awardsGroupView("athletes", "athlete", "sport", "athletes"), awardsGroupView("athletes", "athlete", "country", "athletes")]
 

@@ -5692,6 +5692,79 @@ namespace DbDo
             return "";
         }
 
+        // RECORDS AND COLUMNS IN THE LISTS (12 December 2026, Jamal: "an enhancement to Control+T and Control+Shift+T,
+        // where after the name of the table or view the list item says something like '51 records (title, writer,
+        // issue)' ... Do similar functionality with the F4 command"). Open Table and Open View say each table's or view's
+        // record count and the columns its window will show; Current Windows says each window's records, as filtered, and
+        // the columns it shows now. shownColumnsFor follows getDisplayFieldNames's rule for a table not yet open: the
+        // session's select list, else the SelectFields its settings keep, else look's fields, else the main fields.
+        // At most iShownColumnsSaid columns are named, then how many more.
+        public const int iShownColumnsSaid = 8;
+        public List<string> shownColumnsFor(string sTable)
+        {
+            List<string> lsAll = new List<string>(), lsMain = new List<string>();
+            if (string.IsNullOrEmpty(sTable) || !isOpen()) return lsMain;
+            try
+            {
+                int iFound;
+                foreach (string[] aCol in queryRowsSql("PRAGMA table_xinfo(\"" + sTable.Replace("\"", "\"\"") + "\")", 500, out iFound))
+                {
+                    if (aCol.Length < 2 || aCol[1].Length == 0) continue;
+                    lsAll.Add(aCol[1]);
+                    bool bGenerated = aCol.Length > 6 && (aCol[6] == "2" || aCol[6] == "3");
+                    if (!bGenerated && Metadata.fieldKind(aCol[1], sTable) == Metadata.KindMain) lsMain.Add(aCol[1]);
+                }
+                string sSelect = getSelectList(sTable);
+                if (string.IsNullOrEmpty(sSelect)) sSelect = readDbSetting("Table:" + sTable, "SelectFields");
+                if (!string.IsNullOrEmpty(sSelect))
+                {
+                    List<string> lsChosen = new List<string>();
+                    foreach (string sWanted in parseSelectList(sSelect))
+                        foreach (string sActual in lsAll)
+                            if (string.Equals(sActual, sWanted, StringComparison.OrdinalIgnoreCase)) { lsChosen.Add(sActual); break; }
+                    if (lsChosen.Count > 0) return lsChosen;
+                }
+                if (lsAll.Exists(delegate(string sName) { return string.Equals(sName, "look", StringComparison.OrdinalIgnoreCase); }))
+                {
+                    List<string> lsLook = lParseGeneratedFields(sTable, "look");
+                    if (lsLook.Count > 0) return lsLook;
+                }
+            }
+            catch (Exception exceptionShown) { try { DbDoLog.write("Shown columns not worked out for " + sTable + ": " + exceptionShown.Message); } catch { } }
+            return lsMain.Count > 0 ? lsMain : lsAll;
+        }
+
+        // recordsAndColumns: "51 records (title, writer, issue)"; a count below zero is left unsaid.
+        public static string recordsAndColumns(int iCount, IList<string> lsColumns)
+        {
+            StringBuilder sbOut = new StringBuilder();
+            if (iCount >= 0) sbOut.Append(iCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)).Append(iCount == 1 ? " record" : " records");
+            if (lsColumns != null && lsColumns.Count > 0)
+            {
+                List<string> lsSaid = new List<string>();
+                for (int iColumn = 0; iColumn < lsColumns.Count && iColumn < iShownColumnsSaid; iColumn++) lsSaid.Add(lsColumns[iColumn]);
+                string sMore = lsColumns.Count > iShownColumnsSaid ? " and " + (lsColumns.Count - iShownColumnsSaid) + " more" : "";
+                sbOut.Append(sbOut.Length > 0 ? " " : "").Append("(").Append(string.Join(", ", lsSaid.ToArray())).Append(sMore).Append(")");
+            }
+            return sbOut.ToString();
+        }
+
+        // tableSummary: a table's or view's whole record count and the columns its window will show. A count that fails,
+        // as a view whose question no longer runs, is left out rather than stopping the list.
+        public string tableSummary(string sTable)
+        {
+            int iCount = -1;
+            try
+            {
+                int iFound;
+                List<string[]> lRows = queryRowsSql("SELECT count(*) FROM \"" + sTable.Replace("\"", "\"\"") + "\"", 1, out iFound);
+                int iParsed;
+                if (lRows.Count > 0 && lRows[0].Length > 0 && int.TryParse(lRows[0][0], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out iParsed)) iCount = iParsed;
+            }
+            catch (Exception exceptionCount) { try { DbDoLog.write("Records not counted in " + sTable + ": " + exceptionCount.Message); } catch { } }
+            return recordsAndColumns(iCount, shownColumnsFor(sTable));
+        }
+
         // tableHint (kit 1.436.0, 10 December 2026): one sentence about a table or view for Shift+F1 in a pick list -- its
         // description from defs (or the shipped fieldDescriptions.inix), else the fields it has, so a view someone wrote
         // without a description still says what its rows hold.
@@ -32171,8 +32244,20 @@ namespace DbDo
                     dOpen[formChild.openTableName] = formChild;
             }
             // The last table chosen here, else the first (26 November 2026), not the first table without a window.
-            sChosen = promptListChoice("Open Table", "Choose a table to open in a new window:", lsNames, null, (Func<string, string>) db.tableHint);
-            if (string.IsNullOrEmpty(sChosen)) return;
+            // Each item names its table, then its records and the columns its window will show (12 December 2026).
+            Dictionary<string, string> dTableByLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            List<string> lsTableLabels = new List<string>();
+            foreach (string sName in lsNames)
+            {
+                string sSummary = db.tableSummary(sName);
+                string sLabel = sSummary.Length > 0 ? sName + ", " + sSummary : sName;
+                if (dTableByLabel.ContainsKey(sLabel)) sLabel = sName;
+                dTableByLabel[sLabel] = sName;
+                lsTableLabels.Add(sLabel);
+            }
+            string sChosenTableLabel = promptListChoice("Open Table", "Choose a table to open in a new window:", lsTableLabels, null,
+                delegate(string sItem) { string sTableName; return dTableByLabel.TryGetValue(sItem, out sTableName) ? db.tableHint(sTableName) : ""; });
+            if (string.IsNullOrEmpty(sChosenTableLabel) || !dTableByLabel.TryGetValue(sChosenTableLabel, out sChosen)) return;
             DbDoForm formOpen;
             if (dOpen.TryGetValue(sChosen, out formOpen)) { formOpen.Activate(); return; }
             frame.openChildWindow(mode, db.filePath, sChosen);
@@ -32200,6 +32285,8 @@ namespace DbDo
             {
                 string sLabel = DbDoManager.displayName(sView);
                 if (dByLabel.ContainsKey(sLabel)) sLabel = sView;
+                string sViewSummary = db.tableSummary(sView);
+                if (sViewSummary.Length > 0) sLabel += ", " + sViewSummary;
                 dByLabel[sLabel] = sView;
                 lsLabels.Add(sLabel);
                 string sHint;
@@ -32236,6 +32323,12 @@ namespace DbDo
             lsTitles = frame.windowTitles();
             if (lsTitles.Count == 0) { Say.say("No windows!"); return; }
             List<string> lsLabels = windowLabels(lsTitles);
+            // Each window also says its records, as filtered, and the columns it shows now (12 December 2026).
+            for (int iWindow = 0; iWindow < lsLabels.Count; iWindow++)
+            {
+                string sSummary = windowSummaryFor(frame, lsTitles[iWindow]);
+                if (sSummary.Length > 0) lsLabels[iWindow] += ", " + sSummary;
+            }
             int iCurrent = lsTitles.IndexOf(this.Text);
             // Shift+F1 on a window says what its table holds and which database it is in (kit 1.436.0).
             sChosen = promptListChoice("Current Windows", "Choose a window:", lsLabels, iCurrent >= 0 ? lsLabels[iCurrent] : "",
@@ -32250,6 +32343,24 @@ namespace DbDo
         // time. With every window in one database, each is named by its table alone; with windows from several, the
         // database follows the table ("apps in BlindCreations.db"), so the deciding word still comes first. A title
         // without " - " is kept as it is. The labels are in the same order as the titles they stand for.
+        // windowSummaryFor: an open window's records, as its filter leaves them, and the columns it shows now.
+        private string windowSummaryFor(DbDoFrame frame, string sTitle)
+        {
+            foreach (Form frmChild in frame.MdiChildren)
+            {
+                DbDoForm formChild = frmChild as DbDoForm;
+                if (formChild == null || formChild.IsDisposed || formChild.Text != sTitle) continue;
+                try
+                {
+                    if (formChild.db == null || !formChild.db.isOpen() || string.IsNullOrEmpty(formChild.db.currentTable)) return "";
+                    return DbDoManager.recordsAndColumns(formChild.db.recordCount, formChild.db.getDisplayFieldNames());
+                }
+                catch (Exception exceptionSummary) { try { DbDoLog.write("Window summary not made for " + sTitle + ": " + exceptionSummary.Message); } catch { } }
+                return "";
+            }
+            return "";
+        }
+
         // windowHintFor: one sentence about an open window, for Shift+F1 in Current Windows -- its table's description (or
         // fields) and the database file it belongs to.
         private string windowHintFor(DbDoFrame frame, string sTitle)
