@@ -1,0 +1,34 @@
+﻿; AmericanPlaces.inix -- how this database opens, and how each table is heard.
+;
+; AMERICANPLACES. Every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census
+; Bureau. The window opens on places, by name. The question mark reads a place's figures and its nearest places in words;
+; Enter lists those places, with how far and which way, and Backspace comes back. Control+Shift+U opens a map at the
+; record's center. Control+F2 on state lists the states, to see one state's places.
+;
+; scripts\makeAmericanPlaces in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from the Census Bureau's files, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = places
+
+[Table:places]
+
+SelectFields = name, state, kind, population
+OrderFields = name, state
+
+[Table:counties]
+
+SelectFields = name, state, population
+OrderFields = state, name
+
+[Table:states]
+
+SelectFields = name, usps, population
+OrderFields = name
+
+[Table:zips]
+
+SelectFields = zip, nearest_place
+OrderFields = zip

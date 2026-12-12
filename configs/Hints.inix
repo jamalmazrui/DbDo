@@ -154,6 +154,6 @@ Defs table = Opens DbDo's defs table, the choices, descriptions and patterns for
 Files table = Opens DbDo's files table, the scripts, reports and settings the database carries, in a design window.
 Maps table = Opens DbDo's maps table, the links between records, in a design window.
 Search index = Gives the current table a full-text index over the text columns you check, so Filter Records offers Full-text match on it; on a table that has one, changes its columns or removes it.
-Table properties = Shows the current table's fields, types, indexes and links, as Alt+Enter does.
+Table properties = Shows the current table's fields, types, indexes and links, as Alt+Shift+Enter does.
 New database = Makes an empty DbDo database to design.
 Open template database = Opens one of the databases that come with DbDo, to change into your own.

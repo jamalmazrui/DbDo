@@ -1223,12 +1223,21 @@ Copy</strong> (Control+Shift+N) starts a new record pre-filled from the
 current one; <strong>Copy Record</strong> (Control+Shift+C) copies it to
 the clipboard.</li>
 <li><strong>Edit Record</strong> (Control+E) opens the whole record in a
-field-by-field dialog. <strong>Edit Cell</strong> (F2) edits just the
-current cell. <strong>Open Cell Value</strong> (Control+Shift+Enter)
-opens the url, file or folder a cell names: Enter goes into a record’s
-related records, and Control+Shift+Enter goes out to what the cell
-points at, as in FileDir. <strong>Browse HTML</strong> (Control+Shift+H)
-shows the record’s Markdown field, such as an In Brief article in
+field-by-field dialog. <strong>Inspect Record</strong> (Control+I) opens
+the same form with every box read only, so you can Tab through a
+record’s main fields, url, tags and notes without any risk of changing
+them. <strong>Record Properties</strong> (Alt+Enter) does the same for
+every field, including the ones DbDo keeps: the id, added, edited, look,
+prime and marked. Both leave out empty fields, so Tab lands only on what
+the record says. In either one, Control+Page Down and Control+Page Up go
+to the next and previous record, and Escape or Enter closes it.
+<strong>New Record</strong> (Control+N) opens the same form, empty.
+<strong>Edit Cell</strong> (F2) edits just the current cell.
+<strong>Open Cell Value</strong> (Control+Shift+Enter) opens the url,
+file or folder a cell names: Enter goes into a record’s related records,
+and Control+Shift+Enter goes out to what the cell points at, as in
+FileDir. <strong>Browse HTML</strong> (Control+Shift+H) shows the
+record’s Markdown field, such as an In Brief article in
 TalkingBookTopics, as a web page in your browser, with real headings,
 lists and links to follow. It finds the field itself, so the field need
 not be a shown column. Empty Markdown fields are skipped: when only one
@@ -1333,7 +1342,7 @@ FileDir; <strong>Toggle Mark</strong> (Control+Space or Space) flips it
 search instead, so “new y” still finds New York; <strong>Say
 Marked</strong> (Shift+M) speaks it.</li>
 <li><strong>Mark All</strong> (Control+A), <strong>Unmark All</strong>
-(Control+Shift+A), and <strong>Invert Marked</strong> (Control+I) act
+(Control+Shift+A), and <strong>Invert Marked</strong> (Alt+Shift+I) act
 across the current view.</li>
 <li><strong>Shift+Down Arrow and Shift+Up Arrow</strong> mark the record
 and move to the next or previous one. <strong>Control+Shift+Down Arrow
@@ -2030,6 +2039,29 @@ Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track
 Lists, Latest Releases, Playable Songs, Search Recording Credits,
 Statistics Category Frequency, This Week in History.</li>
 </ul>
+<p><strong>BestBooks</strong> (7 views):</p>
+<ul>
+<li><strong>books by ebook access</strong> – Each kind of e-book access
+Open Library reports, such as for print-disabled readers, with how many
+books have it.</li>
+<li><strong>books by genre</strong> – Each genre, such as Mystery or
+Nonfiction, with how many of the year’s best books are in it, most
+first.</li>
+<li><strong>books by list</strong> – Each list with how many books it
+chose, most first.</li>
+<li><strong>books by publisher</strong> – Each publisher with how many
+of the year’s best books it published, most first.</li>
+<li><strong>books by status</strong> – Each reading status you have set,
+with how many books have it.</li>
+<li><strong>books on most lists</strong> – Each book with how many lists
+chose it, most first.</li>
+<li><strong>writers by country</strong> – Each country the writers are
+citizens of, with how many writers, most first.</li>
+<li>Reports, for Run Report (Alt+Shift+R): Reading List.</li>
+<li>Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On
+Both Publications, Ranked Lists, Statistics Year Summary, Translated
+Books, Want to Read.</li>
+</ul>
 <p><strong>BlindCreations</strong> (7 views):</p>
 <ul>
 <li><strong>apps by category</strong> – Each category of app with how
@@ -2721,7 +2753,9 @@ turns every column around.</p>
 current record that has a value, each name followed by its value,
 including the columns that Show Columns hides. A link field says the
 linked record’s look, not its number. Press Shift+W twice to read the
-same lines in a window. The screen reader’s own read-line command
+same lines in a window, one box of text that you read with Down Arrow.
+That is the difference from Inspect Record and Record Properties, where
+Tab moves from field to field. The screen reader’s own read-line command
 already says the columns you see; Shift+W is for the whole record
 without leaving the grid.</p>
 <p><strong>Lean and whole.</strong> Shift+L says the current record
@@ -3323,11 +3357,15 @@ family.</p>
 <tbody>
 <tr>
 <td>Inspect Record</td>
-<td>Alt+I</td>
+<td>Control+I</td>
+</tr>
+<tr>
+<td>Record Properties</td>
+<td>Alt+Enter</td>
 </tr>
 <tr>
 <td>Table Properties</td>
-<td>Alt+Enter</td>
+<td>Alt+Shift+Enter</td>
 </tr>
 <tr>
 <td>Related Records</td>
@@ -4581,7 +4619,8 @@ with its year, length, description and source. Play Media (Control+P)
 plays the presentation itself, and marked ones play as a list;
 Quick-Lessons finds the ones of fifteen minutes or less.</li>
 </ul>
-<p>Seventeen are extras. ArtAwards, BookAwards, FilmAwards,
+<p>Eighteen are extras. BestBooks is the year’s best books as two
+magazines chose them; ArtAwards, BookAwards, FilmAwards,
 JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists
 of prize winners; ContactTrail overlaps with JobTrail, which keeps the
 contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and
@@ -4595,6 +4634,21 @@ architecture; its own section below says more.</li>
 <li><strong>Beatles</strong> – the Beatles’ songs, their releases in 44
 markets, recordings and credits, the people, and a dated history, all
 linked; its own section below says more.</li>
+<li><strong>BestBooks</strong> – the books Publishers Weekly and TIME
+named the best of the year: 106 books of 2026 on 10 lists, each with its
+author, publisher, translator and a few words on what it is about. Enter
+on a book lists the lists that chose it, and Enter on a list its books;
+TIME’s lists keep their ranks. Control+Shift+U opens a Kindle search for
+a book, and its audio_search field an Audible one. Set a book’s status
+to want to read, reading or read, or mark it, and the Reading-List
+report writes up your list; On-Both-Publications finds the books both
+magazines chose. Each book also has the facts free public catalogs give:
+its published date, pages and ISBN, and its e-book access, such as for
+print-disabled readers through the Internet Archive, which
+Accessible-Editions lists. Searches find it at WorldCat, OverDrive
+(Libby), Libro.fm and Audible. A writers table holds each writer’s
+description, birth, countries, occupations and awards, from Wikidata,
+and the opening of their Wikipedia article.</li>
 <li><strong>BookAwards</strong> – English-language books that won a top
 book prize, from the Booker and the Pulitzer to the Hugo and the
 Newbery; its own section below says more.</li>

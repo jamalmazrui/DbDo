@@ -135,6 +135,16 @@ scripts/makeSpeechImpact.py
 # Wikibooks Cookbook; the pages it reads, kept in data/RecipeTrail, stay here: see LocalFiles.txt.
 scripts/makeRecipeTrail.cmd
 scripts/makeRecipeTrail.py
+# AmericanPlaces (12 December 2026): makeAmericanPlaces builds the template from the Census Bureau's Gazetteer files and
+# population estimates, downloaded at build time and kept here: see LocalFiles.txt.
+scripts/makeAmericanPlaces.cmd
+scripts/makeAmericanPlaces.py
+# BestBooks (12 December 2026): makeBestBooks builds the template from ChatGPT's lists of the year's best books, kept in
+# data/BestBooks, which travel with it.
+data/BestBooks/
+scripts/bookFacts.py
+scripts/makeBestBooks.cmd
+scripts/makeBestBooks.py
 # Awards (4 December 2026): makeAwards builds ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards from the
 # source lists in data/Awards,
 # which travel with it; the Wikidata answers it keeps in data/Awards/cache stay here: see LocalFiles.txt.

@@ -628,14 +628,14 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Alt+I
+### Step 12: Control+I
 
-Alt plus I, Inspect Record, shows the whole record, one field to a line.
+Control plus I, Inspect Record, shows the record in a form, read only. Tab moves from field to field, and Escape closes it.
 
 Screen reader:
 
-- Inspect Record dialog
-- name: ACB Media 1
+- Inspect Record (record 2877 of 18660) dialog
+- name, read only, ACB Media 1
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1300,14 +1300,14 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 6: Alt+I
+### Step 6: Control+I
 
-Alt plus I, Inspect Record, shows every field that has a value, one to a line; empty ones are left out.
+Control plus I, Inspect Record, shows every field that has a value in a form, read only; empty ones are left out, and Tab moves from one to the next.
 
 Screen reader:
 
-- Inspect Record dialog
-- title: A Study in Scarlet
+- Inspect Record (record 3 of 6) dialog
+- title, read only, A Study in Scarlet
 
 Confirm the wording with a live run: buildTutorials -live.
 

@@ -191,7 +191,7 @@ rem 1.450.0 (11 December 2026): ReportTemplate.cs, the report language, and scri
 rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, in the menu bar and the Context Menu.
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
-set "kitNeeded=1.452.0"
+set "kitNeeded=1.454.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -676,6 +676,31 @@ if exist "!sHere!scripts\makeRecipeTrail.py" (
   set "iRecipe=!errorlevel!"
   echo RecipeTrail: exit code !iRecipe!>> "!log!"
   if not "!iRecipe!"=="0" echo RecipeTrail.db was not filled; its log in logs names why. The build goes on.
+)
+rem AMERICANPLACES (12 December 2026, Jamal: "Go ahead and create AmericanPlaces.db to test"). makeAmericanPlaces fills
+rem templates\AmericanPlaces\AmericanPlaces.db with every state, county, place and ZIP code area of the United States
+rem and Puerto Rico from the Census Bureau's Gazetteer files and population estimates (public domain), with each place's
+rem nearest places, distances and directions worked out here, so the database needs no geo extension. The Census files
+rem are kept in data\AmericanPlaces\cache and fetched again after 90 days; the first run downloads about 10 MB. --due
+rem returns at once otherwise. A failure is reported and logged but does not stop the build. It is for testing: it is
+rem not in configs\Library.inix, so it is never published.
+if exist "!sHere!scripts\makeAmericanPlaces.py" (
+  echo AmericanPlaces: python scripts\makeAmericanPlaces.py --due>> "!log!"
+  python "!sHere!scripts\makeAmericanPlaces.py" --due
+  set "iPlaces=!errorlevel!"
+  echo AmericanPlaces: exit code !iPlaces!>> "!log!"
+  if not "!iPlaces!"=="0" echo AmericanPlaces.db was not built; its log in logs names why. The build goes on.
+)
+rem BESTBOOKS (12 December 2026, Jamal: "enhance this from ChatGPT as an optional public db"). makeBestBooks fills
+rem templates\BestBooks\BestBooks.db from data\BestBooks: the books Publishers Weekly and TIME named the best of the
+rem year, linked to their lists. --due returns at once unless the script, kbCore or a data file changed. It is published
+rem in the library, not shipped by Setup. A failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeBestBooks.py" (
+  echo BestBooks: python scripts\makeBestBooks.py --due>> "!log!"
+  python "!sHere!scripts\makeBestBooks.py" --due
+  set "iBest=!errorlevel!"
+  echo BestBooks: exit code !iBest!>> "!log!"
+  if not "!iBest!"=="0" echo BestBooks.db was not built; its log in logs names why. The build goes on.
 )
 rem AWARDS (4 December 2026, Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary").
 rem makeAwards builds the seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards
@@ -1676,6 +1701,18 @@ if exist "!sHere!logs\DbDo-longText-%sStamp%.log" (
   echo The long-text probe wrote no report; see the build log.
 )
 dir DbDo.exe | findstr DbDo.exe
+rem ---- the geo probe (12 December 2026) ----
+rem DbDo.exe --probe-geo asks the SQLite ODBC driver, plainly and with SQLean loaded, whether the trigonometry functions
+rem and the R*Tree module answer, and times a nearest-places query on AmericanPlaces.db when it is built, so a later
+rem version knows what geography it may ask SQLite for. It never stops the build. Its report is logs\DbDo-geo-<time>.log.
+"DbDo.exe" --probe-geo "!sHere!logs\DbDo-geo-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
+echo Geo probe: exit code !errorlevel!>> "!log!"
+if exist "!sHere!logs\DbDo-geo-%sStamp%.log" (
+  type "!sHere!logs\DbDo-geo-%sStamp%.log" >> "!log!"
+  echo The geo probe's answers are in logs\DbDo-geo-%sStamp%.log.
+) else (
+  echo The geo probe wrote no report; see the build log.
+)
 
 rem ---- build the 2db importer in BOTH bitnesses ----
 rem 2db.cs is a standalone console converter (a source data file -> a

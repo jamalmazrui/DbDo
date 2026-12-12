@@ -354,7 +354,7 @@ Beyond the grid's keys, the cursor moves with these commands:
 ### Editing records
 
 - **New Record** (Control+N) adds a record; **New Copy** (Control+Shift+N) starts a new record pre-filled from the current one; **Copy Record** (Control+Shift+C) copies it to the clipboard.
-- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Control+Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Control+Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
+- **Edit Record** (Control+E) opens the whole record in a field-by-field dialog. **Inspect Record** (Control+I) opens the same form with every box read only, so you can Tab through a record's main fields, url, tags and notes without any risk of changing them. **Record Properties** (Alt+Enter) does the same for every field, including the ones DbDo keeps: the id, added, edited, look, prime and marked. Both leave out empty fields, so Tab lands only on what the record says. In either one, Control+Page Down and Control+Page Up go to the next and previous record, and Escape or Enter closes it. **New Record** (Control+N) opens the same form, empty. **Edit Cell** (F2) edits just the current cell. **Open Cell Value** (Control+Shift+Enter) opens the url, file or folder a cell names: Enter goes into a record's related records, and Control+Shift+Enter goes out to what the cell points at, as in FileDir. **Browse HTML** (Control+Shift+H) shows the record's Markdown field, such as an In Brief article in TalkingBookTopics, as a web page in your browser, with real headings, lists and links to follow. It finds the field itself, so the field need not be a shown column. Empty Markdown fields are skipped: when only one has words, it opens at once; with two or more, a list asks which, starting on the field you chose last in that table; when all are empty, it says so and opens nothing. **Open url** (Control+Shift+U) works the same way on the record's web addresses: the url field and every other field that holds one, such as wikidata in a prize database or homepage and stream_url in RadioTrail. When only one has an address, it opens at once in your browser; with two or more, a list asks which, starting on the field you chose last in that table. With records marked, it asks once which field, then opens that address for each. **Say What Content** (the question mark, Shift+Slash) says the same field without leaving DbDo, with its markup cleared, a paragraph at a time, as the question mark says a file's content in FileDir; press Control to stop it, and Control+Shift+H when you want the structured page to move around in. When the file or folder that Open Cell Value opens suits another Homer program -- a folder FileDir, Markdown or text EdSharp, a database or workbook DbDo -- it asks where to go next, that program first, with the Windows default app beside it.
 - **Pick Value** (Control+F2) picks a value for the current field: a value listed in defs, a date or time, a year, yes or no, or one the field already holds.
 - **Edit Notes** (Alt+Shift+N), **Edit Tags** (Alt+Shift+T), and **Edit url** (Alt+Shift+U) each open one standard field in a focused single-field dialog with OK and Cancel — the quick way to touch a note, tags, or a link without opening the whole record.
 - **Replace** (Control+R) puts new text in place of old in the current column. With records marked, it first asks **Marked** or **Current**; with none marked, it works on the current record. Type what to find -- capitals or not, it is found anywhere in the field -- and what to put in its place.
@@ -373,7 +373,7 @@ All edits auto-commit. If a table is read-only, **Read Only Toggle** (Control+Sh
 Marking is DbDo's explicit, queryable alternative to visual multi-select. The `marked` field carries the state.
 
 - **Mark Record** (Semicolon) marks the current record; **Unmark Record** (Slash) clears it, the same keys as in FileDir; **Toggle Mark** (Control+Space or Space) flips it -- a Space typed within a second of a letter goes on to the type-ahead search instead, so "new y" still finds New York; **Say Marked** (Shift+M) speaks it.
-- **Mark All** (Control+A), **Unmark All** (Control+Shift+A), and **Invert Marked** (Control+I) act across the current view.
+- **Mark All** (Control+A), **Unmark All** (Control+Shift+A), and **Invert Marked** (Alt+Shift+I) act across the current view.
 - **Shift+Down Arrow and Shift+Up Arrow** mark the record and move to the next or previous one. **Control+Shift+Down Arrow and Control+Shift+Up Arrow** unmark it and move.
 - **> and <** (Shift+Period and Shift+Comma) are the same moves from the home row: > marks and moves to the next record, < unmarks and moves to the next. Like Space, Semicolon and Slash, they go to the type-ahead search instead when typed within a second of a letter or digit.
 - **Control+Shift+Home** marks every record from the first to this one; **Control+Shift+End** marks from this one to the last. **Alt+Control+Shift+Home** and **Alt+Control+Shift+End** unmark the same spans. These were Shift+Home and Shift+End through version 1.0.316; those keys now say where marking went.
@@ -616,6 +616,18 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **studio credits by person** -- Each producer and engineer with how many recordings they produced and engineered, most first.
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Reference Shelf, Timeline.
 - Scripts, for Invoke Script (Alt+V): Abbey Road Side Order, George Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track Lists, Latest Releases, Playable Songs, Search Recording Credits, Statistics Category Frequency, This Week in History.
+
+**BestBooks** (7 views):
+
+- **books by ebook access** -- Each kind of e-book access Open Library reports, such as for print-disabled readers, with how many books have it.
+- **books by genre** -- Each genre, such as Mystery or Nonfiction, with how many of the year's best books are in it, most first.
+- **books by list** -- Each list with how many books it chose, most first.
+- **books by publisher** -- Each publisher with how many of the year's best books it published, most first.
+- **books by status** -- Each reading status you have set, with how many books have it.
+- **books on most lists** -- Each book with how many lists chose it, most first.
+- **writers by country** -- Each country the writers are citizens of, with how many writers, most first.
+- Reports, for Run Report (Alt+Shift+R): Reading List.
+- Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On Both Publications, Ranked Lists, Statistics Year Summary, Translated Books, Want to Read.
 
 **BlindCreations** (7 views):
 
@@ -973,7 +985,7 @@ Pressing Alt+A or Alt+Shift+A on the column that is already first just sets its 
 
 ### Hearing a whole record
 
-**Say Whole Record** (Shift+W) says every field of the current record that has a value, each name followed by its value, including the columns that Show Columns hides. A link field says the linked record's look, not its number. Press Shift+W twice to read the same lines in a window. The screen reader's own read-line command already says the columns you see; Shift+W is for the whole record without leaving the grid.
+**Say Whole Record** (Shift+W) says every field of the current record that has a value, each name followed by its value, including the columns that Show Columns hides. A link field says the linked record's look, not its number. Press Shift+W twice to read the same lines in a window, one box of text that you read with Down Arrow. That is the difference from Inspect Record and Record Properties, where Tab moves from field to field. The screen reader's own read-line command already says the columns you see; Shift+W is for the whole record without leaving the grid.
 
 **Lean and whole.** Shift+L says the current record lean: just its look. Shift+W says it whole: every field with a value, then what it is related to. They follow the reading keys, where W is wide and L is lean: Alt+W and Alt+L read many records, and Shift+W and Shift+L say the one you are on.
 
@@ -1172,8 +1184,9 @@ The Query menu holds record inspection and the Say-X status family.
 
 | Command | Chord |
 |---------|-------|
-| Inspect Record | Alt+I |
-| Table Properties | Alt+Enter |
+| Inspect Record | Control+I |
+| Record Properties | Alt+Enter |
+| Table Properties | Alt+Shift+Enter |
 | Related Records | — |
 | Show Schema | — |
 | Say Database | Shift+D |
@@ -1762,10 +1775,11 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Seventeen are extras. ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Eighteen are extras. BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
 - **Beatles** -- the Beatles' songs, their releases in 44 markets, recordings and credits, the people, and a dated history, all linked; its own section below says more.
+- **BestBooks** -- the books Publishers Weekly and TIME named the best of the year: 106 books of 2026 on 10 lists, each with its author, publisher, translator and a few words on what it is about. Enter on a book lists the lists that chose it, and Enter on a list its books; TIME's lists keep their ranks. Control+Shift+U opens a Kindle search for a book, and its audio_search field an Audible one. Set a book's status to want to read, reading or read, or mark it, and the Reading-List report writes up your list; On-Both-Publications finds the books both magazines chose. Each book also has the facts free public catalogs give: its published date, pages and ISBN, and its e-book access, such as for print-disabled readers through the Internet Archive, which Accessible-Editions lists. Searches find it at WorldCat, OverDrive (Libby), Libro.fm and Audible. A writers table holds each writer's description, birth, countries, occupations and awards, from Wikidata, and the opening of their Wikipedia article.
 - **BookAwards** -- English-language books that won a top book prize, from the Booker and the Pulitzer to the Hugo and the Newbery; its own section below says more.
 - **Doors** -- the Doors' whole music career; the section on the three bands below says more.
 - **Eagles** -- the Eagles' whole music career; the section on the three bands below says more.

@@ -1,0 +1,5 @@
+﻿; Want-to-Read.dbdo -- the books whose status is want to read, by title.
+
+table = books
+where = status = 'want to read'
+order = title

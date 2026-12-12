@@ -195,6 +195,90 @@ namespace DbDo
             return 0;
         }
 
+        // runGeoProbe (12 December 2026, with AmericanPlaces): WHAT GEOGRAPHY THE ODBC DRIVER CAN DO, measured in every
+        // build. AmericanPlaces keeps each center as plain latitude and longitude and works out distances and directions at
+        // build time, so it needs nothing from SQLite. Whether a later version may ask SQLite itself -- "places within 20
+        // miles of here, nearest first" typed as a saved search -- depends on what answers through the SQLite ODBC driver
+        // DbDo uses: the trigonometry functions (built into newer SQLite, or added by SQLean's math), and the R*Tree
+        // module, SQLite's own index of boxes. Each is tried twice, on a plain connection and on one that loads SQLean as
+        // DbDo's own connection does, and each answer or error is logged. It never fails the build.
+        //   DbDo --probe-geo <report> <templates folder>
+        internal static int runGeoProbe(string sReport, string sTemplates)
+        {
+            List<string> lsOut = new List<string>();
+            string sExt = DbDoManager.sqliteLoadExtClause();
+            string sPlaces = Path.Combine(Path.Combine(sTemplates, "AmericanPlaces"), "AmericanPlaces.db");
+            string sTarget = File.Exists(sPlaces) ? sPlaces : Path.Combine(Path.GetTempPath(), "DbDo-geoProbe.db");
+            lsOut.Add("INFO database " + sTarget + (File.Exists(sPlaces) ? "" : " (AmericanPlaces.db is not built yet, so an empty file)"));
+            lsOut.Add("INFO SQLean " + (sExt.Length == 0 ? "not found beside DbDo.exe" : sExt));
+            foreach (string sKind in new string[] { "plain", "with SQLean" })
+            {
+                if (sKind == "with SQLean" && sExt.Length == 0) { lsOut.Add("SKIP with SQLean: no sqlean.dll"); continue; }
+                dynamic oConn = null;
+                try
+                {
+                    oConn = Activator.CreateInstance(Type.GetTypeFromProgID("ADODB.Connection"));
+                    oConn.Open(string.Format("Provider=MSDASQL;OLE DB Services=-2;DRIVER=SQLite3 ODBC Driver;Database={0};{1}", sTarget, sKind == "plain" ? "" : sExt));
+                    lsOut.Add("PROBE " + sKind + " sqlite_version: " + geoScalar(oConn, "SELECT sqlite_version()"));
+                    lsOut.Add("PROBE " + sKind + " compiled with R*Tree: " + geoScalar(oConn, "SELECT sqlite_compileoption_used('ENABLE_RTREE')"));
+                    lsOut.Add("PROBE " + sKind + " compiled with math functions: " + geoScalar(oConn, "SELECT sqlite_compileoption_used('ENABLE_MATH_FUNCTIONS')"));
+                    foreach (string sCall in new string[] { "acos(0.5)", "asin(0.5)", "atan2(1, 1)", "cos(1)", "pi()", "radians(180)", "sin(1)", "sqrt(2)" })
+                        lsOut.Add("PROBE " + sKind + " " + sCall + ": " + geoScalar(oConn, "SELECT round(" + sCall + ", 6)"));
+                    // Seattle to Bellevue by the haversine formula: about 8 miles, as the build works it out.
+                    lsOut.Add("PROBE " + sKind + " haversine Seattle to Bellevue, miles: " + geoScalar(oConn,
+                        "SELECT round(2 * 3958.8 * asin(sqrt(power(sin(radians(47.5979 - 47.6211) / 2), 2) + cos(radians(47.6211)) * cos(radians(47.5979)) * power(sin(radians(-122.1565 + 122.3244) / 2), 2))), 2)"));
+                    string sRtree = geoRun(oConn, "CREATE VIRTUAL TABLE temp.geo_probe USING rtree(id, min_lat, max_lat, min_lon, max_lon)");
+                    if (sRtree == "ok")
+                    {
+                        geoRun(oConn, "INSERT INTO temp.geo_probe VALUES (1, 47.6211, 47.6211, -122.3244, -122.3244)");
+                        geoRun(oConn, "INSERT INTO temp.geo_probe VALUES (2, 39.7639, 39.7639, -89.6708, -89.6708)");
+                        sRtree = "created; the Seattle box finds " + geoScalar(oConn, "SELECT group_concat(id) FROM temp.geo_probe WHERE min_lat >= 47.2 AND max_lat <= 48.0 AND min_lon >= -123.0 AND max_lon <= -121.7");
+                        geoRun(oConn, "DROP TABLE temp.geo_probe");
+                    }
+                    lsOut.Add("PROBE " + sKind + " R*Tree: " + sRtree);
+                    if (File.Exists(sPlaces))
+                    {
+                        lsOut.Add("PROBE " + sKind + " places: " + geoScalar(oConn, "SELECT count(*) FROM places"));
+                        System.Diagnostics.Stopwatch oWatch = System.Diagnostics.Stopwatch.StartNew();
+                        string sBox = geoScalar(oConn, "SELECT count(*) FROM places WHERE latitude BETWEEN 47.19 AND 48.05 AND longitude BETWEEN -122.98 AND -121.68");
+                        lsOut.Add("PROBE " + sKind + " places in the box around Seattle: " + sBox + " in " + oWatch.ElapsedMilliseconds + " ms");
+                        oWatch = System.Diagnostics.Stopwatch.StartNew();
+                        string sNear = geoScalar(oConn, "SELECT group_concat(name, '; ') FROM (SELECT name FROM places WHERE latitude BETWEEN 47.19 AND 48.05 AND longitude BETWEEN -122.98 AND -121.68 "
+                            + "ORDER BY 2 * 3958.8 * asin(sqrt(power(sin(radians(latitude - 47.6211) / 2), 2) + cos(radians(47.6211)) * cos(radians(latitude)) * power(sin(radians(longitude + 122.3244) / 2), 2))) LIMIT 5)");
+                        lsOut.Add("PROBE " + sKind + " nearest five to Seattle by SQL distance: " + sNear + " in " + oWatch.ElapsedMilliseconds + " ms");
+                    }
+                }
+                catch (Exception oError) { lsOut.Add("WARN " + sKind + " could not connect: " + oError.Message); }
+                finally { closeQuietly(oConn); }
+            }
+            try { if (!File.Exists(sPlaces)) File.Delete(sTarget); } catch { }
+            try { File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
+            foreach (string s in lsOut) Console.WriteLine(s);
+            return 0;
+        }
+
+        // geoScalar: the first value a query answers, as text, or its error.
+        private static string geoScalar(dynamic oConn, string sSql)
+        {
+            dynamic oRs = null;
+            try
+            {
+                oRs = oConn.Execute(sSql);
+                if ((bool)oRs.EOF) return "no row";
+                object oValue = oRs.Fields[0].Value;
+                return (oValue == null || oValue is DBNull) ? "null" : Convert.ToString(oValue, CultureInfo.InvariantCulture);
+            }
+            catch (Exception oError) { return "error: " + oError.Message.Trim(); }
+            finally { closeQuietly(oRs); }
+        }
+
+        // geoRun: runs a statement; "ok", or its error.
+        private static string geoRun(dynamic oConn, string sSql)
+        {
+            try { oConn.Execute(sSql); return "ok"; }
+            catch (Exception oError) { return "error: " + oError.Message.Trim(); }
+        }
+
         // timeClientOpen: opens a query as DbDo opens a table -- client cursor, static, read-only -- and touches every
         // value of every record, as the grid's cache does; answers the milliseconds, or the error.
         private static string timeClientOpen(dynamic oConn, string sSql)

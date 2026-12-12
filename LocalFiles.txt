@@ -82,6 +82,17 @@ templates/AliMazrui/AliMazrui.db
 templates/AliMazrui/AliMazrui.db.building
 # RecipeTrail (11 December 2026): the Wikibooks Cookbook pages makeRecipeTrail reads, and its stamp.
 data/RecipeTrail/
+# AmericanPlaces (12 December 2026): the Census Bureau's Gazetteer files and population estimates makeAmericanPlaces reads.
+data/AmericanPlaces/
+templates/AmericanPlaces/AmericanPlaces.db.building
+# AmericanPlaces.db itself (12 December 2026, noon): about 66 MB, so it stays off the repository, as AliMazrui.db and
+# AccessICT.db do -- every rebuild would otherwise add another 66 MB to the repository's history. push's own 10 MB
+# guard caught it at 134 MB; the build now makes it smaller, and this line keeps it local.
+templates/AmericanPlaces/AmericanPlaces.db
+# BestBooks (12 December 2026): the builder's work file.
+templates/BestBooks/BestBooks.db.building
+# BestBooks (12 December 2026): Open Library, Google Books, Wikidata and Wikipedia's answers, kept 30 days.
+data/BestBooks/cache/
 # SpeechImpact (3 December 2026): the Miller Center's archive of speeches, downloaded once for the speech texts.
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building

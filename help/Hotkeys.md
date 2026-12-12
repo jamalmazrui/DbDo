@@ -120,7 +120,7 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Alt+Shift+F8
 - Invert Marked\
   I for Invert.\
-  Control+I
+  Alt+Shift+I
 - Mark All\
   A for All.\
   Control+A
@@ -365,13 +365,15 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Control+F
 - Inspect Record\
   I for Inspect.\
-  Alt+I
+  Control+I
 - Order Records\
   Order the records by the fields you choose. O for Order.\
   Alt+O
 - Query History\
   Run again an SQL statement you ran before. Q for Query.\
   Alt+Shift+Q
+- Record Properties\
+  Alt+Enter
 - Reverse Order\
   Reverse the order of the records. O for Order. Shift reverses Order Records.\
   Alt+Shift+O
@@ -379,7 +381,7 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
   Run an SQL statement against the open database; a SELECT opens its rows in a new window. Q for Query.\
   Control+Q
 - Table Properties\
-  Alt+Enter
+  Alt+Shift+Enter
 - Yield with Regex\
   Count the matches of a regular expression in the fields and records you choose. Y for Yield.\
   Control+Shift+Y
@@ -569,9 +571,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say the current position: the record's number, the count and the percent.\
   Say Position
 - Alt+Enter\
-  Table Properties
-- Alt+I\
-  Inspect Record
+  Record Properties
 - Alt+J\
   Read the records in view that Jump finds, from the first, every shown column.\
   Read Jump Matches
@@ -627,6 +627,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+Shift+E\
   Edit DbDo's settings file.\
   Edit Settings
+- Alt+Shift+Enter\
+  Table Properties
 - Alt+Shift+F\
   Say the current field's declared type, and what it holds.\
   Say Field Type
@@ -638,6 +640,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Read Headed Marked
 - Alt+Shift+H\
   Hear Text
+- Alt+Shift+I\
+  Invert Marked
 - Alt+Shift+J\
   Read the marked records in view that Jump finds, from the first, every shown column.\
   Read Jump Matches Marked
@@ -713,7 +717,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Read the records in view from the current one on, each value after its column's name.\
   Read Headed from Current
 - Control+I\
-  Invert Marked
+  Inspect Record
 - Control+J\
   Go to the first record from the current one on whose current field holds the text.\
   Forward Jump
@@ -1170,9 +1174,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window.\
   Control+Shift+I
 - Inspect Record\
-  Alt+I
-- Invert Marked\
   Control+I
+- Invert Marked\
+  Alt+Shift+I
 - Invoke Script\
   Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix).\
   Alt+V
@@ -1294,6 +1298,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Control+Shift+F9
 - Record Playback\
   Control+Shift+P
+- Record Properties\
+  Alt+Enter
 - Refresh Records\
   Refresh the records' values from the database.\
   F5
@@ -1449,7 +1455,7 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Start marking or unmarking a range at the current record.\
   F8
 - Table Properties\
-  Alt+Enter
+  Alt+Shift+Enter
 - Table Summary\
   Show a summary of the table: fields, types and keys.\
   Alt+T

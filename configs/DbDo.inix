@@ -216,7 +216,7 @@ First Marked=Control+PageUp, Go to the first marked record
 Last Marked=Control+PageDown, Go to the last marked record
 Mark All=Control+A, Mark every record in view
 Unmark All=Control+Shift+A, Unmark every record in view
-Invert Marked=Control+I, Mark the unmarked records in view and unmark the marked ones
+Invert Marked=Alt+Shift+I, Mark the unmarked records in view and unmark the marked ones
 Start Mark or Unmark=F8, Start marking or unmarking a range at the current record
 Complete Mark=Shift+F8, Mark every record from the range's start to the current one
 Complete Unmark=Alt+Shift+F8, Unmark every record from the range's start to the current one
@@ -225,7 +225,8 @@ List Bookmarks=Alt+Shift+B, Go to a bookmarked record you pick from a list
 Clear Bookmark=Control+Shift+B, Remove a bookmark, or all of them
 
 ; ===== Navigate menu =====
-Inspect Record=Alt+I, Show the current record field by field, with its related records
+Inspect Record=Control+I, Show the current record's fields in a form, read only
+Record Properties=Alt+Enter, Show every field of the current record in a form, read only
 View Cycle=F6, Show the current record in its next view: list, edit or inspect
 View Cycle Back=Shift+F6, Show the current record in its previous view: list, edit or inspect
 Go to Record=Control+G, Go to a record by its number, a move or a percent, or a column by text
@@ -247,7 +248,7 @@ Close All but Current Window=Control+Shift+F4, Close every window but the curren
 Related Tables=Enter, Go to the records related to the current record
 Exit Child Table=Backspace, Go back to the record whose related records you are in
 Exit to Root Table=Alt+Backspace, Go back to the first table
-Table Properties=Alt+Enter, Show the current table's fields, types, indexes and links
+Table Properties=Alt+Shift+Enter, Show the current table's fields, types, indexes and links
 Forward Keywords=Control+K, Go to the first record from the current one on with the keywords in its fields
 Reverse Keywords=Control+Shift+K, Go to the previous record with the keywords in its fields
 Forward Find with Regex=Control+F3, Go to the first record from the current one on that matches a regular expression

@@ -181,6 +181,42 @@ dViews = {
 
     "AliMazrui": pubsViews()[1:],
 
+    "AmericanPlaces": [
+        ("view_states_by_population", "Each state with its people, land and people per square mile, most people first.",
+         "SELECT name AS state, population, round(land_sq_mi) AS land_sq_mi, round(population / nullif(land_sq_mi, 0), 1) AS people_per_sq_mi "
+         "FROM states ORDER BY population IS NULL, population DESC, name COLLATE NOCASE"),
+        ("view_counties_by_population", "Each county with its state and people, most people first.",
+         "SELECT name AS county, state, population, round(land_sq_mi, 1) AS land_sq_mi FROM counties "
+         "WHERE population IS NOT NULL ORDER BY population DESC, name COLLATE NOCASE"),
+        ("view_places_by_population", "Each place the Census Bureau estimates, with its state, kind and people, most people first.",
+         "SELECT name AS place, state, kind, population, round(population / nullif(land_sq_mi, 0), 1) AS people_per_sq_mi FROM places "
+         "WHERE population IS NOT NULL ORDER BY population DESC, name COLLATE NOCASE"),
+        countView("view_places_by_state", "Each state with how many places it has, most first.", "places", "state", "state",
+                  ", sum(population IS NOT NULL) AS estimated, sum(population) AS people_in_places"),
+        countView("view_places_by_kind", "Each kind of place, such as city, town or census-designated place, with how many there are, most first.",
+                  "places", "kind", "kind"),
+        ("view_places_most_alone", "Each place with no other place's center within 30 miles, by state.",
+         "SELECT p.name AS place, p.state, p.kind, p.population FROM places p WHERE %s = 0 ORDER BY p.state, p.name COLLATE NOCASE"
+         % mapCount("places", "near", "places", "p")),
+    ],
+
+    "BestBooks": [
+        countView("view_books_by_genre", "Each genre, such as Mystery or Nonfiction, with how many of the year's best books are in it, most first.",
+                  "books", "genre", "genre"),
+        ("view_books_by_list", "Each list with how many books it chose, most first.",
+         "SELECT l.publication, l.name AS list, l.year, %s AS books FROM lists l ORDER BY books DESC, l.publication, l.name COLLATE NOCASE"
+         % mapCount("lists", "on_list", "books", "l", False)),
+        ("view_books_on_most_lists", "Each book with how many lists chose it, most first.",
+         "SELECT b.title, b.author, b.genre, %s AS lists FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE"
+         % mapCount("books", "on_list", "lists", "b")),
+        countView("view_books_by_publisher", "Each publisher with how many of the year's best books it published, most first.",
+                  "books", "publisher", "publisher"),
+        countView("view_books_by_status", "Each reading status you have set, with how many books have it.", "books", "status", "status"),
+        countView("view_books_by_ebook_access", "Each kind of e-book access Open Library reports, such as for print-disabled readers, with how many books have it.",
+                  "books", "ebook_access", "ebook_access"),
+        countView("view_writers_by_country", "Each country the writers are citizens of, with how many writers, most first.", "writers", "country", "country"),
+    ],
+
     "Beatles": [
         ("view_songs_by_band_member", "Each Beatle with the songs he wrote or co-wrote, the recordings he sang lead on, and the recordings he is credited on.",
          "SELECT p.name AS member, %s AS songs_written, %s AS lead_vocals, %s AS recordings_credited, %s AS events_named "

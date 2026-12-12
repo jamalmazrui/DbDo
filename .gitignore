@@ -43,6 +43,7 @@
 !/data/air_quality_pm25_long.csv
 !/data/air_quality_stations.csv
 !/data/Awards/
+!/data/BestBooks/
 !/data/BlindVibeCoding/
 !/data/defs.db
 !/data/iris.csv
@@ -77,6 +78,7 @@
 !/scripts/auditPatterns.cmd
 !/scripts/auditPatterns.py
 !/scripts/beatlesSources.json
+!/scripts/bookFacts.py
 !/scripts/buildBlindCreations.cmd
 !/scripts/buildBlindCreations.py
 !/scripts/buildTutorials.cmd
@@ -113,12 +115,16 @@
 !/scripts/makeAccessICT.py
 !/scripts/makeAliMazrui.cmd
 !/scripts/makeAliMazrui.py
+!/scripts/makeAmericanPlaces.cmd
+!/scripts/makeAmericanPlaces.py
 !/scripts/makeAwards.cmd
 !/scripts/makeAwards.py
 !/scripts/makeBand.cmd
 !/scripts/makeBand.py
 !/scripts/makeBeatles.cmd
 !/scripts/makeBeatles.py
+!/scripts/makeBestBooks.cmd
+!/scripts/makeBestBooks.py
 !/scripts/makeBlindSkills.cmd
 !/scripts/makeBlindSkills.py
 !/scripts/makeBlindVibeCoding.cmd
@@ -249,6 +255,11 @@ data/AliMazrui/
 templates/AliMazrui/AliMazrui.db
 templates/AliMazrui/AliMazrui.db.building
 data/RecipeTrail/
+data/AmericanPlaces/
+templates/AmericanPlaces/AmericanPlaces.db.building
+templates/AmericanPlaces/AmericanPlaces.db
+templates/BestBooks/BestBooks.db.building
+data/BestBooks/cache/
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
 data/Awards/cache/

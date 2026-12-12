@@ -2751,7 +2751,7 @@ namespace DbDo
         // DLL search order; backslashes are correct both for the driver's
         // attribute value (terminated by ';', not escaped) and for the
         // underlying LoadLibrary call.
-        private static string sqliteLoadExtClause()
+        internal static string sqliteLoadExtClause()
         {
             try
             {
@@ -12037,6 +12037,9 @@ namespace DbDo
         private List<string>               lDeclaredTypes;
         private DbDoManager               mgr;
         private string                     sTableName;
+        // bAllReadOnly (12 December 2026): Inspect Record and Record Properties, every field read only. The screen reader
+        // says "read only" itself, so the field's tip does not say it again.
+        private bool                       bAllReadOnly;
 
         public RecordEditDialog(string sTitle,
                                 List<string> lColumns,
@@ -12058,6 +12061,7 @@ namespace DbDo
             lDeclaredTypes = new List<string>();
             mgr = inputMgr;
             sTableName = (inputMgr != null) ? inputMgr.currentTable : "";
+            bAllReadOnly = lEditable != null && lEditable.Count > 0 && !lEditable.Contains(true);
 
             dlg = new LbcDialog(sTitle, null);
 
@@ -12160,7 +12164,7 @@ namespace DbDo
                     if (sbTip.Length > 0) sbTip.Append(" -- ");
                     sbTip.Append("type ").Append(sDeclared);
                 }
-                if (!bEditable)
+                if (!bEditable && !bAllReadOnly)
                 {
                     if (sbTip.Length > 0) sbTip.Append(' ');
                     sbTip.Append("(read-only)");
@@ -12357,6 +12361,65 @@ namespace DbDo
             }
             Say.sayForced(sNew.Length > 0 ? "Pattern saved for " + sField + "." : "Pattern removed from " + sField + ".");
             tbField.Focus();
+        }
+
+        // applyReadOnlySetup (12 December 2026): the keys of Inspect Record and Record Properties, the read-only forms.
+        // Control+PageDown and Control+PageUp go to the next and previous record, as in Edit Record, with nothing to
+        // save; F6 and Shift+F6 move through the view cycle when bCycle (Inspect Record is in it, Record Properties is
+        // not); Shift+F10 offers Copy, the record moves and Help. Nothing here changes a value.
+        public void applyReadOnlySetup(int iInitialFocus, bool bCycle)
+        {
+            for (int i = 0; i < lTextBoxes.Count; i++)
+            {
+                int iIdx = i;
+                TextBox tbRow = lTextBoxes[i];
+                tbRow.ContextMenuStrip = buildReadOnlyContextMenu(tbRow);
+                tbRow.GotFocus += delegate(object o, EventArgs e) { iFocusIndex = iIdx; };
+                tbRow.KeyDown += delegate(object o, KeyEventArgs evKey)
+                {
+                    if (evKey.KeyData == (Keys.Control | Keys.PageDown) || evKey.KeyData == (Keys.Control | Keys.PageUp))
+                    {
+                        iNavigate = (evKey.KeyData == (Keys.Control | Keys.PageDown)) ? 1 : -1;
+                        evKey.Handled = true;
+                        evKey.SuppressKeyPress = true;
+                        dlg.pressButton("OK");
+                    }
+                    else if (bCycle && (evKey.KeyData == Keys.F6 || evKey.KeyData == (Keys.Shift | Keys.F6)))
+                    {
+                        iViewSwitch = (evKey.KeyData == Keys.F6) ? 1 : -1;
+                        evKey.Handled = true;
+                        evKey.SuppressKeyPress = true;
+                        dlg.pressButton("OK");
+                    }
+                };
+            }
+            if (iInitialFocus >= 0 && iInitialFocus < lTextBoxes.Count)
+                dlg.setInitialFocus(lTextBoxes[iInitialFocus]);
+        }
+
+        // buildReadOnlyContextMenu: Shift+F10 in a read-only form -- only what can be done there.
+        private ContextMenuStrip buildReadOnlyContextMenu(TextBox tb)
+        {
+            ContextMenuStrip cms = new ContextMenuStrip();
+            ToolStripMenuItem item = new ToolStripMenuItem("&Copy");
+            item.ShortcutKeyDisplayString = "Control+C";
+            item.Click += delegate(object o, EventArgs e) { if (tb.SelectionLength == 0) tb.SelectAll(); tb.Copy(); };
+            cms.Items.Add(item);
+            cms.Items.Add(new ToolStripSeparator());
+            item = new ToolStripMenuItem("&Next Record");
+            item.ShortcutKeyDisplayString = "Control+PageDown";
+            item.Click += delegate(object o, EventArgs e) { iNavigate = 1; dlg.pressButton("OK"); };
+            cms.Items.Add(item);
+            item = new ToolStripMenuItem("&Previous Record");
+            item.ShortcutKeyDisplayString = "Control+PageUp";
+            item.Click += delegate(object o, EventArgs e) { iNavigate = -1; dlg.pressButton("OK"); };
+            cms.Items.Add(item);
+            cms.Items.Add(new ToolStripSeparator());
+            item = new ToolStripMenuItem("&Help");
+            item.ShortcutKeyDisplayString = "F1";
+            item.Click += delegate(object o, EventArgs e) { dlg.showHelp(); };
+            cms.Items.Add(item);
+            return cms;
         }
 
         public void applyFormViewSetup(int iInitialFocus, List<string> lsInitialNulls)
@@ -13545,7 +13608,7 @@ namespace DbDo
             if (sLow.Contains("no such table"))
                 return "The table named in the statement does not exist in this database. Check spelling, or press F6 to list tables.";
             if (sLow.Contains("no such column"))
-                return "A column named in the statement does not exist in this table. Alt+Enter lists the table's columns.";
+                return "A column named in the statement does not exist in this table. Alt+Shift+Enter lists the table's columns.";
             if (sLow.Contains("syntax error"))
                 return "SQLite could not parse the SQL statement. Check the syntax near the place the raw message names.";
             if (sLow.Contains("read-only") || sLow.Contains("readonly"))
@@ -14679,6 +14742,7 @@ namespace DbDo
         private ToolStripMenuItem miRecMarkAll;       // Ctrl+A: Mark every row in current filtered view
         private ToolStripMenuItem miRecUnmarkAll;     // Ctrl+Shift+A: Unmark every row in current filtered view
         private ToolStripMenuItem miRecInvertMarked;  // Alt+Shift+I: Invert mark state on every row
+        private ToolStripMenuItem miRecProperties;    // Alt+Enter: every field of the current record, read only
         private ToolStripMenuItem miRecRemoveForce;   // Ctrl+Shift+D: Delete without confirmation
         private ToolStripMenuItem miRecUndoDelete;    // Control+Z: Undo, the last delete command's records or the last cleared field put back
         private ToolStripMenuItem miRecClearField;    // Control+Backspace: Clear Field, the current field set to its default
@@ -15654,7 +15718,7 @@ namespace DbDo
                 { evArgs.Handled = true; evArgs.SuppressKeyPress = true; sayWhere(); return; }
             }
 
-            // Control+A / Control+Shift+A / Control+I work whether
+            // Control+A and Control+Shift+A work whether
             // or not the data list has focus, because they don't
             // collide with anything in our edit dialogs (Control+A
             // is "select all" in a text box, but those text boxes
@@ -15667,8 +15731,10 @@ namespace DbDo
                 { evArgs.Handled = true; evArgs.SuppressKeyPress = true; markAll(true);   return; }
                 if (key == (Keys.Control | Keys.Shift | Keys.A))
                 { evArgs.Handled = true; evArgs.SuppressKeyPress = true; markAll(false);  return; }
-                if (key == (Keys.Alt | Keys.Shift | Keys.I))
-                { evArgs.Handled = true; evArgs.SuppressKeyPress = true; invertMarks();   return; }
+                // ONE KEY, ONE PLACE (12 December 2026, Jamal: "investigate ... why invert-marked is assigned to both
+                // Control+I and Alt+Shift+I"). This grid path kept Alt+Shift+I for Invert Marked when the menu moved it
+                // to Control+I on 17 November, so both keys inverted. Invert Marked is Alt+Shift+I again, bound once, by
+                // its menu item, and Control+I is Inspect Record.
             }
         }
 
@@ -16072,8 +16138,11 @@ namespace DbDo
             miEdit.DropDownItems.Add(miBulkMark);
             miRecMarkAll     = addItem(miBulkMark, "Mark &All",   "Mark All",         Keys.Control | Keys.A,              recMarkAllClicked);
             miRecUnmarkAll   = addItem(miBulkMark, "Unmark All", "Unmark All",       Keys.Control | Keys.Shift | Keys.A, recUnmarkAllClicked);
-            // INVERT MARKED ON CONTROL+I, AS IN FILEDIR (17 November 2026); Inspect Record moved to Alt+I to make room.
-            miRecInvertMarked= addItem(miBulkMark, "&Invert Marked",     "Invert Marked",         Keys.Control | Keys.I, recInvertMarkedClicked);
+            // INVERT MARKED ON ALT+SHIFT+I (12 December 2026). It was on Control+I from 17 November, as in FileDir, but
+            // Jamal wants Control+I to be Inspect Record, beside Control+E Edit Record: the two record forms on bare
+            // Control keys. Alt+Shift+I is where Invert Marked was before, with I still its first letter. FileDir keeps
+            // Control+I, having no record form; the kit's SuiteCatalog names DbDo's key as its own.
+            miRecInvertMarked= addItem(miBulkMark, "&Invert Marked",     "Invert Marked",         Keys.Alt | Keys.Shift | Keys.I, recInvertMarkedClicked);
             // F8 / Shift+F8 / Alt+F8 / Alt+Shift+F8 -- range mark
             // and range unmark families. Two INDEPENDENT anchors:
             // one for marking (F8 to set, Shift+F8 to complete) and
@@ -16234,8 +16303,16 @@ namespace DbDo
             // ===== Query menu: read aspects of the data =====
             miQuery = addMenu("&Query");
             // Read-only inspection of current record / table / schema.
-            miRecShow        = addItem(miQuery, "&Inspect Record",  "Inspect Record",   Keys.Alt | Keys.I,                recShowClicked);
-            miSchemaProperties  = addItem(miQuery, "Table Properties",              "Table Properties",  Keys.Alt | Keys.Enter,            schemaPropertiesClicked);
+            // THE RECORD FORMS (12 December 2026, Jamal: "I want Control+I to be parallel to Control+E, presenting main
+            // and non-admin standard fields. I also want Alt+Enter to now be like inspect-record but for all fields").
+            // New Record, Edit Record, Inspect Record and Record Properties are one form, a box per field that Tab
+            // moves through: Inspect shows what Edit edits, read only, and Record Properties every field, the ones DbDo
+            // keeps too, as Alt+Enter shows an item's properties in Windows. Say Whole Record (Shift+W) is the other
+            // way to read a record: pressed twice, one box of lines to arrow down through. Table Properties moves to
+            // Alt+Shift+Enter, the properties of the larger thing, the table.
+            miRecShow        = addItem(miQuery, "&Inspect Record...",  "Inspect Record",   Keys.Control | Keys.I,          recShowClicked);
+            miRecProperties  = addItem(miQuery, "Record Properties...", "Record Properties", Keys.Alt | Keys.Enter,       recPropertiesClicked);
+            miSchemaProperties  = addItem(miQuery, "Table Properties",              "Table Properties",  Keys.Alt | Keys.Shift | Keys.Enter, schemaPropertiesClicked);
             miRecRelated     = addItem(miQuery, "&Related Records...",   "Related Records",  Keys.None,                        recRelatedClicked);
             miSchemaShow     = addItem(miQuery, "Show Schema",         "Show Schema",   Keys.None,                        schemaShowClicked);
             // OFF THE MENU (10 November 2026): it lists the database's tables and views, which Database Summary says with their counts and relations. It stays reachable by name, for scripts.
@@ -18037,6 +18114,7 @@ namespace DbDo
             // record cycle list -> edit -> inspect -> list. The
             // Windows F6 "switch pane/view" idiom; Control+E and
             // Control+I jump directly to the edit and inspect views.
+            // Record Properties (Alt+Enter) is outside the cycle.
             if (evArgs.KeyData == Keys.F6)
             {
                 runRecordViews(1, false);
@@ -18993,6 +19071,7 @@ namespace DbDo
             if (miEditTags != null) miEditTags.Enabled = bWritable && bHasTable;
             if (miEditUrl != null) miEditUrl.Enabled = bWritable && bHasTable;
             miRecShow.Enabled = bHasTable;
+            miRecProperties.Enabled = bHasTable;
             miRecCopy.Enabled = bHasTable;
             miRecFind.Enabled = bHasTable;
             miRecFindPrev.Enabled = bHasTable && sLastFindSubstring.Length > 0;
@@ -25965,18 +26044,32 @@ namespace DbDo
             LbcDialog dlg = new LbcDialog("Recent Databases", this);
             try
             {
+                // NAMES, AND THE PATH ON SHIFT+F1 (12 December 2026, Jamal: "for the recent-files/folders commands of
+                // Homer Suite, just list the base name (root.ext) but enable Shift+F1 to say the full path"). Each line
+                // was the whole path and the last table; it is now the file's name, as EdSharp's Recent Files and
+                // FileDir's Recent Folders list theirs. Shift+F1 says the whole path, the table open when it was left,
+                // and the file's size and date. A name two databases share is told apart by Shift+F1.
                 List<string> lDisplay = new List<string>();
+                List<string> lsAbout = new List<string>();
                 foreach (RecentFiles.FileState f in l)
                 {
-                    string sDisp = f.sPath;
-                    if (!string.IsNullOrEmpty(f.sLastTable))
-                        sDisp += "   (last table: " + f.sLastTable + ")";
-                    lDisplay.Add(sDisp);
+                    string sName = System.IO.Path.GetFileName(f.sPath ?? "");
+                    lDisplay.Add(sName.Length > 0 ? sName : (f.sPath ?? ""));
+                    string sFacts = Homer.LbcHints.pathHint(f.sPath ?? "");
+                    lsAbout.Add((f.sPath ?? "").TrimEnd('.') + "."
+                        + (string.IsNullOrEmpty(f.sLastTable) ? "" : " Last table " + f.sLastTable + ".")
+                        + (sFacts.Length > 0 ? " " + sFacts : " Not found."));
                 }
                 ListBox lb = dlg.addPickBox(
                     "&Recent database files (Enter to open):",
                     lDisplay, lDisplay[0],
-                    "Each entry shows the path and the last table that was active. Opening restores the table, filter, sort, and position.");
+                    "Opening one restores its table, filter, order and place. Shift+F1 says its full path.");
+                Homer.LbcHints.setItemDescriber(lb, delegate(string sItem)
+                {
+                    int iAt = lb.SelectedIndex;
+                    if (iAt < 0 || iAt >= lDisplay.Count || lDisplay[iAt] != sItem) iAt = lDisplay.IndexOf(sItem ?? "");
+                    return iAt >= 0 ? lsAbout[iAt] : "";
+                });
                 if (!dlg.runOkCancel()) return;
                 int iIdx = lb.SelectedIndex;
                 if (iIdx < 0 || iIdx >= l.Count) return;
@@ -28464,101 +28557,91 @@ namespace DbDo
             }
         }
 
-        // Show-Object: open a read-only, multi-line view of the
-        // currently-selected row. Three sections, separated by a
-        // blank line:
-        //
-        //   1. The fields visible in the listview, one per line,
-        //      in the form "field-name = value".
-        //   2. For each PARENT row reached via outbound foreign-key
-        //      column on this row: "Related <parent-table>:" header
-        //      followed by the parent's look value indented under it.
-        //      Skipped if this table has no FK columns.
-        //   3. For each CHILD TABLE that references this row: a
-        //      "Related <child-table>:" header followed by the look
-        //      values of every matching child row, one per line.
-        //      Capped at 25 per table with an "(N more)" footer so
-        //      a heavily-related parent doesn't produce a wall of
-        //      text. The user can press Shift+E to drill in for
-        //      the full list.
-        //
-        // The look column is DbDo's standard "summary" calculated
-        // column -- a SQLite stored-generated text that concatenates
-        // a handful of substantive fields with " | " separators,
-        // designed to be a screen-reader-friendly one-line
-        // representation of a record. Tables without a look column
-        // fall back to "(no look column)" placeholders.
-        //
-        // The dialog is dismissed by OK (Enter) or Escape.
-        //
-        // Bound to Enter from the data grid for one-key access.
-        // Get-Property (Alt+Enter) remains the way to see EVERY
-        // field including hidden bookkeeping columns.
-        // recShowClicked (Control+I): the Inspect Record entry point
-        // -- start the view cycle at the inspect (details) view.
+        // recShowClicked (Control+I): the Inspect Record entry point -- start the view cycle at the inspect view.
         private void recShowClicked(object sender, EventArgs evArgs)
         { runRecordViews(2, true); }
 
-        // runShowViewLoop: the show view -- a read-only field display
-        // of the current record plus its related records. Returns the
-        // next view: 0 (list) on close or F6, 1 (form) on Shift+F6.
-        // Control+PageDown / Control+PageUp move records within the
-        // view (the show display rebuilds for the new record).
+        // recPropertiesClicked (Alt+Enter): Record Properties, every field of the current record, read only.
+        private void recPropertiesClicked(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.hasRecordset()) return;
+            runReadOnlyFormLoop(true);
+            if (grid != null) grid.Focus();
+        }
+
+        // runShowViewLoop: the inspect view of the cycle. Returns the next view: 0 (list) on close or F6, 1 (edit) on
+        // Shift+F6.
         private int runShowViewLoop()
+        { return runReadOnlyFormLoop(false); }
+
+        // runReadOnlyFormLoop: INSPECT RECORD AND RECORD PROPERTIES AS FORMS (12 December 2026, Jamal: "I want the new,
+        // edit, inspect, and properties commands to present a dialog where one tabs from field to field. The whole-record
+        // command, on the other hand, presents a multiline textbox that one down arrows through"). Inspect Record was a
+        // box of "field = value" lines with the related records after them, which is what Say Whole Record shows when
+        // pressed twice. It is now Edit Record's own form, read only: the same fields in the same order -- the main
+        // fields, then url, tags and notes -- so Control+I and Control+E look alike and Tab goes field to field. Record
+        // Properties (bAll) adds the fields DbDo keeps: the id, added, edited, look, prime and marked. An empty field is
+        // left out, as Inspect Record always did, so Tab lands only on what the record says; a record whose fields are
+        // all empty is said, not shown. Control+PageDown and Control+PageUp go to the next and previous record, keeping
+        // the field you were on; F6 and Shift+F6 move through the view cycle, from Inspect only; OK or Escape closes.
+        // Returns the next view of the cycle: 0 (list) or 1 (edit).
+        private int runReadOnlyFormLoop(bool bAll)
         {
             if (db == null || !db.hasRecordset() || db.eof || db.bof) return 0;
+            string sCommand = bAll ? "Record Properties" : "Inspect Record";
+            string sFocusField = "";
             while (true)
             {
                 syncAdoCursorToSelection();
                 if (db.eof || db.bof) return 0;
-
-                // Inspect Record shows the EDITABLE fields of the row --
-                // the substantive columns a user maintains -- skipping any
-                // that are null or blank, so the reader hears only the
-                // fields that actually carry information. Admin columns
-                // (the key, added/edited, look/prime, marked) are omitted.
-                List<string> lFields = db.getEditableFieldNames();
-                if (lFields.Count == 0)
+                List<string> lsCandidates = bAll ? db.getNaturalFieldNames() : db.getEditableFieldNames();
+                if (!bAll && lsCandidates.Count == 0) lsCandidates = db.getDisplayFieldNames();
+                List<string> lsFields = new List<string>();
+                Dictionary<string, string> dInitial = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                List<bool> lbEditable = new List<bool>();
+                foreach (string sCol in lsCandidates)
                 {
-                    lFields = db.getDisplayFieldNames();
+                    string sValue = "";
+                    try { sValue = db.getScreenValue(sCol) ?? ""; } catch { sValue = ""; }
+                    if (sValue.Trim().Length == 0) continue;
+                    lsFields.Add(sCol);
+                    dInitial[sCol] = sValue;
+                    lbEditable.Add(false);
                 }
-                StringBuilder sb = new StringBuilder();
-                foreach (string sCol in lFields)
+                if (lsFields.Count == 0)
                 {
-                    string sRaw = db.getFieldValue(sCol);
-                    if (string.IsNullOrWhiteSpace(sRaw)) continue;   // skip null/blank
-                    string sValue = formatFieldValueForDisplay(sRaw, sCol);
-                    sb.Append(sCol); sb.Append(" = "); sb.AppendLine(sValue);
+                    Say.sayForced(sCommand + ": every field is empty");
+                    return 0;
                 }
-                // A blank line divides the fields from the related records,
-                // which are presented exactly as Say Related (Shift+R) shows
-                // them: one line per related record, each by its look value.
-                string sRelated = buildRelatedSummary();
-                if (!string.IsNullOrEmpty(sRelated))
+                int iFocus = Math.Max(0, lsFields.FindIndex(s => string.Equals(s, sFocusField, StringComparison.OrdinalIgnoreCase)));
+                int iNav, iVS;
+                using (RecordEditDialog dlg = new RecordEditDialog(
+                    sCommand + " (record " + db.absolutePosition + " of " + db.recordCount + ")", lsFields, dInitial, lbEditable, db))
                 {
-                    sb.AppendLine();
-                    sb.Append(sRelated);
+                    dlg.applyReadOnlySetup(iFocus, !bAll);
+                    dlg.showDialog(this);
+                    iNav = dlg.iNavigate;
+                    iVS = dlg.iViewSwitch;
+                    if (dlg.iFocusIndex >= 0 && dlg.iFocusIndex < lsFields.Count) sFocusField = lsFields[dlg.iFocusIndex];
                 }
-
-                int v = HelpDialog.showRecordView(this,
-                    "Inspect Record (row " + db.absolutePosition + " of " + db.recordCount + ")",
-                    sb.ToString());
-                if (v == 3)
+                DbDoLog.write(sCommand + ": closed, navigate " + iNav + ", view switch " + iVS + ", " + lsFields.Count + " fields shown");
+                if (iVS == 1) return 0;   // F6 -> list
+                if (iVS == -1) return 1;  // Shift+F6 -> edit
+                if (iNav == 1)
                 {
-                    if (db.absolutePosition < db.recordCount)
-                    { db.absolutePosition = db.absolutePosition + 1; virtSyncListSelection(db.absolutePosition); }
-                    else Say.sayForced("Last record");
+                    if (db.absolutePosition >= db.recordCount) { Say.sayForced("Last record"); continue; }
+                    db.absolutePosition = db.absolutePosition + 1;
+                    virtSyncListSelection(db.absolutePosition);
                     continue;
                 }
-                if (v == 4)
+                if (iNav == -1)
                 {
-                    if (db.absolutePosition > 1)
-                    { db.absolutePosition = db.absolutePosition - 1; virtSyncListSelection(db.absolutePosition); }
-                    else Say.sayForced("First record");
+                    if (db.absolutePosition <= 1) { Say.sayForced("First record"); continue; }
+                    db.absolutePosition = db.absolutePosition - 1;
+                    virtSyncListSelection(db.absolutePosition);
                     continue;
                 }
-                if (v == 2) return 1;  // Shift+F6 -> form
-                return 0;              // close or F6 -> list
+                return 0;
             }
         }
 
@@ -31000,7 +31083,7 @@ namespace DbDo
             // needs E, so Expand did too. Of the words weighed -- More and Less (more conditions, or more records?),
             // Limit (SQL's LIMIT counts rows), Restrict and Broaden -- And and Or are the words the filter is spoken
             // back in ("seahawks and Washington"), so the button says what will be heard, and A and O are first letters.
-            // WHY INVERT STAYS: Invert Marked (Control+I) turns the marked set into its complement, as this turns the
+            // WHY INVERT STAYS: Invert Marked (Alt+Shift+I) turns the marked set into its complement, as this turns the
             // filter's records into theirs; Reverse means direction in DbDo (Reverse Jump, Reverse order), which a set
             // of records does not have.
             const string sNew = "New filter";
@@ -31981,7 +32064,7 @@ namespace DbDo
         // designDatabaseClicked: DESIGN DATABASE, Alt+Shift+D (23 November 2026, DbDo_Keys.md). The parts of a database
         // you build rather than fill, in one button dialog, since the choices are fixed. Every name has two words and
         // its own first letter, in alphabetical order, which also puts Table properties, the one with its own key
-        // (Alt+Enter), last. DbDo's own tables open in a new window, as Open Table does, so Control+F4 returns to your
+        // (Alt+Shift+Enter), last. DbDo's own tables open in a new window, as Open Table does, so Control+F4 returns to your
         // data; in that window Control+F6 and Choose Table move among defs, files and maps (tableFamilyNames). With no
         // database open, the dialog offers the two ways to get one to design.
         private void designDatabaseClicked(object sender, EventArgs evArgs)
@@ -32006,7 +32089,7 @@ namespace DbDo
                 dlg.helpNote = "Add table makes a new table with DbDo's standard fields. Defs table holds each field's choices, descriptions and patterns. "
                     + "Files table holds the scripts, reports and settings the database carries. Maps table holds the links between records. "
                     + "Search index gives the current table a full-text index over the columns you choose, so Filter Records offers Full-text match on it, or changes or removes the one it has. "
-                    + "Table properties shows the current table's fields, types, indexes and links, as Alt+Enter does. "
+                    + "Table properties shows the current table's fields, types, indexes and links, as Alt+Shift+Enter does. "
                     + "DbDo's own tables open in a new window, where Open Table (Control+T) lists those three, and Control+F4 closes it.";
                 sButton = dlg.runWithButtons(new string[] { "&Add table...", "&Defs table", "&Files table", "&Maps table", "&Search index...", "Table &properties", "Cancel" });
             }
@@ -45118,6 +45201,12 @@ namespace DbDo
                         int iProbeAt = Array.FindIndex(aArgs, x => x.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase));
                         if (aArgs.Length < iProbeAt + 3) { Console.WriteLine("Usage: DbDo --probe-long-text <report> <templates folder>"); return 2; }
                         return DbDoForm.runLongTextProbe(aArgs[iProbeAt + 1], aArgs[iProbeAt + 2]);
+                    }
+                    if (sArg.Equals("--probe-geo", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int iGeoAt = Array.FindIndex(aArgs, x => x.Equals("--probe-geo", StringComparison.OrdinalIgnoreCase));
+                        if (aArgs.Length < iGeoAt + 3) { Console.WriteLine("Usage: DbDo --probe-geo <report> <templates folder>"); return 2; }
+                        return DbDoForm.runGeoProbe(aArgs[iGeoAt + 1], aArgs[iGeoAt + 2]);
                     }
                     if (sArg.Equals("--measure-sqlite", StringComparison.OrdinalIgnoreCase)) return runMeasureSqlite(aArgs);
                     if (sArg.Equals("--install-jaws-settings", StringComparison.OrdinalIgnoreCase)

@@ -169,6 +169,25 @@ license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's Blind Vibe Coding collection
 
+[BestBooks]
+; ADDED 12 December 2026 (Jamal: "enhance this from ChatGPT as an optional public db", with ChatGPT's
+; 2026BookRecommendations.db). scripts\makeBestBooks builds it from data\BestBooks. It records which books Publishers
+; Weekly and TIME named the best of the year, with links to their lists, and holds none of their text: the topics and
+; notes were written for it. Jamal asked for it as a public database, which is his approval.
+title=BestBooks
+kind=knowledge base
+offer=extra
+ship=
+summary=The books Publishers Weekly and TIME named the best of the year, each linked to the lists that chose it, with a status to keep your own reading list.
+approved=2026-12-12
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 12 December 2026; the lists' choices are facts, linked to their publishers' pages
+scope=Titles, authors, publishers, translators, short topics and the lists that chose each book, with links to the lists; each book's catalog facts and e-book access from Open Library and Google Books; each writer's facts from Open Library and Wikidata (public domain) and the opening of their Wikipedia article (CC BY-SA 4.0, credited)
+license=CC BY-SA 4.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=Publishers Weekly's Best Books lists and TIME's lists of the best books of the year
+sourceUrl=https://best-books.publishersweekly.com/pw/best-books/2026/top-10
+
 [BookAwards]
 ; ADDED 4 December 2026 (Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary"). Made for
 ; Jamal by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it.

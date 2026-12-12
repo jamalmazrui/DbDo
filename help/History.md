@@ -5,6 +5,33 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 12 December 2026, noon -- AmericanPlaces fits
+
+- **AmericanPlaces is small enough to publish.** Its first full build came out at 134 MB, and GitHub refuses any file over 100 MB, so the push stopped. Nearly all of it was the links from each place to its five nearest. Every place's notes still name its nearest places, with how far and which way; Enter lists them for the largest places, about 5,000 of them; and a ZIP code area names its nearest place in a field and a sentence. It now comes to about 66 MB.
+
+## 12 December 2026, late morning -- BestBooks
+
+- **BestBooks is a new database in the library.** It holds the books Publishers Weekly and TIME named the best of 2026: 106 books on 10 lists, each with its author, publisher, translator and what it is about. Enter on a book lists the lists that chose it, and Enter on a list lists its books, TIME's in their ranked order. Control+Shift+U opens a Kindle search for a book.
+- **Where to get each book, and who wrote it.** The build asks Open Library, Google Books, Wikidata and Wikipedia, free and without signing in, for each book's published date, pages, ISBN and e-book access, such as for print-disabled readers through the Internet Archive, and adds searches at WorldCat, OverDrive (Libby), Libro.fm and Audible. A writers table gives each writer's description, birth, countries, occupations, awards and the opening of their Wikipedia article. Accessible-Editions and Writers-With-Awards are saved searches for them, included once they find something; on the first build no book of 2026 had an accessible edition in these catalogs yet. A writer the catalogs do not link is found on Wikidata by name, and only when Wikidata describes that person as a writer, so a namesake is not taken by mistake.
+- **Keep your own reading list in it.** Set a book's status to want to read, reading or read, or mark it, and the Reading-List report writes up your list by genre. Saved searches find the books both magazines chose, TIME's ranked lists and the books translated from another language, and five views count the books by genre, list, publisher and status.
+- **AmericanPlaces reads the 2025 Census files.** They separate their columns with a vertical bar, where older years used tabs, so the first build kept no places; either separator now works. If a build of it fails, it removes its own files, so the build's template check is not stopped by a folder with no database.
+
+## 12 December 2026, morning -- records as forms, and shorter recent lists
+
+- **Inspect Record is Control+I, beside Edit Record on Control+E.** It opens the same form Edit Record does, with every box read only: the main fields, then url, tags and notes. Tab moves from field to field, Control+Page Down and Control+Page Up go to the next and previous record, and Escape closes it. Empty fields are left out. It was Alt+I, and showed the record as lines of text.
+- **Record Properties is new on Alt+Enter.** It is Inspect Record for every field, including the ones DbDo keeps: the id, added, edited, look, prime and marked. Alt+Enter shows an item's properties in Windows too.
+- **Table Properties moves to Alt+Shift+Enter.** It still lists the table's fields, types, indexes and links.
+- **Invert Marked is Alt+Shift+I, and only that key.** Since 17 November it was on Control+I, but a leftover in the grid's own key handling kept Alt+Shift+I inverting too, so two keys did the same thing. Control+I is now Inspect Record. FileDir keeps Control+I for Invert Marked, since it has no record form.
+- **Say Whole Record is the one to arrow through.** Shift+W says every field and the related records; pressed twice, it shows them as one box of lines to read with Down Arrow. The forms are for Tab.
+- **Recent Databases lists file names.** Each line is the database's name, such as AmericanPlaces.db, rather than its whole path. Shift+F1 says the full path, the table you had open, and the file's size and date.
+
+## 12 December 2026 -- AmericanPlaces, a test of geography
+
+- **AmericanPlaces is being built for testing.** It holds every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with each one's population where the Bureau estimates it, its land and water area, and the point at its center. It is not yet in the installer or the library.
+- **How far and which way, without a geo extension.** Each place lists its five nearest places within 30 miles, such as "Bellevue, a city, 8 miles east." Enter on a place lists them, and the question mark reads them. The distances and directions are worked out when the database is built, so any copy of SQLite can read it. Each ZIP code area names the place nearest its center.
+- **Searches you can change.** Places-In-A-Box finds every place within about 30 miles of a point with plain SQL; Near-Seattle and Zip-Lookup show the links; a report lists every place of 100,000 people or more, by state.
+- **The build tests what SQLite can do with maps.** A new probe asks the SQLite driver DbDo uses whether its trigonometry functions and its R*Tree index answer, with and without SQLean, so a later version knows what it may ask of SQLite.
+
 ## 11 December 2026, night -- report scripts that fail are heard
 
 - **A failed calculation is no longer silent.** When a report's `{{js}}` expression fails, such as a misspelled function, it still writes nothing in the report, but Run Report's save dialog now says how many calculations failed, and DbDo's log names each expression and its error.

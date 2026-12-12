@@ -1,0 +1,268 @@
+﻿r"""bookFacts.py -- public facts about a book and its writers, from Open Library and Wikidata, for DbDo's book databases.
+
+WHY (12 December 2026, Jamal: "For each book recommended, did you gather as much public metadata as possible about its
+sources of digital editions (accessible electronic text or audio) and about the author/writer?"). makeBestBooks had only
+what ChatGPT gave: a title, an author, a topic and searches. This asks two free public sources, with no key and no
+sign-in, for what they know, and keeps every answer in a cache so a rebuild asks again only after 30 days:
+
+    Open Library (the Internet Archive's open catalog)
+        a book: its Open Library page, ISBN, page count, first year, language, subjects, and its e-book access --
+        public (free to read), borrowable (lend from the Internet Archive), printdisabled (for people with print
+        disabilities, the access that matters to a blind reader), or no_ebook -- with the Internet Archive item
+        a writer: name, birth and death dates, and the Wikidata item when Open Library links one
+    Wikidata (public domain)
+        a writer: a one-line description, birth and death, countries of citizenship, occupations and English Wikipedia
+        article
+
+    Wikipedia (CC BY-SA 4.0)
+        a writer: the opening of the English article, as a short biography, credited in the writer's notes
+    Google Books (no key needed for this light use)
+        a book: whether Google sells it as an e-book, its publication date and page count, and its Google Books page
+
+FROM BIBLIO (12 December 2026). Jamal's own biblio.py, a bibliophile research tool, asked the same free sources --
+Wikipedia, Wikidata, Open Library and Google Books -- and its way of reading Wikidata's awards (P166, with the year in
+P585, best-seller lists left out), Wikipedia's page summary and Google Books' volumes is reused here. Its acquisition
+links are kept as searches: WorldCat for a library near you, OverDrive (Libby) for a library e-book or audiobook,
+Libro.fm and Audible for audiobooks. A book's publisher description from Google Books is not kept, since it is the
+publisher's text.
+
+THE NLS BARD API. The Library of Congress says BARD has an API that needs no password (loc.gov/apis/additional-apis/
+nlsbard-api); its documentation is at api.nlsbard.loc.gov, which could not be read from here. bardProbe asks it once a
+build and logs what it answers, so the next cycle can use it to say which books BARD has, rather than guessing a link.
+
+Everything is optional: with no network, or a source that does not answer, the book keeps what it had, the log says
+why, and the build goes on.
+"""
+
+import hashlib, io, json, os, re, time, unicodedata, urllib.parse, urllib.request
+
+sAgent = "DbDo-bookFacts/1.0 (+https://github.com/JamalMazrui/DbDo)"
+iRefreshDays, iTimeout, nPause = 30, 30, 1.0
+sBardRoot = "https://api.nlsbard.loc.gov/"
+
+
+class Fetcher:
+    """JSON from the web, cached on disk, a second between requests, every request logged."""
+
+    def __init__(self, sCache, fnLog, bOffline=False):
+        self.sCache, self.fnLog, self.bOffline = sCache, fnLog, bOffline
+        self.nLast, self.iAsked, self.iCached, self.iFailed, self.iInARow = 0.0, 0, 0, 0, 0
+        # A HOST THAT REFUSES IS LEFT ALONE (12 December 2026, the first real build): Google Books answered 429, Too Many
+        # Requests, to every one of 106 books, twice each, about four minutes of waiting for nothing. Three refusals in a
+        # row from one host, and it is not asked again in this build; its cached answers are still used.
+        self.dRefused, self.setOff = {}, set()
+        os.makedirs(sCache, exist_ok=True)
+
+    def path(self, sUrl):
+        return os.path.join(self.sCache, hashlib.sha1(sUrl.encode("utf-8")).hexdigest() + ".json")
+
+    def text(self, sUrl, bJson=True):
+        sPath = self.path(sUrl)
+        if os.path.isfile(sPath) and (self.bOffline or time.time() - os.path.getmtime(sPath) < iRefreshDays * 86400):
+            self.iCached += 1
+            sText = io.open(sPath, encoding="utf-8").read()
+            return json.loads(sText) if bJson else sText
+        if self.bOffline: return None
+        sHost = urllib.parse.urlsplit(sUrl).netloc
+        if sHost in self.setOff:
+            return json.loads(io.open(sPath, encoding="utf-8").read()) if bJson and os.path.isfile(sPath) else None
+        # FIVE FAILURES IN A ROW AND IT STOPS ASKING: with no network, a hundred books would otherwise wait minutes for
+        # nothing. What the cache holds is still used.
+        if self.iInARow >= 5:
+            if self.iInARow == 5: self.fnLog("GET stopped after 5 failures in a row; the cache alone is used from here")
+            self.iInARow += 1
+            return json.loads(io.open(sPath, encoding="utf-8").read()) if bJson and os.path.isfile(sPath) else None
+        for iTry in range(1, 3):
+            try:
+                nWait = nPause - (time.time() - self.nLast)
+                if nWait > 0: time.sleep(nWait)
+                self.nLast = time.time()
+                oRequest = urllib.request.Request(sUrl, headers={"User-Agent": sAgent, "Accept": "application/json"})
+                with urllib.request.urlopen(oRequest, timeout=iTimeout) as oAnswer: sText = oAnswer.read().decode("utf-8", "replace")
+                self.iAsked += 1
+                oValue = json.loads(sText) if bJson else sText
+                io.open(sPath, "w", encoding="utf-8").write(sText)
+                self.fnLog("GET %s -- %d characters" % (sUrl, len(sText)))
+                self.dRefused[sHost] = 0
+                self.iInARow = 0
+                return oValue
+            except Exception as oError:
+                self.fnLog("GET %s -- try %d: %s" % (sUrl, iTry, oError))
+                if "429" in str(oError) or "403" in str(oError):
+                    self.dRefused[sHost] = self.dRefused.get(sHost, 0) + 1
+                    if self.dRefused[sHost] >= 3:
+                        self.setOff.add(sHost)
+                        self.fnLog("GET %s refused 3 times in a row; not asked again in this build" % sHost)
+                    break
+                if "404" in str(oError) or "400" in str(oError): break
+                time.sleep(2 * iTry)
+        self.iFailed += 1
+        self.iInARow += 1
+        if os.path.isfile(sPath):
+            sText = io.open(sPath, encoding="utf-8").read()
+            return json.loads(sText) if bJson else sText
+        return None
+
+
+def plain(s):
+    """A title or name as letters and digits only, lowercased and without accents, for matching."""
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower()
+    s = re.sub(r"^(the|a|an)\s+", "", s)
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def openLibraryBook(oFetch, sTitle, sAuthor):
+    """Open Library's work for a title and author, as a dict, or {} when none matches the title.
+    A SECOND, LOOSER ASK (12 December 2026): the first real build matched 54 of 106 books by title and author fields;
+    a book Open Library files under a longer title or another spelling of the name is then sought by the words of the
+    title and the author's surname together, and kept only when its title and one of its authors match."""
+    sFields = "key,title,author_name,author_key,first_publish_year,isbn,number_of_pages_median,ebook_access,ia,language,subject"
+    sAuthorFirst = re.split(r"\s+(?:with|and)\s+|,", sAuthor)[0].strip()
+    lDocs = (oFetch.text("https://openlibrary.org/search.json?" + urllib.parse.urlencode(
+        {"title": sTitle, "author": sAuthorFirst, "fields": sFields, "limit": 5})) or {}).get("docs", [])
+    if not any(titleFits(d.get("title"), sTitle) for d in lDocs):
+        sSurname = sAuthorFirst.split()[-1] if sAuthorFirst.split() else ""
+        lDocs = [d for d in (oFetch.text("https://openlibrary.org/search.json?" + urllib.parse.urlencode(
+            {"q": sTitle + " " + sSurname, "fields": sFields, "limit": 10})) or {}).get("docs", [])
+                 if any(plain(sSurname) in plain(s) for s in d.get("author_name", []))]
+    for d in lDocs:
+        if titleFits(d.get("title"), sTitle):
+            lsIsbn = [s for s in d.get("isbn", []) if len(s) == 13] or d.get("isbn", [])
+            lsIa = d.get("ia", [])
+            return {"open_library": "https://openlibrary.org" + d["key"] if d.get("key") else "",
+                    "isbn": lsIsbn[0] if lsIsbn else "",
+                    "pages": d.get("number_of_pages_median") or "",
+                    "first_year": d.get("first_publish_year") or "",
+                    "language": ", ".join(d.get("language", [])[:3]),
+                    "ebook_access": d.get("ebook_access") or "",
+                    "archive_url": ("https://archive.org/details/" + lsIa[0]) if lsIa else "",
+                    "subjects": [s for s in d.get("subject", [])[:8] if len(s) < 40],
+                    "author_keys": d.get("author_key", []), "author_names": d.get("author_name", [])}
+    return {}
+
+
+def titleFits(sFound, sWanted):
+    """True when a catalog's title is the one wanted, or the wanted one followed by a subtitle."""
+    return bool(plain(sWanted)) and (plain(sFound) == plain(sWanted) or plain(sFound).startswith(plain(sWanted)))
+
+
+rxWriterWords = re.compile(r"writer|novelist|author|poet|journalist|historian|essayist|critic|scholar|professor|biographer|"
+                           r"memoirist|translator|playwright|screenwriter|chef|rabbi|activist|editor|lawyer|physician|scientist", re.I)
+
+
+def wikidataWriter(oFetch, sName, dLabels):
+    """A writer found on Wikidata by name, for one Open Library does not link: kept only when the item's label is the
+    name and its description says the person writes, so a namesake is not taken for the writer."""
+    oAnswer = oFetch.text("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
+        {"action": "wbsearchentities", "search": sName, "language": "en", "type": "item", "limit": 7, "format": "json"})) or {}
+    for d in oAnswer.get("search", []) or []:
+        if plain(d.get("label")) == plain(sName) and rxWriterWords.search(d.get("description") or ""):
+            dWiki = wikidataFacts(oFetch, d.get("id", ""), dLabels)
+            if dWiki and dWiki.get("article"): dWiki["biography"] = wikipediaSummary(oFetch, dWiki["article"])
+            return dWiki
+    return {}
+
+
+def wikidataFacts(oFetch, sQid, dLabels):
+    """A writer's facts from Wikidata's item: description, born, died, countries, occupations, Wikipedia article."""
+    oItem = oFetch.text("https://www.wikidata.org/wiki/Special:EntityData/%s.json" % sQid) or {}
+    dEntity = (oItem.get("entities") or {}).get(sQid) or next(iter((oItem.get("entities") or {}).values()), {})
+    if not dEntity: return {}
+    dClaims = dEntity.get("claims", {})
+
+    def values(sProp):
+        lsOut = []
+        for d in dClaims.get(sProp, []):
+            oValue = ((d.get("mainsnak") or {}).get("datavalue") or {}).get("value")
+            if isinstance(oValue, dict) and "id" in oValue: lsOut.append(oValue["id"])
+            elif isinstance(oValue, dict) and "time" in oValue: lsOut.append(oValue["time"].lstrip("+")[:10].replace("-00", ""))
+        return lsOut
+
+    lsIds = values("P27") + values("P106")
+    lsMissing = [s for s in dict.fromkeys(lsIds) if s not in dLabels]
+    for i in range(0, len(lsMissing), 40):
+        oLabels = oFetch.text("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "wbgetentities", "ids": "|".join(lsMissing[i:i + 40]), "props": "labels", "languages": "en", "format": "json"})) or {}
+        for sId, d in (oLabels.get("entities") or {}).items():
+            dLabels[sId] = ((d.get("labels") or {}).get("en") or {}).get("value", "")
+    # AWARDS, as biblio reads them: P166, the year from the P585 qualifier; best-seller lists are not awards.
+    lAwards = []
+    for d in dClaims.get("P166", [])[:20]:
+        sAward = (((d.get("mainsnak") or {}).get("datavalue") or {}).get("value") or {}).get("id", "")
+        if not sAward: continue
+        sYear = ""
+        for dQual in (d.get("qualifiers") or {}).get("P585", []):
+            oTime = (dQual.get("datavalue") or {}).get("value") or {}
+            if isinstance(oTime, dict) and oTime.get("time"): sYear = oTime["time"].lstrip("+")[:4]; break
+        lAwards.append((sAward, sYear))
+    lsMissing = [s for s in dict.fromkeys(a for a, y in lAwards) if s not in dLabels]
+    for i in range(0, len(lsMissing), 40):
+        oLabels = oFetch.text("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "wbgetentities", "ids": "|".join(lsMissing[i:i + 40]), "props": "labels", "languages": "en", "format": "json"})) or {}
+        for sId, d in (oLabels.get("entities") or {}).items():
+            dLabels[sId] = ((d.get("labels") or {}).get("en") or {}).get("value", "")
+    lsAwards = sorted(("%s (%s)" % (dLabels.get(a, ""), y) if y else dLabels.get(a, "")) for a, y in lAwards
+                      if dLabels.get(a, "") and not re.search(r"best.?sell", dLabels.get(a, ""), re.I))
+    sArticle = ((dEntity.get("sitelinks") or {}).get("enwiki") or {}).get("title", "")
+    return {"description": ((dEntity.get("descriptions") or {}).get("en") or {}).get("value", ""),
+            "born": (values("P569") or [""])[0], "died": (values("P570") or [""])[0],
+            "country": ", ".join(s for s in (dLabels.get(x, "") for x in values("P27")) if s),
+            "occupation": ", ".join(s for s in (dLabels.get(x, "") for x in values("P106")[:5]) if s),
+            "wikipedia": ("https://en.wikipedia.org/wiki/" + urllib.parse.quote(sArticle.replace(" ", "_"))) if sArticle else "",
+            "wikidata": sQid, "awards": "\n".join(lsAwards), "article": sArticle}
+
+
+def openLibraryWriter(oFetch, sKey, dLabels):
+    """A writer by Open Library's author key, with Wikidata's facts when Open Library links the item."""
+    oAuthor = oFetch.text("https://openlibrary.org/authors/%s.json" % sKey) or {}
+    if not oAuthor: return {}
+    dOut = {"name": oAuthor.get("name") or oAuthor.get("personal_name") or "", "born": oAuthor.get("birth_date", ""),
+            "died": oAuthor.get("death_date", ""), "url": "https://openlibrary.org/authors/" + sKey, "description": "",
+            "country": "", "occupation": "", "wikipedia": "", "wikidata": "", "awards": "", "biography": ""}
+    sQid = ((oAuthor.get("remote_ids") or {}).get("wikidata") or "").strip()
+    if re.match(r"^Q\d+$", sQid):
+        dWiki = wikidataFacts(oFetch, sQid, dLabels)
+        for sField, sValue in dWiki.items():
+            if sValue: dOut[sField] = sValue
+    if dOut.get("article"):
+        dOut["biography"] = wikipediaSummary(oFetch, dOut["article"])
+    return dOut
+
+
+def wikipediaSummary(oFetch, sArticle):
+    """The opening of an English Wikipedia article, from its page summary, as biblio reads it."""
+    oSummary = oFetch.text("https://en.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(sArticle.replace(" ", "_"))) or {}
+    return (oSummary.get("extract") or "").strip()
+
+
+def googleBooks(oFetch, sTitle, sAuthor):
+    """Google Books' volume for a title and author: whether it is sold as an e-book, its date, pages and page."""
+    sAuthorFirst = re.split(r"\s+(?:with|and)\s+|,", sAuthor)[0].strip()
+    sQuery = "intitle:%s inauthor:%s" % (sTitle, sAuthorFirst)
+    oAnswer = oFetch.text("https://www.googleapis.com/books/v1/volumes?" + urllib.parse.urlencode({"q": sQuery, "maxResults": 5, "printType": "books"})) or {}
+    for dItem in oAnswer.get("items", []) or []:
+        dInfo = dItem.get("volumeInfo") or {}
+        if plain(dInfo.get("title")) != plain(sTitle) and not plain(dInfo.get("title")).startswith(plain(sTitle)): continue
+        lsIsbn = [d.get("identifier", "") for d in dInfo.get("industryIdentifiers") or [] if d.get("type") == "ISBN_13"]
+        return {"google_books": dInfo.get("infoLink", ""), "published": dInfo.get("publishedDate", ""),
+                "pages": dInfo.get("pageCount") or "", "isbn": lsIsbn[0] if lsIsbn else "",
+                "google_ebook": "yes" if (dItem.get("saleInfo") or {}).get("isEbook") else "no"}
+    return {}
+
+
+def searchLinks(sTitle, sAuthor):
+    """Searches for a book where people get it: as a library loan, an e-book or an audiobook."""
+    sBoth = urllib.parse.quote_plus(sTitle + " " + sAuthor)
+    sTitleOnly = urllib.parse.quote_plus(sTitle)
+    return {"library_search": "https://www.worldcat.org/search?q=" + sBoth,
+            "overdrive_search": "https://www.overdrive.com/search?q=" + sTitleOnly,
+            "librofm_search": "https://libro.fm/audiobooks?search=" + sTitleOnly}
+
+
+def bardProbe(oFetch, fnLog):
+    """Asks the NLS BARD API's root once and logs the start of its answer, to learn its endpoints for the next cycle."""
+    try:
+        sText = oFetch.text(sBardRoot, bJson=False)
+        fnLog("BARD PROBE %s answered %s" % (sBardRoot, ("%d characters: %s" % (len(sText), re.sub(r"\s+", " ", sText)[:1500])) if sText else "nothing"))
+    except Exception as oError:
+        fnLog("BARD PROBE %s failed: %s" % (sBardRoot, oError))

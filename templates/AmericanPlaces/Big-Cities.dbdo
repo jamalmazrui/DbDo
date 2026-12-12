@@ -1,0 +1,5 @@
+﻿; Big-Cities.dbdo -- the places of a million people or more, largest first.
+
+table = places
+where = population >= 1000000
+order = population DESC
