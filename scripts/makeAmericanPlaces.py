@@ -55,6 +55,9 @@ iRefreshDays, iTimeout, iNeighbors, nNearMiles = 90, 120, 5, 30.0
 # 7 MB); and a ZIP code area keeps its nearest place as a field and a sentence, with no link (the link said nothing the
 # field and the sentence did not). The full-size build came to 66.5 MB. LocalFiles.txt keeps the file off the
 # repository, as it does AliMazrui.db and AccessICT.db; it reaches people as a DbDo Library download (Library.inix). To go back to links for every place, set iMaxNearLinks to None.
+# REBUILT ONCE MORE (12 December 2026, early afternoon): the build's geo probe had opened the template itself with SQLean,
+# which added a sqlean_define table, and the library would not publish the changed file. The probe now asks a copy; this
+# note changes the script, so the build makes a clean file.
 iMaxNearLinks = 25000
 nEarthMiles = 3958.8
 lsYears = ["2025", "2024", "2023"]

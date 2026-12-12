@@ -635,10 +635,12 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Reference Shelf, Timeline.
 - Scripts, for Invoke Script (Alt+V): Abbey Road Side Order, George Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track Lists, Latest Releases, Playable Songs, Search Recording Credits, Statistics Category Frequency, This Week in History.
 
-**BestBooks** (11 views):
+**BestBooks** (13 views):
 
+- **awards by writer** -- Each writer with awards, with the awards Wikidata lists, the most decorated first.
 - **books by ebook access** -- Each kind of e-book access Open Library reports, such as for print-disabled readers, with how many books have it.
 - **books by genre** -- Each genre, such as Mystery or Nonfiction, with how many of the year's best books are in it, most first.
+- **books by length** -- Each book with its page count, longest first.
 - **books by list** -- Each list with how many books it chose, most first.
 - **books by publisher** -- Each publisher with how many of the year's best books it published, most first.
 - **books by status** -- Each reading status you have set, with how many books have it.
@@ -649,7 +651,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **where to get books** -- Each book with its e-book access, its Internet Archive copy, and searches for it at libraries, Libro.fm and OverDrive.
 - **writers by country** -- Each country the writers are citizens of, with how many writers, most first.
 - Reports, for Run Report (Alt+Shift+R): Reading List.
-- Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On Both Publications, Ranked Lists, Statistics Year Summary, Translated Books, Want to Read.
+- Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On Both Publications, Ranked Lists, Statistics Year Summary, Translated Books, Want to Read, Writers With Awards.
 
 **BlindCreations** (7 views):
 

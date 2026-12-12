@@ -34,6 +34,9 @@ Everything is optional: with no network, or a source that does not answer, the b
 why, and the build goes on.
 """
 
+# CACHE READ WITH utf-8-sig (12 December 2026): tidy gives text files a byte-order mark, the cached answers included,
+# and json.loads then refused every one ("Unexpected UTF-8 BOM"), so a rebuild found no facts at all for the 106 books.
+# Reading with utf-8-sig takes a file with or without the mark.
 import hashlib, io, json, os, re, time, unicodedata, urllib.parse, urllib.request
 
 sAgent = "DbDo-bookFacts/1.0 (+https://github.com/JamalMazrui/DbDo)"
@@ -60,18 +63,18 @@ class Fetcher:
         sPath = self.path(sUrl)
         if os.path.isfile(sPath) and (self.bOffline or time.time() - os.path.getmtime(sPath) < iRefreshDays * 86400):
             self.iCached += 1
-            sText = io.open(sPath, encoding="utf-8").read()
+            sText = io.open(sPath, encoding="utf-8-sig").read()
             return json.loads(sText) if bJson else sText
         if self.bOffline: return None
         sHost = urllib.parse.urlsplit(sUrl).netloc
         if sHost in self.setOff:
-            return json.loads(io.open(sPath, encoding="utf-8").read()) if bJson and os.path.isfile(sPath) else None
+            return json.loads(io.open(sPath, encoding="utf-8-sig").read()) if bJson and os.path.isfile(sPath) else None
         # FIVE FAILURES IN A ROW AND IT STOPS ASKING: with no network, a hundred books would otherwise wait minutes for
         # nothing. What the cache holds is still used.
         if self.iInARow >= 5:
             if self.iInARow == 5: self.fnLog("GET stopped after 5 failures in a row; the cache alone is used from here")
             self.iInARow += 1
-            return json.loads(io.open(sPath, encoding="utf-8").read()) if bJson and os.path.isfile(sPath) else None
+            return json.loads(io.open(sPath, encoding="utf-8-sig").read()) if bJson and os.path.isfile(sPath) else None
         for iTry in range(1, 3):
             try:
                 nWait = nPause - (time.time() - self.nLast)
@@ -99,7 +102,7 @@ class Fetcher:
         self.iFailed += 1
         self.iInARow += 1
         if os.path.isfile(sPath):
-            sText = io.open(sPath, encoding="utf-8").read()
+            sText = io.open(sPath, encoding="utf-8-sig").read()
             return json.loads(sText) if bJson else sText
         return None
 

@@ -7,6 +7,8 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 12 December 2026, early afternoon -- AmericanPlaces in the library, and more views
 
+- **BestBooks keeps its catalog facts on every rebuild.** A rebuild could not read the answers it had saved from the catalogs, so every book lost its published date, pages and e-book access; it reads them again now.
+- **AmericanPlaces reaches the library.** The build's own test of geography functions had changed the database after it was prepared for the library, so it was held back; the test now uses a copy.
 - **AmericanPlaces is in the DbDo Library.** Get Database (Control+Shift+G) installs it: every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, area, and the places nearest each, how far and which way.
 - **New views in AmericanPlaces:** each state's largest place and its share of the state's people, counties and ZIP code areas by state, the states with the most water, the places with the most land, the most crowded places, and the larger places with their neighbors. The view of places with no neighbor within 30 miles now reads each place's notes, so it lists only those truly alone.
 - **New views in BestBooks:** where to get each book, with its e-book access and searches at libraries, Libro.fm and OverDrive; each book with its writers; writers by their awards; books by length; translated books; and the books the catalogs have not matched yet.

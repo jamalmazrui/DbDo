@@ -208,8 +208,14 @@ namespace DbDo
             List<string> lsOut = new List<string>();
             string sExt = DbDoManager.sqliteLoadExtClause();
             string sPlaces = Path.Combine(Path.Combine(sTemplates, "AmericanPlaces"), "AmericanPlaces.db");
-            string sTarget = File.Exists(sPlaces) ? sPlaces : Path.Combine(Path.GetTempPath(), "DbDo-geoProbe.db");
-            lsOut.Add("INFO database " + sTarget + (File.Exists(sPlaces) ? "" : " (AmericanPlaces.db is not built yet, so an empty file)"));
+            // A COPY, NEVER THE TEMPLATE (12 December 2026): loading SQLean makes its define extension create a
+            // sqlean_define table, so probing AmericanPlaces.db itself changed the file after the library had prepared
+            // it, and the library then refused to publish "not the copy prepared when Setup was built". The probe now
+            // asks a copy in the temp folder and deletes it.
+            string sTarget = Path.Combine(Path.GetTempPath(), "DbDo-geoProbe.db");
+            try { if (File.Exists(sTarget)) File.Delete(sTarget); if (File.Exists(sPlaces)) File.Copy(sPlaces, sTarget, true); }
+            catch (Exception oError) { lsOut.Add("WARN the copy of AmericanPlaces.db could not be made: " + oError.Message); }
+            lsOut.Add("INFO database " + sTarget + (File.Exists(sPlaces) ? ", a copy of " + sPlaces : " (AmericanPlaces.db is not built yet, so an empty file)"));
             lsOut.Add("INFO SQLean " + (sExt.Length == 0 ? "not found beside DbDo.exe" : sExt));
             foreach (string sKind in new string[] { "plain", "with SQLean" })
             {
@@ -251,7 +257,7 @@ namespace DbDo
                 catch (Exception oError) { lsOut.Add("WARN " + sKind + " could not connect: " + oError.Message); }
                 finally { closeQuietly(oConn); }
             }
-            try { if (!File.Exists(sPlaces)) File.Delete(sTarget); } catch { }
+            try { File.Delete(sTarget); } catch { }
             try { File.WriteAllLines(sReport, lsOut.ToArray()); } catch { }
             foreach (string s in lsOut) Console.WriteLine(s);
             return 0;
