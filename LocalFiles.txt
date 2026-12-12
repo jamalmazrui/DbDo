@@ -80,6 +80,8 @@ data/AliMazrui/
 # publishLibrary prepares from this copy; its settings and saved searches are still pushed.
 templates/AliMazrui/AliMazrui.db
 templates/AliMazrui/AliMazrui.db.building
+# RecipeTrail (11 December 2026): the Wikibooks Cookbook pages makeRecipeTrail reads, and its stamp.
+data/RecipeTrail/
 # SpeechImpact (3 December 2026): the Miller Center's archive of speeches, downloaded once for the speech texts.
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building

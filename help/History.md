@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 11 December 2026, evening -- real recipes in RecipeTrail
+
+- **RecipeTrail holds real recipes.** Its twelve made-up recipes are gone. In their place are recipes from two kitchens, the Swahili coast of Mombasa, Kenya, and Yorkshire, England, from the Wikibooks Cookbook, which its writers share under CC BY-SA 4.0. Every recipe is in English. A Swahili dish is named in English with its Swahili name after it, such as Coconut Rice (Wali wa Nazi), so no Swahili is needed. The notes of each recipe list its ingredients and credit and link its page, and Control+Shift+U opens that page.
+- **Yorkshire's cakes come from a 1905 cookery book.** Wikibooks has few Yorkshire dishes, so Yorkshire Parkin and Yorkshire Cake come from The "Ideal" Cookery Book of 1905, which is in the public domain and on Project Gutenberg. Their amounts are in the pounds and ounces of the time.
+- **A page Wikibooks calls unfinished is kept when it is whole enough.** Coconut Rice and Chicken in Coconut Curry, the coast's best-known dishes, are marked unfinished on Wikibooks. They are kept when they have at least three ingredients and real steps, and their notes say to check amounts and times as you cook. A stub is left out. The build's log names each page left out and why, and the build refreshes the recipes every 30 days.
+
+## 11 December 2026, afternoon -- Shift+F1 in menus
+
+- **Shift+F1 on a menu item says its description.** Open any menu, or the Context Menu with Shift+F10, arrow to a command, and press Shift+F1: you hear what it does in full, the summary and then the longer description where there is one, as the Alternate Menu shows them. On a submenu it says how many items it holds. It works through the menu's own keyboard events, a supported part of Windows Forms, with nothing reaching below it.
+
 ## 11 December 2026, midday -- reports in Markdown with Handlebars tags
 
 - **A report is now one Markdown file.** Each report is a file named Report-<Name>.md, such as Report-Reading-Log.md, which Run Report (Alt+Shift+R) lists as Reading Log. You read it top to bottom in the order of its output: a few lines of front matter naming its table, filter, sort and group, then Markdown with Handlebars tags, a language many people already know. `{{field}}` writes a value, `{{#each records}}` repeats lines for each record, and `{{#if field}}` writes lines only when the field has a value. DbDo adds `{{plural count "book"}}` to match a noun to its count, `{{sum records "pages"}}` and its partners for totals, and `{{js}}` for a JScript expression.

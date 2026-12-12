@@ -13751,6 +13751,8 @@ namespace DbDo
             menuFrame.AllowMerge = true;
             menuFrame.Dock = DockStyle.Top;
             this.MainMenuStrip = menuFrame;
+            // In MDI the frame's menu bar takes the keys, so Shift+F1 is watched here too (11 December 2026).
+            Homer.MenuSpeech.watchHelp(menuFrame);
             this.Controls.Add(menuFrame);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Text = "DbDo";
@@ -16880,6 +16882,12 @@ namespace DbDo
             populateCommandSummaries();
 
             this.MainMenuStrip = menuMain;
+            // SHIFT+F1 ON A MENU ITEM (11 December 2026, Jamal: "make sure that Shift+F1 works in the Shift+F10 context menu
+            // and in the main menu system, giving the full description of the item with focus"): the kit's MenuSpeech watches
+            // the menu's own KeyDown, a supported Windows Forms event, and says the item's summary and its longer description,
+            // the same words the Alternate Menu shows. The Context Menu (Shift+F10) is the kit's, which watches itself.
+            Homer.MenuSpeech.fDescribeItem = describeMenuItem;
+            Homer.MenuSpeech.watchHelp(menuMain);
             this.Controls.Add(menuMain);
         }
 
@@ -17196,6 +17204,24 @@ namespace DbDo
                 "Menu label: Elevate Version. F11.");
         }
 
+
+        // describeMenuItem: what Shift+F1 says on a menu item -- its summary, then its longer description -- found by the
+        // item's command, or by its caption for an item the Context Menu made. A submenu says how many items it holds.
+        private static string describeMenuItem(ToolStripItem oItem)
+        {
+            ToolStripMenuItem mi = oItem as ToolStripMenuItem;
+            string sCommand;
+            if (mi == null || !KeyMap.dMenuToCommand.TryGetValue(mi, out sCommand))
+            {
+                sCommand = (oItem.Text ?? "").Replace("&&", "\u0001").Replace("&", "").Replace("\u0001", "&").Trim();
+                if (sCommand.EndsWith("...")) sCommand = sCommand.Substring(0, sCommand.Length - 3).TrimEnd();
+            }
+            if (mi != null && mi.HasDropDownItems && !KeyMap.dMenuToCommand.ContainsKey(mi)) return "";
+            string sSummary = KeyMap.summaryFor(sCommand);
+            // summaryFor answers the bare name when nothing is registered; that is no description.
+            if (string.Equals(sSummary, sCommand, StringComparison.OrdinalIgnoreCase)) sSummary = "";
+            return Homer.MenuSpeech.joinSentences(sSummary, KeyMap.descriptionFor(sCommand));
+        }
 
         private ToolStripMenuItem addMenu(string sText)
         {

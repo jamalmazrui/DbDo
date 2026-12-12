@@ -459,17 +459,23 @@ source=Radio Browser
 sourceUrl=https://www.radio-browser.info/
 
 [RecipeTrail]
+; FILLED 11 December 2026 (Jamal: "Rather than dummy records, please find open-source recipes for cuisine related to the
+; subcultures of my (late) father and mother: Mombasa, Kenya and Yorkshire, England"). scripts\makeRecipeTrail replaces
+; the made-up recipes with ones from the Wikibooks Cookbook, in English, each crediting its page; the share-alike terms
+; then cover the recipes.
 title=RecipeTrail
 kind=trail
 offer=extra
 ship=
-summary=Your own recipe box, with a shopping list made from the recipes you mark.
-approved=2026-11-29
+summary=Recipes of the Swahili coast of Mombasa, Kenya, and of Yorkshire, England, with a shopping list made from the recipes you mark.
+approved=2026-12-11
 approvedBy=Jamal Mazrui
-terms=Jamal Mazrui's own work, shared under DbDo's MIT License
-scope=The template and its sample records
-license=MIT License (DbDo)
-source=DbDo, by Jamal Mazrui
+terms=https://creativecommons.org/licenses/by-sa/4.0/
+scope=Recipes from the Wikibooks Cookbook, credited and linked in each recipe's notes, under CC BY-SA 4.0, and Yorkshire recipes from The "Ideal" Cookery Book of 1905, in the public domain, through Project Gutenberg; the database's tables, searches and report are Jamal Mazrui's own work under DbDo's MIT License
+license=CC BY-SA 4.0 for the recipes from the Wikibooks Cookbook; public domain for those from the 1905 cookery book; DbDo's MIT License for the rest
+licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
+source=The Wikibooks Cookbook, and The "Ideal" Cookery Book (1905) through Project Gutenberg
+sourceUrl=https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents
 
 [RollingStones]
 ; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build

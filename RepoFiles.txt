@@ -131,6 +131,10 @@ scripts/makeAliMazrui.py
 data/SpeechImpact/
 scripts/makeSpeechImpact.cmd
 scripts/makeSpeechImpact.py
+# RecipeTrail (11 December 2026): makeRecipeTrail fills the template with Swahili-coast and Yorkshire recipes from the
+# Wikibooks Cookbook; the pages it reads, kept in data/RecipeTrail, stay here: see LocalFiles.txt.
+scripts/makeRecipeTrail.cmd
+scripts/makeRecipeTrail.py
 # Awards (4 December 2026): makeAwards builds ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards from the
 # source lists in data/Awards,
 # which travel with it; the Wikidata answers it keeps in data/Awards/cache stay here: see LocalFiles.txt.

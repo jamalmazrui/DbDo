@@ -138,6 +138,8 @@
 !/scripts/makeMichaelJackson.py
 !/scripts/makeMusicTrail.cmd
 !/scripts/makeMusicTrail.py
+!/scripts/makeRecipeTrail.cmd
+!/scripts/makeRecipeTrail.py
 !/scripts/makeResolutions.cmd
 !/scripts/makeResolutions.py
 !/scripts/makeSpeechImpact.cmd
@@ -246,6 +248,7 @@ templates/NFBResolutions/NFBResolutions.db.building
 data/AliMazrui/
 templates/AliMazrui/AliMazrui.db
 templates/AliMazrui/AliMazrui.db.building
+data/RecipeTrail/
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
 data/Awards/cache/

@@ -188,7 +188,8 @@ rem 1.401.0 (5 December 2026): Lbc checks every pattern on OK and lists each fai
 rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its top match.
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
 rem 1.450.0 (11 December 2026): ReportTemplate.cs, the report language, and scripts\getNuGet, which fetches Handlebars.Net.
-set "kitNeeded=1.450.0"
+rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, in the menu bar and the Context Menu.
+set "kitNeeded=1.451.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -660,6 +661,19 @@ if exist "!sHere!scripts\makeSpeechImpact.py" (
   set "iSpeech=!errorlevel!"
   echo SpeechImpact: exit code !iSpeech!>> "!log!"
   if not "!iSpeech!"=="0" echo SpeechImpact.db was not built; its log in logs names why. The build goes on.
+)
+rem RECIPETRAIL (11 December 2026, Jamal: "Rather than dummy records, please find open-source recipes for cuisine related
+rem to the subcultures of my (late) father and mother: Mombasa, Kenya and Yorkshire, England"; and "all recipes must be in
+rem the English language"). makeRecipeTrail fills templates\RecipeTrail\RecipeTrail.db with recipes of the Swahili coast
+rem and of Yorkshire from the Wikibooks Cookbook (CC BY-SA 4.0), each named in English and crediting its page. --due
+rem returns at once unless the script changed, the database holds no Wikibooks recipes, or 30 days have passed. A
+rem failure is reported and logged but does not stop the build; the database is then left as it was.
+if exist "!sHere!scripts\makeRecipeTrail.py" (
+  echo RecipeTrail: python scripts\makeRecipeTrail.py --due>> "!log!"
+  python "!sHere!scripts\makeRecipeTrail.py" --due
+  set "iRecipe=!errorlevel!"
+  echo RecipeTrail: exit code !iRecipe!>> "!log!"
+  if not "!iRecipe!"=="0" echo RecipeTrail.db was not filled; its log in logs names why. The build goes on.
 )
 rem AWARDS (4 December 2026, Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary").
 rem makeAwards builds the seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards
