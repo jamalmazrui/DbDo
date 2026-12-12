@@ -591,6 +591,24 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Words By Kind.
 - Scripts, for Invoke Script (Alt+V): By Topic, Family Newsletters, Graphics Kind Bar Chart, Poems, Statistics Words Summary, Triple Heritage.
 
+**AmericanPlaces** (13 views):
+
+- **counties by population** -- Each county with its state and people, most people first.
+- **counties by state** -- Each state with how many counties it has, their people and their largest county, most counties first.
+- **largest place by state** -- Each state with its largest place by people, and that place's share of the state's people.
+- **neighbors of large places** -- Each of the larger places with its nearest places and how far and which way, largest first.
+- **places by kind** -- Each kind of place, such as city, town or census-designated place, with how many there are, most first.
+- **places by land** -- The 500 places with the most land, largest first, with their people per square mile.
+- **places by population** -- Each place the Census Bureau estimates, with its state, kind and people, most people first.
+- **places by state** -- Each state with how many places it has, most first.
+- **places most alone** -- Each place with no other place's center within 30 miles, by state.
+- **places most crowded** -- The 500 places with the most people per square mile, among places of 1,000 people or more.
+- **states by population** -- Each state with its people, land and people per square mile, most people first.
+- **states by water** -- Each state with its water area and the share of its area that is water, wettest first.
+- **zips by state** -- Each state with how many ZIP code areas it has and their land, most areas first.
+- Reports, for Run Report (Alt+Shift+R): Largest Places.
+- Scripts, for Invoke Script (Alt+V): Big Cities, Graphics Kind Bar Chart, Near Seattle, Places In A Box, Statistics Population Summary, Zip Lookup.
+
 **ArtAwards** (6 views):
 
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
@@ -617,7 +635,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Reference Shelf, Timeline.
 - Scripts, for Invoke Script (Alt+V): Abbey Road Side Order, George Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track Lists, Latest Releases, Playable Songs, Search Recording Credits, Statistics Category Frequency, This Week in History.
 
-**BestBooks** (7 views):
+**BestBooks** (11 views):
 
 - **books by ebook access** -- Each kind of e-book access Open Library reports, such as for print-disabled readers, with how many books have it.
 - **books by genre** -- Each genre, such as Mystery or Nonfiction, with how many of the year's best books are in it, most first.
@@ -625,6 +643,10 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **books by publisher** -- Each publisher with how many of the year's best books it published, most first.
 - **books by status** -- Each reading status you have set, with how many books have it.
 - **books on most lists** -- Each book with how many lists chose it, most first.
+- **books with writers** -- Each book with its writers and what each writer is known for.
+- **books without catalog match** -- Each book Open Library did not match, so it has no ISBN, pages or e-book facts yet.
+- **translated books** -- Each translated book with its translator, by title.
+- **where to get books** -- Each book with its e-book access, its Internet Archive copy, and searches for it at libraries, Libro.fm and OverDrive.
 - **writers by country** -- Each country the writers are citizens of, with how many writers, most first.
 - Reports, for Run Report (Alt+Shift+R): Reading List.
 - Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On Both Publications, Ranked Lists, Statistics Year Summary, Translated Books, Want to Read.
@@ -1775,8 +1797,9 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Eighteen are extras. BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Nineteen are extras. AmericanPlaces is the country's places, from the Census Bureau; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
+- **AmericanPlaces** -- every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, land and water area, and the point at its center. A place's notes name the places nearest it, with how far and which way, and Enter lists them for the larger places. Views find each state's largest place, the most crowded places and the places with no neighbor within 30 miles; Places-In-A-Box and Zip-Lookup are saved searches; Control+Shift+U opens a map at a record's center.
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
 - **Beatles** -- the Beatles' songs, their releases in 44 markets, recordings and credits, the people, and a dated history, all linked; its own section below says more.
 - **BestBooks** -- the books Publishers Weekly and TIME named the best of the year: 106 books of 2026 on 10 lists, each with its author, publisher, translator and a few words on what it is about. Enter on a book lists the lists that chose it, and Enter on a list its books; TIME's lists keep their ranks. Control+Shift+U opens a Kindle search for a book, and its audio_search field an Audible one. Set a book's status to want to read, reading or read, or mark it, and the Reading-List report writes up your list; On-Both-Publications finds the books both magazines chose. Each book also has the facts free public catalogs give: its published date, pages and ISBN, and its e-book access, such as for print-disabled readers through the Internet Archive, which Accessible-Editions lists. Searches find it at WorldCat, OverDrive (Libby), Libro.fm and Audible. A writers table holds each writer's description, birth, countries, occupations and awards, from Wikidata, and the opening of their Wikipedia article.

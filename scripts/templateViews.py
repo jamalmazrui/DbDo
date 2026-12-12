@@ -32,7 +32,7 @@ shows what to fix. A template with no entry here has its tables and columns logg
 
 import os
 
-sVersion = "1.3.0 (10 December 2026): BlindVibeCoding"
+sVersion = "1.4.0 (12 December 2026): more AmericanPlaces and BestBooks views"
 ViewPrefix = "view_"
 
 
@@ -195,9 +195,36 @@ dViews = {
                   ", sum(population IS NOT NULL) AS estimated, sum(population) AS people_in_places"),
         countView("view_places_by_kind", "Each kind of place, such as city, town or census-designated place, with how many there are, most first.",
                   "places", "kind", "kind"),
+        # MOST ALONE READS THE NOTES NOW (12 December 2026): near links are made only for the largest places, to keep the file
+        # small, so a place with no link is not alone; its notes say so when no other center is within 30 miles.
         ("view_places_most_alone", "Each place with no other place's center within 30 miles, by state.",
-         "SELECT p.name AS place, p.state, p.kind, p.population FROM places p WHERE %s = 0 ORDER BY p.state, p.name COLLATE NOCASE"
-         % mapCount("places", "near", "places", "p")),
+         "SELECT p.name AS place, p.state, p.kind, p.population FROM places p WHERE p.notes LIKE '%No other place''s center is within%' "
+         "ORDER BY p.state, p.name COLLATE NOCASE"),
+        # MORE VIEWS (12 December 2026, Jamal: "I want AmericanPlaces.db to be public. Make sure it ... [has] suitable views
+        # defined for useful info").
+        ("view_largest_place_by_state", "Each state with its largest place by people, and that place's share of the state's people.",
+         "SELECT s.name AS state, p.name AS largest_place, p.kind, p.population, round(100.0 * p.population / nullif(s.population, 0), 1) AS percent_of_state "
+         "FROM states s JOIN places p ON p.place_id = (SELECT q.place_id FROM places q WHERE q.state = s.usps AND q.population IS NOT NULL "
+         "ORDER BY q.population DESC LIMIT 1) ORDER BY s.name COLLATE NOCASE"),
+        ("view_counties_by_state", "Each state with how many counties it has, their people and their largest county, most counties first.",
+         "SELECT s.name AS state, count(c.county_id) AS counties, sum(c.population) AS people, "
+         "(SELECT c2.name FROM counties c2 WHERE c2.state = s.usps ORDER BY c2.population DESC LIMIT 1) AS largest_county "
+         "FROM states s JOIN counties c ON c.state = s.usps GROUP BY s.state_id ORDER BY counties DESC, s.name COLLATE NOCASE"),
+        ("view_zips_by_state", "Each state with how many ZIP code areas it has and their land, most areas first.",
+         "SELECT s.name AS state, count(z.zip_id) AS zip_areas, round(sum(z.land_sq_mi)) AS land_sq_mi "
+         "FROM states s JOIN zips z ON z.state = s.usps GROUP BY s.state_id ORDER BY zip_areas DESC, s.name COLLATE NOCASE"),
+        ("view_states_by_water", "Each state with its water area and the share of its area that is water, wettest first.",
+         "SELECT name AS state, round(water_sq_mi) AS water_sq_mi, round(100.0 * water_sq_mi / nullif(land_sq_mi + water_sq_mi, 0), 1) AS percent_water "
+         "FROM states ORDER BY percent_water DESC, name COLLATE NOCASE"),
+        ("view_places_by_land", "The 500 places with the most land, largest first, with their people per square mile.",
+         "SELECT name AS place, state, kind, round(land_sq_mi, 1) AS land_sq_mi, population, round(population / nullif(land_sq_mi, 0), 1) AS people_per_sq_mi "
+         "FROM places ORDER BY land_sq_mi DESC, name COLLATE NOCASE LIMIT 500"),
+        ("view_places_most_crowded", "The 500 places with the most people per square mile, among places of 1,000 people or more.",
+         "SELECT name AS place, state, kind, population, round(land_sq_mi, 2) AS land_sq_mi, round(population / nullif(land_sq_mi, 0)) AS people_per_sq_mi "
+         "FROM places WHERE population >= 1000 AND land_sq_mi > 0 ORDER BY people_per_sq_mi DESC, name COLLATE NOCASE LIMIT 500"),
+        ("view_neighbors_of_large_places", "Each of the larger places with its nearest places and how far and which way, largest first.",
+         "SELECT p.name AS place, p.state, p.population, n.name AS neighbor, n.state AS neighbor_state, m.notes AS distance FROM places p %s "
+         "ORDER BY p.population DESC, p.name COLLATE NOCASE, m.map_id" % viaMap("places", "near", "places", "p", "n")),
     ],
 
     "BestBooks": [
@@ -215,6 +242,23 @@ dViews = {
         countView("view_books_by_ebook_access", "Each kind of e-book access Open Library reports, such as for print-disabled readers, with how many books have it.",
                   "books", "ebook_access", "ebook_access"),
         countView("view_writers_by_country", "Each country the writers are citizens of, with how many writers, most first.", "writers", "country", "country"),
+        # MORE VIEWS (12 December 2026, Jamal: make sure "the 2026BookRecommendations.db [has] suitable views defined for
+        # useful info"): where to get each book, its writers, and what the catalogs did not find.
+        ("view_where_to_get_books", "Each book with its e-book access, its Internet Archive copy, and searches for it at libraries, Libro.fm and OverDrive.",
+         "SELECT title, author, coalesce(nullif(ebook_access, ''), '(none found)') AS ebook_access, archive_url, library_search, librofm_search, overdrive_search "
+         "FROM books ORDER BY title COLLATE NOCASE"),
+        ("view_books_with_writers", "Each book with its writers and what each writer is known for.",
+         "SELECT b.title, w.name AS writer, w.description, w.country FROM books b %s ORDER BY b.title COLLATE NOCASE, w.name COLLATE NOCASE"
+         % viaMap("books", "written_by", "writers", "b", "w")),
+        ("view_awards_by_writer", "Each writer with awards, with the awards Wikidata lists, the most decorated first.",
+         "SELECT name AS writer, country, (length(awards) - length(replace(awards, char(10), '')) + 1) AS award_count, awards FROM writers "
+         "WHERE coalesce(trim(awards), '') <> '' ORDER BY award_count DESC, name COLLATE NOCASE"),
+        ("view_books_by_length", "Each book with its page count, longest first.",
+         "SELECT title, author, genre, pages FROM books WHERE pages IS NOT NULL AND CAST(pages AS INTEGER) > 0 ORDER BY CAST(pages AS INTEGER) DESC, title COLLATE NOCASE"),
+        ("view_translated_books", "Each translated book with its translator, by title.",
+         "SELECT title, author, translation, publisher FROM books WHERE coalesce(trim(translation), '') <> '' ORDER BY title COLLATE NOCASE"),
+        ("view_books_without_catalog_match", "Each book Open Library did not match, so it has no ISBN, pages or e-book facts yet.",
+         "SELECT title, author, publisher FROM books WHERE coalesce(trim(open_library), '') = '' ORDER BY title COLLATE NOCASE"),
     ],
 
     "Beatles": [

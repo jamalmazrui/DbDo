@@ -79,6 +79,25 @@ licenseUrl=https://creativecommons.org/licenses/by-nd/4.0/
 source=The Ali Mazrui Sharable Collection, by Jamal Mazrui
 sourceUrl=https://github.com/JamalMazrui/AliMazrui
 
+[AmericanPlaces]
+; ADDED 12 December 2026 (Jamal: "I want AmericanPlaces.db to be public"). scripts\makeAmericanPlaces builds it from the
+; U.S. Census Bureau's Gazetteer files and population estimates, works of the U.S. government in the public domain; the
+; nearest places, their distances and directions are worked out by the builder. At about 66 MB it is a library download,
+; kept off the repository by LocalFiles.txt and out of the installer, as AccessICT and AliMazrui are.
+title=AmericanPlaces
+kind=knowledge base
+offer=extra
+ship=
+summary=Every state, county, city, town and ZIP code area of the United States and Puerto Rico, with population, area, and the places nearest each, how far and which way.
+approved=2026-12-12
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 12 December 2026; works of the U.S. government are in the public domain
+scope=The Census Bureau's Gazetteer records of states, counties, places and ZIP Code Tabulation Areas, its latest population estimates, and the distances and directions the builder works out from their centers
+license=Public domain (works of the U.S. government, from the Census Bureau)
+licenseUrl=https://www.usa.gov/government-copyright
+source=U.S. Census Bureau: Gazetteer files and population estimates
+sourceUrl=https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
+
 [ArtAwards]
 ; ADDED 4 December 2026 (Jamal: "More for the DbDoLibrary ... extend, enhance, optimize, and incorporate"). Made for Jamal
 ; by ChatGPT from Wikipedia's lists of winners, and extended by Claude from Wikidata; scripts\makeAwards builds it, as it

@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 12 December 2026, early afternoon -- AmericanPlaces in the library, and more views
+
+- **AmericanPlaces is in the DbDo Library.** Get Database (Control+Shift+G) installs it: every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, area, and the places nearest each, how far and which way.
+- **New views in AmericanPlaces:** each state's largest place and its share of the state's people, counties and ZIP code areas by state, the states with the most water, the places with the most land, the most crowded places, and the larger places with their neighbors. The view of places with no neighbor within 30 miles now reads each place's notes, so it lists only those truly alone.
+- **New views in BestBooks:** where to get each book, with its e-book access and searches at libraries, Libro.fm and OverDrive; each book with its writers; writers by their awards; books by length; translated books; and the books the catalogs have not matched yet.
+
 ## 12 December 2026, noon -- AmericanPlaces fits
 
 - **AmericanPlaces is small enough to publish.** Its first full build came out at 134 MB, and GitHub refuses any file over 100 MB, so the push stopped. Nearly all of it was the links from each place to its five nearest. Every place's notes still name its nearest places, with how far and which way; Enter lists them for the largest places, about 5,000 of them; and a ZIP code area names its nearest place in a field and a sentence. It now comes to about 66 MB.

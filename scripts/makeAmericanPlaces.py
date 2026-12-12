@@ -54,7 +54,7 @@ iRefreshDays, iTimeout, iNeighbors, nNearMiles = 90, 120, 5, 30.0
 # the links Enter follows are made only for the largest places, by population, until iMaxNearLinks is reached (about
 # 7 MB); and a ZIP code area keeps its nearest place as a field and a sentence, with no link (the link said nothing the
 # field and the sentence did not). The full-size build came to 66.5 MB. LocalFiles.txt keeps the file off the
-# repository, as it does AliMazrui.db and AccessICT.db. To go back to links for every place, set iMaxNearLinks to None.
+# repository, as it does AliMazrui.db and AccessICT.db; it reaches people as a DbDo Library download (Library.inix). To go back to links for every place, set iMaxNearLinks to None.
 iMaxNearLinks = 25000
 nEarthMiles = 3958.8
 lsYears = ["2025", "2024", "2023"]
