@@ -1743,7 +1743,7 @@ namespace DbDo
             catch { return sCurrent ?? ""; }
         }
 
-        // evalStrict: eval without the safety net (11 December 2026, from the mdx reports): an error is thrown with its
+        // evalStrict: eval without the safety net (11 December 2026, from the extended-Markdown reports): an error is thrown with its
         // message, so Run Report can count and log a failed {{js}} instead of writing nothing without a word. Fields are
         // bound as text, as eval binds them; Developer.md tells report writers to use Number() for arithmetic.
         public static string evalStrict(string sExpr, string sCurrent, Dictionary<string, string> dRow)
