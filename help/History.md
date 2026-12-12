@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 11 December 2026, night -- report scripts that fail are heard
+
+- **A failed calculation is no longer silent.** When a report's `{{js}}` expression fails, such as a misspelled function, it still writes nothing in the report, but Run Report's save dialog now says how many calculations failed, and DbDo's log names each expression and its error.
+- **Reports keep hard line breaks and code.** Two spaces at the end of a line before more text, Markdown's line break, now stay, and a fenced code block in a report comes out exactly as written.
+- **Tables in Markdown files convert alike.** Through the kit, a fenced `inix` block of records becomes a real table when any Markdown file is converted, whether it is named .md or .mdx.
+- Developer.md now explains that fields reach a report's JScript as text, and when to write `Number($votes)`.
+
 ## 11 December 2026, evening -- real recipes in RecipeTrail
 
 - **RecipeTrail holds real recipes.** Its twelve made-up recipes are gone. In their place are recipes from two kitchens, the Swahili coast of Mombasa, Kenya, and Yorkshire, England, from the Wikibooks Cookbook, which its writers share under CC BY-SA 4.0. Every recipe is in English. A Swahili dish is named in English with its Swahili name after it, such as Coconut Rice (Wali wa Nazi), so no Swahili is needed. The notes of each recipe list its ingredients and credit and link its page, and Control+Shift+U opens that page.

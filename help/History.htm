@@ -257,6 +257,9 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-night-report-scripts-that-fail-are-heard"
+id="toc-december-2026-night-report-scripts-that-fail-are-heard">11
+December 2026, night – report scripts that fail are heard</a></li>
 <li><a href="#december-2026-evening-real-recipes-in-recipetrail"
 id="toc-december-2026-evening-real-recipes-in-recipetrail">11 December
 2026, evening – real recipes in RecipeTrail</a></li>
@@ -1433,6 +1436,24 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-night-report-scripts-that-fail-are-heard">11
+December 2026, night – report scripts that fail are heard</h2>
+<ul>
+<li><strong>A failed calculation is no longer silent.</strong> When a
+report’s <code>{{js}}</code> expression fails, such as a misspelled
+function, it still writes nothing in the report, but Run Report’s save
+dialog now says how many calculations failed, and DbDo’s log names each
+expression and its error.</li>
+<li><strong>Reports keep hard line breaks and code.</strong> Two spaces
+at the end of a line before more text, Markdown’s line break, now stay,
+and a fenced code block in a report comes out exactly as written.</li>
+<li><strong>Tables in Markdown files convert alike.</strong> Through the
+kit, a fenced <code>inix</code> block of records becomes a real table
+when any Markdown file is converted, whether it is named .md or
+.mdx.</li>
+<li>Developer.md now explains that fields reach a report’s JScript as
+text, and when to write <code>Number($votes)</code>.</li>
+</ul>
 <h2 id="december-2026-evening-real-recipes-in-recipetrail">11 December
 2026, evening – real recipes in RecipeTrail</h2>
 <ul>

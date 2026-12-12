@@ -196,13 +196,19 @@ A report reads the whole table, not the grid. It comes out the same whatever you
 - `{{js '$votes > 100 ? "popular" : ""'}}` runs a JScript expression, the same JScript as transfer maps. Inside it,
   `$field` is a field of the record, or group, where the helper is used. Use it only when the tags above cannot say
   it: a report that needs no script is easier to read.
+- **Every field reaches JScript as text.** Comparing a field with a number works, since JScript turns the text into a
+  number for that: `$votes > 100`. Comparing two fields compares them as text, so "90" is greater than "125", and `+`
+  joins text, so `$votes + 1` gives 1251. Write `Number($votes)` for arithmetic, or to compare two fields.
+- **A failing expression writes nothing and is counted.** Run Report's save dialog then says how many calculations
+  failed, and DbDo's log names each expression and its error.
 
 ### Whitespace is not syntax
 
 - **Tags on their own lines vanish.** A line holding only a block tag, such as `{{#each records}}`, `{{else}}` or
   `{{/if}}`, leaves no line in the output. You may indent tags, or not, as reads best.
 - **Blank lines are tidied.** After rendering, a run of blank lines becomes one blank line, and trailing spaces go. A
-  field skipped with `{{#if}}` leaves no gap.
+  field skipped with `{{#if}}` leaves no gap. Two exceptions keep Markdown's meaning: two or more spaces at the end of
+  a line before more text are a hard line break and stay, and a fenced code block is kept exactly as written.
 - **Your text is kept.** A dollar sign is just a dollar sign. Markdown's own indentation, in a nested list or a code
   block, is written exactly as you typed it. Output is never HTML-escaped, so `R&B` stays `R&B`.
 

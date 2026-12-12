@@ -189,7 +189,9 @@ rem 1.402.0 (5 December 2026): the player plays a YouTube search address as its 
 rem 1.403.0 (5 December 2026): setup /default restarts through the shell when Exec is refused.
 rem 1.450.0 (11 December 2026): ReportTemplate.cs, the report language, and scripts\getNuGet, which fetches Handlebars.Net.
 rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, in the menu bar and the Context Menu.
-set "kitNeeded=1.451.0"
+rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
+rem   report tidying that keeps hard line breaks and fenced code.
+set "kitNeeded=1.452.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

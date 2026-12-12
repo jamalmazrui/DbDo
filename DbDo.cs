@@ -1739,7 +1739,16 @@ namespace DbDo
         public static string eval(string sExpr, string sCurrent, Dictionary<string, string> dRow)
         {
             if (string.IsNullOrEmpty(sExpr)) return sCurrent ?? "";
-            try
+            try { return evalStrict(sExpr, sCurrent, dRow); }
+            catch { return sCurrent ?? ""; }
+        }
+
+        // evalStrict: eval without the safety net (11 December 2026, from the mdx reports): an error is thrown with its
+        // message, so Run Report can count and log a failed {{js}} instead of writing nothing without a word. Fields are
+        // bound as text, as eval binds them; Developer.md tells report writers to use Number() for arithmetic.
+        public static string evalStrict(string sExpr, string sCurrent, Dictionary<string, string> dRow)
+        {
+            if (string.IsNullOrEmpty(sExpr)) return sCurrent ?? "";
             {
                 StringBuilder sbVars = new StringBuilder();
                 HashSet<string> hSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -1760,7 +1769,6 @@ namespace DbDo
                 return (oResult == null) ? "" : Convert.ToString(oResult,
                     System.Globalization.CultureInfo.InvariantCulture);
             }
-            catch { return sCurrent ?? ""; }
         }
 
         private static Microsoft.JScript.Vsa.VsaEngine engine()
@@ -10771,9 +10779,10 @@ namespace DbDo
                 foreach (KeyValuePair<string, object> kvp in dHere)
                     if (kvp.Value == null || kvp.Value is string || kvp.Value.GetType().IsPrimitive)
                         dText[kvp.Key] = kvp.Value == null ? "" : Convert.ToString(kvp.Value, System.Globalization.CultureInfo.InvariantCulture);
-                return JScriptExpr.eval(sExpr, "", dText);
+                return JScriptExpr.evalStrict(sExpr, "", dText);
             };
             string sText = oReport.render(lRecords, fnScript);
+            foreach (string sProblem in oReport.lsProblems) DbDoLog.write("renderReport: " + Path.GetFileName(oReport.sPath) + ": " + sProblem);
             DbDoLog.write("renderReport: " + Path.GetFileName(oReport.sPath) + " over " + lRecords.Count + " record(s) of " + sCurrentTable
                 + (sGroup.Length > 0 ? ", grouped by " + sGroup : "") + "; SQL " + sbSql);
             return sText;
@@ -26953,7 +26962,10 @@ namespace DbDo
             if (sType.Length == 0) sType = "md";
             using (SaveFileDialog dlgOut = new SaveFileDialog())
             {
-                dlgOut.Title = "Save report";
+                // A FAILED CALCULATION IS HEARD (11 December 2026): the save dialog's title says so, since the screen reader
+                // reads a dialog's title as it opens, where speech just before it would be cut off.
+                int iFailed = oReport.lsProblems.Count;
+                dlgOut.Title = iFailed == 0 ? "Save report" : "Save report, " + Str.plural("calculation", iFailed) + " failed, the log names " + (iFailed == 1 ? "it" : "them");
                 dlgOut.Filter = (sType == "md" ? "Markdown (*.md)|*.md" : sType + " file (*." + sType + ")|*." + sType) + "|All Files (*.*)|*.*";
                 dlgOut.DefaultExt = sType;
                 dlgOut.FileName = sPicked.Replace(' ', '-') + "." + sType;
