@@ -1830,6 +1830,9 @@ def main():
                 dVideo.setdefault("lScore", []).append(("hear", iIndex, sWant, lOnes, sApp, len(lsReport)))
                 lsReport.append("")
                 continue
+            # Restored 13 December 2026: the 1.458.0 edit dropped this line, so every unfilmed walk with a Hear line stopped
+            # on a NameError at its first scored step and left the app open with its dialog in front.
+            nShare = max(hearMatch(sOne, sHeard) for sOne in lOnes) if lOnes else 0.0
             nSaid = max(hearMatch(sOne, sApp) for sOne in lOnes) if lOnes else 0.0
             bHeard = nShare >= nMatchNeeded
             iChecked += 1; iMatched += 1 if bHeard else 0
