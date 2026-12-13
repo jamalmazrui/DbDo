@@ -148,6 +148,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape, for now. When the samples have shown the shape, delete them and add your own.
+Before=Escape
 Key=
 Hear=
 

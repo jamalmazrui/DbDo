@@ -119,6 +119,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape. The magazine also printed its own news, In Brief. Control plus T, Open Table, and I choose updates.
+Before=Escape
 Key=Control+T
 Hear=Open Table dialog
 Hear=authors
@@ -163,6 +164,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape. The same search works in every knowledge base, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
+Before=Escape
 Key=Control+Shift+O
 Hear=Open Template Database dialog
 Hear=WCAG

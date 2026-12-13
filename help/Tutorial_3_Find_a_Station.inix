@@ -148,6 +148,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape. To keep stations, mark them. Semicolon marks the station I am on, and Slash unmarks it; FileDir uses the same keys.
+Before=Escape
 Key=SemiColon
 Hear=Marked
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -169,6 +170,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape. Control plus Shift plus F clears the filter, and every station is back, the marks kept. Marks stay when DbDo closes, so a marked station is a favorite to come back to.
+Before=Escape
 Key=Control+Shift+F
 Hear=Filter cleared. 18660 records.
 Note=Confirm the wording with a live run: buildTutorials -live.

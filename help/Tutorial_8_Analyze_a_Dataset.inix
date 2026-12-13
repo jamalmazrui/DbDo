@@ -206,6 +206,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape. To hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
+Before=Escape
 Key=Control+Shift+X
 Hear=Export Data
 Note=Confirm the wording with a live run: buildTutorials -live.

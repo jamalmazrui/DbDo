@@ -94,6 +94,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Its genre, country, language, and the address it streams from. Escape. Every station also has a profile, a page made from all of this. The question mark, Say What Content, reads it aloud, a paragraph at a time; Control plus Shift plus H, Browse HTML, shows it as a web page.
+Before=Escape
 Key=Shift+Slash
 Hear=ACB Media 1
 Hear=Genre: ACB Media, blindness
@@ -129,6 +130,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape, and F11 asks GitHub whether a newer version is out. If one is, Enter installs it.
+Before=Escape
 Key=F11
 Hear=Checking for a newer version
 Note=Confirm the wording with a live run: buildTutorials -live.

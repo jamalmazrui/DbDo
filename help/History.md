@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, noon -- tutorials press what they say
+
+- **The tutorial walks press every key their narration names on the way.** Fourteen steps said "Escape", "Down Arrow twice", "Down Arrow to Reading List" or "Control plus Shift plus F clears it" without pressing it, so a dialog stayed open and the film and sound check of what followed were of the wrong window: Tutorial 5 heard 7 of 19 expected lines. Each now presses those keys first, with the kit's new Before= line; the narration is unchanged.
+- **The walk's AmericanPlaces row is gone.** The build took back the county row, "NW", that a tutorial walk added this morning, after backing your copy up.
+
 ## 13 December 2026, late morning -- tests keep their hands off your data
 
 - **The build's tests and films use a sandbox.** The film of Tutorial 4 was meant to open JobTrail, but its Enter took the first template listed, AmericanPlaces, and added a county row to your own copy of it. Now every walk the build plays starts DbDo with its settings, data and logs in work\DbDo-sandbox, and puts that back after each walk; DbDo reads its per-user folder only through the kit's Paths, which the sandbox redirects. Nothing of yours is opened or changed.
