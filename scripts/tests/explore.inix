@@ -1,0 +1,11 @@
+﻿; explore.inix -- the templates the kit's exploreUi opens DbDo on, one a build, in turn (13 December 2026).
+;
+; Jamal: "you keep testing the same thing in MusicTrail instead of rotating among different key or feature groups."
+; exploreUi opened DbDo on whatever it last had open, possibly a database of his own, so every command that could
+; change a record was kept unpressed: 203 of 254 commands were never tried. Each build now copies the next template
+; here to logs\DbDo-scratch-explore, opens the copy in every try, and puts DbDo's settings file back afterwards, so
+; editing, adding, sorting and marking commands are explored too, each time in a different kind of database.
+; This is exploreUi's settings, not a live test; runMacro leaves it out of the tests it plays.
+
+[explore]
+Scratch=templates\RadioTrail; templates\JobTrail; templates\BookTrail; templates\MusicTrail; templates\ContactTrail; templates\RecipeTrail; templates\LifeSkills; templates\TechTraining; templates\TalkingBookTopics; templates\BlindCreations; templates\DescribedFilms; templates\WCAG

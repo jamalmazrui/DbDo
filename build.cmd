@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.459.0"
+set "kitNeeded=1.460.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"

@@ -5,6 +5,9 @@ Title=2 - Install and Tune In
 Intro=DbDo installed with what it works best with, opened from anywhere, and on its first run a station from RadioTrail found by name and playing.
 Setup=The DbDo setup program is downloaded.
 Homework=Find and play a station you already know, by its name.
+; Not filmed (13 December 2026): its first steps are Setup's pages, which a walk cannot show -- their keys would land
+; in DbDo's station list, misleading a sighted viewer. The narration and the audio check are unchanged.
+Film=no, it narrates the installer, whose pages a walk cannot show
 
 [step]
 

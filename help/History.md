@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, morning -- more of DbDo tested
+
+- **Each build explores DbDo on a different database.** The build's key exploring now opens a fresh copy of one template a build, in turn -- RadioTrail, JobTrail, BookTrail, MusicTrail and eight more -- and puts DbDo's settings back afterwards. It used to open whatever DbDo had open last, so 203 of DbDo's 254 commands were never tried, in case they changed a database of yours. With a copy, editing, adding, sorting, marking and moving the cursor are tried too: 174 commands in all. The list is scripts\tests\explore.inix.
+- **Tutorial 2 is not filmed.** It narrates the installer, whose pages a test cannot show, so its film showed the keys landing in RadioTrail's station list. Its narration and its sound check are unchanged.
+- **The films show DbDo's table window, not a field of gray.** Each film is cropped to the windows its tutorial used.
+
 ## 13 December 2026 -- every page of baseball
 
 - **MLB gets its awards and All-Star games.** SABR's Box page shows 20 files at a time, so the first build missed the three on its next page -- the award winners, the award votes and the All-Star selections -- and took the All-Star list from an older copy ending in 2022. The build now reads every page, logs SABR's readme, and says plainly when any table comes from a source older than the rest.
