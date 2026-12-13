@@ -56,7 +56,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Control plus F narrows the list; I type vibe and press Enter.
-Key=Control+F
+Before=Control+F
 Type=vibe
 Key=Enter
 Hear=BlindVibeCoding, not installed, recommended, 409 KB: A toolbox for building apps with AI by ear

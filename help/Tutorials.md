@@ -2356,7 +2356,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 7: Control+F
+### Step 7: Enter
 
 Control plus F narrows the list; I type vibe and press Enter.
 
