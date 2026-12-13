@@ -89,6 +89,11 @@ templates/AmericanPlaces/AmericanPlaces.db.building
 # AccessICT.db do -- every rebuild would otherwise add another 66 MB to the repository's history. push's own 10 MB
 # guard caught it at 134 MB; the build now makes it smaller, and this line keeps it local.
 templates/AmericanPlaces/AmericanPlaces.db
+# MLB (12 December 2026): the Lahman files makeMLB downloads, and the database itself, likely 80 to 120 MB, so it reaches
+# people as a DbDoLibrary download, as AmericanPlaces does.
+data/MLB/
+templates/MLB/MLB.db
+templates/MLB/MLB.db.building
 # BestBooks (12 December 2026): the builder's work file.
 templates/BestBooks/BestBooks.db.building
 # BestBooks (12 December 2026): Open Library, Google Books, Wikidata and Wikipedia's answers, kept 30 days.
@@ -114,6 +119,10 @@ data/Eagles/
 templates/Eagles/
 data/Doors/
 templates/Doors/
+data/Tupac/
+templates/Tupac/
+data/VanMorrison/
+templates/VanMorrison/
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.

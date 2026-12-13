@@ -57,6 +57,23 @@ WHAT IS KEPT WHERE. data\BrailleMonitor holds the fetched pages; templates\Brail
 beside itself and put in place only when it passes its checks. Both stay on this computer: LocalFiles.txt keeps them
 off GitHub, and the installer leaves the BrailleMonitor template out. The NFB's words are the NFB's.
 
+RECORDINGS TO PLAY (version 7, 12 December 2026, Jamal: "I want the NFB banquet speeches and presidential reports to be
+smart enough to play a recording of the speech when Control+P is pressed ... Do this in general for speeches as you have
+done with SpeechImpact.db"). Each article gains stream_url, which Play Media (Control+P) plays first, and recording,
+which says what that sound is:
+    the address as delivered   a banquet speech or presidential report, as given at the convention. nfb.org lists both
+                               kinds, each speech beside an "(Audio)" link: the Banquet Speeches and Presidential Reports
+                               pages under Speeches and Reports. An audio link that is a page, not a sound file, is read
+                               for the first sound file or YouTube video it holds. A banquet speech is matched by its
+                               title, else by its year and the words "at the banquet" near its start; a presidential
+                               report by its year.
+    read aloud                 the Braille Monitor's own audio edition of the article, the MP3 its table of contents lists
+                               beside each article's page, from 2000 on.
+The address as delivered wins over the reading. Each address's recording is asked for its first 8 KB, as
+makeSpeechImpact asks, when it has no answer on file or one older than 30 days, and only one that answers with sound or
+video is kept; the answers are in data\BrailleMonitor\PlaybackChecks.json. The readings, thousands of them, are the
+NFB's own links and are not asked one by one; the log samples a few each build, so a dead pattern would show.
+
 THE LOG is logs\DbDo-makeBrailleMonitor-<date>-<time>.log.
 """
 
@@ -68,7 +85,7 @@ import makeBrailleForum as core
 
 core.sSource = "BrailleMonitor"
 core.sSite = "nfb.org"
-core.sVersion = "2026-12-04 version 6: bylines read past the title and captions; a short byline kept as printed"
+core.sVersion = "2026-12-12 version 7: stream_url and recording, so Play Media plays an address as delivered, else the audio edition"
 core.sUserAgent = "DbDo makeBrailleMonitor/2 (+https://github.com/JamalMazrui/DbDo; a searchable archive of the NFB Braille Monitor)"
 core.sFirstRun = "The first run reads about ten thousand pages, one a second, so it takes some hours; later runs ask only about recent issues."
 core.sTemplate = os.path.join(core.sProject, "templates", "BrailleMonitor")
@@ -76,6 +93,8 @@ core.sTarget = os.path.join(core.sTemplate, "BrailleMonitor.db")
 core.sLogPath = os.path.join(core.sProject, "logs", "DbDo-makeBrailleMonitor-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
 core.trail.sLogPath = core.sLogPath
 core.lsBoilerplate = ["photo and web list"]
+core.lsArticleFields += ["stream_url", "recording"]
+core.dArticleTypes.update({"stream_url": "TEXTURL", "recording": "TEXTLINE"})
 core.dEditions = {"Braille Monitor": "The magazine of the National Federation of the Blind, published since 1957.",
                   "The Blind American": "The magazine the National Federation of the Blind published in 1961 and 1962, while the Braille Monitor paused."}
 core.dKinds = {"article": "An article, column or speech: what a search usually wants.",
@@ -235,10 +254,19 @@ def discoverIssues(oCache):
 
 
 def tableOfContents(lLinks, sFolder, sStem):
-    """The article pages a table of contents lists, in its order, as (address, title): the folder's own bmYYNNxx.htm
-    pages, the title without its "(HTML)"."""
+    """The article pages a table of contents lists, in its order, as (address, title, sound): the folder's own
+    bmYYNNxx.htm pages, the title without its "(HTML)", and the MP3 listed beside it, else ""."""
     reArticle = re.compile(r"^%s\w+\.html?$" % re.escape(sStem), re.I)
     lArticles, setSeen = [], set()
+    # THE AUDIO EDITION (version 7): each article's MP3 sits beside its page in the table of contents, named for it
+    # (bm2508xx.mp3 beside bm2508xx.htm) or titled like it with "(MP3)"; both are tried.
+    dSoundByStem, dSoundByTitle = {}, {}
+    for sHref, sText, sHeading in lLinks:
+        sClean = tidyUrl(sHref)
+        if not sClean.lower().endswith(".mp3"): continue
+        dSoundByStem[sClean.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()] = sClean
+        sSoundTitle = re.sub(r"\s*\((?:HTML|MP3)\)\s*$", "", sText or "", flags=re.I).strip().lower()
+        if sSoundTitle: dSoundByTitle.setdefault(sSoundTitle, sClean)
     for sHref, sText, sHeading in lLinks:
         sHref = tidyUrl(sHref)
         if not sHref.lower().startswith(sFolder.lower()): continue
@@ -247,7 +275,8 @@ def tableOfContents(lLinks, sFolder, sStem):
         sTitle = re.sub(r"\s*\((?:HTML|MP3)\)\s*$", "", sText or "", flags=re.I).strip()
         if not sTitle or re.fullmatch(r"(?i)\(?\s*(back|contents|next|previous)\s*\)?", sTitle) or sHref.lower() in setSeen: continue
         setSeen.add(sHref.lower())
-        lArticles.append((sHref, sTitle))
+        sSound = dSoundByStem.get(sName.rsplit(".", 1)[0].lower()) or dSoundByTitle.get(sTitle.lower(), "")
+        lArticles.append((sHref, sTitle, sSound))
     return lArticles
 
 
@@ -413,7 +442,7 @@ def readIssue(oCache, dIssue, sPandoc, bTrust):
             log("TOCLINKS %s: no article links recognized; its links include %s" % (sTry, "; ".join("%s -> %s" % (t[1], t[0]) for t in lLinks[:12]) or "none"))
         if not sWhole and (re.search(r"(?i)%s\.html?$" % re.escape(sStem), sTry) or (dIssue.get("single") and not dIssue.get("toc"))): sWhole, sWholeUrl = sHtml, sTry
     lsFragments, lWeb = [], []
-    for sHref, sTocTitle in lPages:
+    for sHref, sTocTitle, sSound in lPages:
         dArticle = oCache.fetch(sHref)
         if dArticle["body"] is None:
             core.dReport["failed"].append("%s: article page %s (%s)" % (dIssue["issue_key"], sHref, dArticle["error"]))
@@ -423,7 +452,7 @@ def readIssue(oCache, dIssue, sPandoc, bTrust):
             core.dReport["unread"].append("%s: %s held no article" % (dIssue["issue_key"], sHref))
             continue
         log("PAGE %s: %s, from %s" % (sHref, sTitle, sFound))
-        lWeb.append({"title": sTitle, "author": "", "url": sHref, "kind": core.kindOf(sTitle, 99, False)})
+        lWeb.append({"title": sTitle, "author": "", "url": sHref, "kind": core.kindOf(sTitle, 99, False), "audio": sSound})
         lsFragments.append(sBody)
     if not lPages and sWhole:
         lSections = sectionsOf(sWhole)
@@ -464,12 +493,160 @@ def readIssue(oCache, dIssue, sPandoc, bTrust):
 
 
 def stale(oDb):
-    """Why a template built by version 1 must be rebuilt: it has no issue before 1985."""
-    if oDb.execute("SELECT count(*) FROM issues WHERE published < '1985'").fetchone()[0]: return ""
-    return "it lacks the issues before 1985."
+    """Why a template must be rebuilt: version 1 had no issue before 1985, and before version 7 no recordings."""
+    if not oDb.execute("SELECT count(*) FROM issues WHERE published < '1985'").fetchone()[0]: return "it lacks the issues before 1985."
+    if "stream_url" not in [r[1] for r in oDb.execute("PRAGMA table_info(articles)")]: return "its speeches gain recordings to play."
+    return ""
+
+
+# ---- RECORDINGS (version 7) ---------------------------------------------------------------------------------------
+sSpeechPages = {"banquet": "https://nfb.org/resources/speeches-and-reports/banquet-speeches",
+                "report": "https://nfb.org/resources/speeches-and-reports/presidential-reports"}
+sDelivered, sReadAloud = "the address as delivered", "read aloud"
+sChecks = os.path.join(core.sProject, "data", "BrailleMonitor", "PlaybackChecks.json")
+iCheckDays, iHeadBytes = 30, 8192
+reSoundFile = re.compile(r"\.(mp3|m4a|wav|ogg|mp4)(\?|$)", re.I)
+
+
+def plainTitle(sText):
+    """A title compared without case, punctuation, "(audio)", or a trailing place and year."""
+    sText = re.sub(r"(?i)\((?:audio|banquet speech|national radio address|play mp3[^)]*)\)", " ", sText or "")
+    sText = re.sub(r",\s*[^,]*\b(?:19|20)\d\d\s*$", "", sText.strip())
+    return re.sub(r"[^a-z0-9]+", " ", sText.lower()).strip()
+
+
+def soundIn(oCache, sUrl):
+    """The sound itself for an "(Audio)" link: the link when it is a sound file or a YouTube video, else the first such
+    link or audio source on the page it leads to, else ""."""
+    if reSoundFile.search(sUrl) or "youtube.com/" in sUrl or "youtu.be/" in sUrl: return sUrl
+    dPage = oCache.fetch(sUrl)
+    if dPage["body"] is None:
+        log("RECORDING %s: the audio page was not read (%s)" % (sUrl, dPage["error"]))
+        return ""
+    sHtml = core.decoded(dPage["body"])
+    for oMatch in re.finditer(r'(?i)(?:href|src)\s*=\s*["\']([^"\']+)["\']', sHtml):
+        sFound = urllib.parse.urljoin(sUrl, html.unescape(oMatch.group(1)))
+        if reSoundFile.search(sFound) or "youtube.com/embed/" in sFound or "youtube.com/watch" in sFound or "youtu.be/" in sFound:
+            return sFound.replace("youtube.com/embed/", "youtube.com/watch?v=")
+    log("RECORDING %s: no sound file or video on the audio page" % sUrl)
+    return ""
+
+
+def speechRecordings(oCache):
+    """{"banquet": [(year, plain title, sound)], "report": {year: sound}} from nfb.org's lists of speeches."""
+    dFound = {"banquet": [], "report": {}}
+    for sKind, sPage in sorted(sSpeechPages.items()):
+        dPage = oCache.fetch(sPage, bFresh=True)
+        if dPage["body"] is None:
+            log("RECORDINGS %s: not read (%s); its speeches keep the audio edition" % (sPage, dPage["error"]))
+            continue
+        lLinks, sH1 = core.readLinks(core.decoded(dPage["body"]), sPage)
+        sLastTitle, iLastYear, iAudio = "", 0, 0
+        for sHref, sText, sHeading in lLinks:
+            oYear = re.search(r"\b((?:19|20)\d\d)\b", sText or "")
+            if not re.search(r"(?i)\baudio\b|play mp3", sText or ""):
+                if oYear: sLastTitle, iLastYear = plainTitle(sText), int(oYear.group(1))
+                continue
+            iAudio += 1
+            iYear = int(oYear.group(1)) if oYear else iLastYear
+            sTitle = plainTitle(sText) or sLastTitle
+            sSound = soundIn(oCache, sHref)
+            log("RECORDINGLINK %s %s: %s -> %s" % (sKind, iYear or "no year", sText, sSound or "(no sound found)"))
+            if not sSound or not iYear: continue
+            if sKind == "report": dFound["report"].setdefault(iYear, sSound)
+            else: dFound["banquet"].append((iYear, sTitle, sSound))
+        log("RECORDINGS %s: %s, %s with a year and a sound" % (sPage, plural(iAudio, "audio link"),
+            plural(len(dFound[sKind]), "speech", "speeches")))
+    return dFound
+
+
+def probe(sUrl):
+    """The first bytes of a recording: {url, status, type, bytes, ok, checked}, as makeSpeechImpact asks."""
+    import json, urllib.request, urllib.error, time
+    dResult = {"url": sUrl, "checked": datetime.date.today().isoformat(), "ok": False}
+    if "youtube.com/" in sUrl or "youtu.be/" in sUrl:
+        # A YouTube page is a page, not a sound file: Play Media's player, mpv, plays it through yt-dlp.
+        dResult.update(ok=True, reason="a YouTube video, played through yt-dlp")
+        return dResult
+    try:
+        oRequest = urllib.request.Request(sUrl, headers={"User-Agent": core.sUserAgent, "Range": "bytes=0-%d" % (iHeadBytes - 1)})
+        with urllib.request.urlopen(oRequest, timeout=60) as oResponse:
+            binBody = oResponse.read(iHeadBytes)
+            dResult.update(status=oResponse.status, type=oResponse.headers.get("Content-Type", ""), bytes=len(binBody))
+    except urllib.error.HTTPError as oError:
+        dResult.update(status=oError.code, reason="HTTP %d" % oError.code)
+    except Exception as oError:
+        dResult.update(status=0, reason=str(oError)[:200])
+    sType = dResult.get("type", "").lower()
+    dResult["ok"] = dResult.get("status") in (200, 206) and dResult.get("bytes", 0) > 0 and (sType.startswith(("audio/", "video/")) or sType == "application/octet-stream")
+    log("PROBE %s: %s %s, %s bytes, %s" % (sUrl, dResult.get("status"), dResult.get("type", ""), dResult.get("bytes", 0), "plays" if dResult["ok"] else dResult.get("reason", "not sound or video")))
+    time.sleep(1)
+    return dResult
+
+
+def plays(sUrl, dChecks, bOffline):
+    """Whether a recording plays, from its answer on file, asked again when it has none, failed, or is 30 days old."""
+    dLast = dChecks.get(sUrl)
+    sStale = (datetime.date.today() - datetime.timedelta(days=iCheckDays)).isoformat()
+    if not bOffline and (dLast is None or not dLast.get("ok") or dLast.get("checked", "") < sStale):
+        dNew = probe(sUrl)
+        # One that answered before and fails now keeps its last good answer for this build; the log says so.
+        if dLast and dLast.get("ok") and not dNew["ok"]: log("PROBE %s failed now, but answered on %s; kept for this build" % (sUrl, dLast.get("checked")))
+        else: dChecks[sUrl] = dLast = dNew
+    return bool(dLast and dLast.get("ok"))
+
+
+def addRecordings(lIssues, oCache, bOffline):
+    """Each article's stream_url and recording: a speech as delivered when nfb.org lists one that plays, else the
+    Braille Monitor's own reading."""
+    import json
+    try:
+        with open(sChecks, encoding="utf-8-sig") as fIn: dChecks = json.load(fIn)
+    except Exception:
+        dChecks = {}
+    dFound = {"banquet": [], "report": {}} if bOffline and not dChecks else speechRecordings(oCache)
+    dBanquetByTitle = {sTitle: (iYear, sSound) for iYear, sTitle, sSound in dFound["banquet"]}
+    dBanquetByYear = {}
+    for iYear, sTitle, sSound in dFound["banquet"]: dBanquetByYear.setdefault(iYear, sSound)
+    iDelivered, iRead, lsSample = 0, 0, []
+    lsMissing = []
+    for dIssue in lIssues:
+        iYear = int((dIssue.get("published") or "0")[:4] or 0)
+        for dArticle in dIssue["lArticles"]:
+            sTitle = dArticle.get("title") or ""
+            sOpening = (dArticle.get("search_text") or "")[:800].lower()
+            sSound = ""
+            if re.search(r"(?i)\bpresidential report\b", sTitle):
+                oYear = re.search(r"\b((?:19|20)\d\d)\b", sTitle)
+                sSound = dFound["report"].get(int(oYear.group(1)) if oYear else iYear, "")
+                if not sSound: lsMissing.append("%s (%s)" % (sTitle, dIssue.get("published")))
+            elif plainTitle(sTitle) in dBanquetByTitle:
+                sSound = dBanquetByTitle[plainTitle(sTitle)][1]
+            elif "at the banquet" in sOpening and "address delivered" in sOpening:
+                sSound = dBanquetByYear.get(iYear, "")
+                if not sSound: lsMissing.append("%s (%s)" % (sTitle, dIssue.get("published")))
+            if sSound and plays(sSound, dChecks, bOffline):
+                dArticle.update(stream_url=sSound, recording=sDelivered)
+                iDelivered += 1
+                log("DELIVERED %s (%s): %s" % (sTitle, dIssue.get("published"), sSound))
+            elif dArticle.get("audio"):
+                dArticle.update(stream_url=dArticle["audio"], recording=sReadAloud)
+                iRead += 1
+                if len(lsSample) < 5 and iRead % 500 == 1: lsSample.append(dArticle["audio"])
+    # THE READINGS ARE SAMPLED, NOT ASKED ONE BY ONE: five a build, so a link pattern that stopped working shows here.
+    for sSample in lsSample:
+        if not bOffline: plays(sSample, dChecks, bOffline)
+    try:
+        os.makedirs(os.path.dirname(sChecks), exist_ok=True)
+        with open(sChecks, "w", encoding="utf-8") as fOut: json.dump(dChecks, fOut, indent=1, sort_keys=True)
+    except Exception:
+        log("PlaybackChecks.json not written: " + traceback.format_exc())
+    for sMissing in lsMissing: log("NORECORDING %s: nfb.org lists no recording of this address that plays; it keeps the audio edition if it has one" % sMissing)
+    core.say("Recordings: %s as delivered, %s read aloud by the Braille Monitor's audio edition." % (plural(iDelivered, "address", "addresses"), plural(iRead, "article")))
 
 
 core.fnStale = stale
+core.fnBeforeBuild = addRecordings
 core.fnWriterOf = bylineOf
 core.discoverIssues = discoverIssues
 core.readIssue = readIssue

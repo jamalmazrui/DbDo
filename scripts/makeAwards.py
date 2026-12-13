@@ -194,7 +194,7 @@ lsDatabases = sorted(dKinds)
 # year and field. Now, from the same free sources and through the same 30-day cache:
 #   the four databases of people (ArtAwards, JournalismAwards, ScienceAwards, SportsAwards) give each winner a
 #   description, death year, occupation and other awards, and the opening of their Wikipedia article in the notes;
-#   the three databases of works (BookAwards, FilmAwards, MusicAwards) gain a people table -- the authors and
+#   the three databases of works (BookAwards, FilmAwards, MusicAwards) gain a creators table -- the authors and
 #   illustrators, directors and screenwriters, performers, composers and lyricists Wikidata names -- each linked to the
 #   works by a made_by map whose notes give the role, so Enter on a book lists its author and Enter on the author lists
 #   the author's winning books.
@@ -966,12 +966,12 @@ def build(sDb, oKb, bOffline):
         if sField in dKind["fields"]: dDescriptions[(sTable, sField)] = sText
     if iPeople:
         dDescriptions.update({
-            ("people", ""): "The people who made the winning %ss: who they are, their lives and awards, and the opening of their Wikipedia article in the notes. Enter lists their winning %ss." % (sOne, sOne),
-            ("people", "name"): "The person's name.", ("people", "role"): "What they did on the winning works, such as author or director. Control+F2 lists them.",
-            ("people", "description"): "A few words on who they are, from Wikidata.", ("people", "born"): "The year of birth.",
-            ("people", "died"): "The year of death.", ("people", "country"): "The countries they are citizens of.",
-            ("people", "occupation"): "What they do, from Wikidata.", ("people", "awards"): "Their awards and honors, with years, from Wikidata; one to a line.",
-            ("people", "wikipedia"): "Their Wikipedia article.", ("people", "wikidata"): "Their Wikidata page, where their facts are kept."})
+            ("creators", ""): "The people who made the winning %ss: who they are, their lives and awards, and the opening of their Wikipedia article in the notes. Enter lists their winning %ss." % (sOne, sOne),
+            ("creators", "name"): "The person's name.", ("creators", "role"): "What they did on the winning works, such as author or director. Control+F2 lists them.",
+            ("creators", "description"): "A few words on who they are, from Wikidata.", ("creators", "born"): "The year of birth.",
+            ("creators", "died"): "The year of death.", ("creators", "country"): "The countries they are citizens of.",
+            ("creators", "occupation"): "What they do, from Wikidata.", ("creators", "awards"): "Their awards and honors, with years, from Wikidata; one to a line.",
+            ("creators", "wikipedia"): "Their Wikipedia article.", ("creators", "wikidata"): "Their Wikidata page, where their facts are kept."})
     oKb.describe(oDb, dDescriptions)
     lPicks = [("wins", ["prize", "source"]), ("prizes", ["ceremony", "presenter"]), (sTable, [f for f in ("kind", "sport", "field") if f in dKind["fields"]])]
     for sInto, lsFields in lPicks:
@@ -1021,10 +1021,15 @@ def build(sDb, oKb, bOffline):
 
 
 def addPeople(oDb, oKb, dKind, dPeople, dMakers, dPrimeOf, insert):
-    """The people table of a database of works, each person linked to the works they made; answers (people, links)."""
+    """The creators table of a database of works, each person linked to the works they made; answers (creators, links).
+
+    CREATORS, NOT PEOPLE (12 December 2026): the table was called people, but the template check warned that people and
+    prizes share a first letter, so typing p in the table list could not reach either at once (DbDo table names begin
+    with a letter no other table uses). Creators begins with c, which no table of these databases uses, and names what
+    they are to the database: the authors, illustrators, directors, screenwriters, performers, composers and lyricists."""
     if not dKind.get("makers") or not dMakers: return 0, 0
     sTable, sOne = dKind["table"], dKind["one"]
-    oKb.table(oDb, "people", "person_id", ["name", "role", "description", "born", "died", "country", "occupation", "awards", "wikipedia", "wikidata"],
+    oKb.table(oDb, "creators", "creator_id", ["name", "role", "description", "born", "died", "country", "occupation", "awards", "wikipedia", "wikidata"],
               ["name"], ["name", "wikidata"], dTypes, ["role"])
     dRoles, dWorks = {}, {}
     for sKey, lMade in dMakers.items():
@@ -1047,12 +1052,12 @@ def addPeople(oDb, oKb, dKind, dPeople, dMakers, dPrimeOf, insert):
                    "url": dP.get("wikipedia") or "https://www.wikidata.org/wiki/" + sWho, "notes": "\n".join(lsNotes),
                    "tags": "\n".join(dict.fromkeys(dRoles[sWho] + [s.strip() for s in (dP.get("occupation") or "").split(";") if s.strip()][:2]))}
         try:
-            dPersonPrime[sWho] = insert("people", dValues)
+            dPersonPrime[sWho] = insert("creators", dValues)
         except Exception as oError:
             oKb.log("PERSON TWIN %s: %s" % (sName, oError))
             continue
         for sKey, sRole in dWorks[sWho]:
-            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2, notes) VALUES (?, ?, 'made_by', 'people', ?, ?)",
+            oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2, notes) VALUES (?, ?, 'made_by', 'creators', ?, ?)",
                         (sTable, dPrimeOf[sKey], dPersonPrime[sWho], sRole))
             iMade += 1
     oKb.log("PEOPLE %s, linked to the %ss they made by %s" % (kbCore.plural(len(dPersonPrime), "person", "people"), sOne, kbCore.plural(iMade, "link")))

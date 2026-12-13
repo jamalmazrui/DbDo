@@ -188,6 +188,26 @@ license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's Blind Vibe Coding collection
 
+[MLB]
+; ADDED 12 December 2026 (Jamal: "Go with MLB.db", after Claude weighed tennis, the NFL and baseball). scripts\makeMLB
+; builds it from the Lahman Baseball Database, kept by SABR under CC BY-SA 3.0, and shares it under the same license with
+; the credits the source asks for, Retrosheet's notice for the ballparks among them. Probably 80 to 120 MB, so it is a
+; library download, kept off the repository by LocalFiles.txt and out of the installer. Jamal chose it as a public
+; database, which is his approval.
+title=MLB
+kind=knowledge base
+offer=extra
+ship=
+summary=Major League Baseball from 1871 on, with the Negro Leagues: every player, team season, batting, pitching and fielding line, manager, award, Hall of Fame ballot, postseason series and ballpark.
+approved=2026-12-12
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 12 December 2026; the Lahman Baseball Database is shared under CC BY-SA 3.0
+scope=Players, team seasons, batting, pitching and fielding lines, managers, awards and votes, All-Star selections, Hall of Fame ballots, postseason series, salaries from 1985, colleges and ballparks, from the Lahman Baseball Database; career summaries and averages worked out by the builder
+license=CC BY-SA 3.0
+licenseUrl=https://creativecommons.org/licenses/by-sa/3.0/
+source=The Lahman Baseball Database (SABR), with the Chadwick Baseball Databank
+sourceUrl=https://sabr.org/lahman-database/
+
 [BestBooks]
 ; ADDED 12 December 2026 (Jamal: "enhance this from ChatGPT as an optional public db", with ChatGPT's
 ; 2026BookRecommendations.db). scripts\makeBestBooks builds it from data\BestBooks. It records which books Publishers
@@ -291,6 +311,44 @@ scope=The publications of the Disability Employment collection, as the build con
 license=Public documents from government agencies and nonprofits, shared for their educational purposes
 source=Jamal Mazrui's Disability Employment collection
 
+[Tupac]
+; ADDED 12 December 2026 (Jamal: "create these public, optional dbs, based on the music related schema of DbDo templates:
+; Tupac.db and VanMorrison.db"). An extra, not shipped: scripts\makeBand builds it as it builds the bands, as a solo
+; career with the groups he recorded with. Its source is MusicBrainz, whose core data is CC0, and Jamal asked for it as
+; a public database, which is his approval.
+title=Tupac
+kind=knowledge base
+offer=extra
+ship=
+summary=Tupac Shakur's whole music career, with Thug Life: releases, tracks, recordings, songs and their writers, everyone credited, and concerts.
+approved=2026-12-12
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 12 December 2026; MusicBrainz core data is CC0
+scope=The MusicBrainz data on Tupac Shakur and his groups, as the build gathers it
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz
+sourceUrl=https://musicbrainz.org
+
+[VanMorrison]
+; ADDED 12 December 2026 (Jamal: "create these public, optional dbs, based on the music related schema of DbDo templates:
+; Tupac.db and VanMorrison.db"). An extra, not shipped: scripts\makeBand builds it as it builds the bands, as a solo
+; career with the groups he recorded with. Its source is MusicBrainz, whose core data is CC0, and Jamal asked for it as
+; a public database, which is his approval.
+title=VanMorrison
+kind=knowledge base
+offer=extra
+ship=
+summary=Van Morrison's whole music career, from Them on: releases, tracks, recordings, songs and their writers, everyone credited, and concerts.
+approved=2026-12-12
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 12 December 2026; MusicBrainz core data is CC0
+scope=The MusicBrainz data on Van Morrison and his groups, as the build gathers it
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz
+sourceUrl=https://musicbrainz.org
+
 [Doors]
 ; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build
 ; makes it with scripts\makeBand and installs it on Jamal's computer. Its source is MusicBrainz, whose core data the
@@ -390,7 +448,7 @@ title=LifeSkills
 kind=knowledge base
 offer=recommended
 ship=
-summary=Free, secular practice in planning, learning, money, stress and more: 10 practice paths and 42 free sources.
+summary=Free, secular practice in planning, learning, careers, money, stress and more: 14 practice paths and 48 free sources.
 approved=2026-12-03
 approvedBy=Jamal Mazrui
 terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0

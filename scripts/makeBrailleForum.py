@@ -101,6 +101,7 @@ dIssueTypes = {"articles": "INTEGER", "edition": "TEXTLINE", "issue_key": "TEXTL
                "published": "TEXTLINE", "published_end": "TEXTLINE", "text_url": "TEXTLINE", "title": "TEXTLINE", "volume": "TEXTLINE",
                "words": "INTEGER"}
 lsArticleFields = ["title", "writer", "published", "issue", "issue_id", "position", "kind", "format", "words", "body", "text", "search_text", "article_key", "fingerprint"]
+lsCoreArticleFields = list(lsArticleFields)   # the fields every magazine has; a builder appends its own to lsArticleFields
 dWriterTypes = {"articles": "INTEGER", "first_published": "TEXTLINE", "last_published": "TEXTLINE", "name": "TEXTLINE"}
 lsWriterFields = ["name", "articles", "first_published", "last_published"]
 # WORDS THAT NAME A ROLE, NOT A PERSON: what follows a comma in a byline ("Kim Charlson, ACB President").
@@ -749,11 +750,15 @@ def build(lIssues, sPorter, sOut):
                                dIssue.get("number"), len(lArticles), sum(d["words"] for d in lArticles), dIssue["issue_key"], dIssue["next_number"],
                                dIssue.get("text_url") or None, None if dIssue["page"].lower().endswith(".txt") else dIssue["page"]))
         iIssue = oCursor.lastrowid
+        # A MAGAZINE'S OWN FIELDS (12 December 2026): a builder may add fields of its own to lsArticleFields, such as the
+        # Braille Monitor's stream_url and recording, and each article carries them; a field it does not have stays empty.
+        lsExtra = [sField for sField in lsArticleFields if sField not in lsCoreArticleFields]
+        sExtraColumns = "".join(", " + sField for sField in lsExtra)
         for d in lArticles:
-            oDb.execute("INSERT INTO articles (title, writer, published, issue, issue_id, position, kind, format, words, body, text, search_text, article_key, fingerprint, url) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            oDb.execute("INSERT INTO articles (title, writer, published, issue, issue_id, position, kind, format, words, body, text, search_text, article_key, fingerprint, url" + sExtraColumns + ") "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" + ", ?" * len(lsExtra) + ")",
                         (d["title"], d["author"] or None, d["published"], sIssueTitle, iIssue, d["position"], d["kind"], d["format"], d["words"], d["body"], d["text"], d["search_text"],
-                         d["article_key"], d["fingerprint"] or None, d["url"] or None))
+                         d["article_key"], d["fingerprint"] or None, d["url"] or None) + tuple(d.get(sField) or None for sField in lsExtra))
             iArticles += 1
     buildWriters(oDb, True)
     sTokenize = ("porter " if sPorter else "") + homerFts.sDefaultTokenize
@@ -1114,6 +1119,7 @@ def logBodyBulk(oDb):
 
 
 fnStale = None   # a builder's own test of an existing template: returns why it must be rebuilt, else ""
+fnBeforeBuild = None   # a builder's own step on the issues read, before they are written: fnBeforeBuild(lIssues, oCache, bOffline)
 fnWriterOf = None   # a builder's own byline reader, (search_text, title) -> writer or "", which repair applies to every row
 bFromSaved = False   # set when a stale template is rebuilt from pages already saved
 sFromSaved = "Most pages are saved, so this takes half an hour to an hour."
@@ -1289,6 +1295,7 @@ def main(lsArgs):
     # A PILOT IS NEVER THE TEMPLATE. --limit builds data\\BrailleForum\\BrailleForum-pilot.db, to try the searches in DbDo;
     # the template, whose keys a person's copy is updated by, is replaced only by a build of every issue.
     sOut = os.path.join(sProject, "data", sSource, sSource + "-pilot.db") if iLimit else sTarget
+    if fnBeforeBuild: fnBeforeBuild(lBuilt, oCache, bOffline)
     iArticles = build(lBuilt, bPorter, sOut)
     sNotes = os.path.dirname(sOut) if iLimit else os.path.join(sProject, "notes")
     os.makedirs(sNotes, exist_ok=True)

@@ -385,5 +385,53 @@
   "page_title": "O*NET Interest Profiler",
   "status": 200,
   "url": "https://onetinterestprofiler.org/"
+ },
+ "interview": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "CareerOneStop, the Department of Labor's site, blocks automated reading; the page was confirmed through search listings of its text on 12 December 2026.",
+  "page_title": "Interview tips",
+  "status": null,
+  "url": "https://www.careeronestop.org/JobSearch/Interview/interview-tips.aspx"
+ },
+ "changer": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "CareerOneStop, the Department of Labor's site, blocks automated reading; the page was confirmed through search listings of its text on 12 December 2026.",
+  "page_title": "Career Changers",
+  "status": null,
+  "url": "https://www.careeronestop.org/ResourcesFor/CareerChanger/career-changer.aspx"
+ },
+ "socialjob": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "CareerOneStop, the Department of Labor's site, blocks automated reading; the page was confirmed through search listings of its text on 12 December 2026.",
+  "page_title": "Social media",
+  "status": null,
+  "url": "https://www.careeronestop.org/JobSearch/Network/social-media.aspx"
+ },
+ "reframe": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "NHS page read on 12 December 2026; free public guidance from England's National Health Service.",
+  "page_title": "Reframing unhelpful thoughts - Every Mind Matters",
+  "status": 200,
+  "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts"
+ },
+ "sdiadult": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "University of Kansas page read on 12 December 2026; it offers the inventories free online, with audio playback and word definitions. The survey keeps answers, without names, for research.",
+  "page_title": "Validated Assessments - Self-Determination",
+  "status": 200,
+  "url": "https://selfdetermination.ku.edu/homepage/assessments/"
+ },
+ "selfactual": {
+  "usable": true,
+  "date": "2026-12-12",
+  "access": "The author's page was confirmed through search listings on 12 December 2026; it links to the free scale.",
+  "page_title": "What Does It Mean to Be Self-Actualized in the 21st Century?",
+  "status": null,
+  "url": "https://scottbarrykaufman.com/what-does-it-mean-to-be-self-actualized-in-the-21st-century"
  }
 }

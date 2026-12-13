@@ -474,6 +474,12 @@ dFtsAdd = {
     "BookTrail|books": ["title", "subtitle", "author", "narrator", "series", "genre", "summary", "notes", "tags"],
     "RecipeTrail|recipes": ["name", "summary", "steps", "course", "cuisine", "notes", "tags"],
     "TechTraining|presentations": ["title", "presenter", "series", "category", "summary", "resources", "notes", "tags"],
+    # THE CREATORS OF WINNING WORKS (12 December 2026): the check found BookAwards' and FilmAwards' new tables, about a
+    # thousand people each with a paragraph or two of notes, would gain an index; MusicAwards' is given one too, so the
+    # three stay alike.
+    "BookAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
+    "FilmAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
+    "MusicAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
 }
 # INDEXES RETIRED BY A RECORDED DECISION (7 December 2026). DbDo reads a table whole into its client-side cursor, so an
 # index serves only a filter's WHERE or a saved query's ORDER BY, never the grid's paging. The old open sweep indexed

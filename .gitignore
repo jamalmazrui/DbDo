@@ -142,6 +142,8 @@
 !/scripts/makeLifeSkills.py
 !/scripts/makeMichaelJackson.cmd
 !/scripts/makeMichaelJackson.py
+!/scripts/makeMLB.cmd
+!/scripts/makeMLB.py
 !/scripts/makeMusicTrail.cmd
 !/scripts/makeMusicTrail.py
 !/scripts/makeRecipeTrail.cmd
@@ -258,6 +260,9 @@ data/RecipeTrail/
 data/AmericanPlaces/
 templates/AmericanPlaces/AmericanPlaces.db.building
 templates/AmericanPlaces/AmericanPlaces.db
+data/MLB/
+templates/MLB/MLB.db
+templates/MLB/MLB.db.building
 templates/BestBooks/BestBooks.db.building
 data/BestBooks/cache/
 data/SpeechImpact/cache/
@@ -276,6 +281,10 @@ data/Eagles/
 templates/Eagles/
 data/Doors/
 templates/Doors/
+data/Tupac/
+templates/Tupac/
+data/VanMorrison/
+templates/VanMorrison/
 data/AppHelpGuides/
 templates/AppHelpGuides/
 scripts/makeAppHelpGuides.cmd

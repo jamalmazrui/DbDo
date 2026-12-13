@@ -58,6 +58,11 @@ sMbSite = "https://musicbrainz.org/"
 #   writers     the songwriting team its saved search looks for, each a LIKE pattern on songs.writer
 #   producers   (search name, the producer's name as MusicBrainz spells it, as a LIKE pattern)
 #   examples    full-text examples, two each for songs, recordings, people and albums, which kbCore checks find records
+#   groups      for a solo artist (type Person), the groups he recorded with, each (MusicBrainz name, type, a word its
+#               life span or disambiguation shows); their releases join his, and he is linked to each as a member
+# A SOLO ARTIST TOO (12 December 2026, Jamal: "create these public, optional dbs, based on the music related schema of
+# DbDo templates: Tupac.db and VanMorrison.db"). The same tables and searches serve one person's career: the artist is
+# found as a Person, and the groups he belonged to -- Them for Van Morrison, Thug Life for Tupac -- add their releases.
 dBands = {
     "RollingStones": {
         "artist": ("The Rolling Stones", "Group", "1962"),
@@ -76,6 +81,26 @@ dBands = {
         "producers": [("Bill-Szymczyk-Productions", "Bill Szymczyk", "Bill Szymczyk"), ("Glyn-Johns-Productions", "Glyn Johns", "Glyn Johns")],
         "examples": {"songs": ["desperado", "\"don henley\""], "recordings": ["live", "\"glenn frey\""],
                      "people": ["henley", "producer"], "albums": ["hotel", "live"]},
+    },
+    "Tupac": {
+        "artist": ("2Pac", "Person", "1971"),
+        "display": "Tupac Shakur", "plain": "Tupac Shakur",
+        "era": "from his first album in 1991 through the releases after his death in 1996",
+        "groups": [("Thug Life", "Group", "")],
+        "writers": ("Tupac-Shakur-Songs", "the songs Tupac Shakur wrote or co-wrote", ["%Shakur%"]),
+        "producers": [("Johnny-J-Productions", "Johnny \"J\"", "Johnny%J%")],
+        "examples": {"songs": ["changes", "shakur"], "recordings": ["remix", "2pac"],
+                     "people": ["shakur", "producer"], "albums": ["makaveli", "greatest"]},
+    },
+    "VanMorrison": {
+        "artist": ("Van Morrison", "Person", "1945"),
+        "display": "Van Morrison", "plain": "Van Morrison",
+        "era": "from his first singles with Them in 1964 to his latest albums",
+        "groups": [("Them", "Group", "1964")],
+        "writers": ("Van-Morrison-Songs", "the songs Van Morrison wrote or co-wrote", ["%Morrison%"]),
+        "producers": [("Lewis-Merenstein-Productions", "Lewis Merenstein", "Lewis Merenstein")],
+        "examples": {"songs": ["moondance", "morrison"], "recordings": ["live", "\"van morrison\""],
+                     "people": ["morrison", "producer"], "albums": ["astral", "live"]},
     },
     "Doors": {
         "artist": ("The Doors", "Group", "1965"),
@@ -119,16 +144,18 @@ dKinds = {
 def bandDescriptions(sDb, d):
     """Every table's and field's one-sentence description, in the band's words."""
     sBand, sPlain = d["display"], d["plain"]
+    bSolo = d["artist"][1] == "Person"
     return {
-        ("*", ""): "The music career of %s, %s: albums, singles and EPs, their tracks, the recordings and who made them, the songs and their writers, the members and everyone credited, and the concerts and tours MusicBrainz knows. From MusicBrainz, whose core data is in the public domain; each record's url is its source." % (sBand, d["era"]),
+        ("*", ""): "The music career of %s, %s: albums, singles and EPs, their tracks, the recordings and who made them, the songs and their writers, %s, and the concerts and tours MusicBrainz knows. From MusicBrainz, whose core data is in the public domain; each record's url is its source." % (sBand, d["era"], "the groups he recorded with and everyone credited" if bSolo else "the members and everyone credited"),
         ("albums", ""): "Each official album, single or EP by %s. Enter goes to its tracks, its producers and its artist." % sBand,
         ("tracks", ""): "One place on one release: its side or disc, its position and its length. Enter goes to the recording.",
         ("recordings", ""): "Each distinct recording: a studio take, mix, remix or live performance. Enter goes to the song, and to who produced, sang and played on it.",
         ("songs", ""): "Each song, with who wrote it and when it was first released. Play Media (Control+P) plays it. Enter goes to its recordings and writers.",
-        ("people", ""): "The band, its members, and everyone credited: writers, producers, engineers and musicians. Enter goes to what each is credited on, and from a member to the band.",
+        ("people", ""): ("%s, the groups he belonged to, and everyone credited: writers, producers, engineers and musicians. Enter goes to what each is credited on, and from %s to his groups." % (sBand, sBand))
+                        if bSolo else "The band, its members, and everyone credited: writers, producers, engineers and musicians. Enter goes to what each is credited on, and from a member to the band.",
         ("events", ""): "Concerts, tours and festivals of %s that MusicBrainz knows, earliest first by date." % sBand,
         ("albums", "title"): "The release's title.",
-        ("albums", "artist"): "Who it is credited to: the %s, or a shared credit. F4 lists them." % sPlain,
+        ("albums", "artist"): "Who it is credited to: %s, or a shared credit. F4 lists them." % (sBand if bSolo else "the " + sPlain),
         ("albums", "kind"): "Album, single or EP, and live, compilation, remix or soundtrack when it is one. F4 lists them.",
         ("albums", "release_date"): "When it was first released: a day, a month or a year, as known.",
         ("albums", "country"): "Where the official edition described here was released. F4 lists them.",
@@ -316,6 +343,15 @@ ORDER BY CAST(substr(length, 1, instr(length, ':') - 1) AS INTEGER) * 60 + CAST(
 LIMIT 50;
 """,
     }
+    # A SOLO ARTIST HAS GROUPS, NOT MEMBERS (12 December 2026): Members.sql would list the artist himself.
+    if d["artist"][1] == "Person":
+        del dFiles["Members.sql"]
+        dFiles["Groups.sql"] = """-- Groups.sql -- the groups %s belonged to.
+
+SELECT g.name, g.born AS formed, g.died AS ended
+FROM people g JOIN maps m ON m.tbl2 = 'people' AND m.prime2 = g.prime AND m.kind = 'member_of'
+ORDER BY g.born, g.name;
+""" % sBand
     sName, sWhat, lsPatterns = d["writers"]
     dFiles[sName + ".sql"] = "-- %s.sql -- %s, by first release.\n\nSELECT first_released, title, writer\nFROM songs\nWHERE %s\nORDER BY first_released, title;\n" % (
         sName, sWhat, " AND ".join("writer LIKE '%s'" % s for s in lsPatterns))
@@ -413,8 +449,8 @@ class Band:
         io.open(self.sStamp, "wb").write(b"\xef\xbb\xbf" + ("\r\n".join(lsLines) + "\r\n").encode("utf-8"))
 
     # READING MUSICBRAINZ.
-    def findBand(self):
-        sName, sType, sHint = self.d["artist"]
+    def findBand(self, tArtist=None):
+        sName, sType, sHint = tArtist or self.d["artist"]
         dAnswer = self.mbGet("artist", {"query": 'artist:"%s" AND type:%s' % (sName, sType.lower()), "limit": "10"}) or {}
         lHits = [d for d in dAnswer.get("artists", []) if d.get("type") == sType and (d.get("name", "").lower() == sName.lower() or
                  any(a.get("name", "").lower() == sName.lower() for a in d.get("aliases", []) or []))]
@@ -495,6 +531,18 @@ class Band:
         self.oKb.log("MEMBERS %d" % iMembers)
 
         lGroups = self.releaseGroups(dBand)
+        # A SOLO ARTIST'S GROUPS (12 December 2026): each group's releases join his, and he is linked to it as a member.
+        for tGroup in self.d.get("groups", []):
+            dGroupArtist = self.findBand(tGroup)
+            if not dGroupArtist:
+                self.oKb.log("GROUP %s: not found, so its releases are left out" % tGroup[0])
+                continue
+            person(dGroupArtist, "Group")
+            dRows["people"][dGroupArtist["id"]]["role"] = "Group"
+            lLinks.append(("people", dBand["id"], "member_of", "people", dGroupArtist["id"], ""))
+            lMore = [d for d in self.releaseGroups(dGroupArtist) if d["id"] not in {x["id"] for x in lGroups}]
+            self.oKb.log("GROUP %s: %s added" % (dGroupArtist.get("name"), plural(len(lMore), "release group")))
+            lGroups += lMore
         self.oKb.say("%s: %s to read." % (self.sDb, plural(len(lGroups), "release group")))
         for iIndex, dGroup in enumerate(lGroups, 1):
             self.oKb.heartbeat("%s: release group %d of %d, %s." % (self.sDb, iIndex, len(lGroups), dGroup.get("title")), iIndex == len(lGroups))

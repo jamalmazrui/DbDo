@@ -688,9 +688,9 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 
 **BookAwards** (8 views):
 
-- **people by country** -- Each country with how many of the people who made winning books are its citizens, most first.
+- **creators by country** -- Each country with how many of the creators of winning books are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
-- **winning books by person** -- Each person with how many winning books they made, and their roles, most first.
+- **winning books by creator** -- Each creator with how many winning books they made, and their roles, most first.
 - **wins by author** -- Each author with how many books won and how many wins they have, most wins first.
 - **wins by book** -- Each book, with the number of wins, the first and last year, and the prizes, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
@@ -770,9 +770,9 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 
 **FilmAwards** (8 views):
 
-- **people by country** -- Each country with how many of the people who made winning films are its citizens, most first.
+- **creators by country** -- Each country with how many of the creators of winning films are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
-- **winning films by person** -- Each person with how many winning films they made, and their roles, most first.
+- **winning films by creator** -- Each creator with how many winning films they made, and their roles, most first.
 - **wins by country** -- Each country with how many films won and how many wins they have, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by director** -- Each director with how many films won and how many wins they have, most wins first.
@@ -822,9 +822,9 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 
 **MusicAwards** (8 views):
 
-- **people by country** -- Each country with how many of the people who made winning recordings are its citizens, most first.
+- **creators by country** -- Each country with how many of the creators of winning recordings are its citizens, most first.
 - **winners of several prizes** -- The winners of more than one different prize, with the prizes, most prizes first.
-- **winning recordings by person** -- Each person with how many winning recordings they made, and their roles, most first.
+- **winning recordings by creator** -- Each creator with how many winning recordings they made, and their roles, most first.
 - **wins by artist** -- Each artist with how many recordings won and how many wins they have, most wins first.
 - **wins by decade** -- Each decade with how many wins and how many different winners it has, latest first.
 - **wins by genre** -- Each genre with how many recordings won and how many wins they have, most wins first.
@@ -946,6 +946,25 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **presentations by year** -- Each year with how many presentations it has and their total hours, latest first.
 - Reports, for Run Report (Alt+Shift+R): Listening List.
 - Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Newest, Quick Lessons, Statistics Minutes Summary.
+
+**Tupac** (4 views):
+
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Graphics Kind Bar Chart, Groups, Johnny J Productions, Live Albums, Longest Tracks, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums, Tupac Shakur Songs.
+
+**VanMorrison** (5 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Kind Bar Chart, Groups, Lewis Merenstein Productions, Live Albums, Longest Tracks, Most Recorded Songs, Playable Songs, Statistics Track Count Summary, Studio Albums, Van Morrison Songs.
 
 **WCAG** (11 views):
 
@@ -1801,27 +1820,30 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **BlindVibeCoding** -- a toolbox for building apps with AI by ear and by touch: 44 prompts to paste, 188 agent skills (the Homer Skills in full), 12 project files such as AGENTS.md, Claude Code's screen reader settings and editor settings, 29 guidelines that say why, the 64 resources of the Blind Vibe Coding directory, and 9 workflows that put them in order; its own section below says more.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
-- **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: ten short practice paths and 42 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
+- **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: fourteen short practice paths and 48 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Nineteen are extras. AmericanPlaces is the country's places, from the Census Bureau; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson and RollingStones are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Twenty-two are extras. AmericanPlaces is the country's places, from the Census Bureau; MLB is Major League Baseball since 1871; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **AmericanPlaces** -- every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, land and water area, and the point at its center. A place's notes name the places nearest it, with how far and which way, and Enter lists them for the larger places. Views find each state's largest place, the most crowded places and the places with no neighbor within 30 miles; Places-In-A-Box and Zip-Lookup are saved searches; Control+Shift+U opens a map at a record's center.
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
 - **Beatles** -- the Beatles' songs, their releases in 44 markets, recordings and credits, the people, and a dated history, all linked; its own section below says more.
 - **BestBooks** -- the books Publishers Weekly and TIME named the best of the year: 106 books of 2026 on 10 lists, each with its author, publisher, translator and a few words on what it is about. Enter on a book lists the lists that chose it, and Enter on a list its books; TIME's lists keep their ranks. Control+Shift+U opens a Kindle search for a book, and its audio_search field an Audible one. Set a book's status to want to read, reading or read, or mark it, and the Reading-List report writes up your list; On-Both-Publications finds the books both magazines chose. Each book also has the facts free public catalogs give: its published date, pages and ISBN, and its e-book access, such as for print-disabled readers through the Internet Archive, which Accessible-Editions lists. Searches find it at WorldCat, OverDrive (Libby), Libro.fm and Audible. A writers table holds each writer's description, birth, countries, occupations and awards, from Wikidata, and the opening of their Wikipedia article.
 - **BookAwards** -- English-language books that won a top book prize, from the Booker and the Pulitzer to the Hugo and the Newbery; its own section below says more.
-- **Doors** -- the Doors' whole music career; the section on the three bands below says more.
-- **Eagles** -- the Eagles' whole music career; the section on the three bands below says more.
+- **Doors** -- the Doors' whole music career; the section on the band databases below says more.
+- **Eagles** -- the Eagles' whole music career; the section on the band databases below says more.
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
 - **FilmAwards** -- English-language films that won Best Picture or another top film prize; its own section below says more.
 - **JournalismAwards** -- journalists and newsrooms that won a Pulitzer Prize or another top prize for English-language journalism; its own section below says more.
+- **MLB** -- Major League Baseball from 1871 on, with the Negro Leagues, from the Lahman Baseball Database: every player, team season, batting, pitching and fielding line, manager, award and vote, All-Star selection, Hall of Fame ballot, postseason series, salary from 1985, college and ballpark. It opens on ballplayers; the question mark reads a player's life and career totals, and Enter lists his seasons. Views rank the career leaders in home runs, hits, stolen bases, wins, strikeouts and saves, and list every World Series, Most Valuable Player and Hall of Famer.
 - **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
 - **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
 - **RecipeTrail** -- recipes of the Swahili coast of Mombasa, Kenya, and of Yorkshire, England, from the Wikibooks Cookbook and a Yorkshire cookery book of 1905, in English, with their ingredients and the amounts each needs. A Swahili dish keeps its Swahili name in parentheses, for the curious, and the notes of each recipe credit and link its page. Add your own recipes beside them. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
-- **RollingStones** -- the Rolling Stones' whole music career; the section on the three bands below says more.
+- **RollingStones** -- the Rolling Stones' whole music career; the section on the band databases below says more.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
+- **Tupac** -- Tupac Shakur's whole music career, with Thug Life; the section on the band databases below says more.
+- **VanMorrison** -- Van Morrison's whole music career, from Them on; the section on the band databases below says more.
 - **ScienceAwards** -- scientists who won a Nobel Prize, the Fields Medal, the Turing Award or another top prize in the natural or social sciences, mathematics, medicine or computing; its own section below says more.
 - **SportsAwards** -- athletes who won a most valuable player award or another top sports prize; its own section below says more.
 
@@ -2183,13 +2205,15 @@ a bookshelf.
 
 **LifeSkills** holds free, secular practice in planning, learning,
 communicating, deciding, money, stress and follow-through. It opens on
-**paths**, ten short practice sequences such as Plan one month, Set a money
-goal and Get through a stressful week, each a few numbered steps. Shift+W says a
+**paths**, fourteen short practice sequences such as Plan one month, Set a money
+goal, Prepare for an interview and Answer your inner critic, each a few
+numbered steps. Shift+W says a
 path whole and ends with its sources; Enter goes to them.
 
-**resources** holds 42 free sources: classic books such as Franklin's
+**resources** holds 48 free sources: classic books such as Franklin's
 Autobiography and Smiles's Self-Help, talks, open university courses, government
-fact sheets and tools, and research reviews. Each has a summary, an exercise
+fact sheets and tools such as the Department of Labor's career changer and the
+University of Kansas's self-determination questionnaire, and research reviews. Each has a summary, an exercise
 that needs nothing bought, and its **lens**, the kind of evidence it is, from
 historical advice to a research synthesis; Control+F2 on lens lists the lenses.
 Control+Shift+U opens a source, and Play Media (Control+P) plays one with a
@@ -2309,10 +2333,12 @@ Who the winners are. In ArtAwards, JournalismAwards, ScienceAwards and
 SportsAwards, each winner also has a few words on who they are, the year they
 died, what they do and their other awards, from Wikidata, and the question mark
 reads the opening of their Wikipedia article. BookAwards, FilmAwards and
-MusicAwards have a fourth table, **people**: the authors and illustrators,
+MusicAwards have a fourth table, **creators**: the authors and illustrators,
 directors and screenwriters, performers, composers and lyricists of the winning
 works, with the same facts. Enter on a winning book lists its author, and Enter
-on the author lists the author's winning books.
+on the author lists the author's winning books. Filter Records (Control+F)
+offers Full-text match on the creators, so you can find, say, every creator
+whose notes mention Nigeria.
 
 The facts come from Wikipedia's lists of winners and from Wikidata, each record
 linked to its source. The fields follow two public
@@ -2353,9 +2379,9 @@ and Official-Videos; a search is left out
 when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums or
 your marked songs.
 
-#### RollingStones, Eagles and Doors, three bands' careers
+#### RollingStones, Eagles, Doors, Tupac and VanMorrison, five careers
 
-**RollingStones**, **Eagles** and **Doors** each hold one band's music career,
+**RollingStones**, **Eagles** and **Doors** each hold one band's music career, and **Tupac** and **VanMorrison** one artist's, with the groups he recorded with: Thug Life for Tupac Shakur and Them for Van Morrison. Each covers its career
 from its first records to its latest: every official album, single and EP, the
 tracks on each, the recordings and who produced, wrote, sang and played on them,
 the songs and their writers, the members with their years and instruments, and
@@ -2363,7 +2389,7 @@ the concerts and tours MusicBrainz knows. All of it comes from MusicBrainz, the
 open music encyclopedia, whose data is free for anyone to share. Each record's
 url is its source, so Control+Shift+U opens it.
 
-The three are built alike, with the same tables and the same keys, so what you
+The five are built alike, with the same tables and the same keys, so what you
 learn in one works in the others. DbDo opens on **albums**, oldest first. Shift+W
 says a whole record, ending with what it is related to. Enter goes from an album
 to its tracks, producers and artist; from a track to its recording; from a
@@ -2378,7 +2404,7 @@ Studio-Albums, Live-Albums, Members, Most-Recorded-Songs, Longest-Tracks,
 Concerts and Playable-Songs in each, with the band's own songwriters and
 producers: Jagger-Richards-Songs and Jimmy-Miller-Productions in RollingStones;
 Henley-Frey-Songs, Bill-Szymczyk-Productions and Glyn-Johns-Productions in Eagles;
-and Jim-Morrison-Songs and Paul-Rothchild-Productions in Doors. A search is left
+Jim-Morrison-Songs and Paul-Rothchild-Productions in Doors; Tupac-Shakur-Songs and Johnny-J-Productions in Tupac; and Van-Morrison-Songs and Lewis-Merenstein-Productions in VanMorrison, where Groups takes the place of Members. A search is left
 out when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums
 or your marked songs.
 
@@ -2677,6 +2703,8 @@ Maps table and Table properties, gives the table in this window a full-text inde
 check, so Filter Records offers Full-text match on it, as it does in the knowledge bases DbDo ships. The index
 keeps itself current as records change; on a table that has one, the button changes its columns or removes it. It is worth making when a table's records hold paragraphs a person searches by word -- a recipe's steps, a talk's summary -- or when the table holds hundreds of records with real text. It costs some space, about a third of the text's size, and a little time on each edit. A short list is found as quickly by Keywords (Control+K), which also finds letters inside words. With no database open, it offers New database and
 Open template database.
+
+DbDo also offers the index by itself. When you open a table of your own that earns one -- a long-text field of its own, or 500 records averaging 200 characters of their own text, the same rule the templates follow -- and it has none, DbDo asks once whether to make one. Yes opens Search index with the text columns already checked, so Enter makes it. No is remembered, so the question does not come back for that table. Nothing is asked of a read-only database or a small table.
 
 Defs table, Files table and Maps table each open that table in its own window,
 a **design window**, where every record key works: filter, edit, F4, export.

@@ -75,15 +75,15 @@ def awardsViews(sSubject, sSingular, sLabel):
 
 
 def awardsPeopleViews(sSubject, sSingular, sLabel):
-    """A database of winning works with its people table (makeAwards, 12 December 2026): who made the most winners."""
-    sJoin = ("JOIN maps m ON m.tbl2 = 'people' AND m.prime2 = p.prime AND m.kind = 'made_by' AND m.tbl1 = '%s' JOIN \"%s\" s ON s.prime = m.prime1 "
+    """A database of winning works with its creators table (makeAwards, 12 December 2026): who made the most winners."""
+    sJoin = ("JOIN maps m ON m.tbl2 = 'creators' AND m.prime2 = p.prime AND m.kind = 'made_by' AND m.tbl1 = '%s' JOIN \"%s\" s ON s.prime = m.prime1 "
              % (sSubject, sSubject))
     return [
-        ("view_winning_" + sSubject + "_by_person", "Each person with how many winning " + sSubject + " they made, and their roles, most first.",
-         "SELECT p.name AS person, p.description, group_concat(DISTINCT m.notes) AS roles, count(DISTINCT s.prime) AS " + sSubject + ", "
-         "group_concat(DISTINCT s.%s) AS titles FROM people p %sGROUP BY p.person_id ORDER BY %s DESC, p.name COLLATE NOCASE" % (sLabel, sJoin, sSubject)),
-        ("view_people_by_country", "Each country with how many of the people who made winning " + sSubject + " are its citizens, most first.",
-         "SELECT coalesce(nullif(trim(country), ''), '(none)') AS country, count(*) AS people FROM people GROUP BY 1 ORDER BY people DESC, 1 COLLATE NOCASE"),
+        ("view_winning_" + sSubject + "_by_creator", "Each creator with how many winning " + sSubject + " they made, and their roles, most first.",
+         "SELECT p.name AS creator, p.description, group_concat(DISTINCT m.notes) AS roles, count(DISTINCT s.prime) AS " + sSubject + ", "
+         "group_concat(DISTINCT s.%s) AS titles FROM creators p %sGROUP BY p.creator_id ORDER BY %s DESC, p.name COLLATE NOCASE" % (sLabel, sJoin, sSubject)),
+        ("view_creators_by_country", "Each country with how many of the creators of winning " + sSubject + " are its citizens, most first.",
+         "SELECT coalesce(nullif(trim(country), ''), '(none)') AS country, count(*) AS creators FROM creators GROUP BY 1 ORDER BY creators DESC, 1 COLLATE NOCASE"),
     ]
 
 
@@ -649,7 +649,9 @@ def bandViews():
     ]
 
 
-for sBand in ("RollingStones", "Eagles", "Doors"): dViews[sBand] = bandViews()
+# Tupac and VanMorrison (12 December 2026), solo careers by the same builder; a view that finds nothing, such as
+# members for one person, is left out by the template check.
+for sBand in ("RollingStones", "Eagles", "Doors", "Tupac", "VanMorrison"): dViews[sBand] = bandViews()
 dViews["ArtAwards"] = awardsViews("artists", "artist", "name") + [awardsGroupView("artists", "artist", "country", "artists"), awardsGroupView("artists", "artist", "medium", "artists")]
 dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")] + awardsPeopleViews("books", "book", "title")
 dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")] + awardsPeopleViews("films", "film", "title")
@@ -657,6 +659,37 @@ dViews["JournalismAwards"] = awardsViews("journalists", "journalist", "name") + 
 dViews["MusicAwards"] = awardsViews("recordings", "recording", "title") + [awardsGroupView("recordings", "recording", "artist", "recordings"), awardsGroupView("recordings", "recording", "genre", "recordings")] + awardsPeopleViews("recordings", "recording", "title")
 dViews["ScienceAwards"] = awardsViews("scientists", "scientist", "name") + [awardsGroupView("scientists", "scientist", "field", "scientists"), awardsGroupView("scientists", "scientist", "country", "scientists")]
 dViews["SportsAwards"] = awardsViews("athletes", "athlete", "name") + [awardsGroupView("athletes", "athlete", "sport", "athletes"), awardsGroupView("athletes", "athlete", "country", "athletes")]
+# MLB (12 December 2026, makeMLB): the leaderboards and honor rolls people look up first, each from the Lahman tables.
+def careerView(sName, sDescription, sTable, sStat, sLabel, sWhere=""):
+    """Players ranked by a career total of one season column, with their first and last seasons, the top 500."""
+    return (sName, sDescription,
+            "SELECT b.name AS player, sum(s.%s) AS %s, min(s.year) AS first_season, max(s.year) AS last_season FROM %s s "
+            "JOIN ballplayers b ON b.ballplayer_id = s.ballplayer_id%s GROUP BY s.ballplayer_id HAVING sum(s.%s) > 0 "
+            "ORDER BY %s DESC, b.name COLLATE NOCASE LIMIT 500" % (sStat, sLabel, sTable, (" WHERE " + sWhere) if sWhere else "", sStat, sLabel))
+
+
+dViews["MLB"] = [
+    careerView("view_career_home_runs", "The 500 players with the most home runs in their careers, most first.", "hitters", "home_runs", "home_runs"),
+    careerView("view_career_hits", "The 500 players with the most hits in their careers, most first.", "hitters", "hits", "hits"),
+    careerView("view_career_stolen_bases", "The 500 players with the most stolen bases in their careers, most first.", "hitters", "stolen_bases", "stolen_bases"),
+    careerView("view_career_wins", "The 500 pitchers with the most wins in their careers, most first.", "pitchers", "wins", "wins"),
+    careerView("view_career_strikeouts", "The 500 pitchers with the most strikeouts in their careers, most first.", "pitchers", "strikeouts", "strikeouts"),
+    careerView("view_career_saves", "The 500 pitchers with the most saves in their careers, most first.", "pitchers", "saves", "saves"),
+    ("view_season_home_runs", "The 500 most home runs anyone hit in one season, most first.",
+     "SELECT player, year, team, home_runs, at_bats FROM hitters WHERE home_runs > 0 ORDER BY home_runs DESC, year LIMIT 500"),
+    ("view_world_series_winners", "Every World Series, latest first, with the winner, the loser and the games.",
+     "SELECT year, winner, loser, wins, losses FROM rounds WHERE round = 'WS' ORDER BY year DESC"),
+    ("view_most_valuable_players", "Every Most Valuable Player award, latest first, by league.",
+     "SELECT year, league, player FROM awards WHERE award = 'Most Valuable Player' AND result LIKE 'won%' ORDER BY year DESC, league"),
+    ("view_hall_of_famers", "Everyone the Hall of Fame has inducted, latest first, with how they were elected.",
+     "SELECT name, year, category, voted_by FROM inductees WHERE inducted = 'yes' ORDER BY year DESC, name COLLATE NOCASE"),
+    ("view_franchise_records", "Each franchise with its seasons, wins, losses, pennants and World Series titles, most titles first.",
+     "SELECT franchise, count(*) AS seasons, sum(wins) AS wins, sum(losses) AS losses, sum(league_champion = 'yes') AS pennants, "
+     "sum(world_series_champion = 'yes') AS titles, min(year) AS first_season, max(year) AS last_season FROM teams "
+     "GROUP BY franchise ORDER BY titles DESC, pennants DESC, franchise COLLATE NOCASE"),
+    ("view_ballplayers_by_debut_decade", "Each decade with how many players first played in it.",
+     "SELECT substr(debut, 1, 3) || '0s' AS decade, count(*) AS players FROM ballplayers WHERE debut <> '' GROUP BY 1 ORDER BY 1 DESC"),
+]
 
 
 # A STARTER TEMPLATE KEEPS A VIEW THAT IS EMPTY NOW. ContactTrail, JobTrail, BookTrail and RecipeTrail are filled by the

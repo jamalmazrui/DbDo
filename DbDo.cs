@@ -15172,6 +15172,8 @@ namespace DbDo
             // be double speech. (The first child keeps its one-time "DbDo
             // ready" cue, which confirms the live-region pipeline rather
             // than repeating a title.)
+            // A SEARCH INDEX OFFERED WHEN A TABLE EARNS ONE (12 December 2026), after the window and its title are read.
+            try { BeginInvoke(new Action(offerSearchIndex)); } catch { }
         }
 
         // The mode the form was started in. Read by Program.Main right
@@ -32026,6 +32028,72 @@ namespace DbDo
         // keeps the other's -- over the text columns you check, with the triggers that keep it current as records
         // change. A table that has one is offered Change columns or Remove index. Two words with their own first
         // letter, as every Design Database button has: S, after Maps table and before Table properties.
+        // offerSearchIndex (12 December 2026, Jamal: "Remind me whether FTS is now a DbDo default for a new db and existing
+        // ones", then "Yes" to an offer). A table of your own got a search index only if you knew to choose Design
+        // Database's Search index; the templates get one at build time when the kit's rule says a table earns one. Now
+        // DbDo applies the same rule -- homerFts.recommend's, in the kit: a long-text (TEXTMARKDOWN) field of its own, or
+        // 500 records averaging 200 characters of their own text -- when a table opens, and offers the index once. Yes opens
+        // Search index with the text columns already checked, so Enter makes it; No is remembered, so the question never
+        // returns for that table. Nothing is asked of a read-only database, a view, a table that has an index or one too
+        // small to need it, nor during a test walk (HomerLaunchCheck=0), whose keys would answer the question.
+        private void offerSearchIndex()
+        {
+            try
+            {
+                if (Environment.GetEnvironmentVariable("HomerLaunchCheck") == "0") return;
+                if (db == null || !db.isOpen() || !db.hasRecordset() || db.readOnly) return;
+                string sTable = db.currentTable;
+                if (string.IsNullOrEmpty(sTable) || db.currentIsView || db.currentIsCustomQuery || DbDoManager.isHiddenTable(sTable)) return;
+                if (!isSqliteFile(db.filePath ?? "")) return;
+                string sAskedKey = (db.filePath ?? "").ToLowerInvariant() + "|" + sTable.ToLowerInvariant();
+                if (!string.IsNullOrEmpty(IniSession.read("SearchIndexOffers", sAskedKey))) return;
+                string sFts, sFtsKey;
+                if (db.fullTextIndexFor(sTable, out sFts, out sFtsKey)) return;
+                if (string.IsNullOrEmpty(db.actualPrimaryKey(sTable))) return;
+                string sWhy = searchIndexReason(sTable);
+                if (sWhy == null) return;
+                IniSession.write("SearchIndexOffers", sAskedKey, "asked " + DateTime.Now.ToString("yyyy-MM-dd"));
+                DbDoLog.write("Search index offered for " + sTable + ": " + sWhy);
+                DialogResult drAnswer = LbcMessage.show(this, sTable + " " + sWhy + ". A search index lets Filter Records (Control+F) find its records "
+                    + "by any word, with Full-text match. Make one now? You can always do it later with Design Database's Search index.",
+                    "Search Index", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (drAnswer == DialogResult.Yes) searchIndexClicked();
+            }
+            catch (Exception ex) { DbDoLog.write("Search index offer skipped: " + ex.Message); }
+        }
+
+        // searchIndexReason: why a table earns a search index by the kit's rule, as words to finish a sentence that begins
+        // with its name, or null when it does not.
+        private string searchIndexReason(string sTable)
+        {
+            List<string> lsOwn = new List<string>();
+            List<string> lsLong = new List<string>();
+            foreach (string[] aColumn in db.userColumns(sTable))
+            {
+                string sName = aColumn[0], sType = (aColumn[1] ?? "").ToUpperInvariant();
+                string sLower = sName.ToLowerInvariant();
+                if (sLower == "url" || sLower.EndsWith("_url") || sLower.EndsWith("_id")) continue;
+                if (sType != "TEXT" && sType != "TEXTLINE" && sType != "TEXTMEMO" && sType != "TEXTMARKDOWN") continue;
+                lsOwn.Add(sName);
+                if (sType == "TEXTMARKDOWN") lsLong.Add(sName);
+            }
+            if (lsOwn.Count == 0) return null;
+            if (lsLong.Count > 0) return "has a long-text field of its own, " + string.Join(", ", lsLong.ToArray());
+            string sQuoted = "\"" + sTable.Replace("\"", "\"\"") + "\"";
+            int iFound;
+            List<string[]> lCount = db.queryRowsSql("SELECT count(*) FROM " + sQuoted, 1, out iFound);
+            long iRecords = 0;
+            if (lCount.Count == 1) long.TryParse(lCount[0][0], out iRecords);
+            if (iRecords < 500) return null;
+            List<string> lsLengths = new List<string>();
+            foreach (string sColumn in lsOwn) lsLengths.Add("coalesce(length(\"" + sColumn.Replace("\"", "\"\"") + "\"), 0)");
+            List<string[]> lAverage = db.queryRowsSql("SELECT CAST(avg(" + string.Join(" + ", lsLengths.ToArray()) + ") AS INTEGER) FROM " + sQuoted, 1, out iFound);
+            long iAverage = 0;
+            if (lAverage.Count == 1) long.TryParse(lAverage[0][0], out iAverage);
+            if (iAverage < 200) return null;
+            return "has " + iRecords.ToString("N0") + " records averaging " + iAverage.ToString("N0") + " characters of text";
+        }
+
         private void searchIndexClicked()
         {
             const string sTitle = "Search Index";

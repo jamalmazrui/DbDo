@@ -11,6 +11,14 @@ Autobiography, Marcus Aurelius's Meditations), money (the Consumer Financial Pro
 stress (the National Institute of Mental Health's fact sheet and Kelly McGonigal's talk), and Duckworth's, Dweck's and
 the Labor Department's O*NET Interest Profiler for habits, learning and careers. Talks whose research is disputed say so.
 
+EXTENDED 12 December 2026 (Jamal: "see if there are valid updates to LifeSkills.db", with a shelf of success, career and
+self-help books from his Bookshare library). Those books are licensed to him alone, so none is linked or quoted; the
+public-domain ones (Hill's Law of Success, Collier's Secret of the Ages, Shinn's two books) have no stable free host or
+are not secular. What the shelf did show is four topics LifeSkills lacked -- job interviews, career change, the inner
+critic and self-determination -- so four paths and six free sources cover them: the Labor Department's CareerOneStop
+(interviews, career changers, social media), the NHS's reframing technique, the University of Kansas Self-Determination
+Inventory, and Scott Barry Kaufman's test of Maslow's self-actualization.
+
 THE SOURCES, data\LifeSkills:
     resources.tsv     one source a line: id, title, creator, publisher, topic, format, lens (the kind of evidence),
                       url, summary and the exercise

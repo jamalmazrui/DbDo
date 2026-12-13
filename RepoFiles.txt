@@ -105,6 +105,7 @@ scripts/makeBeatles.py
 scripts/makeMichaelJackson.cmd
 scripts/makeMichaelJackson.py
 # The bands (10 December 2026): makeBand builds RollingStones, Eagles and Doors from MusicBrainz, one script for every band.
+# Tupac and VanMorrison (12 December 2026): two solo careers, by the same script.
 scripts/makeBand.cmd
 scripts/makeBand.py
 # LifeSkills (3 December 2026): makeLifeSkills builds the template from the curated lists in data/LifeSkills, which travel
@@ -139,6 +140,10 @@ scripts/makeRecipeTrail.py
 # population estimates, downloaded at build time and kept here: see LocalFiles.txt.
 scripts/makeAmericanPlaces.cmd
 scripts/makeAmericanPlaces.py
+# MLB (12 December 2026): makeMLB builds the template from the Lahman Baseball Database, downloaded at build time and
+# kept here: see LocalFiles.txt.
+scripts/makeMLB.cmd
+scripts/makeMLB.py
 # BestBooks (12 December 2026): makeBestBooks builds the template from ChatGPT's lists of the year's best books, kept in
 # data/BestBooks, which travel with it.
 data/BestBooks/

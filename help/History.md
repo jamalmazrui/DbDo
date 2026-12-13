@@ -5,14 +5,24 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 12 December 2026, night -- LifeSkills grows
+
+- **LifeSkills has four new practice paths and six new free sources.** Prepare for an interview, Plan a career change, Answer your inner critic and Steer your own life use the Department of Labor's interview, career-changer and social media guidance, the NHS's catch-it, check-it, change-it technique, the University of Kansas's free self-determination questionnaire for adults with and without disabilities, and a psychologist's update of Maslow's self-actualization, alongside sources LifeSkills already had. It now has 14 paths and 48 sources.
+
+## 12 December 2026, evening -- baseball, Tupac and Van Morrison
+
+- **MLB is new in the library.** Major League Baseball from 1871 on, with the Negro Leagues, from the Lahman Baseball Database: every player, team season, batting, pitching and fielding line, manager, award, All-Star selection, Hall of Fame ballot, postseason series, salary, college and ballpark. A player's notes sum up his life and career, and views rank the career leaders and list every World Series, Most Valuable Player and Hall of Famer.
+- **Tupac and VanMorrison are new in the library,** each one artist's whole career with the groups he recorded with, built from MusicBrainz like the band databases, with the same tables, keys and searches.
+
 ## 12 December 2026, late afternoon -- picking settings
 
+- **DbDo offers a search index when a table earns one.** When you open a table of your own with a long-text field, or 500 records averaging 200 characters of text, and it has no search index, DbDo asks once whether to make one; Yes opens Search index with the columns checked, so Enter makes it. Templates already get theirs at build time by the same rule.
 - **Control+F2 opens a pick box in Edit Settings,** beside F4 and Alt+DownArrow, so General Options picks the UI mode and the separators with the same key as Pick Value in a record form. EdSharp and FileDir's Edit Settings pick the same way. Needs HomerDev 1.456.0.
 
 ## 12 December 2026, afternoon -- who the prize winners are
 
 - **The window lists say what is inside.** In Open Table (Control+T), Open View (Control+Shift+T) and Current Windows (F4), each item now follows the table's name with how many records it has and the columns its window shows, such as "articles, 51 records (title, writer, issue)". Current Windows counts the records a window's filter leaves.
-- **The award databases say who the winners are.** In ArtAwards, JournalismAwards, ScienceAwards and SportsAwards, each winner now has a few words on who they are, the year they died, what they do and their other awards, from Wikidata, and the opening of their Wikipedia article in the notes. BookAwards, FilmAwards and MusicAwards gain a people table of the authors, illustrators, directors, screenwriters, performers, composers and lyricists of the winning works, each linked to the works, so Enter goes from a book to its author and from the author to the author's winning books. Two views in each show who made the most winners and where they come from.
+- **The award databases say who the winners are.** In ArtAwards, JournalismAwards, ScienceAwards and SportsAwards, each winner now has a few words on who they are, the year they died, what they do and their other awards, from Wikidata, and the opening of their Wikipedia article in the notes. BookAwards, FilmAwards and MusicAwards gain a creators table of the authors, illustrators, directors, screenwriters, performers, composers and lyricists of the winning works, each linked to the works, so Enter goes from a book to its author and from the author to the author's winning books. Two views in each show who made the most winners and where they come from. The creators table can be searched by word with Full-text match. It is named creators, not people, so its first letter is its own among the tables.
 - **Builds say when they really convert.** A database built from documents now says it is converting a large file only when it has not been converted before; it says how many files came from the store of converted copies kept on your computer, which is never published.
 
 ## 12 December 2026, early afternoon -- AmericanPlaces in the library, and more views

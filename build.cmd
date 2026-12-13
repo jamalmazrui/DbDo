@@ -703,6 +703,18 @@ if exist "!sHere!scripts\makeBestBooks.py" (
   echo BestBooks: exit code !iBest!>> "!log!"
   if not "!iBest!"=="0" echo BestBooks.db was not built; its log in logs names why. The build goes on.
 )
+rem MLB (12 December 2026, Jamal: "Go with MLB.db"). makeMLB fills templates\MLB\MLB.db with Major League Baseball from
+rem 1871 on, the Negro Leagues too, from the Lahman Baseball Database (CC BY-SA 3.0): SABR's newest release, else the
+rem Chadwick Baseball Databank on GitHub. The files are kept in data\MLB\cache and fetched again after 90 days; the first
+rem run downloads about 50 MB. --due returns at once otherwise. It is a library download, not shipped by Setup. A
+rem failure is reported and logged but does not stop the build.
+if exist "!sHere!scripts\makeMLB.py" (
+  echo MLB: python scripts\makeMLB.py --due>> "!log!"
+  python "!sHere!scripts\makeMLB.py" --due
+  set "iMlb=!errorlevel!"
+  echo MLB: exit code !iMlb!>> "!log!"
+  if not "!iMlb!"=="0" echo MLB.db was not built; its log in logs names why. The build goes on.
+)
 rem AWARDS (4 December 2026, Jamal: "Extend, enhance, optimize, and add these as free optional dbs in DbDoLibrary").
 rem makeAwards builds the seven award databases -- ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards
 rem and SportsAwards, alike
