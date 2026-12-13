@@ -248,27 +248,44 @@ def fresh(sPath):
     return os.path.isfile(sPath) and (time.time() - os.path.getmtime(sPath)) < iRefreshDays * 86400
 
 
-def boxItems(sUrl, oKb, iDepth=0):
-    """[(name, file id)] of the files a Box share page lists, reading one level of folders too."""
-    bPage = fetchBytes(sUrl, oKb)
-    if not bPage: return []
-    sPage = bPage.decode("utf-8", "replace")
+def boxPageItems(sPage):
+    """[(kind, id, name)] of the items one Box share page names."""
     lItems = re.findall(r'"typedID"\s*:\s*"([fd])_(\d+)"[^{}]*?"name"\s*:\s*"([^"]+)"', sPage)
     lItems += [(t[1], t[2], t[0]) for t in re.findall(r'"name"\s*:\s*"([^"]+)"[^{}]*?"typedID"\s*:\s*"([fd])_(\d+)"', sPage)]
-    if not lItems:
-        # A single shared file names itself with itemID and itemName.
-        mId, mName = re.search(r'"itemID"\s*:\s*"?(\d+)', sPage), re.search(r'"itemName"\s*:\s*"([^"]+)"', sPage)
-        if mId: lItems = [("f", mId.group(1), mName.group(1) if mName else "lahman.zip")]
-    oKb.log("BOX %s: %d bytes, %d items: %s" % (sUrl, len(bPage), len(lItems), ", ".join("%s_%s %s" % t for t in lItems[:40])))
-    if not lItems:
-        iAt = max(sPage.find("typedID"), sPage.find("itemID"), 0)
-        oKb.log("BOX page shows no items; near the first id it reads %r" % sPage[iAt:iAt + 400])
-    lFiles, setSeen = [], set()
+    return lItems
+
+
+def boxItems(sUrl, oKb, iDepth=0):
+    """[(name, file id)] of the files a Box share lists, on every page of it, reading one level of folders too.
+    EVERY PAGE (13 December 2026). The first build with Box found 20 CSV files and a folder: AllstarFull, AwardsPlayers
+    and AwardsSharePlayers were missing, so MLB had no awards. Box shows a shared folder 20 items to a page, so the
+    rest are on ?page=2 and after; pages are read until one adds nothing new (or pageCount, when the page gives it)."""
+    lItems, setSeen, iPages = [], set(), 1
+    for iPage in range(1, 21):
+        bPage = fetchBytes(sUrl if iPage == 1 else sUrl + ("&" if "?" in sUrl else "?") + "page=%d" % iPage, oKb)
+        if not bPage: break
+        sPage = bPage.decode("utf-8", "replace")
+        if iPage == 1:
+            mCount = re.search(r'"pageCount"\s*:\s*(\d+)', sPage)
+            iPages = int(mCount.group(1)) if mCount else 0
+            oKb.log("BOX %s: pageCount %s" % (sUrl, iPages or "not given"))
+        lNew = [t for t in boxPageItems(sPage) if (t[0], t[1]) not in setSeen]
+        if iPage == 1 and not lNew:
+            # A single shared file names itself with itemID and itemName.
+            mId, mName = re.search(r'"itemID"\s*:\s*"?(\d+)', sPage), re.search(r'"itemName"\s*:\s*"([^"]+)"', sPage)
+            if mId: lNew = [("f", mId.group(1), mName.group(1) if mName else "lahman.zip")]
+            else:
+                iAt = max(sPage.find("typedID"), sPage.find("itemID"), 0)
+                oKb.log("BOX page shows no items; near the first id it reads %r" % sPage[iAt:iAt + 400])
+        oKb.log("BOX %s page %d: %d bytes, %d new items: %s" % (sUrl, iPage, len(bPage), len(lNew), ", ".join("%s_%s %s" % t for t in lNew)))
+        if not lNew: break
+        for t in lNew: setSeen.add((t[0], t[1]))
+        lItems += lNew
+        if iPages and iPage >= iPages: break
+    lFiles = []
     for sKind, sId, sName in lItems:
-        if (sKind, sId) in setSeen: continue
-        setSeen.add((sKind, sId))
         if sKind == "f": lFiles.append((sName, sId))
-        elif iDepth == 0: lFiles += boxItems("%s/s/%s/folder/%s" % (sBoxHost, sBoxShare, sId), oKb, 1)
+        elif iDepth == 0: lFiles += [t for t in boxItems("%s/s/%s/folder/%s" % (sBoxHost, sBoxShare, sId), oKb, 1) if t[1] not in set(x[1] for x in lFiles)]
     return lFiles
 
 
@@ -278,6 +295,11 @@ def fromBox(oKb):
     setWanted = set(s.lower() for s in lsFiles)
     for sName, sId in boxItems("%s/s/%s" % (sBoxHost, sBoxShare), oKb):
         sLower = os.path.basename(sName).lower()
+        if sLower.startswith("readme") and sLower.endswith(".txt"):
+            bReadme = fetchBytes("%s/index.php?rm=box_download_shared_file&shared_name=%s&file_id=f_%s" % (sBoxHost, sBoxShare, sId), oKb)
+            if bReadme: oKb.log("README %s:\n%s" % (sName, bReadme.decode("utf-8", "replace")[:6000]))
+            continue
+        if sLower in dGot or sLower in set(s.lower() for s in dGot): continue
         if not (sLower in setWanted or sLower.endswith(".zip")): continue
         bData = fetchBytes("%s/index.php?rm=box_download_shared_file&shared_name=%s&file_id=f_%s" % (sBoxHost, sBoxShare, sId), oKb)
         if not bData: continue
@@ -345,6 +367,14 @@ def gather(bOffline, oKb):
                 open(os.path.join(sCache, sName), "wb").write(bData)
                 dFrom[sName] = sWhere
         if lGood: oKb.log("CHOSEN %s, last season %d" % (lGood[0][0], lastSeason(lGood[0][1])))
+        # A TABLE FROM AN OLDER SOURCE IS SAID PLAINLY (13 December 2026): the first Box build took AllstarFull from a
+        # copy that ends in 2022 beside SABR's 2025, so the All-Star list stopped three seasons early, unremarked.
+        if lGood:
+            iChosen = lastSeason(lGood[0][1])
+            for sWhere, dGot in lGood[1:]:
+                iOlder = lastSeason(dGot)
+                for sName in sorted(s for s in dFrom if dFrom[s] == sWhere):
+                    if iOlder < iChosen: oKb.log("OLDER %s came from %s, which ends in %d, not %d; it is the only source that had it" % (sName, sWhere, iOlder, iChosen))
     for sName in lsFiles:
         sPath = os.path.join(sCache, sName)
         if os.path.isfile(sPath):

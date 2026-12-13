@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026 -- every page of baseball
+
+- **MLB gets its awards and All-Star games.** SABR's Box page shows 20 files at a time, so the first build missed the three on its next page -- the award winners, the award votes and the All-Star selections -- and took the All-Star list from an older copy ending in 2022. The build now reads every page, logs SABR's readme, and says plainly when any table comes from a source older than the rest.
+
 ## 12 December 2026, late night -- baseball's new address
 
 - **MLB finds its data again.** SABR now shares the Lahman Baseball Database through a Box page rather than a direct link, and the Chadwick Baseball Databank has left GitHub, so the first build found nothing. The build now reads SABR's Box page and downloads the files it lists, and falls back to GitHub copies of the Databank, taking the one with the latest season. Its log names the source it chose and the last season.
