@@ -1983,13 +1983,13 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 3: Control+Shift+I
+### Step 3: Control+O
 
-Control plus Shift plus I, Import, builds a DbDo database from another file: a spreadsheet, an Access file, or, as here, a CSV file of comma-separated values.
+Control plus O, Open Database, opens any file as a database: a spreadsheet, an Access file, or, as here, a CSV file of comma-separated values. DbDo works on a copy, so the file itself changes only if I save.
 
 Screen reader:
 
-- Import into a new DbDo database
+- Open Database
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1999,7 +1999,7 @@ I type where the passenger list is, in DbDo's own folder, and press Enter.
 
 Screen reader:
 
-- Imported titanic.csv into a new DbDo database
+- Opened titanic.csv for editing
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -2061,7 +2061,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 11: Alt+A
 
-Alt plus A goes to the age box. I type greater than 35, and press Enter.
+Each box takes Alt and the first letter of its column, when no box before it has that letter. Alt plus A goes to the age box. I type greater than 35, and press Enter.
 
 Screen reader:
 
@@ -2223,11 +2223,15 @@ Screen reader:
 
 - Histogram
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 28: Enter
 
-### Step 28: Control+Shift+X
+I type a g, for age, and press Enter.
 
-Escape. To hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
+The chart opens in the web browser, so DbDo says nothing new here; the walk brings DbDo back to the front.
+
+### Step 29: Control+Shift+X
+
+Back in DbDo, to hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
 
 Screen reader:
 
@@ -2235,19 +2239,19 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 29
+### Step 30
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 30
+### Step 31
 
-Bring in a file.
+Open a file as a database.
 
 Screen reader:
 
-- Import: Control plus Shift plus I
+- Open Database: Control plus O
 
-### Step 31
+### Step 32
 
 Keep only some records.
 
@@ -2255,7 +2259,7 @@ Screen reader:
 
 - Filter Records: Control plus F
 
-### Step 32
+### Step 33
 
 Choose the columns, and their order.
 
@@ -2264,7 +2268,7 @@ Screen reader:
 - Show Columns: Alt plus S
 - Order Records: Alt plus O
 
-### Step 33
+### Step 34
 
 Report on the grid: a profile, groups, a cross-tab, counts.
 
@@ -2272,7 +2276,7 @@ Screen reader:
 
 - Generate Statistics: Alt plus Shift plus S
 
-### Step 34
+### Step 35
 
 Chart it for others.
 
@@ -2280,7 +2284,7 @@ Screen reader:
 
 - Generate Graphics: Alt plus Shift plus G
 
-### Step 35
+### Step 36
 
 Hand it on.
 

@@ -27,9 +27,9 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Control plus Shift plus I, Import, builds a DbDo database from another file: a spreadsheet, an Access file, or, as here, a CSV file of comma-separated values.
-Key=Control+Shift+I
-Hear=Import into a new DbDo database
+Say=Control plus O, Open Database, opens any file as a database: a spreadsheet, an Access file, or, as here, a CSV file of comma-separated values. DbDo works on a copy, so the file itself changes only if I save.
+Key=Control+O
+Hear=Open Database
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -37,7 +37,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=I type where the passenger list is, in DbDo's own folder, and press Enter.
 Type=C:\Program Files\DbDo\data\titanic.csv
 Key=Enter
-Hear=Imported titanic.csv into a new DbDo database
+Hear=Opened titanic.csv for editing
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -83,7 +83,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Alt plus A goes to the age box. I type greater than 35, and press Enter.
+Say=Each box takes Alt and the first letter of its column, when no box before it has that letter. Alt plus A goes to the age box. I type greater than 35, and press Enter.
 Key=Alt+A
 Hear=age
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -201,11 +201,18 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=Control plus Enter asks which number column; a g for age, and Enter. DbDo draws the chart and opens a web page that says it in words, bar by bar, with the numbers as a table.
 Key=Control+Enter
 Hear=Histogram
+
+[step]
+
+Say=I type a g, for age, and press Enter.
+Type=ag
+Key=Enter
+Note=The chart opens in the web browser, so DbDo says nothing new here; the walk brings DbDo back to the front.
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Escape. To hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
+Say=Back in DbDo, to hand the data itself on, Control plus Shift plus X, Export Data, writes what the grid shows to a file: Excel, CSV, Markdown, a web page and more.
 Before=Escape
 Key=Control+Shift+X
 Hear=Export Data
@@ -220,9 +227,9 @@ Hear=
 
 [step]
 
-Say=Bring in a file.
+Say=Open a file as a database.
 Key=
-Hear=Import: Control plus Shift plus I
+Hear=Open Database: Control plus O
 
 [step]
 

@@ -283,23 +283,28 @@ namespace DbDo
 
         private bool saveRecordedMacro()
         {
-            string sName, sPath;
-            TextBox txtName;
+            string sDescription, sName, sPath;
+            TextBox txtDescription, txtName;
             if (macroSession.bPlaying || macroSession.bRecording) throw new InvalidOperationException("Stop the macro before saving it.");
             if (macroSession.iCount == 0) throw new InvalidOperationException("There is no macro to save. Record one first.");
             using (LbcDialog lbcDialog = new LbcDialog("Save Macro", this))
             {
                 lbcDialog.addLabel("Macro &name:");
                 txtName = lbcDialog.addTextBox(macroSession.sName, "The name is also the file's name in the Scripts folder.");
+                // ONE SENTENCE SAYING WHAT IT IS FOR (13 December 2026): kept in the macro file as Description, and said by
+                // Shift+F1 on the macro in Invoke Script's list and the Database Overview's Scripts list. It may be left empty.
+                lbcDialog.addLabel("&Description, one sentence:");
+                txtDescription = lbcDialog.addTextBox(macroSession.sDescription, "What the macro does, such as: Goes to the tenth record of the list.");
                 if (!lbcDialog.runOkCancel()) { Say.sayForced("Not saved. Save Macro saves it later."); return false; }
                 sName = txtName.Text.Trim();
+                sDescription = txtDescription.Text.Trim();
             }
             if (string.IsNullOrEmpty(sName) || sName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || sName == "." || sName == ".." || sName.EndsWith(".") || sName.Length > 100)
                 throw new ArgumentException("Give the macro a name of at most 100 characters that a file name can hold.");
             sPath = Path.Combine(ScriptHelper.getScriptDir(), sName + ".inix");
             if (File.Exists(sPath) && !MacroSession.isMacroFile(sPath)) throw new IOException("A settings file already has that name. Choose another.");
             if (File.Exists(sPath) && LbcMessage.show(this, "Replace the macro " + sName + "?", "Save Macro", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
-            macroSession.save(sPath, sName);
+            macroSession.save(sPath, sName, sDescription);
             Say.sayForced("Macro saved: " + sName + ".");
             return true;
         }

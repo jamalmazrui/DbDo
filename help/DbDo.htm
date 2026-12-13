@@ -1268,13 +1268,16 @@ every field, including the ones DbDo keeps: the id, added, edited, look,
 prime and marked. Both leave out empty fields, so Tab lands only on what
 the record says. In either one, Control+Page Down and Control+Page Up go
 to the next and previous record, and Escape or Enter closes it.
-<strong>New Record</strong> (Control+N) opens the same form, empty.
-<strong>Edit Cell</strong> (F2) edits just the current cell.
-<strong>Open Cell Value</strong> (Control+Shift+Enter) opens the url,
-file or folder a cell names: Enter goes into a record’s related records,
-and Control+Shift+Enter goes out to what the cell points at, as in
-FileDir. <strong>Browse HTML</strong> (Control+Shift+H) shows the
-record’s Markdown field, such as an In Brief article in
+<strong>New Record</strong> (Control+N) opens the same form, empty. In
+each of these forms, and in Filter Records’ boxes, Alt and a field’s
+first letter go to its box, such as Alt+A for age, when no box before it
+starts with that letter; a field whose letters are all taken has none,
+and Tab still reaches it. <strong>Edit Cell</strong> (F2) edits just the
+current cell. <strong>Open Cell Value</strong> (Control+Shift+Enter)
+opens the url, file or folder a cell names: Enter goes into a record’s
+related records, and Control+Shift+Enter goes out to what the cell
+points at, as in FileDir. <strong>Browse HTML</strong> (Control+Shift+H)
+shows the record’s Markdown field, such as an In Brief article in
 TalkingBookTopics, as a web page in your browser, with real headings,
 lists and links to follow. It finds the field itself, so the field need
 not be a shown column. Empty Markdown fields are skipped: when only one
@@ -2152,7 +2155,7 @@ Harrison Songs, Graphics Category Bar Chart, January 1969, Largest Track
 Lists, Latest Releases, Playable Songs, Search Recording Credits,
 Statistics Category Frequency, This Week in History.</li>
 </ul>
-<p><strong>BestBooks</strong> (13 views):</p>
+<p><strong>BestBooks</strong> (14 views):</p>
 <ul>
 <li><strong>awards by writer</strong> – Each writer with awards, with
 the awards Wikidata lists, the most decorated first.</li>
@@ -2170,6 +2173,9 @@ chose, most first.</li>
 of the year’s best books it published, most first.</li>
 <li><strong>books by status</strong> – Each reading status you have set,
 with how many books have it.</li>
+<li><strong>books most recommended</strong> – Each book with the lists
+that chose it and a link to all its editions on Amazon, the most
+recommended first.</li>
 <li><strong>books on most lists</strong> – Each book with how many lists
 chose it, most first.</li>
 <li><strong>books with writers</strong> – Each book with its writers and
@@ -2184,7 +2190,8 @@ access, its Internet Archive copy, and searches for it at libraries,
 Libro.fm and OverDrive.</li>
 <li><strong>writers by country</strong> – Each country the writers are
 citizens of, with how many writers, most first.</li>
-<li>Reports, for Run Report (Alt+Shift+R): Reading List.</li>
+<li>Reports, for Run Report (Alt+Shift+R): Best Books of 2026, Reading
+List.</li>
 <li>Scripts, for Invoke Script (Alt+V): Graphics Genre Bar Chart, On
 Both Publications, Ranked Lists, Statistics Year Summary, Translated
 Books, Want to Read, Writers With Awards.</li>
@@ -4244,13 +4251,53 @@ only when the field has a value, so an empty field leaves no line.</li>
 <li><code>{{sum records "pages"}}</code> – a total; <code>avg</code>,
 <code>min</code> and <code>max</code> work the same way.</li>
 <li><code>{{today}}</code> – the date.</li>
+<li><code>{{#eachSorted records "title"}}</code> …
+<code>{{/eachSorted}}</code> – the records again in another order, for
+an appendix. Titles are sorted as in a library, without a leading A, An
+or The; add <code>"surname"</code>, as in
+<code>{{#eachSorted records "author" "surname"}}</code>, to sort names
+by surname.</li>
+<li><code>{{anchor "book" title}}</code> – an id for a heading, such as
+book-the-wager, to link to:
+<code>[{{title}}](#{{anchor "book" title}})</code>.
+<code>{{headingId "book" title}}</code> writes the same id in braces,
+<code>{#book-the-wager}</code>, at the end of the heading’s line, so the
+table of contents, the appendixes and the Word file can all reach
+it.</li>
 <li><code>{{!-- a note --}}</code> – a comment, omitted from
 output.</li>
 </ul>
 <p>A tag alone on its line leaves no line behind, so spacing and
-indentation are yours to choose. Reports are saved as Markdown, which
-you can convert to HTML, DOCX, or PDF. Developer.md describes the
+indentation are yours to choose. Run Report saves a report as Markdown,
+a Word document or a web page; choose the kind in the Save as type box.
+A Word document or a web page comes with the Markdown beside it, under
+the same name, so one save gives you both. Developer.md describes the
 language in full, with examples.</p>
+<p><strong>What each part of a database is for.</strong> Every part can
+say what it is for in one sentence, which Shift+F1 says in the lists
+that offer it: Run Report’s reports, Invoke Script’s and Edit Script’s
+scripts and macros, Open View’s views, and the Database Overview’s
+lists. Where the sentence lives depends on the part:</p>
+<ul>
+<li><strong>The database, its tables, views, fields, indexes and
+triggers</strong> – a row of defs, with tbl the part’s name, fld the
+field’s name or empty, and the sentence in descrip. DbDo’s build gives
+each of its own indexes and triggers a sentence there; one you write
+yourself is never replaced.</li>
+<li><strong>A report</strong> – its front matter’s
+<code>description:</code> line.</li>
+<li><strong>A macro</strong> – the Description that Save Macro asks
+for.</li>
+<li><strong>A script or a settings file</strong> – its first comment,
+such as
+<code>-- Ranked-Lists.sql -- TIME's numbered lists, best first.</code>
+The file’s name and the dashes after it are left out when it is said. A
+line such as
+<code>-- Description: TIME's numbered lists, best first.</code> near the
+top works too.</li>
+</ul>
+<p>A file keeps its own sentence, so the sentence goes with it when the
+file is copied or carried in the database’s files table.</p>
 <h3 id="the-.inix-configuration-format">The .inix configuration
 format</h3>
 <p>DbDo’s own settings and several data files use
@@ -4869,14 +4916,17 @@ on a book lists the lists that chose it, and Enter on a list its books;
 TIME’s lists keep their ranks. Control+Shift+U opens a Kindle search for
 a book, and its audio_search field an Audible one. Set a book’s status
 to want to read, reading or read, or mark it, and the Reading-List
-report writes up your list; On-Both-Publications finds the books both
-magazines chose. Each book also has the facts free public catalogs give:
-its published date, pages and ISBN, and its e-book access, such as for
-print-disabled readers through the Internet Archive, which
-Accessible-Editions lists. Searches find it at WorldCat, OverDrive
-(Libby), Libro.fm and Audible. A writers table holds each writer’s
-description, birth, countries, occupations and awards, from Wikidata,
-and the opening of their Wikipedia article.</li>
+report writes up your list; the Best Books of 2026 report writes the
+year’s round-up, by kind of book with the most recommended first, each
+title linked to its editions on Amazon, ready to save as a Word document
+to send; On-Both-Publications finds the books both magazines chose. Each
+book also has the facts free public catalogs give: its published date,
+pages and ISBN, and its e-book access, such as for print-disabled
+readers through the Internet Archive, which Accessible-Editions lists.
+Searches find it at WorldCat, OverDrive (Libby), Libro.fm and Audible. A
+writers table holds each writer’s description, birth, countries,
+occupations and awards, from Wikidata, and the opening of their
+Wikipedia article.</li>
 <li><strong>BookAwards</strong> – English-language books that won a top
 book prize, from the Booker and the Pulitzer to the Hugo and the
 Newbery; its own section below says more.</li>

@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, evening -- a sentence for every part, a letter for every box, the year's best books
+
+- **Every part of a database can say what it is for, and Shift+F1 says it.** A table, view, field, index or trigger has its sentence in defs. A report, script, macro or settings file has it in its own opening lines, so it goes wherever the file goes. Invoke Script and Edit Script now say a script's or macro's sentence on Shift+F1, as Run Report and the Database Overview do. Save Macro asks for a one-sentence description. The template build gives each index and trigger a sentence and logs any table, view or field that has none.
+- **Run Report saves Word and web pages too.** Choose Word document or Web page in the Save as type box, and DbDo writes the Markdown beside it under the same name. One save gives you a file to paste from and a file to attach.
+- **BestBooks has a round-up of the year.** The Best Books of 2026 report lists the 106 books by kind, the most recommended first, each title linked to all its editions on Amazon. It has a table of contents, an appendix by title and one by author. A new view, books most recommended, counts and names the lists that chose each book.
+- **Every box in a record form has its Alt letter again.** Add Table has always promised that a field's first letter is its Alt letter in the record form, but the boxes had lost their letters. Now each box in Edit Record, New Record, Inspect Record and Filter Records takes the first letter of its name, or of a later word in it, when no box before it has that letter. So Alt+A goes to age. A box whose letters are all taken goes without one, and Tab still reaches it. When a field takes H, Help keeps F1.
+- **Tutorial 8, Analyze a Dataset, opens the passenger list the way DbDo does now.** Its first film heard 6 of 24 lines. It pressed Import, which now brings a table into the open database, and Alt+A, which had no box to go to. It now opens titanic.csv with Control+O, gives age its Alt letter, and types age for the histogram.
+- **Record Properties has no ellipsis.** It only shows the record, so the release check asked for the plain name.
+
 ## 13 December 2026, afternoon -- Database Overview, Unique Rows, Natural order
 
 - **Go to Record takes a column too.** Control+G with 42, 3 -- or 42,3 -- goes to record 42 and the third column shown; , 3 moves only the column.

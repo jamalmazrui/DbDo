@@ -12190,10 +12190,21 @@ namespace DbDo
                 catch { }
             }
 
+            // A LETTER FOR EVERY BOX (13 December 2026). The record and filter forms gave their boxes no Alt letter, so
+            // Tutorial 8's "Alt plus A goes to the age box" beeped and the 35 went into passengerid. Each box now takes
+            // the kit's trigger letter by the house rule -- the first letter of its first word, else of a later word,
+            // never from inside a word, never one an earlier box holds -- so a long form is a keystroke from any field
+            // rather than a run of Tabs. A box whose letters are all taken goes without, and Tab still reaches it. A
+            // column name that holds an ampersand keeps it as text (&&) and takes no letter.
+            List<string> lsBoxLabels = new List<string>();
+            foreach (string sColName in lColumns) lsBoxLabels.Add((sColName ?? "").IndexOf('&') >= 0 ? "" : (sColName ?? ""));
+            List<string> lsBoxMarked = LbcDialog.markTriggerLetters(lsBoxLabels);
             for (int i = 0; i < lColumns.Count; i++)
             {
                 string sCol = lColumns[i];
                 lColumnNames.Add(sCol);
+                string sBoxLabel = (sCol ?? "").IndexOf('&') >= 0 ? sCol.Replace("&", "&&")
+                    : (i < lsBoxMarked.Count && lsBoxMarked[i].Length > 0 ? lsBoxMarked[i] : sCol);
                 string sValue = (dInitial != null && dInitial.ContainsKey(sCol))
                                 ? dInitial[sCol] : "";
                 bool bEditable = (lEditable == null
@@ -12290,12 +12301,12 @@ namespace DbDo
                 if (bMultiline)
                 {
                     // Multi-line memo: label on the row above.
-                    tb = dlg.addMemoBox(sCol + ":", sDisplay, sTip);
+                    tb = dlg.addMemoBox(sBoxLabel + ":", sDisplay, sTip);
                 }
                 else
                 {
                     // Single-line: label and textbox on one row.
-                    tb = dlg.addInlineInputBox(sCol, sDisplay, sTip);
+                    tb = dlg.addInlineInputBox(sBoxLabel, sDisplay, sTip);
                 }
                 if (!bEditable) tb.ReadOnly = true;
                 // THE FIELD'S PATTERN, CHECKED BY LBC WHEN OK IS PRESSED (3 November 2026): the defs pattern or the
@@ -16392,7 +16403,7 @@ namespace DbDo
             // way to read a record: pressed twice, one box of lines to arrow down through. Table Properties moves to
             // Alt+Shift+Enter, the properties of the larger thing, the table.
             miRecShow        = addItem(miQuery, "&Inspect Record...",  "Inspect Record",   Keys.Control | Keys.I,          recShowClicked);
-            miRecProperties  = addItem(miQuery, "Record Properties...", "Record Properties", Keys.Alt | Keys.Enter,       recPropertiesClicked);
+            miRecProperties  = addItem(miQuery, "Record Properties", "Record Properties", Keys.Alt | Keys.Enter,          recPropertiesClicked);   // no ellipsis: a read-only form that only shows the record (13 December 2026, the check's menu-names rule)
             miSchemaProperties  = addItem(miQuery, "Table Properties",              "Table Properties",  Keys.Alt | Keys.Shift | Keys.Enter, schemaPropertiesClicked);
             miRecRelated     = addItem(miQuery, "&Related Records...",   "Related Records",  Keys.None,                        recRelatedClicked);
             miSchemaShow     = addItem(miQuery, "Show Schema",         "Show Schema",   Keys.None,                        schemaShowClicked);
@@ -27125,6 +27136,7 @@ namespace DbDo
                 dReports[sLabel] = oOne;
                 lsLabels.Add(sLabel);
                 string sAbout = oOne.setting("description");
+                if (sAbout.Length == 0) sAbout = Homer.Util.summaryOf(sFile);
                 if (sAbout.Length > 0) dHints[sLabel] = sAbout;
             }
             if (lsLabels.Count == 0) { LbcMessage.show(this, "No report could be read. The log says why.", "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -27163,7 +27175,12 @@ namespace DbDo
                 // reads a dialog's title as it opens, where speech just before it would be cut off.
                 int iFailed = oReport.lsProblems.Count;
                 dlgOut.Title = iFailed == 0 ? "Save report" : "Save report, " + Str.plural("calculation", iFailed) + " failed, the log names " + (iFailed == 1 ? "it" : "them");
-                dlgOut.Filter = (sType == "md" ? "Markdown (*.md)|*.md" : sType + " file (*." + sType + ")|*." + sType) + "|All Files (*.*)|*.*";
+                // WORD AND WEB PAGE TOO (13 December 2026, Jamal: a report "in both a .md and a .docx format", the Word file to
+                // copy as rich text with FileDir or attach to a message). A Markdown report may be saved as a Word document or a
+                // web page: DbDo writes the Markdown under the same name beside it, then the kit's conversion -- Pandoc, by the
+                // routes every Homer app uses -- makes the other, so one save leaves both files.
+                dlgOut.Filter = (sType == "md" ? "Markdown (*.md)|*.md|Word document, with the Markdown beside it (*.docx)|*.docx|Web page, with the Markdown beside it (*.htm)|*.htm"
+                                               : sType + " file (*." + sType + ")|*." + sType) + "|All Files (*.*)|*.*";
                 dlgOut.DefaultExt = sType;
                 dlgOut.FileName = sPicked.Replace(' ', '-') + "." + sType;
                 dlgOut.InitialDirectory = IniFolders.bestDirectory(IniFolders.exportFolder, db.filePath);
@@ -27171,9 +27188,18 @@ namespace DbDo
                 IniFolders.exportFolder = Path.GetDirectoryName(dlgOut.FileName);
                 try
                 {
-                    File.WriteAllText(dlgOut.FileName, sText, new UTF8Encoding(true));
-                    DbDoLog.write("Run Report: " + sPicked + " -> " + dlgOut.FileName);
-                    ScriptHelper.openInEditor(dlgOut.FileName);
+                    string sChosen = dlgOut.FileName;
+                    string sChosenExt = Path.GetExtension(sChosen).TrimStart('.').ToLowerInvariant();
+                    bool bConvert = sType == "md" && (sChosenExt == "docx" || sChosenExt == "htm" || sChosenExt == "html");
+                    string sMarkdownFile = bConvert ? Path.ChangeExtension(sChosen, ".md") : sChosen;
+                    File.WriteAllText(sMarkdownFile, sText, new UTF8Encoding(true));
+                    DbDoLog.write("Run Report: " + sPicked + " -> " + sMarkdownFile);
+                    if (!bConvert) { ScriptHelper.openInEditor(sChosen); return; }
+                    string sConvertError;
+                    bool bMade = Homer.Conversion.convert(sMarkdownFile, sChosen, out sConvertError) && File.Exists(sChosen);
+                    DbDoLog.write("Run Report: the kit's conversion to " + sChosen + (bMade ? " succeeded" : " failed: " + sConvertError));
+                    if (!bMade) { ErrorDialog.show(this, "Run Report", "The Markdown is saved as " + Path.GetFileName(sMarkdownFile) + ", but the " + sChosenExt + " file could not be made: " + sConvertError); return; }
+                    Say.sayForced("Saved " + Path.GetFileName(sChosen) + " and " + Path.GetFileName(sMarkdownFile) + ".");
                 }
                 catch (Exception ex) { ErrorDialog.show(this, "Run Report", ex.Message); }
             }
@@ -32759,9 +32785,11 @@ namespace DbDo
             return lsOut ?? new List<string>();
         }
 
-        // overviewScriptHint: a script's first comment line, as the file itself says what it does.
+        // overviewScriptHint: what a script or macro says it is for, by the kit's one rule for every file (13 December 2026).
         private static string overviewScriptHint(string sPath)
         {
+            string sSummary = Homer.Util.summaryOf(sPath);
+            if (sSummary.Length > 0) return sSummary;
             try
             {
                 int iRead = 0;
@@ -39651,6 +39679,9 @@ namespace DbDo
                 {
                     dlg.addLabel("&Script name:");
                     ListBox lb = dlg.addListBox(aNames, aNames[0], null);
+                    // SHIFT+F1 SAYS WHAT A SCRIPT OR MACRO IS FOR (13 December 2026): the sentence its own opening lines give,
+                    // read by the kit's Util.summaryOf -- a macro's Description, a script's first comment.
+                    Homer.LbcHints.setItemDescriber(lb, delegate(string sItem) { string sP; return dScripts.TryGetValue(sItem, out sP) ? Homer.Util.summaryOf(sP) : ""; });
                     if (!dlg.runOkCancel()) return;
                     if (lb.SelectedItem == null) return;
                     sName = lb.SelectedItem.ToString();
@@ -39723,6 +39754,11 @@ namespace DbDo
                 {
                     dlg.addLabel("&Script name:");
                     ListBox lb = dlg.addListBox(aChoices, aChoices[0], null);
+                    Homer.LbcHints.setItemDescriber(lb, delegate(string sItem)
+                    {
+                        if (sItem == NewScriptSentinel) return "Make a new script, named in the Save dialog that follows.";
+                        string sP; return dExisting.TryGetValue(sItem, out sP) ? Homer.Util.summaryOf(sP) : "";
+                    });
                     if (!dlg.runOkCancel()) return;
                     if (lb.SelectedItem == null) return;
                     sPicked = lb.SelectedItem.ToString();

@@ -588,6 +588,111 @@ def conformViews(oDb, sRoot):
         log("VIEWS " + sRoot + ": " + plural(len(lsKept), "view") + " in place" + ((", " + str(len(lsLeftOut)) + " left out: " + ", ".join(lsLeftOut)) if lsLeftOut else ""))
 
 
+def objectSentence(sType, sName, sTable, sSql):
+    """The sentence DbDo says for one of its standard indexes or triggers, from the name DbDo gives it and its SQL."""
+    sLow = sName.lower()
+    sTab = sTable or "the table"
+    if sType == "index":
+        oCols = re.search(r"\(([^)]*)\)\s*(?:WHERE.*)?$", sSql or "", re.S | re.I)
+        lCols = [c.strip().strip('"[]`').split()[0] for c in oCols.group(1).split(",")] if oCols else []
+        bUnique = bool(re.match(r"\s*CREATE\s+UNIQUE", sSql or "", re.I))
+        if lCols == ["prime"] and bUnique:
+            return "Keeps each record of %s unique by its prime, and finds a record by it quickly." % sTab
+        if sTab == "maps" and lCols[:1] in (["tbl1"], ["tbl2"]):
+            return "Finds quickly the links in maps that %s a record, so Enter lists its related records at once." % ("leave" if lCols[0] == "tbl1" else "reach")
+        sCols = ", ".join(lCols) if lCols else "its columns"
+        if bUnique: return "Keeps %s unique in %s, and finds a record by them quickly." % (sCols, sTab)
+        return "Finds and sorts the records of %s by %s quickly." % (sTab, sCols)
+    if sType == "trigger":
+        if sLow.endswith("_edited"): return "Sets edited to the current time whenever a record of %s changes." % sTab
+        if sLow.endswith("_maps_delete"): return "When a record of %s is deleted, deletes the links in maps that name it." % sTab
+        if sLow.endswith("_maps"): return "When a record of %s changes its prime, changes the links in maps that name it to match." % sTab
+        for sEnd, sWhen in (("_fts_insert", "is added"), ("_fts_update", "changes"), ("_fts_delete", "is deleted")):
+            if sLow.endswith(sEnd): return "Keeps the full-text index of %s current when a record %s, so Keywords stays instant." % (sTab, sWhen)
+        oWhen = re.search(r"\b(BEFORE|AFTER|INSTEAD\s+OF)\s+(INSERT|UPDATE|DELETE)", sSql or "", re.I)
+        if oWhen: return "Runs %s %s on %s; its SQL says what it does." % (oWhen.group(1).lower(), oWhen.group(2).lower(), sTab)
+        return "Runs when records of %s change; its SQL says what it does." % sTab
+    return ""
+
+
+def conformObjectDescriptions(oDb, sRoot):
+    """EVERY COMPONENT SAYS WHAT IT IS FOR (13 December 2026, Jamal: "Make sure that every report, script, macro, view, table,
+    field, index, etc. has a place in the db for a textline single-sentence summary or description of that component").
+    The place for what lives in the schema is defs: a row with tbl the object's name and fld empty, as a table's and a
+    view's description already were -- SQLite keeps tables, views, indexes and triggers in one namespace, so the name
+    alone says which. Here each index and trigger with no description of its own gets DbDo's sentence for it, marked
+    src = checkTemplates so a sentence written by hand is never replaced, and one whose object is gone is taken out.
+    Tables, views and fields with no sentence, and carried files whose opening lines say nothing, are logged for writing,
+    since a sentence about the data has to come from someone who knows it."""
+    if "defs" not in tables(oDb) or "descrip" not in columnNames(oDb, "defs"): return
+    bSrc = "src" in columnNames(oDb, "defs")
+    lObjects = oDb.execute("SELECT type, name, tbl_name, coalesce(sql, '') FROM sqlite_master WHERE type IN ('index', 'trigger') "
+                           "AND sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
+    setNames = set(t[1].lower() for t in lObjects)
+    iWritten = 0
+    for sType, sName, sTable, sSql in lObjects:
+        sWant = objectSentence(sType, sName, sTable, sSql)
+        if not sWant: continue
+        lHave = oDb.execute("SELECT def_id, coalesce(descrip, ''), " + ("coalesce(src, '')" if bSrc else "''") + " FROM defs WHERE tbl = ? COLLATE NOCASE "
+                            "AND coalesce(fld, '') = '' AND coalesce(val, '') = ''", (sName,)).fetchall()
+        if any(r[2] != "checkTemplates" and r[1].strip() for r in lHave): continue
+        if len(lHave) == 1 and lHave[0][1] == sWant: continue
+        oDb.execute("DELETE FROM defs WHERE tbl = ? COLLATE NOCASE AND coalesce(fld, '') = '' AND coalesce(val, '') = ''", (sName,))
+        if bSrc: oDb.execute("INSERT INTO defs (src, tbl, descrip) VALUES ('checkTemplates', ?, ?)", (sName, sWant))
+        else: oDb.execute("INSERT INTO defs (tbl, descrip) VALUES (?, ?)", (sName, sWant))
+        iWritten += 1
+    if iWritten: repaired(sRoot, plural(iWritten, "index or trigger", "indexes and triggers") + " given a sentence in defs, so DbDo can say what each is for")
+    if bSrc:
+        for (sGone,) in oDb.execute("SELECT tbl FROM defs WHERE src = 'checkTemplates' AND coalesce(fld, '') = ''").fetchall():
+            if sGone.lower() not in setNames:
+                oDb.execute("DELETE FROM defs WHERE src = 'checkTemplates' AND tbl = ? AND coalesce(fld, '') = ''", (sGone,))
+                repaired(sRoot, "took out the sentence for " + sGone + ", which is gone")
+    lUnsaid = []
+    for (sName,) in oDb.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' "
+                                "AND coalesce(sql, '') NOT LIKE 'CREATE VIRTUAL%' AND name NOT LIKE '%\\_fts\\_%' ESCAPE '\\' ORDER BY name").fetchall():
+        if not oDb.execute("SELECT 1 FROM defs WHERE tbl = ? COLLATE NOCASE AND coalesce(fld, '') = '' AND coalesce(val, '') = '' AND trim(coalesce(descrip, '')) <> ''", (sName,)).fetchone():
+            lUnsaid.append(sName)
+        if sName.lower().startswith("view_"): continue
+        for sField in columnNames(oDb, sName):
+            if sField.lower() in ("look", "prime", "added", "edited", "marked", "notes", "tags", "url") or sName in ("defs", "maps", "files"): continue
+            if not oDb.execute("SELECT 1 FROM defs WHERE tbl = ? COLLATE NOCASE AND fld = ? COLLATE NOCASE AND coalesce(val, '') = '' AND trim(coalesce(descrip, '')) <> ''", (sName, sField)).fetchone():
+                lUnsaid.append(sName + "." + sField)
+    if lUnsaid: log("DESCRIPTIONS " + sRoot + ": " + plural(len(lUnsaid), "table, view or field", "tables, views and fields") + " with no sentence in defs: " + ", ".join(lUnsaid[:60]) + (" and more" if len(lUnsaid) > 60 else ""))
+    if "files" in tables(oDb):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        lSilent = []
+        for sFile, sContent in oDb.execute("SELECT name, coalesce(content, '') FROM files ORDER BY name").fetchall():
+            if not fileSummary(sFile, sContent): lSilent.append(sFile)
+        if lSilent: log("DESCRIPTIONS " + sRoot + ": " + plural(len(lSilent), "carried file") + " whose opening lines say nothing of what it is for: " + ", ".join(lSilent))
+
+
+def fileSummary(sFileName, sText):
+    """Util.summaryOf in the kit, in Python: a report's description, a Description line, or the first comment's sentence."""
+    lLines = (sText or "").replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff").split("\n")
+    iStart = 0
+    if lLines and lLines[0].strip() == "---":
+        for i in range(1, min(len(lLines), 60)):
+            if lLines[i].strip() == "---": iStart = i + 1; break
+            oFront = re.match(r"^\s*description\s*:\s*(.+?)\s*$", lLines[i], re.I)
+            if oFront: return oFront.group(1)
+    sMark = r"^\s*(?://+|--+|;+|#+|'+|rem\b|::|/\*+|<!--)\s?"
+    for sLine in lLines[iStart:iStart + 40]:
+        oNamed = re.match(r"^\s*(?:(?://+|--+|;+|#+|'+|rem\b|::|/\*+|<!--)\s*)?description\s*[:=]\s*(.+?)\s*$", sLine, re.I)
+        if oNamed: return oNamed.group(1)
+    for sLine in lLines[iStart:iStart + 25]:
+        if not sLine.strip() or sLine.lstrip().startswith("#!"): continue
+        oComment = re.match(sMark + r"(.*?)\s*(?:\*/|-->)?\s*$", sLine, re.I)
+        if not oComment: return ""
+        sBody = oComment.group(1).strip()
+        if re.match(r"^[\W_]*$", sBody): continue
+        for sPrefix in (sFileName, os.path.splitext(sFileName)[0]):
+            if sPrefix and sBody.lower().startswith(sPrefix.lower()):
+                oDash = re.match(r"^\s*(?:--|-|:|\u2014|\u2013)\s*(.*)$", sBody[len(sPrefix):])
+                if oDash: sBody = oDash.group(1); break
+        if sBody: return sBody
+    return ""
+
+
 def retireIndexes(oDb, sRoot):
     """Drops the indexes the decision above retired: plain, single-column, not unique, not partial."""
     for sTable in indexTables(oDb):
@@ -666,6 +771,7 @@ def repair(sRoot, sDb):
         repairIndexes(oDb, sRoot)
         conformFullText(oDb, sRoot)
         conformViews(oDb, sRoot)
+        conformObjectDescriptions(oDb, sRoot)
         analyzeMissing(oDb, sRoot)
         if len(lRepairs) == iBefore:
             oDb.execute("ROLLBACK")   # nothing to repair: the file is left byte for byte as it was, so git sees no change
@@ -856,7 +962,8 @@ def checkReports(sRoot, sFolder, oDb):
     if not lsFiles: return 0
     # A REPORT MAY READ A VIEW (8 December 2026): a view as a document, such as WCAG's criteria by version and level.
     lTables, iReports = tables(oDb) + [r[0] for r in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'view'")], 0
-    setWords = {"each", "if", "unless", "else", "with", "key", "count", "records", "groups", "today", "table", "this", "plural", "sum", "avg", "min", "max", "js", "lookup", "log"}
+    setWords = {"each", "if", "unless", "else", "with", "key", "count", "records", "groups", "today", "table", "this", "plural", "sum", "avg", "min", "max", "js", "lookup", "log",
+                "eachSorted", "anchor", "headingId"}  # kit 1.467.0's appendix and heading-id helpers
     for sFile in lsFiles:
         iReports += 1
         sText = open(os.path.join(sFolder, sFile), encoding="utf-8-sig").read().replace("\r\n", "\n")
@@ -894,6 +1001,11 @@ def checkReports(sRoot, sFolder, oDb):
             sField = oTag.group(1).lower()
             if sField in setWords: continue
             if sField not in lCols: fail(sRoot, "report " + sFile + " uses {{" + oTag.group(1) + "}}, which is not a column of " + sTable)
+        # The field an appendix is sorted by, and the field a heading id is made from, are columns too (13 December 2026).
+        for oTag in re.finditer(r"\{\{#eachSorted\s+records\s+\"([A-Za-z_][A-Za-z0-9_]*)\"", sTags):
+            if oTag.group(1).lower() not in lCols: fail(sRoot, "report " + sFile + " sorts an appendix by " + oTag.group(1) + ", which is not a column of " + sTable)
+        for oTag in re.finditer(r"\{\{(?:anchor|headingId)\s+\"[^\"]*\"\s+([A-Za-z_][A-Za-z0-9_]*)\s*\}\}", sTags):
+            if oTag.group(1).lower() not in lCols and oTag.group(1).lower() not in setWords: fail(sRoot, "report " + sFile + " makes a heading id from " + oTag.group(1) + ", which is not a column of " + sTable)
         for oTag in re.finditer(r"\{\{(?:plural|sum|avg|min|max) (?:records )?\"([A-Za-z_][A-Za-z0-9_]*)\"", sTags):
             if oTag.group(0).startswith("{{plural"): continue
             if oTag.group(1).lower() not in lCols: fail(sRoot, "report " + sFile + " totals " + oTag.group(1) + ", which is not a column of " + sTable)

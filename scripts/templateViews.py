@@ -32,7 +32,7 @@ shows what to fix. A template with no entry here has its tables and columns logg
 
 import os
 
-sVersion = "1.4.0 (12 December 2026): more AmericanPlaces and BestBooks views"
+sVersion = "1.5.0 (13 December 2026): BestBooks' most recommended books, for the year's round-up"
 ViewPrefix = "view_"
 
 
@@ -246,6 +246,15 @@ dViews = {
         ("view_books_by_list", "Each list with how many books it chose, most first.",
          "SELECT l.publication, l.name AS list, l.year, %s AS books FROM lists l ORDER BY books DESC, l.publication, l.name COLLATE NOCASE"
          % mapCount("lists", "on_list", "books", "l", False)),
+        # THE ROUND-UP'S VIEW (13 December 2026): each book with its lists counted and named, and a link to Amazon's Books
+        # search for its title and author, which lists every edition -- hardcover, paperback, Kindle and audiobook -- where
+        # the url DbDo keeps is the Kindle search. Report-Best-Books-of-2026.md reads it.
+        ("view_books_most_recommended", "Each book with the lists that chose it and a link to all its editions on Amazon, the most recommended first.",
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.translation, b.year, %s AS lists, "
+         "(SELECT group_concat(chosen, '; ') FROM (SELECT l.publication || ', ' || l.name || CASE WHEN m.notes LIKE 'number %%' THEN ', ' || m.notes ELSE '' END AS chosen "
+         "FROM maps m JOIN lists l ON l.prime = m.prime2 WHERE m.tbl1 = 'books' AND m.prime1 = b.prime AND m.kind = 'on_list' AND m.tbl2 = 'lists' "
+         "ORDER BY l.publication, l.name)) AS chosen_by, replace(b.url, 'i=digital-text', 'i=stripbooks') AS editions_url "
+         "FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE" % mapCount("books", "on_list", "lists", "b")),
         ("view_books_on_most_lists", "Each book with how many lists chose it, most first.",
          "SELECT b.title, b.author, b.genre, %s AS lists FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE"
          % mapCount("books", "on_list", "lists", "b")),
