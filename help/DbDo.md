@@ -264,6 +264,19 @@ The **Context Menu** (Shift+F10, or the Applications key) offers the commands th
 - **Recent Databases** (Alt+R) reopens something you used lately.
 - **Close Database** closes the current database; **Backup Database** writes a copy.
 
+**Opening DbDo with a chosen view.** A shortcut or a command line can open DbDo on a database, a table, a filter, an order and a place in the grid, so it starts exactly where you want:
+
+    DbDo.exe /database "C:\My Data\MusicTrail.db" /table albums /filter "genre='Vocal Jazz'" /order "rank, name" /goto "2, 3"
+    DbDo.exe /database C:\Data\MusicTrail.db /table albums /filter genre=Blues /order rank,name /goto 2,3
+
+- **/database** names the file. A path with a space needs quotation marks, as any Windows command does.
+- **/table** names the table or view the window shows.
+- **/filter** gives a condition in SQL, such as `genre='Vocal Jazz'`, or a field, an equals sign or colon, and a value, such as `genre=Blues`, which matches anywhere in the field, case aside, as Filter Records' boxes do.
+- **/order** gives the fields to sort by, separated by commas, each followed by desc to sort it largest or latest first.
+- **/goto** gives the record and the column, as Go to Record takes them: 2,3 or "2, 3".
+
+A value with a space needs quotation marks; a list can instead be written with commas and no spaces, as rank,name. Each name may begin with a slash or a hyphen, and its value may follow a colon or equals sign instead of a space: /table:albums. Names are read whatever their case. The file and table may still be given plainly, as `DbDo.exe MusicTrail.db albums`. If DbDo is already running, it opens the database in its window and applies the view there. A launch that chooses the view does not also show the Database Overview. The filter and order are kept with the table, as when you choose them yourself.
+
 When a database has several tables, **Open Table** (Control+T) gives each its own window, and Control+Tab moves among them. Views have their own list, **Open View** (Control+Shift+T).
 
 ### Moving in the grid
@@ -344,6 +357,8 @@ Beyond the grid's keys, the cursor moves with these commands:
   - a percent sign and a number, such as %50, to go that far through the records in view: %50 is halfway;
   - a plus or minus, a percent sign and a number, such as +%10 or -%10, to move that percent of the records in view;
   - or text, to go to the column whose name holds it.
+
+  Add a comma and a column number to set the column too: **42, 3** goes to record 42 and its third column shown, and 42,3 does the same. Either half may be left out: **, 3** keeps the record and moves to column 3. A column's name works after the comma as well as its number.
 - **Search Next** (F3) and **Search Previous** (Shift+F3) repeat whichever came last: Go to Record, Jump, Keywords or Find with Regex. A Go to is done again the same way by either key, so +5 then F3 moves 5 more. Alt+J and Alt+K read what those searches find without moving (see Reading the grid aloud).
 - **Keywords** (Control+K) searches every field for text; **Reverse Keywords** (Control+Shift+K) searches backward; **Search Next** (F3) and **Search Previous** (Shift+F3) repeat the last search. **Forward Find with Regex** (Control+F3) and **Reverse Find with Regex** (Control+Shift+F3) search by regular expression.
 - **Jump** (Control+J) and **Reverse Jump** (Control+Shift+J) look in the current field for the text you type, whatever its case.
@@ -402,7 +417,7 @@ Filtering and sorting reshape the grid without touching the physical table.
   - **Nothing found.** A condition that would keep no record says so and leaves the view as it was.
   - **Clear Filter** (Control+Shift+F) removes the filter, keeping you on the same record. A table that reopens with a filter still in force says so as it opens.
   - **Filter Records** (Control+F) also filters by a pattern, with its Pattern match choice; **Say Filter** (Shift+F) speaks the current filter.
-- **Order Records** (Alt+O) has the same buttons as Show Columns. In any order, blank values come last, whether the order is ascending or descending. **Prime columns** comes first and is the default (the first focus, so Enter takes it): it sorts by the primary key, prime's fields, ascending. **Look columns** sorts by look's fields, the default columns. **Main columns**, **Standard columns** and **All columns** sort by those columns, ascending. **Choose columns** picks the columns and the direction of each, in two lists; **Type columns** takes them separated by commas, with desc after a column for largest or latest first. When look and prime hold the same fields, one button, **Look columns**, stands for both, in Order Records and Show Columns alike. Last comes **Reverse order** (R), which turns the order in force the other way, as **Reverse Order** (Alt+Shift+O) does from the grid.
+- **Order Records** (Alt+O) has the same buttons as Show Columns. In any order, blank values come last, whether the order is ascending or descending. **Prime columns** comes first and is the default (the first focus, so Enter takes it): it sorts by the primary key, prime's fields, ascending. **Look columns** sorts by look's fields, the default columns. **Main columns**, **Standard columns** and **All columns** sort by those columns, ascending. **Natural order** (N) puts the records in the order they were added, by the table's own id; for a template, that is the order its source gives them, such as MusicTrail's albums genre by genre, best first. It is never the default. **Choose columns** picks the columns and the direction of each, in two lists; **Type columns** takes them separated by commas, with desc after a column for largest or latest first. When look and prime hold the same fields, one button, **Look columns**, stands for both, in Order Records and Show Columns alike. Last comes **Reverse order** (R), which turns the order in force the other way, as **Reverse Order** (Alt+Shift+O) does from the grid.
 
 Sorting reads numbers as numbers: volume 9 comes after 7 and 6.5 even if some
 values were stored as text and others as numbers. It also ignores capital
@@ -426,9 +441,9 @@ Each button is on its own line and names its columns in parentheses, so you hear
 - **Choose columns** opens two lists, Columns available and Columns shown, with the columns now shown already in Columns shown, so you can add or drop one; the order of Columns shown is the grid's order. Order Records uses the same dialog for a sort, as Fields available and Order of fields, with Add ascending, Add descending and Prime order.
 - **Type columns** takes the column names separated by commas.
 
-Check **Distinct rows** before choosing, to see the distinct rows of the columns you choose, as Distinct Rows does below.
+Check **Unique rows** before choosing, to see the unique rows of the columns you choose, as Unique Rows does below.
 
-**Distinct Rows** (Alt+D) shows each different set of values in the shown columns once. It is SQL's SELECT DISTINCT for the grid. For example, show only country and press Alt+D to hear each country once. A last column, **records**, says how many records have each set of values, so the list also counts. The filter in force still applies, and the rows follow the order in force. The rows are read-only, since each stands for many records, but you can move, find, filter and export as usual. Press Alt+D again to return to the records, with their filter, order, columns and place as they were.
+**Unique Rows** (Alt+U) shows each different set of values in the shown columns once. It is SQL's SELECT DISTINCT for the grid, and "unique" is the plainer word for "distinct". For example, show only country and press Alt+U to hear each country once. A last column, **records**, says how many records have each set of values, so the list also counts. The filter in force still applies, and the rows follow the order in force. The rows are read-only, since each stands for many records, but you can move, find, filter and export as usual. Press Alt+U again to return to the records, with their filter, order, columns and place as they were.
 
 **Where am I, and what does this do?** Control+Slash, Control and the question mark, says where you are: in a dialog, the dialog, what it is for, the control with focus, every control and the keys; in the main window, the database, table, record, filter and order, then what the table is for. Pressed twice, it shows the same in a window you can review, followed in the main window by every command and key. Shift+F1 says what a control does: its sentence, its whole description and the keys that work in it; pressed twice, the same in a window. Speech can always be stopped with Control.
 
@@ -443,6 +458,17 @@ Check **Distinct rows** before choosing, to see the distinct rows of the columns
 **Why descrip, not desc.** the defs table's column names are short so they cannot be mistaken for SQL words: tbl, fld, val. AccAudit, where this table began under the name lookups, called its description column desc, the commonest short form; but DESC is SQL's word for descending order, reserved in Access, SQL Server, MySQL and PostgreSQL, where a column of that name must be quoted in every query, and "ORDER BY desc DESC" reads as a riddle. So the column is descrip, by decision of 3 November 2026.
 
 **What the database is for.** A defs row with tbl `*` -- every table, which is to say the database -- and fld and val empty describes the database itself; Say Database prints it as About.
+
+**Database Overview** (Alt+D) shows the database at a glance, in a dialog you can explore and act from. It opens by itself the first time DbDo opens a database.
+
+- **About database** (Alt+A) says what the database is for, its file and size, how many tables, views, reports and scripts it has, the table it opens on, and what you can do in it, such as open a record's web address or search by any word.
+- **Tables** (Alt+T) lists each table with its records, then "opens first" for the table the database opens on, "in a window" for one you have open, and "DbDo's own" for defs, files and maps, which come last. Shift+F1 says what a table is for. Enter opens it.
+- **Fields of the table chosen above** (Alt+F) lists that table's fields in DbDo's natural order, each with its kind (text line, date, web address and so on) and, when so, where it is shown and sorted: "name, text line, shown 1st". Shift+F1 says what a field holds. Enter opens the table at that field.
+- **Columns shown** (Alt+C), **Order records** (Alt+O) and **Edit filter** (Alt+E) run Show Columns, Order Records and Filter Records on the chosen table, in its own window, then bring the overview back with focus on the same button, so you hear the change at once. **Initial table** (Alt+I) makes the chosen table the one the database opens on.
+- **Views** (Alt+V), **Reports** (Alt+R) and **Scripts** (Alt+S) list what the database works out, writes and runs, each with its records or its table. Enter opens a view or runs a report or script; Shift+F1 says what it does. A list with nothing in it says "none".
+- **Keep showing this overview when the database opens** (Alt+K) opens it each time the database opens, not just the first time. In Edit Settings, General Options has **Show the database overview the first time a database opens**, to turn the first-time overview off.
+
+Alt+D and Alt+Shift+D, Design Database, go together: the overview reads the database, and Design Database changes it.
 
 **Say Database** (Shift+D) says the database's file and folder, what it is for, how many tables it has, then each of your tables with its records, its sentence and the tables it relates to. DbDo's own admin tables -- defs, files and maps -- come last, after a line that says so, so you can stop listening there. The versions of SQLite and its ODBC driver are not said; the guide for developers tells where to find them. (A `*` row with a field named describes that field in every table.)
 
@@ -1320,10 +1346,12 @@ The Query menu holds record inspection and the Say-X status family.
 | Refresh Records | F5 |
 | Read Only Toggle | Control+Shift+Z |
 | Say Database, then its summary | Shift+D |
+| Database Overview | Alt+D |
 | Table Summary | Alt+T |
 | Add Column to Order | Alt+A |
 | Add Column to Order Descending | Alt+Shift+A |
 | Show Columns | Alt+S |
+| Unique Rows | Alt+U |
 | Generate Graphics | Alt+Shift+G |
 | Generate Statistics | Alt+Shift+S |
 | Copy Append | Alt+C |

@@ -41,7 +41,11 @@ InitialTable = albums
 
 [Table:albums]
 
-; OrderFields, 13 October 2026: the books' own order: each genre's ten greatest albums, best first.
+; COLUMNS AND ORDER (13 December 2026). An album is heard by its name, its artist and its genre, so a list in any
+; order says which shelf each album sits on. The default order is prime's, by name, as in every DbDo table; the
+; books' own order -- each genre's ten greatest albums, best first -- is Order Records (Alt+O), Natural order (N),
+; since the albums were added in that order.
+SelectFields = name, artist, genre
 
 [Table:defs]
 
@@ -50,4 +54,8 @@ InitialTable = albums
 
 
 [Table:performers]
+
+; COLUMNS (13 December 2026): a musician is heard with the role and the genre the book gives, such as Freddie Mercury,
+; Lead Voice, Hard Rock; a band or solo act has no role, so it is heard by name and genre.
+SelectFields = name, role, genre
 

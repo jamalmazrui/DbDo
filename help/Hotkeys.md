@@ -246,8 +246,8 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Copy Grid\
   Copy the whole grid to the clipboard, with a header row and the separators Edit Settings names.\
   Control+F8
-- Distinct Rows\
-  Show each different set of values in the shown columns once, with how many records have it. D for Distinct.\
+- Database Overview\
+  Show the database at a glance, with its tables, fields, views, reports and scripts. D for Database.\
   Alt+D
 - Edit Settings\
   Edit DbDo's settings file. E for Edit.\
@@ -270,6 +270,9 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Table Summary\
   Show a summary of the table: fields, types and keys. T for Table.\
   Alt+T
+- Unique Rows\
+  Show each different set of values in the shown columns once, with how many records have it. U for Unique.\
+  Alt+U
 
 ### Misc, Tools
 
@@ -565,8 +568,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Append the value of the cell under the virtual cursor to the clipboard.\
   Copy Append
 - Alt+D\
-  Show each different set of values in the shown columns once, with how many records have it.\
-  Distinct Rows
+  Show the database at a glance, with its tables, fields, views, reports and scripts.\
+  Database Overview
 - Alt+Delete\
   Say the current position: the record's number, the count and the percent.\
   Say Position
@@ -599,6 +602,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+T\
   Show a summary of the table: fields, types and keys.\
   Table Summary
+- Alt+U\
+  Show each different set of values in the shown columns once, with how many records have it.\
+  Unique Rows
 - Alt+V\
   Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix).\
   Invoke Script
@@ -1087,6 +1093,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Current Windows\
   Pick from the list of open recordset windows and activate the chosen one.\
   F4
+- Database Overview\
+  Show the database at a glance, with its tables, fields, views, reports and scripts.\
+  Alt+D
 - Delete Record\
   Delete the current record (or marked records, when marks exist).\
   Control+D
@@ -1095,9 +1104,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Design Database\
   Build or change this database: add a table, table properties, or DbDo's own defs, files and maps tables.\
   Alt+Shift+D
-- Distinct Rows\
-  Show each different set of values in the shown columns once, with how many records have it.\
-  Alt+D
 - Documentation\
   Open the documentation in the default browser.\
   F1
@@ -1464,6 +1470,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Undo\
   Put back the last field cleared, or the records the last delete command took.\
   Control+Z
+- Unique Rows\
+  Show each different set of values in the shown columns once, with how many records have it.\
+  Alt+U
 - Unmark All\
   Control+Shift+A
 - What This Does\

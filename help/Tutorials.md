@@ -1476,7 +1476,7 @@ Screen reader:
 
 ## 6 - Explore Music
 
-MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre heard in rank order; and the albums counted by decade in a view.
+MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre found with a filter and heard in the books' order; and the albums counted by decade in a view.
 
 **Before you start:** DbDo is open.
 
@@ -1501,27 +1501,21 @@ Screen reader:
 
 - Template Databases dialog
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 4: Enter
 
-I choose MusicTrail and press Enter. Albums are in the books' own order: by genre, and within each genre by rank, so the top blues album comes first, and each album is heard genre and rank first.
+I choose MusicTrail and press Enter. Albums are in order by name, each heard with its artist and genre, so 21, by Adele, comes first.
 
 Screen reader:
 
-- Blues, 1, Born Under a Bad Sign, Albert King, Row 1 of 100
+- 21, Record 1 of 100
 
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 5: Control+J
+### Step 5: Enter
 
 Control plus J, Jump, finds an album by name. I type A Night at the Opera and press Enter.
 
 Screen reader:
 
-- Hard Rock, 9, A Night at the Opera, Queen, Row 39 of 100
-
-Confirm the wording with a live run: buildTutorials -live.
+- A Night at the Opera, Record 2 of 100
 
 ### Step 6: Shift+W
 
@@ -1529,9 +1523,7 @@ Shift plus W, Say Whole Record, ends with what this album leads to, changing not
 
 Screen reader:
 
-- performers 1
-
-Confirm the wording with a live run: buildTutorials -live.
+- related: performers via recorded
 
 ### Step 7: Enter
 
@@ -1539,10 +1531,8 @@ Records here are linked through a table of links, called maps, each with a kind:
 
 Screen reader:
 
+- Queen, Record 1 of 1
 - performers: 1 related record
-- Queen
-
-Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 8: Shift+W
 
@@ -1550,9 +1540,7 @@ Queen. Shift plus W again.
 
 Screen reader:
 
-- albums 1, performers 2
-
-Confirm the wording with a live run: buildTutorials -live.
+- related: albums via recorded
 
 ### Step 9: Enter
 
@@ -1560,10 +1548,8 @@ The album I came from, and two performers: members of the band. Enter, and I cho
 
 Screen reader:
 
+- Freddie Mercury, Record 1 of 2
 - performers: 2 related records
-- Freddie Mercury
-
-Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 10: Down Arrow
 
@@ -1571,9 +1557,7 @@ Down Arrow.
 
 Screen reader:
 
-- John Deacon, Row 2 of 2
-
-Confirm the wording with a live run: buildTutorials -live.
+- John Deacon, Record 2 of 2
 
 ### Step 11: Backspace
 
@@ -1581,9 +1565,7 @@ Two levels deep. Backspace comes back one, as in FileDir.
 
 Screen reader:
 
-- performers, Queen
-
-Confirm the wording with a live run: buildTutorials -live.
+- Queen
 
 ### Step 12: Alt+Backspace
 
@@ -1591,9 +1573,7 @@ A planned misstep: deep, and not sure how far. Alt plus Backspace returns to the
 
 Screen reader:
 
-- albums, A Night at the Opera, Row 39 of 100
-
-Confirm the wording with a live run: buildTutorials -live.
+- A Night at the Opera
 
 ### Step 13: Shift+P
 
@@ -1601,9 +1581,7 @@ What ties one record to another is its prime, a key DbDo builds from the record 
 
 Screen reader:
 
-- A Night at the Opera|Queen
-
-Confirm the wording with a live run: buildTutorials -live.
+- Prime, A Night at the Opera, Queen
 
 ### Step 14: Shift+U
 
@@ -1611,51 +1589,50 @@ Every album carries the address of its article. Control plus Shift plus U, Open 
 
 Screen reader:
 
-- https colon slash slash en dot wikipedia dot org slash wiki slash A Night at the Opera Queen album
+- url, https, en dot wikipedia dot org, A Night at the Opera, Queen album
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 15: Control+Enter
 
-### Step 15: Enter
-
-Now a whole genre, in rank. Control plus F, then F for Fields, and I type Vocal Jazz in the genre box.
+Now a whole genre. Control plus F, Filter Records, then Alt plus M for Main columns, a box for each field about albums. In the first box I type genre colon Vocal Jazz, which tests the genre field, and press Control plus Enter.
 
 Screen reader:
 
-- Filter applied. 10 records match.
+- 10 records
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 16: Alt+N
 
-### Step 16: Control+Home
-
-Control plus Home goes to the first row. They are already in rank order, since MusicTrail sorts by genre, then rank.
+The ten are in order by name, so their ranks are mixed. Alt plus O, Order Records, then Alt plus N for Natural order: the order the albums were added, which is the books' own, best first.
 
 Screen reader:
 
-- Vocal Jazz, 1, Ella Fitzgerald Sings the Cole Porter Song Book, Ella Fitzgerald, Row 1 of 10
+- 10 records
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 17: Control+Home
 
-### Step 17: Control+T
-
-Ranked first. Every table can have a window of its own: Control plus T, Open Table, opens performers beside the albums.
+Control plus Home goes to the first: the greatest vocal jazz album, by the book's ranking.
 
 Screen reader:
 
-- Open Table dialog
+- Ella Fitzgerald Sings the Cole Porter Song Book, Record 1 of 10
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 18: Enter
 
-### Step 18: Shift+F4
-
-Enter. Shift plus F4 says the windows open, and Control plus Tab moves between them; Control plus F4 closes this one.
+Every table can have a window of its own: Control plus T, Open Table, and I choose performers and press Enter, which opens it beside the albums.
 
 Screen reader:
 
-- 2 windows: albums, performers
+- performers
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 19: Shift+F4
 
-### Step 19: Control+Shift+T
+Shift plus F4 says the windows open, and Control plus Tab moves between them; Control plus F4 closes this one.
+
+Screen reader:
+
+- albums
+- performers
+
+### Step 20: Control+Shift+T
 
 Control plus F4 closes performers. A database can also sum itself up in views: tables it works out each time it opens. Control plus Shift plus T, Open View, lists MusicTrail's, each with what it shows.
 
@@ -1664,23 +1641,19 @@ Screen reader:
 - Open View dialog
 - albums by decade
 
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 20: Enter
+### Step 21: Enter
 
 Enter. Each decade, with how many of the albums came out in it. A view only reads, so nothing in it can be changed by mistake; Control plus F4 closes it.
 
 Screen reader:
 
-- 1950, 5, Row 1 of 8
+- 1950, Record 1 of 8
 
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 21
+### Step 22
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 22
+### Step 23
 
 Say what a record leads to.
 
@@ -1688,7 +1661,7 @@ Screen reader:
 
 - Shift plus W
 
-### Step 23
+### Step 24
 
 Go into the related records.
 
@@ -1696,7 +1669,7 @@ Screen reader:
 
 - Enter
 
-### Step 24
+### Step 25
 
 Come back a level.
 
@@ -1704,7 +1677,7 @@ Screen reader:
 
 - Backspace
 
-### Step 25
+### Step 26
 
 Return to the start.
 
@@ -1712,7 +1685,7 @@ Screen reader:
 
 - Alt plus Backspace
 
-### Step 26
+### Step 27
 
 Open the record's web address.
 
@@ -1720,7 +1693,15 @@ Screen reader:
 
 - Control plus Shift plus U
 
-### Step 27
+### Step 28
+
+Put records in the order they were added.
+
+Screen reader:
+
+- Alt plus O, then N
+
+### Step 29
 
 Open a view that sums a database up.
 
@@ -1747,9 +1728,7 @@ Control plus Shift plus O, Open Template Database, lists the templates.
 Screen reader:
 
 - Open Template Database dialog
-- BookTrail
-
-Confirm the wording with a live run: buildTutorials -live.
+- list box
 
 ### Step 3: Enter
 
@@ -1757,9 +1736,7 @@ I choose TalkingBookTopics: every book the National Library Service announced in
 
 Screen reader:
 
-- A Is for Alibi, Sue Grafton, Row 1 of 60159
-
-Confirm the wording with a live run: buildTutorials -live.
+- Record 1 of 61778
 
 ### Step 4: Control+F
 
@@ -1770,8 +1747,6 @@ Screen reader:
 - Filter Records dialog
 - Keywords match button
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 5: F
 
 A table with a full-text index offers Full-text match, the second button. F for Full-text.
@@ -1781,17 +1756,13 @@ Screen reader:
 - Full-Text Match dialog
 - Words to find: edit
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 6: Enter
 
 Two words typed together are a phrase. I type civil war and press Enter.
 
 Screen reader:
 
-- 623 records match.
-
-Confirm the wording with a live run: buildTutorials -live.
+- records
 
 ### Step 7: Down Arrow
 
@@ -1799,9 +1770,7 @@ Only books that say civil war, not every book with civil in one place and war in
 
 Screen reader:
 
-- Abraham Lincoln and the Civil War, Row 2 of 623
-
-Confirm the wording with a live run: buildTutorials -live.
+- Record 2 of
 
 ### Step 8: Control+F
 
@@ -1812,9 +1781,7 @@ Screen reader:
 - Filter Records dialog
 - New filter button
 
-Confirm the wording with a live run: buildTutorials -live.
-
-### Step 9: N
+### Step 9: F
 
 N, then F for Full-text.
 
@@ -1823,17 +1790,13 @@ Screen reader:
 - Full-Text Match dialog
 - Words to find: edit, civil war
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 10: Enter
 
 I type mystery, ampersand, scotland, ampersand, exclamation point, violence: mysteries set in Scotland, leaving out the violent ones. Enter.
 
 Screen reader:
 
-- 24 records match.
-
-Confirm the wording with a live run: buildTutorials -live.
+- records
 
 ### Step 11
 
@@ -1846,9 +1809,7 @@ Control plus Shift plus F clears the filter. A saved search can rank its matches
 Screen reader:
 
 - Invoke Script dialog
-- Blindness
-
-Confirm the wording with a live run: buildTutorials -live.
+- Script name
 
 ### Step 13: Enter
 
@@ -1856,9 +1817,7 @@ Guide Dogs finds guide within three words of dog, in any order. I choose it and 
 
 Screen reader:
 
-- Love on a Leash, Row 1 of 41
-
-Confirm the wording with a live run: buildTutorials -live.
+- Love on a Leash
 
 ### Step 14: Right Arrow
 
@@ -1866,9 +1825,7 @@ A word in a title counts most, then the author, then the description, so books m
 
 Screen reader:
 
-- passage, a blind woman and her guide dog travel
-
-Confirm the wording with a live run: buildTutorials -live.
+- passage
 
 ### Step 15: Control+T
 
@@ -1879,17 +1836,13 @@ Screen reader:
 - Open Table dialog
 - authors
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 16: Enter
 
 U for updates, and Enter. Each row is one article, newest first.
 
 Screen reader:
 
-- Talking Book Topics now on BARD, Row 1 of 612
-
-Confirm the wording with a live run: buildTutorials -live.
+- Record 1 of 612
 
 ### Step 17: Control+Shift+H
 
@@ -1897,40 +1850,31 @@ An article is written in Markdown, with headings, lists and links. Control plus 
 
 Screen reader:
 
-- Talking Book Topics now on BARD, web page
-
-Confirm the wording with a live run: buildTutorials -live.
+- Browse HTML
 
 ### Step 18: SemiColon
 
-The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: on books, Semicolon marks a book I want.
+The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: Control plus F4 closes updates, and back on the books, Semicolon marks a book I want.
 
 Screen reader:
 
 - Marked
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 19: Enter
 
-### Step 19: Alt+Shift+R
-
-Marks stay, so a list grows over days. Alt plus Shift plus R, Run Report, and I choose Wish List.
+Marks stay, so a list grows over days. Alt plus Shift plus R, Run Report, and I choose Wish List and press Enter.
 
 Screen reader:
 
-- Run Report dialog
-- Wish List
-
-Confirm the wording with a live run: buildTutorials -live.
+- Save report
 
 ### Step 20: Enter
 
-Enter. Every marked book, with its author, narrator, book number, length and description, and a link to download it from BARD.
+Enter saves it beside the database and opens it: every marked book, with its author, narrator, book number, length and description, and a link to download it from BARD.
 
 Screen reader:
 
-- Wish List, web page
-
-Confirm the wording with a live run: buildTutorials -live.
+- Wish-List
 
 ### Step 21: Control+Shift+O
 
@@ -1939,9 +1883,6 @@ Escape. The same search works in every knowledge base, those in the library too.
 Screen reader:
 
 - Open Template Database dialog
-- WCAG
-
-Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 22: Enter
 
@@ -1949,31 +1890,24 @@ Enter. Each row is one success criterion, in the guidelines' own order: its numb
 
 Screen reader:
 
-- 1.1.1, Non-text Content, A, Row 1 of 86
-
-Confirm the wording with a live run: buildTutorials -live.
+- Record 1 of 86
 
 ### Step 23: Control+F
 
-Control plus F, then F for Full-text match, and I type keyboard trap, in quotes so the two words stay together.
+Control plus F, then F for Full-text match.
 
 Screen reader:
 
 - Filter Records dialog
 - Full-text match
 
-Confirm the wording with a live run: buildTutorials -live.
-
 ### Step 24: Enter
 
-Enter. One criterion of the eighty-six, and Control plus Shift plus H would show what the W3C says about it.
+I type keyboard trap and press Enter: one criterion of the eighty-six, and Control plus Shift plus H would show what the W3C says about it.
 
 Screen reader:
 
-- 1 record matches.
-- 2.1.2, No Keyboard Trap, A
-
-Confirm the wording with a live run: buildTutorials -live.
+- No Keyboard Trap
 
 ### Step 25
 

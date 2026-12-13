@@ -1014,6 +1014,35 @@ used lately.</p></li>
 <li><p><strong>Close Database</strong> closes the current database;
 <strong>Backup Database</strong> writes a copy.</p></li>
 </ul>
+<p><strong>Opening DbDo with a chosen view.</strong> A shortcut or a
+command line can open DbDo on a database, a table, a filter, an order
+and a place in the grid, so it starts exactly where you want:</p>
+<pre><code>DbDo.exe /database &quot;C:\My Data\MusicTrail.db&quot; /table albums /filter &quot;genre=&#39;Vocal Jazz&#39;&quot; /order &quot;rank, name&quot; /goto &quot;2, 3&quot;
+DbDo.exe /database C:\Data\MusicTrail.db /table albums /filter genre=Blues /order rank,name /goto 2,3</code></pre>
+<ul>
+<li><strong>/database</strong> names the file. A path with a space needs
+quotation marks, as any Windows command does.</li>
+<li><strong>/table</strong> names the table or view the window
+shows.</li>
+<li><strong>/filter</strong> gives a condition in SQL, such as
+<code>genre='Vocal Jazz'</code>, or a field, an equals sign or colon,
+and a value, such as <code>genre=Blues</code>, which matches anywhere in
+the field, case aside, as Filter Records’ boxes do.</li>
+<li><strong>/order</strong> gives the fields to sort by, separated by
+commas, each followed by desc to sort it largest or latest first.</li>
+<li><strong>/goto</strong> gives the record and the column, as Go to
+Record takes them: 2,3 or “2, 3”.</li>
+</ul>
+<p>A value with a space needs quotation marks; a list can instead be
+written with commas and no spaces, as rank,name. Each name may begin
+with a slash or a hyphen, and its value may follow a colon or equals
+sign instead of a space: /table:albums. Names are read whatever their
+case. The file and table may still be given plainly, as
+<code>DbDo.exe MusicTrail.db albums</code>. If DbDo is already running,
+it opens the database in its window and applies the view there. A launch
+that chooses the view does not also show the Database Overview. The
+filter and order are kept with the table, as when you choose them
+yourself.</p>
 <p>When a database has several tables, <strong>Open Table</strong>
 (Control+T) gives each its own window, and Control+Tab moves among them.
 Views have their own list, <strong>Open View</strong>
@@ -1184,7 +1213,12 @@ records in view: %50 is halfway;</li>
 <li>a plus or minus, a percent sign and a number, such as +%10 or -%10,
 to move that percent of the records in view;</li>
 <li>or text, to go to the column whose name holds it.</li>
-</ul></li>
+</ul>
+Add a comma and a column number to set the column too: <strong>42,
+3</strong> goes to record 42 and its third column shown, and 42,3 does
+the same. Either half may be left out: <strong>, 3</strong> keeps the
+record and moves to column 3. A column’s name works after the comma as
+well as its number.</li>
 <li><strong>Search Next</strong> (F3) and <strong>Search
 Previous</strong> (Shift+F3) repeat whichever came last: Go to Record,
 Jump, Keywords or Find with Regex. A Go to is done again the same way by
@@ -1478,15 +1512,18 @@ is the default (the first focus, so Enter takes it): it sorts by the
 primary key, prime’s fields, ascending. <strong>Look columns</strong>
 sorts by look’s fields, the default columns. <strong>Main
 columns</strong>, <strong>Standard columns</strong> and <strong>All
-columns</strong> sort by those columns, ascending. <strong>Choose
-columns</strong> picks the columns and the direction of each, in two
-lists; <strong>Type columns</strong> takes them separated by commas,
-with desc after a column for largest or latest first. When look and
-prime hold the same fields, one button, <strong>Look columns</strong>,
-stands for both, in Order Records and Show Columns alike. Last comes
-<strong>Reverse order</strong> (R), which turns the order in force the
-other way, as <strong>Reverse Order</strong> (Alt+Shift+O) does from the
-grid.</li>
+columns</strong> sort by those columns, ascending. <strong>Natural
+order</strong> (N) puts the records in the order they were added, by the
+table’s own id; for a template, that is the order its source gives them,
+such as MusicTrail’s albums genre by genre, best first. It is never the
+default. <strong>Choose columns</strong> picks the columns and the
+direction of each, in two lists; <strong>Type columns</strong> takes
+them separated by commas, with desc after a column for largest or latest
+first. When look and prime hold the same fields, one button,
+<strong>Look columns</strong>, stands for both, in Order Records and
+Show Columns alike. Last comes <strong>Reverse order</strong> (R), which
+turns the order in force the other way, as <strong>Reverse
+Order</strong> (Alt+Shift+O) does from the grid.</li>
 </ul>
 <p>Sorting reads numbers as numbers: volume 9 comes after 7 and 6.5 even
 if some values were stored as text and others as numbers. It also
@@ -1527,18 +1564,18 @@ Prime order.</li>
 <li><strong>Type columns</strong> takes the column names separated by
 commas.</li>
 </ul>
-<p>Check <strong>Distinct rows</strong> before choosing, to see the
-distinct rows of the columns you choose, as Distinct Rows does
-below.</p>
-<p><strong>Distinct Rows</strong> (Alt+D) shows each different set of
+<p>Check <strong>Unique rows</strong> before choosing, to see the unique
+rows of the columns you choose, as Unique Rows does below.</p>
+<p><strong>Unique Rows</strong> (Alt+U) shows each different set of
 values in the shown columns once. It is SQL’s SELECT DISTINCT for the
-grid. For example, show only country and press Alt+D to hear each
-country once. A last column, <strong>records</strong>, says how many
-records have each set of values, so the list also counts. The filter in
-force still applies, and the rows follow the order in force. The rows
-are read-only, since each stands for many records, but you can move,
-find, filter and export as usual. Press Alt+D again to return to the
-records, with their filter, order, columns and place as they were.</p>
+grid, and “unique” is the plainer word for “distinct”. For example, show
+only country and press Alt+U to hear each country once. A last column,
+<strong>records</strong>, says how many records have each set of values,
+so the list also counts. The filter in force still applies, and the rows
+follow the order in force. The rows are read-only, since each stands for
+many records, but you can move, find, filter and export as usual. Press
+Alt+U again to return to the records, with their filter, order, columns
+and place as they were.</p>
 <p><strong>Where am I, and what does this do?</strong> Control+Slash,
 Control and the question mark, says where you are: in a dialog, the
 dialog, what it is for, the control with focus, every control and the
@@ -1600,6 +1637,42 @@ decision of 3 November 2026.</p>
 <code>*</code> – every table, which is to say the database – and fld and
 val empty describes the database itself; Say Database prints it as
 About.</p>
+<p><strong>Database Overview</strong> (Alt+D) shows the database at a
+glance, in a dialog you can explore and act from. It opens by itself the
+first time DbDo opens a database.</p>
+<ul>
+<li><strong>About database</strong> (Alt+A) says what the database is
+for, its file and size, how many tables, views, reports and scripts it
+has, the table it opens on, and what you can do in it, such as open a
+record’s web address or search by any word.</li>
+<li><strong>Tables</strong> (Alt+T) lists each table with its records,
+then “opens first” for the table the database opens on, “in a window”
+for one you have open, and “DbDo’s own” for defs, files and maps, which
+come last. Shift+F1 says what a table is for. Enter opens it.</li>
+<li><strong>Fields of the table chosen above</strong> (Alt+F) lists that
+table’s fields in DbDo’s natural order, each with its kind (text line,
+date, web address and so on) and, when so, where it is shown and sorted:
+“name, text line, shown 1st”. Shift+F1 says what a field holds. Enter
+opens the table at that field.</li>
+<li><strong>Columns shown</strong> (Alt+C), <strong>Order
+records</strong> (Alt+O) and <strong>Edit filter</strong> (Alt+E) run
+Show Columns, Order Records and Filter Records on the chosen table, in
+its own window, then bring the overview back with focus on the same
+button, so you hear the change at once. <strong>Initial table</strong>
+(Alt+I) makes the chosen table the one the database opens on.</li>
+<li><strong>Views</strong> (Alt+V), <strong>Reports</strong> (Alt+R) and
+<strong>Scripts</strong> (Alt+S) list what the database works out,
+writes and runs, each with its records or its table. Enter opens a view
+or runs a report or script; Shift+F1 says what it does. A list with
+nothing in it says “none”.</li>
+<li><strong>Keep showing this overview when the database opens</strong>
+(Alt+K) opens it each time the database opens, not just the first time.
+In Edit Settings, General Options has <strong>Show the database overview
+the first time a database opens</strong>, to turn the first-time
+overview off.</li>
+</ul>
+<p>Alt+D and Alt+Shift+D, Design Database, go together: the overview
+reads the database, and Design Database changes it.</p>
 <p><strong>Say Database</strong> (Shift+D) says the database’s file and
 folder, what it is for, how many tables it has, then each of your tables
 with its records, its sentence and the tables it relates to. DbDo’s own
@@ -3764,6 +3837,10 @@ family.</p>
 <td>Shift+D</td>
 </tr>
 <tr>
+<td>Database Overview</td>
+<td>Alt+D</td>
+</tr>
+<tr>
 <td>Table Summary</td>
 <td>Alt+T</td>
 </tr>
@@ -3778,6 +3855,10 @@ family.</p>
 <tr>
 <td>Show Columns</td>
 <td>Alt+S</td>
+</tr>
+<tr>
+<td>Unique Rows</td>
+<td>Alt+U</td>
 </tr>
 <tr>
 <td>Generate Graphics</td>

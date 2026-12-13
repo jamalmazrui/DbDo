@@ -1,9 +1,16 @@
-﻿; Tutorial_6_Explore_Music.inix -- MusicTrail: from an album to the band that made it, to its members, and back; then a genre in rank order;
-; then a view, the albums counted by decade (added 8 December 2026, so a walk shows Open View).
+﻿; Tutorial_6_Explore_Music.inix -- MusicTrail: from an album to the band that made it, to its members, and back; then a genre found
+; with a filter; then a view, the albums counted by decade (added 8 December 2026, so a walk shows Open View).
+;
+; FITTED TO ITS FIRST FILM (13 December 2026). The first film heard 3 of 21 lines. The walk said the albums were in the books'
+; order, genre then rank, but since 5 November a table opens in its prime's order, so albums opens by name, 21 by Adele first;
+; and several steps said keys the walk never pressed (the name typed into Jump, the second Enter, Control plus F4), so later
+; steps landed in the wrong window. The narration now says what DbDo does, and Before= and Type= press what it says.
+; Filter Records' Fields choice is Main columns now; a box that begins with a field's name and a colon tests that field.
+; The books' ranking is Order Records' Natural order (Alt+O, N), added the same day; the default stays prime's order.
 
 [about]
 Title=6 - Explore Music
-Intro=MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre heard in rank order; and the albums counted by decade in a view.
+Intro=MusicTrail, the greatest albums of ten genres: from an album to the band that recorded it, on to the band's members, and back; an album's article opened; a genre found with a filter and heard in the books' order; and the albums counted by decade in a view.
 Setup=DbDo is open.
 Homework=Pick a genre you love, and follow one album to everyone who made it.
 
@@ -25,130 +32,129 @@ Hear=DbDo ready
 Say=MusicTrail holds a hundred albums, ten for each of ten genres, and the performers who recorded them.
 Key=Control+Shift+O
 Hear=Template Databases dialog
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I choose MusicTrail and press Enter. Albums are in the books' own order: by genre, and within each genre by rank, so the top blues album comes first, and each album is heard genre and rank first.
+Say=I choose MusicTrail and press Enter. Albums are in order by name, each heard with its artist and genre, so 21, by Adele, comes first.
 Type=MusicTrail
 Key=Enter
-Hear=Blues, 1, Born Under a Bad Sign, Albert King, Row 1 of 100
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=21, Record 1 of 100
 
 [step]
 
 Say=Control plus J, Jump, finds an album by name. I type A Night at the Opera and press Enter.
-Key=Control+J
-Hear=Hard Rock, 9, A Night at the Opera, Queen, Row 39 of 100
-Note=Confirm the wording with a live run: buildTutorials -live.
+Before=Control+J
+Type=A Night at the Opera
+Key=Enter
+Hear=A Night at the Opera, Record 2 of 100
 
 [step]
 
 Say=Shift plus W, Say Whole Record, ends with what this album leads to, changing nothing.
 Key=Shift+W
-Hear=performers 1
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=related: performers via recorded
 
 [step]
 
 Say=Records here are linked through a table of links, called maps, each with a kind: this album was recorded by one performer. Enter goes in.
 Key=Enter
+Hear=Queen, Record 1 of 1
 Hear=performers: 1 related record
-Hear=Queen
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Queen. Shift plus W again.
 Key=Shift+W
-Hear=albums 1, performers 2
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=related: albums via recorded
 
 [step]
 
 Say=The album I came from, and two performers: members of the band. Enter, and I choose performers.
+Before=Enter
+Type=performers
 Key=Enter
+Hear=Freddie Mercury, Record 1 of 2
 Hear=performers: 2 related records
-Hear=Freddie Mercury
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Down Arrow.
 Key=Down Arrow
-Hear=John Deacon, Row 2 of 2
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=John Deacon, Record 2 of 2
 
 [step]
 
 Say=Two levels deep. Backspace comes back one, as in FileDir.
 Key=Backspace
-Hear=performers, Queen
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Queen
 
 [step]
 
 Say=A planned misstep: deep, and not sure how far. Alt plus Backspace returns to the table I started in, from any depth.
 Key=Alt+Backspace
-Hear=albums, A Night at the Opera, Row 39 of 100
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=A Night at the Opera
 
 [step]
 
 Say=What ties one record to another is its prime, a key DbDo builds from the record itself. Shift plus P, Say Prime, says it.
 Key=Shift+P
-Hear=A Night at the Opera|Queen
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Prime, A Night at the Opera, Queen
 
 [step]
 
 Say=Every album carries the address of its article. Control plus Shift plus U, Open url, opens it in the browser; Shift plus U says it.
 Key=Shift+U
-Hear=https colon slash slash en dot wikipedia dot org slash wiki slash A Night at the Opera Queen album
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=url, https, en dot wikipedia dot org, A Night at the Opera, Queen album
 
 [step]
 
-Say=Now a whole genre, in rank. Control plus F, then F for Fields, and I type Vocal Jazz in the genre box.
-Key=Enter
-Hear=Filter applied. 10 records match.
-Note=Confirm the wording with a live run: buildTutorials -live.
+Say=Now a whole genre. Control plus F, Filter Records, then Alt plus M for Main columns, a box for each field about albums. In the first box I type genre colon Vocal Jazz, which tests the genre field, and press Control plus Enter.
+Before=Control+F,Alt+M
+Type=genre: Vocal Jazz
+Key=Control+Enter
+Hear=10 records
 
 [step]
 
-Say=Control plus Home goes to the first row. They are already in rank order, since MusicTrail sorts by genre, then rank.
+Say=The ten are in order by name, so their ranks are mixed. Alt plus O, Order Records, then Alt plus N for Natural order: the order the albums were added, which is the books' own, best first.
+Before=Alt+O
+Key=Alt+N
+Hear=10 records
+
+[step]
+
+Say=Control plus Home goes to the first: the greatest vocal jazz album, by the book's ranking.
 Key=Control+Home
-Hear=Vocal Jazz, 1, Ella Fitzgerald Sings the Cole Porter Song Book, Ella Fitzgerald, Row 1 of 10
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Ella Fitzgerald Sings the Cole Porter Song Book, Record 1 of 10
 
 [step]
 
-Say=Ranked first. Every table can have a window of its own: Control plus T, Open Table, opens performers beside the albums.
-Key=Control+T
-Hear=Open Table dialog
-Note=Confirm the wording with a live run: buildTutorials -live.
+Say=Every table can have a window of its own: Control plus T, Open Table, and I choose performers and press Enter, which opens it beside the albums.
+Before=Control+T
+Type=performers
+Key=Enter
+Hear=performers
 
 [step]
 
-Say=Enter. Shift plus F4 says the windows open, and Control plus Tab moves between them; Control plus F4 closes this one.
+Say=Shift plus F4 says the windows open, and Control plus Tab moves between them; Control plus F4 closes this one.
 Key=Shift+F4
-Hear=2 windows: albums, performers
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=albums
+Hear=performers
 
 [step]
 
 Say=Control plus F4 closes performers. A database can also sum itself up in views: tables it works out each time it opens. Control plus Shift plus T, Open View, lists MusicTrail's, each with what it shows.
+Before=Control+F4
 Key=Control+Shift+T
 Hear=Open View dialog
 Hear=albums by decade
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Enter. Each decade, with how many of the albums came out in it. A view only reads, so nothing in it can be changed by mistake; Control plus F4 closes it.
 Key=Enter
-Hear=1950, 5, Row 1 of 8
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=1950, Record 1 of 8
 
 [step]
 
@@ -185,6 +191,12 @@ Hear=Alt plus Backspace
 Say=Open the record's web address.
 Key=
 Hear=Control plus Shift plus U
+
+[step]
+
+Say=Put records in the order they were added.
+Key=
+Hear=Alt plus O, then N
 
 [step]
 

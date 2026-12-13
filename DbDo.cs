@@ -15034,7 +15034,7 @@ namespace DbDo
         private ToolStripMenuItem miSelectColumns;
         private ToolStripMenuItem miDistinctRows;
         // DISTINCT ROWS (5 December 2026): the table the grid showed before Distinct Rows replaced it with its distinct rows,
-        // or "" when the grid shows a table. Distinct Rows (Alt+D) again, or Show Columns, returns to it.
+        // or "" when the grid shows a table. Unique Rows (Alt+U, once Distinct Rows on Alt+D) again, or Show Columns, returns to it.
         private string sDistinctTable = "";
         private ToolStripMenuItem miPlotColumn;
         private ToolStripMenuItem miExtractRegex;
@@ -15176,7 +15176,10 @@ namespace DbDo
             // ready" cue, which confirms the live-region pipeline rather
             // than repeating a title.)
             // A SEARCH INDEX OFFERED WHEN A TABLE EARNS ONE (12 December 2026), after the window and its title are read.
-            try { BeginInvoke(new Action(offerSearchIndex)); } catch { }
+            // THE DATABASE OVERVIEW FIRST (13 December 2026): the first time a database opens, its overview, then the offer.
+            // THE LAUNCH VIEW BEFORE THEM (13 December 2026): a view the command line chose is applied first, and then the
+            // overview does not also open by itself.
+            try { BeginInvoke(new Action(delegate { if (!applyPendingLaunch()) overviewAtOpen(); offerSearchIndex(); })); } catch { }
         }
 
         // The mode the form was started in. Read by Program.Main right
@@ -16748,7 +16751,13 @@ namespace DbDo
             // DISTINCT ROWS, ALT+D (5 December 2026): beside Show Columns and Order Records, Alt+S and Alt+O, the other keys
             // that change what the grid shows without changing the data; D for Distinct. Alt+D opened a template
             // database until that moved to Control+Shift+O, so it was free.
-            miDistinctRows = addItem(miMisc, "&Distinct Rows", "Distinct Rows", Keys.Alt | Keys.D, distinctRowsClicked);
+            // UNIQUE ROWS, ALT+U (13 December 2026, Jamal: "Use Alt+U for 'unique' being a synonym for 'distinct', with a command
+            // name following Lbc guidelines"). Distinct Rows gave Alt+D to Database Overview, below; "unique" says the same
+            // thing in a plainer word, and U begins it, so the key and the name agree. A command name has two words.
+            miDistinctRows = addItem(miMisc, "&Unique Rows", "Unique Rows", Keys.Alt | Keys.U, distinctRowsClicked);
+            // DATABASE OVERVIEW, ALT+D (13 December 2026): the database at a glance, with ways to change how it opens. D begins
+            // Database; Alt+Shift+D, Design Database, is its sibling. See databaseOverviewClicked.
+            addItem(miMisc, "&Database Overview...", "Database Overview", Keys.Alt | Keys.D, databaseOverviewClicked);
             miDescribeColumn = addItem(miMisc, "Statistics from Column",     "Statistics from Column", Keys.None, describeColumnClicked); miDescribeColumn.Visible = false;  // in Generate from Grid, Statistics report (5 November 2026)
             // FREQUENCY BY COLUMNS, ALT+SHIFT+F (5 November 2026): Count by Columns sat on Alt+Shift+B, whose B began no
             // word of its name but "by"; F begins Frequency, which is what it reports, as Generate from Grid's frequency table.
@@ -17177,7 +17186,7 @@ namespace DbDo
             add("First Record",  "Move to the first row", "");
             add("Last Record",   "Move to the last row", "");
             add("Go to Record",       "Go to a record by its number, a move or a percent, or a column by text",
-                "42 goes to record 42; +5 or -5 moves 5; %50 goes halfway; +%10 or -%10 moves 10 percent of the records in view. F3 or Shift+F3 does it again.");
+                "42 goes to record 42; +5 or -5 moves 5; %50 goes halfway; +%10 or -%10 moves 10 percent of the records in view. A comma and a column number set the column too: 42, 3 or 42,3. F3 or Shift+F3 does it again.");
             add("Initial Change", "Go to the next record whose current field starts with another letter",
                 "Useful in alphabetically sorted lists for moving by letter group.");
             add("Forward Keywords",   "Go to the first record from the current one on with the keywords in its fields",
@@ -17286,8 +17295,10 @@ namespace DbDo
                 "Alt+Shift+S. Type-aware: numeric columns get count/populated/min/max/mean/median/stdev/variance/CV/quartiles/IQR/outliers; date columns get range and modal year; boolean columns get true/false splits; text columns get cardinality and top-N most-frequent values. Shown in a read-only memo dialog (Control+C copies it).");
             add("Frequency by Columns", "Count the records with each combination of values in the columns shown",
                 "Alt+Shift+B. Within the filter in force, over the columns the grid shows apart from the standard ones (the id, added, edited and marked), lists each combination of values with how many records have it, most common first, in a read-only window to review and copy. With State and City shown: how many contacts in each state and city.");
-            add("Distinct Rows",       "Show each different set of values in the shown columns once, with how many records have it",
-                "Alt+D. Within the filter in force, the grid's shown columns become one row for each different set of their values, as SQL's SELECT DISTINCT gives them, and a last column, records, says how many records each row stands for. The rows are read-only; every reading, finding, filtering and export command works on them. Alt+D again returns to the records, with their filter, order, columns and place. Show Columns (Alt+S) has a Distinct rows box, to choose the columns and see their distinct rows in one step.");
+            add("Database Overview",   "Show the database at a glance, with its tables, fields, views, reports and scripts",
+                "Alt+D. About database says what the database is for, its file, what it holds, the table it opens on and what can be done in it. Tables lists each table with its records, and Fields the fields of the table chosen there, with each one's kind and where it is shown and sorted. Columns shown, Order records and Edit filter run Show Columns, Order Records and Filter Records on that table and bring the overview back; Initial table makes it the table the database opens on. Views, Reports and Scripts follow. Enter on an item opens or runs it, and Shift+F1 says what it holds. It opens by itself the first time DbDo opens a database, and each time while Keep showing is checked.");
+            add("Unique Rows",         "Show each different set of values in the shown columns once, with how many records have it",
+                "Alt+U. Within the filter in force, the grid's shown columns become one row for each different set of their values, as SQL's SELECT DISTINCT gives them, and a last column, records, says how many records each row stands for. The rows are read-only; every reading, finding, filtering and export command works on them. Alt+U again returns to the records, with their filter, order, columns and place. Show Columns (Alt+S) has a Unique rows box, to choose the columns and see their unique rows in one step.");
             add("Show Columns",        "Choose the columns the grid shows and their order",
                 "Alt+S. It offers Look columns (the default columns), Prime columns (the primary key), Main columns, Standard columns, All columns, Choose columns and Type columns. The choice is remembered with the table. Formerly Select Columns.");
             add("Say Shown",           "Say the columns the grid shows", "Shift+S. The answer to Show Columns, as Say Order answers Order Records.");
@@ -21892,10 +21903,10 @@ namespace DbDo
                 // Each group lists its columns (23 November 2026); with no look, Look columns is every main column.
                 Dictionary<string, Button> dChoices = addColumnSetChoices(dlg, lLook, lPrime, lMain, lStandard, lGroupAll, lMain, false, false);
                 // DISTINCT ROWS IN SHOW COLUMNS (5 December 2026, Jamal: "perhaps a checkbox in the show-columns dialog").
-                // Choosing the columns and asking for their distinct rows is one step here; Alt+D does it for the columns
-                // already shown. D is free in this dialog: its buttons take L, P, M, S, A, C and T.
-                cbDistinct = dlg.addCheckBox("&Distinct rows", bWasDistinct,
-                    "Show each different set of values in the chosen columns once, with how many records have it. Read-only; Alt+D returns to the records.");
+                // Choosing the columns and asking for their distinct rows is one step here; Alt+U does it for the columns
+                // already shown. U is free in this dialog: its buttons take L, P, M, S, A, C and T (Unique rows since 13 December 2026).
+                cbDistinct = dlg.addCheckBox("&Unique rows", bWasDistinct,
+                    "Show each different set of values in the chosen columns once, with how many records have it. Read-only; Alt+U returns to the records.");
                 dlg.form.AcceptButton = dChoices["Look columns"];
                 sButton = dlg.runWithButtons(new string[] { "Cancel" });
             }
@@ -21988,7 +21999,7 @@ namespace DbDo
             if (db == null || !db.hasRecordset()) { Say.say("No database open."); return false; }
             if (db.currentIsCustomQuery)
             {
-                Say.sayForced("Distinct Rows works on a table or a view. Open one, then press Alt+D.");
+                Say.sayForced("Unique Rows works on a table or a view. Open one, then press Alt+U.");
                 return false;
             }
             string sTable = db.currentTable ?? "";
@@ -22022,15 +22033,15 @@ namespace DbDo
                 db.openSqlRecordset(sSql);
                 sDistinctTable = sTable;
                 invokeRefresh();
-                DbDoLog.write("Distinct Rows: " + sTable + ", " + db.recordCount + " rows from " + iRecords + " records; " + sSql);
+                DbDoLog.write("Unique Rows: " + sTable + ", " + db.recordCount + " rows from " + iRecords + " records; " + sSql);
                 int iRows = db.recordCount;
-                Say.sayForced("Distinct rows: " + iRows + " of " + iRecords + (iRecords == 1 ? " record" : " records") + ", by "
-                    + string.Join(", ", lColumns.ToArray()) + ". Read-only. Alt+D returns.");
+                Say.sayForced("Unique rows: " + iRows + " of " + iRecords + (iRecords == 1 ? " record" : " records") + ", by "
+                    + string.Join(", ", lColumns.ToArray()) + ". Read-only. Alt+U returns.");
                 return true;
             }
             catch (Exception ex)
             {
-                ErrorDialog.show(this, "Distinct Rows", "Could not show the distinct rows: " + ex.Message);
+                ErrorDialog.show(this, "Unique Rows", "Could not show the unique rows: " + ex.Message);
                 try { db.selectTable(sTable); invokeRefresh(); } catch { }
                 return false;
             }
@@ -22050,7 +22061,7 @@ namespace DbDo
             }
             catch (Exception ex)
             {
-                ErrorDialog.show(this, "Distinct Rows", "Could not return to " + sTable + ": " + ex.Message);
+                ErrorDialog.show(this, "Unique Rows", "Could not return to " + sTable + ": " + ex.Message);
                 return false;
             }
         }
@@ -22079,7 +22090,8 @@ namespace DbDo
         // has no look: every main column for Show Columns, prime's fields for Order Records. Answers the buttons by
         // choice, so the caller can make one the default.
         private static Dictionary<string, Button> addColumnSetChoices(LbcDialog dlg, List<string> lLook, List<string> lPrime,
-            List<string> lMain, List<string> lStandard, List<string> lAll, List<string> lLookFallback, bool bReverse, bool bPrimeFirst)
+            List<string> lMain, List<string> lStandard, List<string> lAll, List<string> lLookFallback, bool bReverse, bool bPrimeFirst,
+            string sNaturalKey = null)
         {
             Dictionary<string, Button> dButtons = new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
             // bPrimeFirst: Order Records' default, Prime columns, leads, so its first button is its default.
@@ -22090,6 +22102,11 @@ namespace DbDo
             dButtons["Main columns"] = dlg.addChoiceButton("&Main columns", columnListText(lMain));
             dButtons["Standard columns"] = dlg.addChoiceButton("&Standard columns", columnListText(lStandard));
             dButtons["All columns"] = dlg.addChoiceButton("&All columns", columnListText(lAll));
+            // NATURAL ORDER (13 December 2026, Jamal: "There is supposed to be a choice on the Order dialog for
+            // natural/physical order"). Order Records only: the records in the order they were added, by the table's own
+            // id, which is also the order a template's builder wrote them -- MusicTrail's albums as the books rank them,
+            // genre by genre. N, a letter no other button holds.
+            if (!string.IsNullOrEmpty(sNaturalKey)) dButtons["Natural order"] = dlg.addChoiceButton("&Natural order", sNaturalKey + ", the order records were added");
             dButtons["Choose columns..."] = dlg.addChoiceButton("&Choose columns...", null);
             dButtons["Type columns..."] = dlg.addChoiceButton("&Type columns...", null);
             if (bReverse) dButtons["Reverse order"] = dlg.addChoiceButton("&Reverse order", null);
@@ -23495,6 +23512,12 @@ namespace DbDo
             // why, and falls back to the ASCII pair when a value holds one); SpeakMenuDescriptions is Y unless set to N.
             public static string fieldSeparator() { return Homer.Delimited.fromName(read("General", "FieldSeparator"), "\t"); }
             public static string recordSeparator() { return Homer.Delimited.fromName(read("General", "RecordSeparator"), "\r\n"); }
+            // DATABASE OVERVIEW AT OPENING (13 December 2026): Y unless set to N in [General] DatabaseOverviewAtOpen.
+            public static bool databaseOverviewAtOpen()
+            {
+                string s = read("General", "DatabaseOverviewAtOpen");
+                return string.IsNullOrEmpty(s) || !s.Trim().StartsWith("N", StringComparison.OrdinalIgnoreCase);
+            }
             public static bool speakMenuDescriptions()
             {
                 string s = read("General", "SpeakMenuDescriptions");
@@ -27106,7 +27129,10 @@ namespace DbDo
             }
             if (lsLabels.Count == 0) { LbcMessage.show(this, "No report could be read. The log says why.", "Run Report", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             lsLabels.Sort(StringComparer.OrdinalIgnoreCase);
-            string sPicked = lsLabels.Count == 1 ? lsLabels[0] : promptListChoice("Run Report", "Choose a report:", lsLabels, lsLabels[0], dHints);
+            // The report chosen in the Database Overview runs without the pick list (13 December 2026).
+            string sPreset = sPresetReport; sPresetReport = null;
+            string sPicked = !string.IsNullOrEmpty(sPreset) && dReports.ContainsKey(sPreset) ? sPreset
+                : lsLabels.Count == 1 ? lsLabels[0] : promptListChoice("Run Report", "Choose a report:", lsLabels, lsLabels[0], dHints);
             if (string.IsNullOrEmpty(sPicked) || !dReports.ContainsKey(sPicked)) return;
             ReportTemplate oReport = dReports[sPicked];
 
@@ -30216,7 +30242,7 @@ namespace DbDo
             int iCount = db.recordCount;
             if (iCount <= 0) { Say.say("No rows."); return; }
             string sInput = promptText("Go to Record",
-                "Record number (1 to " + iCount + "); +5 or -5 to move 5; %50 for halfway; +%10 or -%10 to move 10 percent; or column text:",
+                "Record number (1 to " + iCount + "); +5 or -5 to move 5; %50 for halfway; +%10 or -%10 to move 10 percent; or column text. A comma, then a column number, sets the column too: 42, 3:",
                 (db.absolutePosition).ToString());
             if (string.IsNullOrEmpty(sInput)) { cancelMacroCapture(); return; }
             sLastSearchKind = "goto";
@@ -30261,6 +30287,37 @@ namespace DbDo
             if (sInput.Length == 0 || iCount <= 0) return;
             if (bSave) SearchHistory.record(SearchHistory.SectionGoTo, sInput, false);
 
+            // RECORD AND COLUMN AT ONCE (13 December 2026, Jamal: "permitting a comma (optional spaces) then a column
+            // number, so the db row and column are both set"). 42, 3 goes to record 42, column 3; 42,3 too. Either half
+            // may be left out: ", 3" keeps the record, "42," the column. The record half reads as it always has (42, +5,
+            // %50, +%10); the column half is a number from 1, counting the columns shown, or a column's name.
+            int iComma = sInput.IndexOf(',');
+            if (iComma >= 0)
+            {
+                string sRowPart = sInput.Substring(0, iComma).Trim(), sColPart = sInput.Substring(iComma + 1).Trim();
+                int iRow = iVirtualRow;
+                if (sRowPart.Length > 0)
+                {
+                    string sRowError;
+                    iRow = Homer.Util.goToTarget(sRowPart, db.absolutePosition, iCount, out sRowError);
+                    if (iRow < 1) { Say.sayForced("Enter a record number, +5 or -5, %50, +%10 or -%10, then a comma and a column number."); return; }
+                }
+                int iCol = iVirtualCol;
+                if (sColPart.Length > 0)
+                {
+                    iCol = goToColumnIndex(sColPart);
+                    if (iCol < 0)
+                    {
+                        int iShown = grid != null ? grid.Columns.Count : 0;
+                        Say.sayForced("No column " + sColPart + "; the columns shown are 1 to " + iShown + ".");
+                        return;
+                    }
+                }
+                try { virtMoveTo(iRow, iCol); confirmMacroGoTo(sInput); }
+                catch (Exception ex) { ErrorDialog.show(this, "Go to Record", ex, db); }
+                return;
+            }
+
             bool bHasAlpha = false;
             foreach (char ch in sInput) if (char.IsLetter(ch)) { bHasAlpha = true; break; }
             if (bHasAlpha)
@@ -30293,6 +30350,20 @@ namespace DbDo
             { Say.sayForced("Enter a record number, +5 or -5, %50, +%10 or -%10, or column text."); return; }
             try { virtMoveTo(iTarget, iVirtualCol); confirmMacroGoTo(sInput); }
             catch (Exception ex) { ErrorDialog.show(this, "Go to Record", ex, db); }
+        }
+
+        // goToColumnIndex: a shown column by its number from 1, or by its name -- the same name first, then one that holds
+        // the text; -1 when none.
+        private int goToColumnIndex(string sColumn)
+        {
+            int iShown = grid != null ? grid.Columns.Count : 0;
+            if (iShown == 0 || string.IsNullOrEmpty(sColumn)) return -1;
+            int iNumber;
+            if (int.TryParse(sColumn, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out iNumber))
+                return iNumber >= 1 && iNumber <= iShown ? iNumber - 1 : -1;
+            for (int i = 0; i < iShown; i++) if (string.Equals(grid.Columns[i].Text, sColumn, StringComparison.OrdinalIgnoreCase)) return i;
+            for (int i = 0; i < iShown; i++) if ((grid.Columns[i].Text ?? "").IndexOf(sColumn, StringComparison.OrdinalIgnoreCase) >= 0) return i;
+            return -1;
         }
 
         // Multi-bookmark support (v1.0.101). Each bookmark records
@@ -32386,6 +32457,646 @@ namespace DbDo
             frame.openChildWindow(mode, db.filePath, sChosen);
         }
 
+        // =====================================================================
+        // DATABASE OVERVIEW (Alt+D, 13 December 2026; notes\DatabaseOverview.md has the design). Jamal, 12 December: "it
+        // would be helpful for a user of DbDo to get some kind of overview or introduction dialog the first time that a db
+        // is opened ... a convenient way of getting an understanding of the structure and content of a database." Then,
+        // 13 December: "keep the current Shift+D behavior, and use Alt+D instead" -- a Shift+letter key says and never
+        // acts, so a double press opening a dialog would be the odd one out. D begins Database; Alt+Shift+D, Design
+        // Database, is its sibling, the overview reading the database and Design changing it.
+        //
+        // The dialog, in tab order: About database (what it is for, its file, its counts, the table it opens on, and what
+        // can be done in it); Tables; Fields of the table chosen above, each saying where it is shown and sorted; four
+        // buttons that act on that table -- Columns shown, Order records, Edit filter, Initial table; Views; Reports;
+        // Scripts; Keep showing; then Close and Help. Every list names the item first, then counts and how it is used;
+        // Shift+F1 on an item says its sentence from defs. Enter on a table, field or view opens it, on a report or script
+        // runs it. A button runs its command in the table's own window, then the overview comes back with its new settings,
+        // the same table chosen and focus on the button pressed, so a person can tune a table and hear the result at once.
+        // An empty list says "none" rather than vanishing, so the layout is the same in every database.
+        //
+        // ITEMS NAME FIRST, SENTENCE ON SHIFT+F1. The design put each item's sentence after its counts; heard on every
+        // Down Arrow, a sentence per item made a list of twenty tables a minute long, so the sentence went to Shift+F1,
+        // where Open Table and Open View already keep it. A rollback is one line in overviewTableItem.
+        //
+        // IT OPENS BY ITSELF the first time DbDo opens a database (keyed by its full path in DbDo.inix
+        // [DatabaseOverview]), and again on later opens while Keep showing is checked; General Options turns that off.
+        // Never in a build's sandbox (HomerLocalAppData) or a test walk (HomerLaunchCheck=0), where it would take the keys
+        // meant for the grid. The search-index offer waits until it closes.
+        // =====================================================================
+
+        private const string sOverviewSection = "DatabaseOverview";
+        private const string sOverviewNone = "none";
+
+        private sealed class OverviewChoice
+        {
+            public string sAction = "";   // "", table, field, view, report, script, columns, order, filter, initial
+            public string sTable = "";
+            public string sItem = "";
+            public bool bKeep;
+        }
+
+        private void databaseOverviewClicked(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.isOpen()) { Say.say("No database open!"); return; }
+            runDatabaseOverview(null);
+        }
+
+        // overviewAtOpen: the overview a database shows by itself, once, the first time DbDo opens it, then while Keep
+        // showing is checked. Answers whether it was shown, so the search-index offer can follow it.
+        private bool overviewAtOpen()
+        {
+            try
+            {
+                if (Environment.GetEnvironmentVariable("HomerLaunchCheck") == "0") return false;
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HomerLocalAppData"))) return false;
+                if (db == null || !db.isOpen() || string.IsNullOrEmpty(db.filePath) || !IniSession.databaseOverviewAtOpen()) return false;
+                if (setOverviewShown.Contains(db.filePath.ToLowerInvariant())) return false;
+                string sState = IniSession.read(sOverviewSection, db.filePath.ToLowerInvariant()) ?? "";
+                if (sState.Length > 0 && !sState.StartsWith("keep", StringComparison.OrdinalIgnoreCase)) return false;
+                DbDoLog.write("Database Overview at opening: " + db.filePath + (sState.Length == 0 ? ", the first time" : ", Keep showing is checked"));
+                runDatabaseOverview(null);
+                return true;
+            }
+            catch (Exception ex) { DbDoLog.write("Database Overview at opening skipped: " + ex.Message); return false; }
+        }
+
+        // =====================================================================
+        // THE LAUNCH VIEW APPLIED (13 December 2026): the table, filter, order and place the command line asked for,
+        // once the window shows (Program.LaunchView says how they are written). Each part that cannot be done is said and
+        // logged, and the rest still happen. The filter and order are kept with the table, as Filter Records and Order
+        // Records keep theirs. Answers whether a view was asked for, so the Database Overview does not also open.
+        // =====================================================================
+        private Program.LaunchView oPendingLaunch = null;
+        public void setPendingLaunch(Program.LaunchView oView) { oPendingLaunch = oView; }
+
+        public bool applyPendingLaunch()
+        {
+            Program.LaunchView oView = oPendingLaunch;
+            oPendingLaunch = null;
+            if (oView == null || !oView.hasView()) return false;
+            DbDoLog.write("Launch view applying: " + oView);
+            if (db == null || !db.isOpen()) { DbDoLog.write("Launch view not applied: no database is open"); Say.sayForced("No database is open, so the launch view was not applied."); return true; }
+            List<string> lsSaid = new List<string>();
+            try
+            {
+                if (oView.sTable.Length > 0 && !string.Equals(db.currentTable, oView.sTable, StringComparison.OrdinalIgnoreCase))
+                {
+                    string sReal = (db.getTableAndViewNames() ?? new List<string>()).Find(delegate(string sName)
+                        { return string.Equals(sName, oView.sTable, StringComparison.OrdinalIgnoreCase) || string.Equals(DbDoManager.displayName(sName), oView.sTable, StringComparison.OrdinalIgnoreCase); });
+                    if (sReal == null) { lsSaid.Add("No table named " + oView.sTable); DbDoLog.write("Launch view: no table named " + oView.sTable); }
+                    else { db.selectTable(sReal); invokeRefresh(); DbDoLog.write("Launch view: table " + sReal); }
+                }
+                if (oView.sFilter.Length > 0) lsSaid.Add(launchFilter(oView.sFilter));
+                if (oView.sOrder.Length > 0) lsSaid.Add(launchOrder(oView.sOrder));
+            }
+            catch (Exception ex) { DbDoLog.write("Launch view failed: " + ex); lsSaid.Add("The launch view stopped: " + ex.Message); }
+            lsSaid.RemoveAll(delegate(string sOne) { return string.IsNullOrEmpty(sOne); });
+            if (lsSaid.Count > 0) Say.sayForced(string.Join(". ", lsSaid.ToArray()) + ".");
+            if (oView.sGoTo.Length > 0)
+            {
+                try { applyGoTo(oView.sGoTo, false); DbDoLog.write("Launch view: go to " + oView.sGoTo); }
+                catch (Exception ex) { DbDoLog.write("Launch view: go to " + oView.sGoTo + " failed: " + ex.Message); }
+            }
+            return true;
+        }
+
+        // launchFilter: an SQL condition; failing that, field=value or field:value, read as Filter Records' boxes read it.
+        // Answers what to say.
+        private string launchFilter(string sFilter)
+        {
+            string sTable = db.currentTable, sWhere = sFilter, sSpoken = sFilter;
+            int iMatches = -1;
+            try { iMatches = db.countWhere(sTable, sWhere); }
+            catch (Exception exSql) { DbDoLog.write("Launch filter is not an SQL condition (" + exSql.Message.Trim() + "); reading it as field=value"); }
+            if (iMatches < 0)
+            {
+                System.Text.RegularExpressions.Match oNamed = System.Text.RegularExpressions.Regex.Match(sFilter, @"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*(.+?)\s*$");
+                string sField = oNamed.Success ? (db.getFieldNames() ?? new List<string>()).Find(delegate(string x) { return string.Equals(x, oNamed.Groups[1].Value, StringComparison.OrdinalIgnoreCase); }) : null;
+                if (sField == null) { DbDoLog.write("Launch filter not applied: " + sFilter); return "The filter " + sFilter + " was not understood"; }
+                int iType = 0;
+                try { iType = db.getFieldType(sField); } catch { }
+                bool bText = iType == 8 || iType == 129 || iType == 130 || (iType >= 200 && iType <= 203);
+                string sWords;
+                sWhere = db.fieldConditionSql(sField, oNamed.Groups[2].Value.Trim().Trim('"', '\''), bText, out sWords);
+                sSpoken = sWords;
+                if (sWhere.Length == 0) return "The filter " + sFilter + " was not understood";
+                iMatches = db.countWhere(sTable, sWhere);
+            }
+            DbDoLog.write("Launch filter: " + sSpoken + " -- " + iMatches + " in " + sTable + "; WHERE " + sWhere);
+            if (iMatches == 0) return "No record matches " + sSpoken + ", so no filter";
+            db.selectTableFiltered(sTable, sWhere, sSpoken);
+            db.filter = "";
+            sFilterEditWhere = "";
+            invokeRefresh();
+            persistCurrentTableState();
+            return iMatches == 1 ? "1 record matches " + sSpoken : iMatches + " records match " + sSpoken;
+        }
+
+        // launchOrder: fields separated by commas, each with desc after it for largest or latest first. A name that is not
+        // a field of the table is left out and said.
+        private string launchOrder(string sOrder)
+        {
+            List<string> lsFields = db.getNaturalFieldNames() ?? new List<string>(), lsClauses = new List<string>(), lsDropped = new List<string>();
+            foreach (string sRaw in sOrder.Split(','))
+            {
+                string sOne = sRaw.Trim();
+                if (sOne.Length == 0) continue;
+                bool bDesc = false;
+                System.Text.RegularExpressions.Match oDir = System.Text.RegularExpressions.Regex.Match(sOne, @"^(.+?)\s+(asc|desc)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (oDir.Success) { bDesc = oDir.Groups[2].Value.Equals("desc", StringComparison.OrdinalIgnoreCase); sOne = oDir.Groups[1].Value.Trim(); }
+                string sMatch = lsFields.Find(delegate(string x) { return string.Equals(x, sOne, StringComparison.OrdinalIgnoreCase); });
+                if (sMatch == null) { lsDropped.Add(sOne); continue; }
+                lsClauses.Add(sMatch + (bDesc ? " DESC" : " ASC"));  // unquoted, as applyOrder writes an order
+            }
+            string sSaid = lsDropped.Count > 0 ? "Not fields of " + db.currentTable + ", so left out of the order: " + string.Join(", ", lsDropped.ToArray()) : "";
+            if (lsClauses.Count == 0) return sSaid;
+            db.sort = string.Join(", ", lsClauses.ToArray());
+            invokeRefresh();
+            persistCurrentTableState();
+            DbDoLog.write("Launch order: " + db.sort + (lsDropped.Count > 0 ? "; left out: " + string.Join(", ", lsDropped.ToArray()) : ""));
+            string sOrdered = "Ordered by " + orderSpoken(db.sort);
+            return sSaid.Length > 0 ? sOrdered + ". " + sSaid : sOrdered;
+        }
+
+        // Each database's overview opens by itself at most once a session, so a second window of it stays quiet.
+        private static readonly HashSet<string> setOverviewShown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // runDatabaseOverview: show the overview, act on the choice, and come back after a button's command. The form whose
+        // dialog is open can change: a button runs its command in the chosen table's own window, and the overview returns
+        // from there.
+        private void runDatabaseOverview(string sStartTable)
+        {
+            DbDoForm frmNow = this;
+            string sTable = sStartTable, sFocus = null;
+            for (int iRound = 0; iRound < 50; iRound++)
+            {
+                OverviewChoice oChoice = frmNow.showDatabaseOverview(sTable, sFocus);
+                if (oChoice == null) return;
+                string sPath = (frmNow.db != null ? frmNow.db.filePath : "") ?? "";
+                setOverviewShown.Add(sPath.ToLowerInvariant());
+                IniSession.write(sOverviewSection, sPath.ToLowerInvariant(), (oChoice.bKeep ? "keep" : "seen") + " " + DateTime.Now.ToString("yyyy-MM-dd"));
+                DbDoLog.write("Database Overview: " + (oChoice.sAction.Length == 0 ? "closed" : oChoice.sAction + " " + oChoice.sTable + (oChoice.sItem.Length > 0 ? ", " + oChoice.sItem : ""))
+                    + "; Keep showing " + (oChoice.bKeep ? "checked" : "unchecked"));
+                if (oChoice.sAction.Length == 0) return;
+                DbDoFrame frame = frmNow.mdiFrame();
+                if (oChoice.sAction == "view" || oChoice.sAction == "table" || oChoice.sAction == "field")
+                {
+                    DbDoForm frmOpened = frmNow.overviewWindowFor(frame, oChoice.sAction == "view" ? oChoice.sItem : oChoice.sTable);
+                    if (frmOpened != null && oChoice.sAction == "field") frmOpened.overviewGoToColumn(oChoice.sItem);
+                    return;
+                }
+                if (oChoice.sAction == "report") { frmNow.sPresetReport = oChoice.sItem; frmNow.produceReportClicked(null, EventArgs.Empty); return; }
+                if (oChoice.sAction == "script") { frmNow.sPresetScript = oChoice.sItem; frmNow.miscInvokeScriptClicked(null, EventArgs.Empty); return; }
+                if (oChoice.sAction == "initial")
+                {
+                    string sInix = frmNow.dbScopedInixPath();
+                    if (!string.IsNullOrEmpty(sInix))
+                    {
+                        writeIniValue(sInix, "Database", "InitialTable", oChoice.sTable);
+                        DbDoLog.write("Database Overview: InitialTable = " + oChoice.sTable + " in " + sInix);
+                        Say.sayForced("Opens on " + oChoice.sTable + ".");
+                    }
+                }
+                else
+                {
+                    DbDoForm frmTable = frmNow.overviewWindowFor(frame, oChoice.sTable);
+                    if (frmTable == null) return;
+                    if (oChoice.sAction == "columns") frmTable.selectColumnsClicked(null, EventArgs.Empty);
+                    else if (oChoice.sAction == "order") frmTable.orderRecordsClicked(null, EventArgs.Empty);
+                    else if (oChoice.sAction == "filter") frmTable.viewSelectClicked(null, EventArgs.Empty);
+                    frmNow = frmTable;
+                }
+                sTable = oChoice.sTable;
+                sFocus = oChoice.sAction;
+            }
+        }
+
+        // overviewWindowFor: the window showing a table or view of this database, brought forward, else a new one.
+        private DbDoForm overviewWindowFor(DbDoFrame frame, string sTable)
+        {
+            if (frame == null || string.IsNullOrEmpty(sTable) || db == null) return null;
+            foreach (Form frmChild in frame.MdiChildren)
+            {
+                DbDoForm formChild = frmChild as DbDoForm;
+                if (formChild == null || formChild.IsDisposed) continue;
+                if (string.Equals(formChild.openDatabasePath, db.filePath, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(formChild.openTableName, sTable, StringComparison.OrdinalIgnoreCase))
+                { formChild.Activate(); return formChild; }
+            }
+            return frame.openChildWindow(mode, db.filePath, sTable);
+        }
+
+        // overviewGoToColumn: the virtual cursor to a shown column by name; a field not shown leaves it where it is.
+        private void overviewGoToColumn(string sField)
+        {
+            if (grid == null || string.IsNullOrEmpty(sField)) return;
+            for (int i = 0; i < grid.Columns.Count; i++)
+                if (string.Equals(grid.Columns[i].Text, sField, StringComparison.OrdinalIgnoreCase)) { iVirtualCol = i; return; }
+        }
+
+        // The Run Report and Invoke Script choice the overview made, taken instead of their pick lists, once.
+        private string sPresetReport = null, sPresetScript = null;
+
+        // overviewKind: a field's declared type in plain words, the way DbDo names it elsewhere.
+        private static string overviewKind(string sType, bool bComputed)
+        {
+            if (bComputed) return "computed";
+            string sUpper = (sType ?? "").Trim().ToUpperInvariant();
+            switch (sUpper)
+            {
+                case "TEXTLINE": return "text line";
+                case "TEXTMEMO": return "text of several lines";
+                case "TEXTMARKDOWN": return "Markdown";
+                case "TEXTURL": return "web address";
+                case "TEXTDATE": return "date";
+                case "TEXTDATETIME": return "date and time";
+                case "TEXTTIME": return "time";
+                case "INTEGERBOOL": return "yes or no";
+                case "INTEGER": return "whole number";
+                case "REAL": return "number";
+                case "": return "any";
+            }
+            return sUpper.ToLowerInvariant();
+        }
+
+        private static string overviewOrdinal(int iOne)
+        {
+            int iTens = iOne % 100;
+            string sEnd = (iTens >= 11 && iTens <= 13) ? "th" : (iOne % 10 == 1 ? "st" : iOne % 10 == 2 ? "nd" : iOne % 10 == 3 ? "rd" : "th");
+            return iOne + sEnd;
+        }
+
+        private static string overviewCount(long iCount, string sNoun)
+        {
+            return iCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " " + sNoun + (iCount == 1 ? "" : "s");
+        }
+
+        // overviewOrderFields: the fields a table is sorted by -- its window's order when one is open, else the order its
+        // settings keep, else prime's fields, DbDo's default order.
+        private List<string> overviewOrderFields(string sTable)
+        {
+            string sSort = "";
+            DbDoFrame frame = mdiFrame();
+            if (frame != null)
+                foreach (Form frmChild in frame.MdiChildren)
+                {
+                    DbDoForm formChild = frmChild as DbDoForm;
+                    if (formChild == null || formChild.IsDisposed || formChild.db == null) continue;
+                    if (string.Equals(formChild.openDatabasePath, db.filePath, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(formChild.openTableName, sTable, StringComparison.OrdinalIgnoreCase)) { sSort = formChild.db.sort ?? ""; break; }
+                }
+            if (sSort.Length == 0) sSort = db.readDbSetting("Table:" + sTable, "OrderFields") ?? "";
+            List<string> lsOut = new List<string>();
+            foreach (string sPart in sSort.Split(','))
+            {
+                string sName = System.Text.RegularExpressions.Regex.Replace(sPart.Trim(), @"\s+(asc|desc)$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim().Trim('"', '[', ']');
+                if (sName.Length > 0) lsOut.Add(sName);
+            }
+            if (lsOut.Count == 0)
+            {
+                try { lsOut = db.lParseGeneratedFields(sTable, "prime"); } catch { }
+            }
+            return lsOut ?? new List<string>();
+        }
+
+        // overviewScriptHint: a script's first comment line, as the file itself says what it does.
+        private static string overviewScriptHint(string sPath)
+        {
+            try
+            {
+                int iRead = 0;
+                foreach (string sRaw in File.ReadLines(sPath))
+                {
+                    if (++iRead > 12) break;
+                    string sLine = sRaw.Trim().TrimStart('﻿');
+                    if (sLine.Length == 0) continue;
+                    System.Text.RegularExpressions.Match oComment = System.Text.RegularExpressions.Regex.Match(sLine, @"^(//|--|;|#|/\*+)\s*(.*?)\s*(\*/)?$");
+                    if (oComment.Success && oComment.Groups[2].Value.Length > 0) return oComment.Groups[2].Value;
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        // showDatabaseOverview: the dialog itself; answers the choice made, or null when it could not be shown.
+        private OverviewChoice showDatabaseOverview(string sStartTable, string sFocus)
+        {
+            if (db == null || !db.isOpen()) return null;
+            string sDbName = Path.GetFileNameWithoutExtension(db.filePath ?? "") ?? "";
+            List<string> lsAll = db.getTableAndViewNames() ?? new List<string>();
+            List<string> lsTables = lsAll.FindAll(delegate(string sName) { return !db.isViewName(sName); });
+            List<string> lsViews = lsAll.FindAll(delegate(string sName) { return db.isViewName(sName); });
+            List<string> lsUser = lsTables.FindAll(delegate(string sName) { return !DbDoManager.isHiddenTable(sName); });
+            List<string> lsAdmin = lsTables.FindAll(delegate(string sName) { return DbDoManager.isHiddenTable(sName); });
+            lsUser.Sort(StringComparer.OrdinalIgnoreCase);
+            lsAdmin.Sort(StringComparer.OrdinalIgnoreCase);
+            lsViews.Sort(delegate(string sA, string sB) { return string.Compare(DbDoManager.displayName(sA), DbDoManager.displayName(sB), StringComparison.OrdinalIgnoreCase); });
+            List<string> lsOrdered = new List<string>(lsUser);
+            lsOrdered.AddRange(lsAdmin);
+            string sInitial = db.readDbSetting("Database", "InitialTable") ?? "";
+            if (string.IsNullOrEmpty(sStartTable)) sStartTable = !string.IsNullOrEmpty(db.currentTable) && !db.currentIsView ? db.currentTable : sInitial;
+
+            // The windows open on this database, by table.
+            Dictionary<string, bool> dOpen = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            DbDoFrame frame = mdiFrame();
+            if (frame != null)
+                foreach (Form frmChild in frame.MdiChildren)
+                {
+                    DbDoForm formChild = frmChild as DbDoForm;
+                    if (formChild != null && !formChild.IsDisposed && !string.IsNullOrEmpty(formChild.openTableName)
+                        && string.Equals(formChild.openDatabasePath, db.filePath, StringComparison.OrdinalIgnoreCase)) dOpen[formChild.openTableName] = true;
+                }
+
+            // Tables: name, records, then how it is used.
+            Dictionary<string, string> dTableByLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            List<string> lsTableLabels = new List<string>();
+            Dictionary<string, long> dCounts = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            foreach (string sName in lsOrdered)
+            {
+                long iCount = -1;
+                try { iCount = db.countRowsOfTable(sName); } catch { }
+                dCounts[sName] = iCount;
+                string sLabel = overviewTableItem(sName, iCount, string.Equals(sName, sInitial, StringComparison.OrdinalIgnoreCase), dOpen.ContainsKey(sName), DbDoManager.isHiddenTable(sName));
+                if (dTableByLabel.ContainsKey(sLabel)) sLabel = sName;
+                dTableByLabel[sLabel] = sName;
+                lsTableLabels.Add(sLabel);
+            }
+
+            // Views, reports and scripts.
+            Dictionary<string, string> dViewByLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            List<string> lsViewLabels = new List<string>();
+            foreach (string sView in lsViews)
+            {
+                string sLabel = DbDoManager.displayName(sView);
+                long iCount = -1;
+                try { iCount = db.countRowsOfTable(sView); } catch { }
+                if (iCount >= 0) sLabel += ", " + overviewCount(iCount, "record");
+                if (dViewByLabel.ContainsKey(sLabel)) sLabel = sView;
+                dViewByLabel[sLabel] = sView;
+                lsViewLabels.Add(sLabel);
+            }
+            Dictionary<string, string> dReportHints = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            List<string> lsReportLabels = new List<string>();
+            foreach (string sFile in discoverReports())
+            {
+                try
+                {
+                    ReportTemplate oOne = ReportTemplate.load(sFile);
+                    string sLabel = ReportTemplate.nameFromFile(sFile);
+                    if (lsReportLabels.Contains(sLabel)) continue;
+                    string sOn = oOne.setting("table");
+                    lsReportLabels.Add(sOn.Length > 0 ? sLabel + ", on " + DbDoManager.displayName(sOn) : sLabel);
+                    dReportHints[lsReportLabels[lsReportLabels.Count - 1]] = oOne.setting("description");
+                }
+                catch (Exception exReport) { DbDoLog.write("Database Overview: report not read, " + sFile + ": " + exReport.Message); }
+            }
+            lsReportLabels.Sort(StringComparer.OrdinalIgnoreCase);
+            // The database's own scripts, beside it or carried in it; the general Scripts folder is not about this database.
+            Dictionary<string, string> dScriptPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            string sDbFolder = currentDbFolder() ?? "", sCarried = db.carriedFolder() ?? "";
+            foreach (KeyValuePair<string, string> kv in gatherScripts())
+            {
+                string sDir = Path.GetDirectoryName(kv.Value) ?? "";
+                if ((sDbFolder.Length > 0 && string.Equals(sDir, sDbFolder, StringComparison.OrdinalIgnoreCase))
+                    || (sCarried.Length > 0 && string.Equals(sDir, sCarried, StringComparison.OrdinalIgnoreCase))) dScriptPaths[kv.Key] = kv.Value;
+            }
+            List<string> lsScriptLabels = new List<string>(dScriptPaths.Keys);
+            lsScriptLabels.Sort(StringComparer.OrdinalIgnoreCase);
+
+            // About database.
+            StringBuilder sbAbout = new StringBuilder();
+            string sPurpose = db.getDatabaseDescription();
+            if (sPurpose.Length > 0) sbAbout.AppendLine(sPurpose);
+            long iBytes = -1;
+            try { iBytes = new FileInfo(db.filePath).Length; } catch { }
+            sbAbout.AppendLine(sDbName + (iBytes >= 0 ? ", " + overviewSize(iBytes) : "") + ", in " + (Path.GetDirectoryName(db.filePath ?? "") ?? "") + ".");
+            sbAbout.AppendLine(overviewCount(lsUser.Count, "table") + ", " + overviewCount(lsViews.Count, "view") + ", "
+                + overviewCount(lsReportLabels.Count, "report") + ", " + overviewCount(lsScriptLabels.Count, "script") + ".");
+            if (sInitial.Length > 0) sbAbout.AppendLine("Opens on " + sInitial + ".");
+            foreach (string sLine in overviewAbilities(lsUser)) sbAbout.AppendLine(sLine);
+            sbAbout.AppendLine("Shift+F1 on an item says what it holds. Enter on a table, field or view opens it, and on a report or script runs it.");
+
+            LbcDialog dlg = new LbcDialog("Database Overview: " + sDbName, this);
+            OverviewChoice oChoice = new OverviewChoice();
+            try
+            {
+                dlg.helpNote = "The Database Overview (Alt+D) shows this database at a glance. About database says what it is for, its file, "
+                    + "what it holds, the table it opens on and what can be done in it. Tables lists each table with its records; Fields lists the "
+                    + "fields of the table chosen there, each with its kind and whether it is shown or sorted. Columns shown, Order records and Edit "
+                    + "filter run Show Columns, Order Records and Filter Records on that table, then bring the overview back; Initial table makes it the "
+                    + "table the database opens on. Views, Reports and Scripts list what the database computes, writes and runs. Enter on an item opens "
+                    + "or runs it; Shift+F1 on an item says what it holds. Keep showing opens the overview each time the database opens; General Options, "
+                    + "in Edit Settings, decides whether a database shows it the first time.";
+                TextBox tbAbout = dlg.addMemoBox("&About database:", sbAbout.ToString().TrimEnd(), "What this database is for, its file, what it holds, and what can be done in it.");
+                tbAbout.ReadOnly = true;
+                List<string> lsTablesShown = lsTableLabels.Count > 0 ? lsTableLabels : new List<string> { sOverviewNone };
+                string sStartLabel = null;
+                foreach (KeyValuePair<string, string> kv in dTableByLabel) if (string.Equals(kv.Value, sStartTable, StringComparison.OrdinalIgnoreCase)) sStartLabel = kv.Key;
+                ListBox lbTables = dlg.addPickBox("&Tables:", lsTablesShown, sStartLabel ?? lsTablesShown[0], "Each table with its records. Enter opens it.");
+                Homer.LbcHints.setItemDescriber(lbTables, delegate(string sItem) { string sT; return dTableByLabel.TryGetValue(sItem, out sT) ? db.tableHint(sT) : ""; });
+                ListBox lbFields = dlg.addPickBox("&Fields of the table chosen above:", new List<string> { sOverviewNone }, sOverviewNone,
+                    "Each field of the chosen table, with its kind, and where it is shown and sorted. Enter opens the table at that field.");
+                Dictionary<string, string> dFieldByLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> dFieldHints = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Homer.LbcHints.setItemDescriber(lbFields, delegate(string sItem) { string sH; return dFieldHints.TryGetValue(sItem, out sH) ? sH : ""; });
+                Func<string> fChosenTable = delegate
+                {
+                    string sT;
+                    return lbTables.SelectedItem != null && dTableByLabel.TryGetValue(lbTables.SelectedItem.ToString(), out sT) ? sT : "";
+                };
+                Action fFillFields = delegate
+                {
+                    string sT = fChosenTable();
+                    dFieldByLabel.Clear(); dFieldHints.Clear();
+                    lbFields.BeginUpdate();
+                    lbFields.Items.Clear();
+                    foreach (string[] aField in overviewFields(sT))
+                    {
+                        string sLabel = aField[1];
+                        if (dFieldByLabel.ContainsKey(sLabel)) continue;
+                        dFieldByLabel[sLabel] = aField[0];
+                        dFieldHints[sLabel] = aField[2];
+                        lbFields.Items.Add(sLabel);
+                    }
+                    if (lbFields.Items.Count == 0) lbFields.Items.Add(sOverviewNone);
+                    lbFields.SelectedIndex = 0;
+                    lbFields.EndUpdate();
+                };
+                fFillFields();
+                lbTables.SelectedIndexChanged += delegate { fFillFields(); };
+
+                dlg.addBand();
+                Button btnColumns = dlg.addButton("&Columns shown", "Show Columns for the chosen table, then back to the overview.");
+                Button btnOrder = dlg.addButton("&Order records", "Order Records for the chosen table, then back to the overview.");
+                Button btnFilter = dlg.addButton("&Edit filter", "Filter Records for the chosen table, then back to the overview.");
+                Button btnInitial = dlg.addButton("&Initial table", "Make the chosen table the one this database opens on.");
+                dlg.endBand();
+                ListBox lbViews = dlg.addPickBox("&Views:", lsViewLabels.Count > 0 ? lsViewLabels : new List<string> { sOverviewNone }, null,
+                    "Each view, a read-only table the database works out, with its records. Enter opens it.");
+                Homer.LbcHints.setItemDescriber(lbViews, delegate(string sItem) { string sV; return dViewByLabel.TryGetValue(sItem, out sV) ? db.tableHint(sV) : ""; });
+                ListBox lbReports = dlg.addPickBox("&Reports:", lsReportLabels.Count > 0 ? lsReportLabels : new List<string> { sOverviewNone }, null,
+                    "Each report this database has, with the table it reports on. Enter runs it.");
+                Homer.LbcHints.setItemHints(lbReports, dReportHints);
+                ListBox lbScripts = dlg.addPickBox("&Scripts:", lsScriptLabels.Count > 0 ? lsScriptLabels : new List<string> { sOverviewNone }, null,
+                    "Each script that comes with this database. Enter runs it.");
+                Homer.LbcHints.setItemDescriber(lbScripts, delegate(string sItem) { string sP; return dScriptPaths.TryGetValue(sItem, out sP) ? overviewScriptHint(sP) : ""; });
+                string sKept = IniSession.read(sOverviewSection, (db.filePath ?? "").ToLowerInvariant()) ?? "";
+                CheckBox cbKeep = dlg.addCheckBox("&Keep showing this overview when the database opens", sKept.StartsWith("keep", StringComparison.OrdinalIgnoreCase),
+                    "When checked, the overview opens each time this database opens.");
+
+                // Choosing ends the dialog with the action; Enter in a list chooses its item.
+                Form frm = dlg.form;
+                Action<string, string, string> fChoose = delegate(string sAction, string sTable, string sItem)
+                {
+                    oChoice.sAction = sAction; oChoice.sTable = sTable ?? ""; oChoice.sItem = sItem ?? "";
+                    frm.DialogResult = DialogResult.OK;
+                };
+                Func<ListBox, string> fItem = delegate(ListBox lb) { return lb.SelectedItem == null ? "" : lb.SelectedItem.ToString(); };
+                Action<ListBox, Action> fOnEnter = delegate(ListBox lb, Action fDo)
+                {
+                    lb.PreviewKeyDown += delegate(object oSender, PreviewKeyDownEventArgs e) { if (e.KeyCode == Keys.Enter && e.Modifiers == Keys.None) e.IsInputKey = true; };
+                    lb.KeyDown += delegate(object oSender, KeyEventArgs e)
+                    {
+                        if (e.KeyCode != Keys.Enter || e.Modifiers != Keys.None) return;
+                        e.Handled = true; e.SuppressKeyPress = true;
+                        if (fItem(lb).Length == 0 || fItem(lb) == sOverviewNone) { Say.sayForced("Nothing to open."); return; }
+                        fDo();
+                    };
+                };
+                fOnEnter(lbTables, delegate { fChoose("table", fChosenTable(), ""); });
+                fOnEnter(lbFields, delegate { string sF; fChoose("field", fChosenTable(), dFieldByLabel.TryGetValue(fItem(lbFields), out sF) ? sF : ""); });
+                fOnEnter(lbViews, delegate { string sV; if (dViewByLabel.TryGetValue(fItem(lbViews), out sV)) fChoose("view", "", sV); });
+                fOnEnter(lbReports, delegate { fChoose("report", "", System.Text.RegularExpressions.Regex.Replace(fItem(lbReports), ", on .*$", "")); });
+                fOnEnter(lbScripts, delegate { fChoose("script", "", fItem(lbScripts)); });
+                Action<Button, string> fButton = delegate(Button btn, string sAction)
+                {
+                    btn.Click += delegate
+                    {
+                        string sT = fChosenTable();
+                        if (sT.Length == 0) { Say.sayForced("No table chosen."); return; }
+                        fChoose(sAction, sT, "");
+                    };
+                };
+                fButton(btnColumns, "columns"); fButton(btnOrder, "order"); fButton(btnFilter, "filter"); fButton(btnInitial, "initial");
+
+                // Focus where the person was: the button pressed before the overview came back, else About database.
+                Control ctlFocus = tbAbout;
+                if (sFocus == "columns") ctlFocus = btnColumns;
+                else if (sFocus == "order") ctlFocus = btnOrder;
+                else if (sFocus == "filter") ctlFocus = btnFilter;
+                else if (sFocus == "initial") ctlFocus = btnInitial;
+                dlg.setInitialFocus(ctlFocus);
+                if (ctlFocus == tbAbout) frm.Shown += delegate { try { tbAbout.SelectionStart = 0; tbAbout.SelectionLength = 0; } catch { } };
+
+                dlg.runWithButtons(new string[] { "Close" });
+                oChoice.bKeep = cbKeep.Checked;
+                return oChoice;
+            }
+            catch (Exception ex)
+            {
+                DbDoLog.write("Database Overview failed: " + ex);
+                ErrorDialog.show(this, "Database Overview", "Could not show the overview: " + ex.Message);
+                return null;
+            }
+            finally { dlg.Dispose(); }
+        }
+
+        // overviewTableItem: a table's item -- its name, its records, then how it is used.
+        private static string overviewTableItem(string sName, long iCount, bool bInitial, bool bOpen, bool bAdmin)
+        {
+            StringBuilder sb = new StringBuilder(sName);
+            if (iCount >= 0) sb.Append(", ").Append(overviewCount(iCount, "record"));
+            if (bInitial) sb.Append(", opens first");
+            if (bOpen) sb.Append(", in a window");
+            if (bAdmin) sb.Append(", DbDo's own");
+            return sb.ToString();
+        }
+
+        private static string overviewSize(long iBytes)
+        {
+            if (iBytes < 1024) return overviewCount(iBytes, "byte");
+            if (iBytes < 1024L * 1024) return Math.Round(iBytes / 1024.0) + " KB";
+            return Math.Round(iBytes / (1024.0 * 1024.0), 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " MB";
+        }
+
+        // overviewFields: each field of a table in DbDo's natural order, as { name, item, hint }: the item says its kind and
+        // where it is shown and sorted, the hint its sentence from defs.
+        private List<string[]> overviewFields(string sTable)
+        {
+            List<string[]> lOut = new List<string[]>();
+            if (string.IsNullOrEmpty(sTable) || db == null || !db.isOpen()) return lOut;
+            try
+            {
+                int iFound;
+                Dictionary<string, string[]> dInfo = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+                List<string> lsNames = new List<string>();
+                foreach (string[] aCol in db.queryRowsSql("PRAGMA table_xinfo(\"" + sTable.Replace("\"", "\"\"") + "\")", 1000, out iFound))
+                {
+                    if (aCol.Length < 2 || aCol[1].Length == 0) continue;
+                    lsNames.Add(aCol[1]);
+                    dInfo[aCol[1]] = aCol;
+                }
+                List<string> lsShown = db.shownColumnsFor(sTable);
+                List<string> lsSorted = overviewOrderFields(sTable);
+                Dictionary<string, string> dAbout = db.getFieldDescriptions(sTable);
+                foreach (string sName in Metadata.orderNatural(lsNames, sTable))
+                {
+                    string[] aCol = dInfo[sName];
+                    bool bComputed = aCol.Length > 6 && (aCol[6] == "2" || aCol[6] == "3");
+                    StringBuilder sb = new StringBuilder(sName);
+                    sb.Append(", ").Append(overviewKind(aCol.Length > 2 ? aCol[2] : "", bComputed));
+                    int iShown = lsShown.FindIndex(delegate(string s) { return string.Equals(s, sName, StringComparison.OrdinalIgnoreCase); });
+                    if (iShown >= 0) sb.Append(", shown ").Append(overviewOrdinal(iShown + 1));
+                    int iSorted = lsSorted.FindIndex(delegate(string s) { return string.Equals(s, sName, StringComparison.OrdinalIgnoreCase); });
+                    if (iSorted >= 0) sb.Append(", sorted ").Append(overviewOrdinal(iSorted + 1));
+                    string sAbout;
+                    lOut.Add(new string[] { sName, sb.ToString(), dAbout.TryGetValue(sName, out sAbout) ? sAbout : "" });
+                }
+            }
+            catch (Exception ex) { DbDoLog.write("Database Overview: fields of " + sTable + " not read: " + ex.Message); }
+            return lOut;
+        }
+
+        // overviewAbilities: what can be done in this database, worked out from the database itself, one line each, only
+        // where it applies: links to open, Markdown to read as a web page, full-text search, related records and pick lists.
+        private List<string> overviewAbilities(List<string> lsTables)
+        {
+            List<string> lsOut = new List<string>(), lsLinks = new List<string>(), lsMarkdown = new List<string>(), lsFullText = new List<string>();
+            foreach (string sTable in lsTables)
+            {
+                try
+                {
+                    int iFound;
+                    foreach (string[] aCol in db.queryRowsSql("PRAGMA table_xinfo(\"" + sTable.Replace("\"", "\"\"") + "\")", 1000, out iFound))
+                    {
+                        string sType = aCol.Length > 2 ? aCol[2].Trim().ToUpperInvariant() : "";
+                        if (sType == "TEXTURL" && !lsLinks.Contains(sTable)) lsLinks.Add(sTable);
+                        if (sType == "TEXTMARKDOWN" && !string.Equals(aCol[1], "notes", StringComparison.OrdinalIgnoreCase) && !lsMarkdown.Contains(sTable)) lsMarkdown.Add(sTable);
+                    }
+                    string sIndex, sKey;
+                    if (db.fullTextIndexFor(sTable, out sIndex, out sKey)) lsFullText.Add(sTable);
+                }
+                catch (Exception ex) { DbDoLog.write("Database Overview: " + sTable + " not examined: " + ex.Message); }
+            }
+            if (lsLinks.Count > 0) lsOut.Add("Open a record's web address with Control+Shift+U, in " + string.Join(", ", lsLinks.ToArray()) + ".");
+            if (lsMarkdown.Count > 0) lsOut.Add("Read a record's long text as a web page with Control+Shift+H, in " + string.Join(", ", lsMarkdown.ToArray()) + ".");
+            if (lsFullText.Count > 0) lsOut.Add("Search by any word with Filter Records' Full-text match, in " + string.Join(", ", lsFullText.ToArray()) + ".");
+            try
+            {
+                int iFound;
+                if (db.hasMapsTable())
+                {
+                    List<string[]> lRows = db.queryRowsSql("SELECT count(*) FROM maps", 1, out iFound);
+                    if (lRows.Count > 0 && lRows[0].Length > 0 && lRows[0][0] != "0") lsOut.Add("Go into a record's related records with Enter, and back with Backspace.");
+                }
+                List<string[]> lPicks = db.queryRowsSql("SELECT count(DISTINCT tbl || '.' || fld) FROM defs WHERE coalesce(val, '') <> '' AND coalesce(fld, '') <> ''", 1, out iFound);
+                if (lPicks.Count > 0 && lPicks[0].Length > 0 && lPicks[0][0] != "0" && lPicks[0][0] != "")
+                    lsOut.Add("Pick a field's value from a list with Control+F2, in " + overviewCount(long.Parse(lPicks[0][0], System.Globalization.CultureInfo.InvariantCulture), "field") + ".");
+            }
+            catch (Exception ex) { DbDoLog.write("Database Overview: related records or pick lists not examined: " + ex.Message); }
+            return lsOut;
+        }
+
         // Current Windows (F4): pick from the list of open windows and
         // activate the chosen one.
         private void windowCurrentClicked(object sender, EventArgs evArgs)
@@ -33223,7 +33934,8 @@ namespace DbDo
             //   Choose order   the two lists, Fields available and Order of fields, as before
             //   Type order     the fields typed with commas, each with desc after it to sort largest or latest first
             //   Reverse order  the order in force, each field turned the other way
-            // Letters P, L, C, T, R; Shift+F1 on each says what it does.
+            //   Natural order  the table's own id, ascending: the order records were added (13 December 2026); never the default
+            // Letters P, L, M, S, A, N, C, T, R; Shift+F1 on each says what it does.
             if (db == null || !db.hasRecordset()) return;
             List<string> lAllFields = db.getNaturalFieldNames();
             if (lAllFields == null || lAllFields.Count == 0)
@@ -33267,7 +33979,7 @@ namespace DbDo
                         : "Prime columns, the default, sorts by the primary key: prime's fields, in prime's order, which together make each record unique. "
                           + "Look columns sorts by look's fields, the default columns, the way records are said. ")
                     + "Main columns sorts by the columns about the table's subject; Standard columns by the id, added, edited, notes, tags, url and marked; "
-                    + "All columns by every column but look and prime, in the table's own order. Choose columns picks the columns and the direction of each, one by one; "
+                    + "All columns by every column but look and prime, in the table's own order. Natural order puts the records in the order they were added, by the table's own id; for a template, the order its source gives them. Choose columns picks the columns and the direction of each, one by one; "
                     + "Type columns takes them separated by commas, with desc after a column to sort it largest or latest first. "
                     + "Reverse order, last, turns the order in force the other way, as Alt+Shift+O does. The order is remembered with the table. Shift+F1 on a button says what it does; Shift+O, back in the grid, says the order in force.";
                 // Enter presses the button with focus, and the default takes focus as the dialog opens.
@@ -33278,7 +33990,8 @@ namespace DbDo
                 // THE DEFAULT IS THE FIRST BUTTON (23 November 2026). Prime columns, Order Records' default, was second, after
                 // Look columns, and took focus as the dialog opened -- which Jamal heard as focus on the wrong button. It
                 // now comes first here, so the first button, the focus and Enter are one choice. Show Columns keeps Look first.
-                Dictionary<string, Button> dChoices = addColumnSetChoices(dlgAsk, lLook, lPrime, lMain, lStandard, lGroupAll, lPrime, lNow.Count > 0, true);
+                string sNaturalKey = lAllFields.Find(s => Metadata.isOwnKeyColumn(s, db.currentTable));
+                Dictionary<string, Button> dChoices = addColumnSetChoices(dlgAsk, lLook, lPrime, lMain, lStandard, lGroupAll, lPrime, lNow.Count > 0, true, sNaturalKey);
                 Button btnDefault = dChoices.ContainsKey(sDefault) ? dChoices[sDefault] : dChoices["Look columns"];
                 dlgAsk.form.AcceptButton = btnDefault;
                 dlgAsk.setInitialFocus(btnDefault);
@@ -33299,6 +34012,7 @@ namespace DbDo
             else if (sButton == "Main columns") lPicks = fAscending(lMain);
             else if (sButton == "Standard columns") lPicks = fAscending(lStandard);
             else if (sButton == "All columns") lPicks = fAscending(lGroupAll);
+            else if (sButton == "Natural order") lPicks = new List<string> { lAllFields.Find(s => Metadata.isOwnKeyColumn(s, db.currentTable)) + " asc" };
             else if (sButton == "Type columns...")
             {
                 lPicks = promptOrderTyped(lNow, lAllFields);
@@ -38153,6 +38867,10 @@ namespace DbDo
                     "Speak menu descriptions",
                     IniSession.speakMenuDescriptions(),
                     "When on, a menu item's description is spoken after the screen reader reads the item, if you pause on it. It is the same description the status bar, Control+F1 and the Alternate Menu give.");
+                CheckBox cbOverview = dlg.addCheckBox(
+                    "Show the database overview the first time a database opens",
+                    IniSession.databaseOverviewAtOpen(),
+                    "When on, the Database Overview (Alt+D) opens by itself the first time DbDo opens a database, and again while its Keep showing box is checked.");
                 List<string> lsSepNames = new List<string>(Homer.Delimited.aNames);
                 string sFieldName = Homer.Delimited.nameOf(IniSession.fieldSeparator());
                 string sRecordName = Homer.Delimited.nameOf(IniSession.recordSeparator());
@@ -38190,6 +38908,7 @@ namespace DbDo
                         toggleReadOnlyClicked(null, EventArgs.Empty);
                     }
                     writeIniValue(sUserIni, "General", "SpeakMenuDescriptions", cbMenuSpeech.Checked ? "Y" : "N");
+                    writeIniValue(sUserIni, "General", "DatabaseOverviewAtOpen", cbOverview.Checked ? "Y" : "N");
                     Homer.MenuSpeech.bEnabled = cbMenuSpeech.Checked;
                     string sNewField = (cbFieldSep.SelectedItem ?? sFieldName).ToString();
                     string sNewRecord = (cbRecordSep.SelectedItem ?? sRecordName).ToString();
@@ -38922,13 +39641,20 @@ namespace DbDo
             // read line-by-line by every screen reader. The list merges
             // the open database's own scripts with the generic ones.
             string[] aNames = new List<string>(dScripts.Keys).ToArray();
+            // The script chosen in the Database Overview runs without the pick list (13 December 2026).
+            string sPreset = sPresetScript; sPresetScript = null;
             using (LbcDialog dlg = new LbcDialog("Invoke Script", this))
             {
-                dlg.addLabel("&Script name:");
-                ListBox lb = dlg.addListBox(aNames, aNames[0], null);
-                if (!dlg.runOkCancel()) return;
-                if (lb.SelectedItem == null) return;
-                string sName = lb.SelectedItem.ToString();
+                string sName;
+                if (!string.IsNullOrEmpty(sPreset) && dScripts.ContainsKey(sPreset)) sName = sPreset;
+                else
+                {
+                    dlg.addLabel("&Script name:");
+                    ListBox lb = dlg.addListBox(aNames, aNames[0], null);
+                    if (!dlg.runOkCancel()) return;
+                    if (lb.SelectedItem == null) return;
+                    sName = lb.SelectedItem.ToString();
+                }
                 string sPath = dScripts[sName];
                 // A macro plays in this window, step by step, rather than running as a script (15 November 2026).
                 if (string.Equals(Path.GetExtension(sPath), ".inix", StringComparison.OrdinalIgnoreCase))
@@ -44612,6 +45338,7 @@ namespace DbDo
                     DbDoForm frm = new DbDoForm(inputMode);
                     frm.MdiParent = frame;
                     DbDoLog.write("Frame and first child window created (uiMode=" + inputMode + ").");
+                    if (Program.launchView.hasView()) frm.setPendingLaunch(Program.launchView);
 
                     if (!string.IsNullOrEmpty(sFile))
                     {
@@ -44823,16 +45550,27 @@ namespace DbDo
                 // A PATH HANDED OVER IS OPENED (19 October 2026): the second launch's command line used to
                 // be dropped, so FileDir's Open in DbDo did nothing whenever DbDo was already running.
                 // Switches such as -activate are skipped; the first path that exists is opened.
-                string sHanded = null;
-                foreach (string sArg in e.CommandLine)
-                {
-                    if (string.IsNullOrEmpty(sArg) || sArg.StartsWith("-") || sArg.StartsWith("/")) continue;
-                    if (System.IO.File.Exists(sArg) || System.IO.Directory.Exists(sArg)) { sHanded = sArg; break; }
-                }
+                // THE LAUNCH VIEW HANDED OVER TOO (13 December 2026): /database, /table, /filter, /order and /goto work on a
+                // DbDo already running, as on a fresh start.
+                List<string> lsHandedOther = new List<string>();
+                Program.LaunchView oHandedView = Program.LaunchView.parse(new List<string>(e.CommandLine), lsHandedOther);
+                string sHanded = oHandedView.sDatabase.Length > 0 ? oHandedView.sDatabase : null;
+                if (sHanded == null)
+                    foreach (string sArg in lsHandedOther)
+                    {
+                        if (string.IsNullOrEmpty(sArg) || sArg.StartsWith("-") || sArg.StartsWith("/")) continue;
+                        if (System.IO.File.Exists(sArg) || System.IO.Directory.Exists(sArg)) { sHanded = sArg; break; }
+                    }
                 if (sHanded != null && frameMain != null)
                 {
                     DbDoForm oForm = frameMain.getActiveChild();
                     if (oForm != null) { DbDoLog.write("Opening the path handed over: " + sHanded); oForm.openFromHandoff(sHanded); }
+                }
+                if (oHandedView.hasView() && frameMain != null)
+                {
+                    DbDoForm oViewForm = frameMain.getActiveChild();
+                    DbDoLog.write("Launch view handed over: " + oHandedView);
+                    if (oViewForm != null) { oViewForm.setPendingLaunch(oHandedView); oViewForm.applyPendingLaunch(); }
                 }
             }
             catch (Exception ex)
@@ -44851,6 +45589,8 @@ namespace DbDo
     //   DbDo.exe path table                 -- open file and switch to table
     //   DbDo.exe -cli path                  -- open and drop into dot prompt
     //   DbDo.exe -readonly path             -- open in read-only mode
+    //   DbDo.exe /database path /table t /filter cond /order "f1, f2 desc" /goto "42, 3"
+    //                                       -- open with a chosen view (see LaunchView)
     //   DbDo.exe -activate                  -- bring existing instance to
     //                                           the foreground if one is
     //                                           running, else launch fresh
@@ -44862,6 +45602,88 @@ namespace DbDo
     // =====================================================================
     public static class Program
     {
+        // =====================================================================
+        // LAUNCH VIEW (13 December 2026, Jamal: "extend the command-line support for DbDo.exe so that there are parameters
+        // for the database path, the initial table, the filter condition (if any), the sort order, and the row and column
+        // position. In that way DbDo can be launched with a determined initial interface from the command line. ... you
+        // have to quote Windows params if they contain a space, but you can also separate columns with commas and no
+        // spaces. Either syntax should work.")
+        //
+        //   DbDo.exe /database "C:\My Data\MusicTrail.db" /table albums /filter "genre='Vocal Jazz'" /order "rank, name" /goto "2, 3"
+        //   DbDo.exe /database C:\Data\MusicTrail.db /table albums /filter genre=Blues /order rank,name /goto 2,3
+        //
+        // Each name may start with /, - or -- and be followed by its value as the next word, or joined by : or =
+        // (/table:albums, table=albums); names are read whatever their case. A value Windows split at a comma and a space
+        // -- /order rank, name typed without quotes -- is joined again: a word ending in a comma, or one starting with
+        // one, belongs to the value before it. The path and table may still be given as plain words, as before.
+        //   database  the file to open (a path with a space needs quotes)
+        //   table     the table or view the window shows
+        //   filter    an SQL condition, such as genre='Vocal Jazz'; or field=value or field:value, read as Filter Records'
+        //             boxes read it (a value on its own matches anywhere in the field, case aside)
+        //   order     fields separated by commas, each with desc after it to sort it largest or latest first
+        //   goto      a record, as Go to Record reads it (42, %50), then a comma and a column number or name
+        // A launch that sets the view does not also open the Database Overview by itself: the view was chosen.
+        // =====================================================================
+        public sealed class LaunchView
+        {
+            public string sDatabase = "", sTable = "", sFilter = "", sOrder = "", sGoTo = "";
+            private static readonly string[] aNames = { "database", "table", "filter", "order", "sort", "goto" };
+
+            public bool hasView() { return sTable.Length > 0 || sFilter.Length > 0 || sOrder.Length > 0 || sGoTo.Length > 0; }
+
+            public override string ToString()
+            {
+                return "database=" + sDatabase + "; table=" + sTable + "; filter=" + sFilter + "; order=" + sOrder + "; goto=" + sGoTo;
+            }
+
+            // nameOf: the launch name a word gives, with the value joined to it if any; "" for a word that is not one.
+            private static string nameOf(string sWord, out string sJoined)
+            {
+                sJoined = null;
+                string sBare = sWord.TrimStart('-', '/');
+                bool bPrefixed = sBare.Length < sWord.Length;
+                int iSep = sBare.IndexOfAny(new char[] { ':', '=' });
+                string sName = iSep > 0 ? sBare.Substring(0, iSep) : sBare;
+                foreach (string sKnown in aNames)
+                {
+                    if (!string.Equals(sName, sKnown, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (iSep > 0) { sJoined = sBare.Substring(iSep + 1); return sKnown; }
+                    return bPrefixed ? sKnown : "";   // a bare word like "table" is a table's name, not a switch
+                }
+                return "";
+            }
+
+            // parse: the launch names and their values; every other word goes to lRest, in order.
+            public static LaunchView parse(IList<string> lsArgs, List<string> lRest)
+            {
+                LaunchView oView = new LaunchView();
+                for (int i = 0; lsArgs != null && i < lsArgs.Count; i++)
+                {
+                    string sWord = lsArgs[i] ?? "", sJoined;
+                    string sName = nameOf(sWord, out sJoined);
+                    if (sName.Length == 0) { lRest.Add(sWord); continue; }
+                    string sValue = sJoined;
+                    if (sValue == null) { if (i + 1 < lsArgs.Count) sValue = lsArgs[++i]; else sValue = ""; }
+                    // A value split at ", " by Windows is joined again.
+                    // An order's asc or desc typed after a split field belongs to it too: /order rank, name desc.
+                    while (i + 1 < lsArgs.Count && (sValue.TrimEnd().EndsWith(",") || (lsArgs[i + 1] ?? "").StartsWith(",")
+                        || ((sName == "order" || sName == "sort") && System.Text.RegularExpressions.Regex.IsMatch(lsArgs[i + 1] ?? "", "^(asc|desc),?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))))
+                        sValue = sValue + " " + lsArgs[++i];
+                    sValue = sValue.Trim();
+                    if (sName == "database") oView.sDatabase = sValue;
+                    else if (sName == "table") oView.sTable = sValue;
+                    else if (sName == "filter") oView.sFilter = sValue;
+                    else if (sName == "order" || sName == "sort") oView.sOrder = sValue;
+                    else if (sName == "goto") oView.sGoTo = sValue;
+                }
+                return oView;
+            }
+        }
+
+        // The view the command line asked for, applied once the first window shows; a second launch's goes to the
+        // window it opens.
+        public static LaunchView launchView = new LaunchView();
+
         // ATTACH_PARENT_PROCESS: per Microsoft docs, when AttachConsole
         // is called with this special pseudo-PID it attaches the calling
         // (Windows-subsystem) process to the console of its launching
@@ -45108,6 +45930,37 @@ namespace DbDo
         // vCard in scripts\tests is read by the kit's records engine, its columns renamed to the contacts table's fields,
         // and merged; then the table is written back out as a vCard, which must carry the same person.
         //   DbDo --selftest-records <report> <database copy> <card>
+        // runLaunchSelfTest (13 December 2026): the launch view's command-line words read as DbDo.md says -- quoted values
+        // with spaces, lists with commas and no spaces, a value Windows split at ", ", the :/= forms and any case -- and a
+        // plain path and table left alone. Run by the build: DbDo.exe --selftest-launch <report>; exit 1 on a failure.
+        private static int runLaunchSelfTest(string[] aArgs)
+        {
+            int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-launch", StringComparison.OrdinalIgnoreCase));
+            string sReport = aArgs.Length > iAt + 1 ? aArgs[iAt + 1] : "";
+            List<string> lsOut = new List<string>();
+            int iResult = 0;
+            Action<string, string[], string, string, string, string, string, int> fCase = (sName, aWords, sDatabase, sTable, sFilter, sOrder, sGoTo, iRest) =>
+            {
+                List<string> lsRest = new List<string>();
+                LaunchView oView = LaunchView.parse(aWords, lsRest);
+                bool bOk = oView.sDatabase == sDatabase && oView.sTable == sTable && oView.sFilter == sFilter && oView.sOrder == sOrder
+                    && oView.sGoTo == sGoTo && lsRest.Count == iRest;
+                if (!bOk) iResult = 1;
+                lsOut.Add((bOk ? "PASS " : "FAIL ") + sName + ": " + oView + "; other words " + lsRest.Count);
+            };
+            fCase("quoted values", new string[] { "/database", @"C:\My Data\MusicTrail.db", "/table", "albums", "/filter", "genre='Vocal Jazz'", "/order", "rank, name", "/goto", "2, 3" },
+                @"C:\My Data\MusicTrail.db", "albums", "genre='Vocal Jazz'", "rank, name", "2, 3", 0);
+            fCase("commas, no spaces", new string[] { "/database", @"C:\Data\MusicTrail.db", "/table", "albums", "/filter", "genre=Blues", "/order", "rank,name", "/goto", "2,3" },
+                @"C:\Data\MusicTrail.db", "albums", "genre=Blues", "rank,name", "2,3", 0);
+            fCase("split at a comma", new string[] { "/order", "rank,", "name", "desc", "/goto", "2,", "3" }, "", "", "", "rank, name desc", "2, 3", 0);
+            fCase("joined and any case", new string[] { "-TABLE:albums", "filter=genre=Blues", "--GoTo", "5" }, "", "albums", "genre=Blues", "", "5", 0);
+            fCase("plain path and table", new string[] { @"C:\Data\MusicTrail.db", "table" }, "", "", "", "", "", 2);
+            lsOut.Add(iResult == 0 ? "Launch view self-test passed." : "Launch view self-test FAILED.");
+            foreach (string sLine in lsOut) Console.WriteLine(sLine);
+            if (sReport.Length > 0) try { File.WriteAllLines(sReport, lsOut.ToArray(), new UTF8Encoding(true)); } catch { }
+            return iResult;
+        }
+
         private static int runRecordsSelfTest(string[] aArgs)
         {
             int iAt = Array.FindIndex(aArgs, s => s.Equals("--selftest-records", StringComparison.OrdinalIgnoreCase));
@@ -45381,6 +46234,7 @@ namespace DbDo
                     if (sArg.Equals("--selftest-library", StringComparison.OrdinalIgnoreCase)) return runLibrarySelfTest(aArgs);
                     if (sArg.Equals("--selftest-posting", StringComparison.OrdinalIgnoreCase)) return runPostingSelfTest(aArgs);
                     if (sArg.Equals("--selftest-records", StringComparison.OrdinalIgnoreCase)) return runRecordsSelfTest(aArgs);
+                    if (sArg.Equals("--selftest-launch", StringComparison.OrdinalIgnoreCase)) return runLaunchSelfTest(aArgs);
                     if (sArg.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase))
                     {
                         int iProbeAt = Array.FindIndex(aArgs, x => x.Equals("--probe-long-text", StringComparison.OrdinalIgnoreCase));
@@ -45485,7 +46339,12 @@ namespace DbDo
                 UiMode inputMode = readUiModeFromIni();
                 bool bModeFromCli = false;
                 List<string> lPositional = new List<string>();
-                foreach (string sArg in aArgs)
+                // THE LAUNCH VIEW FIRST (13 December 2026): /database, /table, /filter, /order and /goto, with their values,
+                // are taken out; the words left are read as before.
+                List<string> lsOther = new List<string>();
+                launchView = LaunchView.parse(aArgs, lsOther);
+                if (launchView.sDatabase.Length > 0 || launchView.hasView()) DbDoLog.write("Launch view: " + launchView);
+                foreach (string sArg in lsOther)
                 {
                     if (sArg.Equals("-cli", StringComparison.OrdinalIgnoreCase) ||
                         sArg.Equals("/cli", StringComparison.OrdinalIgnoreCase))
@@ -45517,6 +46376,8 @@ namespace DbDo
                 // table name. Falls back to the historical split when
                 // nothing matches on disk (e.g. creating a new file).
                 resolveFileAndTable(lPositional, ref sFile, ref sTable);
+                if (launchView.sDatabase.Length > 0) sFile = launchView.sDatabase;
+                if (launchView.sTable.Length > 0) sTable = launchView.sTable;
                 DbDoLog.write("uiMode: " + inputMode + (bModeFromCli ? " (from command line)" : " (from DbDo.inix)"));
 
                 // The -activate flag is no longer needed for single-instance handling:

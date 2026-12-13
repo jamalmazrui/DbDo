@@ -5,6 +5,19 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, afternoon -- Database Overview, Unique Rows, Natural order
+
+- **Go to Record takes a column too.** Control+G with 42, 3 -- or 42,3 -- goes to record 42 and the third column shown; , 3 moves only the column.
+- **DbDo can start on a chosen view.** /database, /table, /filter, /order and /goto open DbDo on a database, a table, a filter, an order and a record and column, from a shortcut or a command line, and work on a DbDo already running too. A value with a space is quoted, or a list is written with commas and no spaces; DbDo.md has examples.
+- **Database Overview (Alt+D) is new.** It shows a database at a glance: what it is for, its tables with their records, the fields of the table you choose with their kinds and where they are shown and sorted, and its views, reports and scripts. Buttons run Show Columns, Order Records and Filter Records on a table and bring the overview back, and Initial table chooses the table the database opens on. Enter opens or runs an item, and Shift+F1 says what it holds. It opens by itself the first time DbDo opens a database, and each time while Keep showing is checked; General Options can turn the first time off. Shift+D, Say Database, is unchanged.
+- **Tutorial 7, Search a Library, does what it says.** Its first film heard 11 of 26 lines: it said it typed civil war, a Scotland search and keyboard trap, chose Guide Dogs, updates and Wish List, and cleared a filter, without doing so. The walk now does each, and it says the Wish List opens in the editor, as it does.
+- **The release check knows Alt+N.** The build stopped at push because Tutorial 6 teaches Alt+N, Natural order's button in Order Records, which the check took for an unbound key.
+- **Distinct Rows is now Unique Rows, on Alt+U.** "Unique" is the plainer word for the same thing, and Alt+D went to the overview. Show Columns' box is now Unique rows.
+- **Order Records has Natural order (N).** Alt+O, then N, puts the records in the order they were added, by the table's own id. For a template, that is the order its source gives them: MusicTrail's albums genre by genre, best first, as the books rank them. Prime columns stays the first button and the default.
+- **MusicTrail says more in each row.** An album is heard with its artist and genre, and a performer with the role and genre the book gives, such as Freddie Mercury, Lead Voice, Hard Rock.
+- **Tutorial 6, Explore Music, says what DbDo does, and teaches Natural order.** Its first film heard 3 of 21 lines. It said the albums open in the books' order, genre then rank, but they open by name, 21 by Adele first; and it named keys it never pressed, such as the album typed into Jump and the second Enter, so later steps landed in the wrong window. It now presses all it says, and finds Vocal Jazz with Filter Records' Main columns, typing genre colon Vocal Jazz in the first box.
+- **Films you already have are not made again.** Moving films out of results\films no longer puts their tutorials back in the filming queue.
+
 ## 13 December 2026, noon -- tutorials press what they say
 
 - **The tutorial walks press every key their narration names on the way.** Fourteen steps said "Escape", "Down Arrow twice", "Down Arrow to Reading List" or "Control plus Shift plus F clears it" without pressing it, so a dialog stayed open and the film and sound check of what followed were of the wrong window: Tutorial 5 heard 7 of 19 expected lines. Each now presses those keys first, with the kit's new Before= line; the narration is unchanged.

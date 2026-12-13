@@ -1,0 +1,41 @@
+﻿; databaseOverview.inix -- a live test of two new things: the Database Overview (Alt+D) and Unique Rows (Alt+U).
+;
+; WHY (13 December 2026). Jamal asked for an overview of a database, the first time it opens and on a key, then put it on
+; Alt+D and moved Distinct Rows to Alt+U as Unique Rows. This test opens a scratch copy of MusicTrail, opens the overview,
+; listens to its tables, a table's sentence on Shift+F1 and its fields, closes it, then shows the unique rows of the
+; columns shown and returns.
+;
+; New = the day the feature came: the kit plays a test this new after any change to DbDo's code, ahead of the
+; rotation, for three weeks; after that it plays only when this file changes, or now and then.
+; Play it by hand with: scripts\runMacro scripts\tests\databaseOverview.inix
+
+FileTask = macroScript
+App = DbDo
+Name = Alt+D shows the database at a glance, and Alt+U its unique rows
+Scratch = templates\MusicTrail
+Listen = 8
+New = 2026-12-13
+
+[steps]
+Press Escape twice
+Open Database
+Expect window Open Database
+Type "{scratch}\MusicTrail.db"
+Press Enter
+Wait 3
+; THE OVERVIEW opens on About database, which begins with what MusicTrail is for.
+Database Overview
+Expect window Database Overview
+; TABLES: each with its records; albums is the table MusicTrail opens on.
+Press Alt+T
+Expect speech albums | performers | records
+Press Shift+F1
+Expect speech album | performer | field
+; FIELDS of the chosen table, each with its kind and where it is shown and sorted.
+Press Alt+F
+Expect speech shown | sorted | text | number
+Press Escape
+; UNIQUE ROWS: each different set of the shown columns once, then Alt+U again returns to the records.
+Unique Rows
+Expect speech unique rows
+Unique Rows

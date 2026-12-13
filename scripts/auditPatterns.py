@@ -435,7 +435,10 @@ def checkTutorialKeys():
               "insert+up", "insert+down", "insert+t", "insert+f12", "insert+space",
               "insert+tab", "alt+f", "alt+e", "alt+v", "alt+h", "scrolllock",
               # F10 opens the menu bar in every Windows program; DbDo does not bind it.
-              "f10"}
+              "f10",
+              # A DIALOG'S BUTTON LETTER (13 December 2026): Tutorial 6 presses Alt+N for Natural order in Order Records,
+              # which the dialog's button gives, not DbDo's menus, as Alt+Y and Alt+R above are a dialog's.
+              "alt+n"}
     lsBad = []
     iChecked = 0
     sHelp = os.path.join(sRoot, "help")

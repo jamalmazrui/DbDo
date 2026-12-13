@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.463.0"
+set "kitNeeded=1.465.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -1707,6 +1707,21 @@ if exist "!sHere!templates\ContactTrail\ContactTrail.db" if exist "!sHere!script
   )
   echo Contact cards went in and out of ContactTrail correctly.
 )
+rem ---- the launch view self-test (13 December 2026) ----
+rem DbDo.exe /database, /table, /filter, /order and /goto open DbDo on a chosen view. DbDo.exe --selftest-launch reads
+rem sample command lines -- values quoted with spaces, lists with commas and no spaces, a value Windows split at ", ",
+rem the :/= forms and any case -- and checks each part. A failure stops the build. The report is
+rem logs\DbDo-launch-<time>.log.
+echo Testing the launch view's command-line words ...
+"DbDo.exe" --selftest-launch "!sHere!logs\DbDo-launch-%sStamp%.log" >> "!log!" 2>&1
+set "iLaunch=!errorlevel!"
+echo Launch view self-test: exit code !iLaunch!>> "!log!"
+if not "!iLaunch!"=="0" (
+  echo The launch view self-test failed: a command-line word was not read as DbDo.md says.
+  echo Its report is logs\DbDo-launch-%sStamp%.log.
+  popd & popd & exit /b 1
+)
+echo The launch view's command-line words are read correctly.
 rem ---- the long-text probe (30 November 2026) ----
 rem A table of whole documents loads slowly however few its records: 45 records in 44 MB took 27 seconds. DbDo.exe
 rem --probe-long-text times each template table with a text of 32,000 characters or more four ways -- every column, the

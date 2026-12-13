@@ -46,6 +46,7 @@ Look columns = Sorts by look's fields, the default columns, in look's order, asc
 Main columns = Sorts by the columns about the table's subject, in their natural order, ascending.
 Standard columns = Sorts by the id, added, edited, notes, tags, url and marked, ascending.
 All columns = Sorts by every column but look and prime, in the table's own order, ascending.
+Natural order = Puts the records in the order they were added, by the table's own id; for a template, the order its source gives them.
 Choose columns = Lets you pick the columns to sort by and the direction of each, one by one.
 Type columns = Lets you type the columns separated by commas, with desc after a column to sort it largest or latest first.
 Reverse order = Turns each column of the order in force the other way, as Alt+Shift+O does: ascending becomes descending.

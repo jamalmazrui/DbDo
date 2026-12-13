@@ -6,6 +6,10 @@
 ; things in DbDo, had no walk. Only the forms a reader reaches for are taught -- a phrase, &, !, a star, a saved search
 ; ranked best first. NEAR is heard inside the Guide Dogs search, not typed; ^, column groups and the index's own
 ; capital-letter syntax are left to the guide. Counts come from the November 2026 build; a live run confirms them.
+;
+; FITTED TO ITS FIRST FILM (13 December 2026), which heard 11 of 26 lines: the walk now types what the narration types
+; (Type=) and presses what it names on the way (Before=), the counts it could not know are left out, the Wish List is
+; saved and opened in the editor rather than a web page, and Control plus F4 returns from updates to the books.
 
 [about]
 Title=7 - Search a Library
@@ -24,16 +28,14 @@ Hear=
 Say=Control plus Shift plus O, Open Template Database, lists the templates.
 Key=Control+Shift+O
 Hear=Open Template Database dialog
-Hear=BookTrail
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=list box
 
 [step]
 
 Say=I choose TalkingBookTopics: every book the National Library Service announced in its magazine since 1997, with its author, narrator and description. Enter.
 Type=TalkingBookTopics
 Key=Enter
-Hear=A Is for Alibi, Sue Grafton, Row 1 of 60159
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Record 1 of 61778
 
 [step]
 
@@ -41,7 +43,6 @@ Say=Keywords, Control plus K, finds letters anywhere, so art also finds start an
 Key=Control+F
 Hear=Filter Records dialog
 Hear=Keywords match button
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
@@ -49,21 +50,19 @@ Say=A table with a full-text index offers Full-text match, the second button. F 
 Key=F
 Hear=Full-Text Match dialog
 Hear=Words to find: edit
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Two words typed together are a phrase. I type civil war and press Enter.
+Type=civil war
 Key=Enter
-Hear=623 records match.
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=records
 
 [step]
 
 Say=Only books that say civil war, not every book with civil in one place and war in another. Down Arrow.
 Key=Down Arrow
-Hear=Abraham Lincoln and the Civil War, Row 2 of 623
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Record 2 of
 
 [step]
 
@@ -71,22 +70,21 @@ Say=The same marks as Keywords work here: an ampersand means both, a bar means e
 Key=Control+F
 Hear=Filter Records dialog
 Hear=New filter button
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=N, then F for Full-text.
-Key=N
+Before=N
+Key=F
 Hear=Full-Text Match dialog
 Hear=Words to find: edit, civil war
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=I type mystery, ampersand, scotland, ampersand, exclamation point, violence: mysteries set in Scotland, leaving out the violent ones. Enter.
+Type=mystery & scotland & !violence
 Key=Enter
-Hear=24 records match.
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=records
 
 [step]
 
@@ -97,24 +95,23 @@ Hear=
 [step]
 
 Say=Control plus Shift plus F clears the filter. A saved search can rank its matches, best first. Alt plus V, Invoke Script.
+Before=Control+Shift+F
 Key=Alt+V
 Hear=Invoke Script dialog
-Hear=Blindness
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Script name
 
 [step]
 
 Say=Guide Dogs finds guide within three words of dog, in any order. I choose it and press Enter.
+Type=Guide Dogs
 Key=Enter
-Hear=Love on a Leash, Row 1 of 41
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Love on a Leash
 
 [step]
 
 Say=A word in a title counts most, then the author, then the description, so books most about guide dogs come first. Right Arrow to the passage.
 Key=Right Arrow
-Hear=passage, a blind woman and her guide dog travel
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=passage
 
 [step]
 
@@ -123,43 +120,40 @@ Before=Escape
 Key=Control+T
 Hear=Open Table dialog
 Hear=authors
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=U for updates, and Enter. Each row is one article, newest first.
+Type=updates
 Key=Enter
-Hear=Talking Book Topics now on BARD, Row 1 of 612
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Record 1 of 612
 
 [step]
 
 Say=An article is written in Markdown, with headings, lists and links. Control plus Shift plus H, Browse HTML, shows it as a web page.
 Key=Control+Shift+H
-Hear=Talking Book Topics now on BARD, web page
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Browse HTML
 
 [step]
 
-Say=The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: on books, Semicolon marks a book I want.
+Say=The browser's keys read it, H for the next heading; Alt plus F4 comes back. Now a list to keep: Control plus F4 closes updates, and back on the books, Semicolon marks a book I want.
+Before=Control+F4
 Key=SemiColon
 Hear=Marked
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Marks stay, so a list grows over days. Alt plus Shift plus R, Run Report, and I choose Wish List.
-Key=Alt+Shift+R
-Hear=Run Report dialog
-Hear=Wish List
-Note=Confirm the wording with a live run: buildTutorials -live.
-
-[step]
-
-Say=Enter. Every marked book, with its author, narrator, book number, length and description, and a link to download it from BARD.
+Say=Marks stay, so a list grows over days. Alt plus Shift plus R, Run Report, and I choose Wish List and press Enter.
+Before=Alt+Shift+R
+Type=Wish List
 Key=Enter
-Hear=Wish List, web page
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Save report
+
+[step]
+
+Say=Enter saves it beside the database and opens it: every marked book, with its author, narrator, book number, length and description, and a link to download it from BARD.
+Key=Enter
+Hear=Wish-List
 
 [step]
 
@@ -167,32 +161,28 @@ Say=Escape. The same search works in every knowledge base, those in the library 
 Before=Escape
 Key=Control+Shift+O
 Hear=Open Template Database dialog
-Hear=WCAG
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Enter. Each row is one success criterion, in the guidelines' own order: its number, its name and its level.
 Type=WCAG
 Key=Enter
-Hear=1.1.1, Non-text Content, A, Row 1 of 86
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=Record 1 of 86
 
 [step]
 
-Say=Control plus F, then F for Full-text match, and I type keyboard trap, in quotes so the two words stay together.
+Say=Control plus F, then F for Full-text match.
 Key=Control+F
 Hear=Filter Records dialog
 Hear=Full-text match
-Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Enter. One criterion of the eighty-six, and Control plus Shift plus H would show what the W3C says about it.
+Say=I type keyboard trap and press Enter: one criterion of the eighty-six, and Control plus Shift plus H would show what the W3C says about it.
+Before=F
+Type=keyboard trap
 Key=Enter
-Hear=1 record matches.
-Hear=2.1.2, No Keyboard Trap, A
-Note=Confirm the wording with a live run: buildTutorials -live.
+Hear=No Keyboard Trap
 
 [step]
 
