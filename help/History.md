@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 12 December 2026, late night -- baseball's new address
+
+- **MLB finds its data again.** SABR now shares the Lahman Baseball Database through a Box page rather than a direct link, and the Chadwick Baseball Databank has left GitHub, so the first build found nothing. The build now reads SABR's Box page and downloads the files it lists, and falls back to GitHub copies of the Databank, taking the one with the latest season. Its log names the source it chose and the last season.
+- **Each build films a tutorial.** With HomerDev 1.457.0, the build's live tests end by filming one of DbDo's tutorials, the screen reader speaking as the keys are pressed, for sighted viewers. The film is kept in results\films, and the log and four stills show how it came out.
+- **The installer no longer carries the library's newest databases.** MLB, Tupac and VanMorrison come from the DbDo Library, as the other extras do.
+
 ## 12 December 2026, night -- LifeSkills grows
 
 - **LifeSkills has four new practice paths and six new free sources.** Prepare for an interview, Plan a career change, Answer your inner critic and Steer your own life use the Department of Labor's interview, career-changer and social media guidance, the NHS's catch-it, check-it, change-it technique, the University of Kansas's free self-determination questionnaire for adults with and without disabilities, and a psychologist's update of Maslow's self-actualization, alongside sources LifeSkills already had. It now has 14 paths and 48 sources.

@@ -1,0 +1,48 @@
+﻿; MLB.inix -- how this database opens, and how each table is heard.
+;
+; MLB. Major League Baseball from 1871 on, with the Negro Leagues, from the Lahman Baseball Database. The window opens on
+; ballplayers, by name. The question mark reads a player's life and career; Enter lists his seasons, awards and ballots,
+; and Backspace comes back. Control+K finds a player by any words in his name, birthplace or career.
+;
+; scripts\makeMLB in DbDo's development folder builds this database and writes this file.
+
+[Database]
+; A REFERENCE DATABASE: rebuilt from the Lahman files, so the copy DbDo opens follows each newer build.
+FollowTemplate = yes
+
+InitialTable = ballplayers
+
+[Table:ballplayers]
+
+SelectFields = name, born, birthplace, debut, final_game
+OrderFields = name
+
+[Table:hitters]
+
+SelectFields = player, year, team, games, home_runs, runs_batted_in, batting_average
+OrderFields = player, year, stint
+
+[Table:pitchers]
+
+SelectFields = player, year, team, wins, losses, earned_run_average, strikeouts
+OrderFields = player, year, stint
+
+[Table:fielders]
+
+SelectFields = player, year, team, position, games, fielding_average
+OrderFields = player, year, stint
+
+[Table:teams]
+
+SelectFields = name, year, wins, losses, finish
+OrderFields = year DESC, name
+
+[Table:awards]
+
+SelectFields = award, year, player, result
+OrderFields = award, year DESC
+
+[Table:rounds]
+
+SelectFields = year, round, winner, loser, wins, losses
+OrderFields = year DESC, round

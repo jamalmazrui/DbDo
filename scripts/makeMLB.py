@@ -11,9 +11,11 @@ belongs to its owners, so they wait.
 
 THE SOURCE, tried in this order, each download kept in data\MLB\cache and read again after 90 days or when this script
 changes:
-    SABR's comma-delimited release   the newest version, a zip of CSV files at SABR's Box folder (sLahmanZip)
-    the Chadwick Baseball Databank   the same tables, one CSV each, on GitHub (sDatabankUrl), a season or two behind;
-                                     used for any table the zip did not give
+    SABR's comma-delimited release   the newest version, read from SABR's Box share page (sBoxShare): its CSV files,
+                                     or the CSV files of a zip it holds
+    the Baseball Databank's copies   the same tables, one CSV each, on GitHub (lsMirrors), perhaps seasons behind;
+                                     the one with the latest season is used when SABR's release is not whole, and any
+                                     table the chosen source lacks comes from the next
 TEST AND LEARN: the log names where each table came from, how many rows it had, and the first bytes of any download
 that was not what was asked for, so a moved file shows in the next cycle's log.
 
@@ -52,9 +54,16 @@ sData = os.path.join(kbCore.sProject, "data", "MLB")
 sCache = os.path.join(sData, "cache")
 sAgent = "DbDo-makeMLB/1.0 (+https://github.com/JamalMazrui/DbDo)"
 sLahmanPage = "https://sabr.org/lahman-database/"
-# SABR's comma-delimited version, its Box share link y1prhc795jk8zvmelfd3jq7tl389y6cd, asked for as a direct download.
-sLahmanZip = "https://sabr.box.com/shared/static/y1prhc795jk8zvmelfd3jq7tl389y6cd.zip"
-sDatabankUrl = "https://raw.githubusercontent.com/chadwickbureau/baseballdatabank/master/core/%s"
+# SABR'S BOX SHARE (12 December 2026, the first build's log). The /shared/static/<id>.zip form answered 404: the share
+# is a Box page, not a direct link. gather reads the page, finds the files it lists (and one level of folders), and
+# downloads each through Box's shared-file download address, the one the page's own Download button uses.
+sBoxHost = "https://sabr.box.com"
+sBoxShare = "y1prhc795jk8zvmelfd3jq7tl389y6cd"
+# THE DATABANK'S COPIES (12 December 2026). chadwickbureau/baseballdatabank is gone from GitHub (404 for every file);
+# these repositories keep copies of it in the same core/ layout. Each is tried on master and main, and the one with
+# the latest season wins; the log says which, and how many seasons it has.
+lsMirrors = ["cbwinslow/baseballdatabank", "aarbizu/baseballdatabank", "chadwickbureau/baseballdatabank"]
+sMirrorUrl = "https://raw.githubusercontent.com/%s/%s/core/%s"
 lsFiles = ["AllstarFull.csv", "AwardsPlayers.csv", "AwardsSharePlayers.csv", "Batting.csv", "CollegePlaying.csv", "Fielding.csv",
            "HallOfFame.csv", "HomeGames.csv", "Managers.csv", "Parks.csv", "People.csv", "Pitching.csv", "Salaries.csv", "Schools.csv",
            "SeriesPost.csv", "Teams.csv", "TeamsFranchises.csv"]
@@ -239,34 +248,103 @@ def fresh(sPath):
     return os.path.isfile(sPath) and (time.time() - os.path.getmtime(sPath)) < iRefreshDays * 86400
 
 
+def boxItems(sUrl, oKb, iDepth=0):
+    """[(name, file id)] of the files a Box share page lists, reading one level of folders too."""
+    bPage = fetchBytes(sUrl, oKb)
+    if not bPage: return []
+    sPage = bPage.decode("utf-8", "replace")
+    lItems = re.findall(r'"typedID"\s*:\s*"([fd])_(\d+)"[^{}]*?"name"\s*:\s*"([^"]+)"', sPage)
+    lItems += [(t[1], t[2], t[0]) for t in re.findall(r'"name"\s*:\s*"([^"]+)"[^{}]*?"typedID"\s*:\s*"([fd])_(\d+)"', sPage)]
+    if not lItems:
+        # A single shared file names itself with itemID and itemName.
+        mId, mName = re.search(r'"itemID"\s*:\s*"?(\d+)', sPage), re.search(r'"itemName"\s*:\s*"([^"]+)"', sPage)
+        if mId: lItems = [("f", mId.group(1), mName.group(1) if mName else "lahman.zip")]
+    oKb.log("BOX %s: %d bytes, %d items: %s" % (sUrl, len(bPage), len(lItems), ", ".join("%s_%s %s" % t for t in lItems[:40])))
+    if not lItems:
+        iAt = max(sPage.find("typedID"), sPage.find("itemID"), 0)
+        oKb.log("BOX page shows no items; near the first id it reads %r" % sPage[iAt:iAt + 400])
+    lFiles, setSeen = [], set()
+    for sKind, sId, sName in lItems:
+        if (sKind, sId) in setSeen: continue
+        setSeen.add((sKind, sId))
+        if sKind == "f": lFiles.append((sName, sId))
+        elif iDepth == 0: lFiles += boxItems("%s/s/%s/folder/%s" % (sBoxHost, sBoxShare, sId), oKb, 1)
+    return lFiles
+
+
+def fromBox(oKb):
+    """{file name: bytes} from SABR's Box share: its CSV files, or the CSV files inside a zip it holds."""
+    dGot = {}
+    setWanted = set(s.lower() for s in lsFiles)
+    for sName, sId in boxItems("%s/s/%s" % (sBoxHost, sBoxShare), oKb):
+        sLower = os.path.basename(sName).lower()
+        if not (sLower in setWanted or sLower.endswith(".zip")): continue
+        bData = fetchBytes("%s/index.php?rm=box_download_shared_file&shared_name=%s&file_id=f_%s" % (sBoxHost, sBoxShare, sId), oKb)
+        if not bData: continue
+        if bData[:2] == b"PK":
+            try:
+                with zipfile.ZipFile(io.BytesIO(bData)) as oZip:
+                    dInZip = dict((os.path.basename(s).lower(), s) for s in oZip.namelist() if s.lower().endswith(".csv"))
+                    oKb.log("ZIP %s holds %d CSV files: %s" % (sName, len(dInZip), ", ".join(sorted(dInZip))))
+                    for sFile in lsFiles:
+                        if sFile.lower() in dInZip: dGot[sFile] = oZip.read(dInZip[sFile.lower()])
+            except zipfile.BadZipFile as oError:
+                oKb.log("ZIP %s could not be opened: %s" % (sName, oError))
+        elif looksCsv(bData):
+            dGot[[s for s in lsFiles if s.lower() == sLower][0]] = bData
+        else:
+            oKb.log("BOX %s was not a CSV or zip; it began %r" % (sName, bData[:200]))
+    return dGot
+
+
+def looksCsv(bData):
+    return bool(bData) and b"," in bData[:400] and bData.lstrip()[:1] != b"<"
+
+
+def lastSeason(dGot):
+    """The latest season in a set of files, from Teams.csv, or 0."""
+    lYears = [num(get(d, "yearid")) for d in rowsOf(dGot, "Teams.csv")]
+    return max([i for i in lYears if i] or [0])
+
+
+def fromMirror(sRepo, oKb):
+    """{file name: bytes} from one GitHub copy of the Databank, on whichever of master or main has People.csv."""
+    for sBranch in ("master", "main"):
+        bPeople = fetchBytes(sMirrorUrl % (sRepo, sBranch, "People.csv"), oKb)
+        if not looksCsv(bPeople): continue
+        dGot = {"People.csv": bPeople}
+        for sName in lsFiles:
+            if sName in dGot: continue
+            bCsv = fetchBytes(sMirrorUrl % (sRepo, sBranch, sName), oKb)
+            if looksCsv(bCsv): dGot[sName] = bCsv
+            elif bCsv: oKb.log("CSV %s from %s was not a CSV; it began %r" % (sName, sRepo, bCsv[:200]))
+        return dGot
+    return {}
+
+
 def gather(bOffline, oKb):
-    """{file name: bytes} for every table, from the cache, SABR's zip or the Databank, and {file name: where from}."""
+    """{file name: bytes} for every table, from the cache, SABR's Box share or a copy of the Databank, and {file name:
+    where from}. One source gives every table it has, so seasons are not mixed; another fills only a table it lacks."""
     os.makedirs(sCache, exist_ok=True)
     dFiles, dFrom = {}, {}
     bNeedFetch = not bOffline and not all(fresh(os.path.join(sCache, s)) for s in lsFiles)
     if bNeedFetch:
-        bZip = fetchBytes(sLahmanZip, oKb)
-        if bZip and bZip[:2] == b"PK":
-            try:
-                with zipfile.ZipFile(io.BytesIO(bZip)) as oZip:
-                    dInZip = dict((os.path.basename(s).lower(), s) for s in oZip.namelist() if s.lower().endswith(".csv"))
-                    oKb.log("ZIP holds %d CSV files: %s" % (len(dInZip), ", ".join(sorted(dInZip))))
-                    for sName in lsFiles:
-                        if sName.lower() in dInZip:
-                            open(os.path.join(sCache, sName), "wb").write(oZip.read(dInZip[sName.lower()]))
-                            dFrom[sName] = "SABR's Lahman release"
-            except zipfile.BadZipFile as oError:
-                oKb.log("ZIP %s could not be opened: %s" % (sLahmanZip, oError))
-        elif bZip:
-            oKb.log("ZIP %s gave no zip; it began %r" % (sLahmanZip, bZip[:200]))
-        for sName in lsFiles:
-            if sName in dFrom: continue
-            bCsv = fetchBytes(sDatabankUrl % sName, oKb)
-            if bCsv and b"," in bCsv[:400] and not bCsv.lstrip()[:1] == b"<":
-                open(os.path.join(sCache, sName), "wb").write(bCsv)
-                dFrom[sName] = "the Chadwick Baseball Databank"
-            elif bCsv:
-                oKb.log("CSV %s from the Databank was not a CSV; it began %r" % (sName, bCsv[:200]))
+        lCandidates = []
+        dBox = fromBox(oKb)
+        lCandidates.append(("SABR's Lahman release", dBox))
+        if len(rowsOf(dBox, "People.csv")) < iMinPeople or len(dBox) < len(lsFiles):
+            for sRepo in lsMirrors: lCandidates.append(("the Baseball Databank copy at github.com/" + sRepo, fromMirror(sRepo, oKb)))
+        for sWhere, dGot in lCandidates:
+            oKb.log("CANDIDATE %s: %d of %d tables, %d people, last season %d" % (sWhere, len(dGot), len(lsFiles), len(rowsOf(dGot, "People.csv")), lastSeason(dGot)))
+        lGood = [t for t in lCandidates if len(rowsOf(t[1], "People.csv")) >= iMinPeople]
+        # SABR's own release first when it is whole; otherwise the copy with the latest season and the most tables.
+        lGood.sort(key=lambda t: (t[0].startswith("SABR") and len(t[1]) == len(lsFiles), lastSeason(t[1]), len(t[1])), reverse=True)
+        for sWhere, dGot in lGood:
+            for sName, bData in dGot.items():
+                if sName in dFrom: continue
+                open(os.path.join(sCache, sName), "wb").write(bData)
+                dFrom[sName] = sWhere
+        if lGood: oKb.log("CHOSEN %s, last season %d" % (lGood[0][0], lastSeason(lGood[0][1])))
     for sName in lsFiles:
         sPath = os.path.join(sCache, sName)
         if os.path.isfile(sPath):
@@ -611,7 +689,7 @@ def build(oKb, bOffline):
                    "database from Seamheads.com. The ballparks and home games are based on Retrosheet's: the information used here was "
                    "obtained free of charge from and is copyrighted by Retrosheet; interested parties may contact Retrosheet at "
                    "www.retrosheet.org. Career summaries and the averages are worked out by the builder.") % (iLast, " and ".join(lsFrom)),
-        "source": "The Lahman Baseball Database (SABR), with the Chadwick Baseball Databank",
+        "source": "The Lahman Baseball Database (SABR), through " + " and ".join(lsFrom),
         "sourceUrl": sLahmanPage,
     })
     oKb.index(oDb, "ballplayers", "ballplayer_id", ["name", "given_name", "birthplace", "notes", "tags"], "bm25(10.0, 5.0, 2.0, 1.0, 2.0)",

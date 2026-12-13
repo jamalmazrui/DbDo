@@ -820,6 +820,22 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
 - Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Jackson 5 Years, Longest Tracks, Most Recorded Songs, Music Videos, Official Videos, Playable Songs, Quincy Jones Productions, Songs He Wrote, Statistics Category Frequency, Studio Albums, Tour Dates.
 
+**MLB** (11 views):
+
+- **ballplayers by debut decade** -- Each decade with how many players first played in it.
+- **career hits** -- The 500 players with the most hits in their careers, most first.
+- **career home runs** -- The 500 players with the most home runs in their careers, most first.
+- **career saves** -- The 500 pitchers with the most saves in their careers, most first.
+- **career stolen bases** -- The 500 players with the most stolen bases in their careers, most first.
+- **career strikeouts** -- The 500 pitchers with the most strikeouts in their careers, most first.
+- **career wins** -- The 500 pitchers with the most wins in their careers, most first.
+- **franchise records** -- Each franchise with its seasons, wins, losses, pennants and World Series titles, most titles first.
+- **hall of famers** -- Everyone the Hall of Fame has inducted, latest first, with how they were elected.
+- **season home runs** -- The 500 most home runs anyone hit in one season, most first.
+- **world series winners** -- Every World Series, latest first, with the winner, the loser and the games.
+- Reports, for Run Report (Alt+Shift+R): Ballplayers By Debut Decade.
+- Scripts, for Invoke Script (Alt+V): Fielders Position Counts, Graphics Position Bar Chart, Statistics Year Summary.
+
 **MusicAwards** (8 views):
 
 - **creators by country** -- Each country with how many of the creators of winning recordings are its citizens, most first.
