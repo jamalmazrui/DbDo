@@ -29,6 +29,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I choose JobTrail and press Enter. It opens on actions, newest first, so the last thing done is the first thing heard.
+Type=JobTrail
 Key=Enter
 Hear=2026-09-24, Follow up on the Accessibility Analyst interview, awaiting reply, Row 1 of 7
 Note=Confirm the wording with a live run: buildTutorials -live.

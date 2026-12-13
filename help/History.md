@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, late morning -- tests keep their hands off your data
+
+- **The build's tests and films use a sandbox.** The film of Tutorial 4 was meant to open JobTrail, but its Enter took the first template listed, AmericanPlaces, and added a county row to your own copy of it. Now every walk the build plays starts DbDo with its settings, data and logs in work\DbDo-sandbox, and puts that back after each walk; DbDo reads its per-user folder only through the kit's Paths, which the sandbox redirects. Nothing of yours is opened or changed.
+- **The row is taken back.** The next build removes, once, the county row the walk added to your AmericanPlaces -- only a row the template lacks, with no geoid and no population -- after backing your copy up beside it as AmericanPlaces.db.before-undoWalkRecord.
+- **Tutorials choose their template by name.** Tutorials 4 to 7 say "I choose JobTrail" (or BookTrail, MusicTrail, TalkingBookTopics and WCAG); their walks now choose it, rather than whatever is first in the list.
+- **The search-index offer stays quiet in the sandbox**, where every run starts with fresh settings and the offer would take the keys meant for the grid.
+
 ## 13 December 2026, morning -- more of DbDo tested
 
 - **Each build explores DbDo on a different database.** The build's key exploring now opens a fresh copy of one template a build, in turn -- RadioTrail, JobTrail, BookTrail, MusicTrail and eight more -- and puts DbDo's settings back afterwards. It used to open whatever DbDo had open last, so 203 of DbDo's 254 commands were never tried, in case they changed a database of yours. With a copy, editing, adding, sorting, marking and moving the cursor are tried too: 174 commands in all. The list is scripts\tests\explore.inix.

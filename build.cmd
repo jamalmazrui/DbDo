@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.461.0"
+set "kitNeeded=1.462.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -379,6 +379,14 @@ if exist "!sHere!templates\RadioTrail\fetchStations.py" if not exist "!sHere!tem
   echo RadioTrail: no database; fetchStations --catalog-only >> "!log!"
   python "!sHere!templates\RadioTrail\fetchStations.py" --catalog-only >> "!log!" 2>&1
   echo RadioTrail catalog fetch: exit code !errorlevel!>> "!log!"
+)
+rem TAKING BACK A WALK'S ROW, ONCE (13 December 2026). The build's film of Tutorial 4 opened the person's own AmericanPlaces
+rem instead of JobTrail and added a county row to it. scripts\undoWalkRecord removes only a row the template lacks with no
+rem geoid and no population, backs the copy up first, and records that it ran, so later builds skip it in a moment.
+if exist "!sHere!scripts\undoWalkRecord.py" (
+  echo undoWalkRecord >> "!log!"
+  python "!sHere!scripts\undoWalkRecord.py"
+  echo undoWalkRecord: exit code !errorlevel!>> "!log!"
 )
 rem PUTTING BACK WHAT THE FIRST SWEEP TOOK, ONCE (4 December 2026). The 2 December English-only sweep left out English
 rem stations it should have kept: iHeartRadio stations tagged "Spanish", and stations in South Africa, Nigeria and Ghana.

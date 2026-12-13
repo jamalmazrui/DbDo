@@ -194,6 +194,7 @@
 !/scripts/tidy.py
 !/scripts/uiCheck.cmd
 !/scripts/uiCheck.py
+!/scripts/undoWalkRecord.py
 !/scripts/unpushed.cmd
 !/scripts/unpushed.py
 !/scripts/upgradeJobTrail.cmd

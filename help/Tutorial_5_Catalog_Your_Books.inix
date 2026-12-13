@@ -29,6 +29,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I choose BookTrail and press Enter. Each book is heard author first, then series, volume and title, the order it is sorted in, so a series reads in order.
+Type=BookTrail
 Key=Enter
 Hear=Austen, Jane, Pride and Prejudice, library, Row 1 of 6
 Note=Confirm the wording with a live run: buildTutorials -live.

@@ -218,6 +218,8 @@ scripts/checkTutorial.py
 scripts/finish.cmd
 scripts/fixEncoding.cmd
 scripts/fixEncoding.py
+# undoWalkRecord (13 December 2026): takes back, once, the county row a build's tutorial walk added to the person's AmericanPlaces.
+scripts/undoWalkRecord.py
 scripts/installCommon.cmd
 scripts/installModels.cmd
 scripts/installOllama.cmd

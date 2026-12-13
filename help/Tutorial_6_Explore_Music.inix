@@ -30,6 +30,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I choose MusicTrail and press Enter. Albums are in the books' own order: by genre, and within each genre by rank, so the top blues album comes first, and each album is heard genre and rank first.
+Type=MusicTrail
 Key=Enter
 Hear=Blues, 1, Born Under a Bad Sign, Albert King, Row 1 of 100
 Note=Confirm the wording with a live run: buildTutorials -live.

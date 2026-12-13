@@ -2882,7 +2882,10 @@ namespace DbDo
                 string sDbV = DbDoForm.readPerDbValue("ConnectStrings", sExt);
                 if (!string.IsNullOrEmpty(sDbV)) return sDbV;
                 // Per-user next.
-                string sUserBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                // EVERY PER-USER PATH THROUGH Homer.Paths.localAppData (13 December 2026): a build's tutorial walk added a
+                // record to the person's own AmericanPlaces. The kit's walks now set HomerLocalAppData to a sandbox, and DbDo
+                // honors it everywhere it reads %LOCALAPPDATA%: settings, data, carried files and logs.
+                string sUserBase = Homer.Paths.localAppData();
                 if (!string.IsNullOrEmpty(sUserBase))
                 {
                     string sIni = Path.Combine(sUserBase, "DbDo", "DbDo.inix");
@@ -3289,7 +3292,7 @@ namespace DbDo
             try
             {
                 if (!hasFilesTable()) return;
-                string sDir = Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DbDo"), "carried"),
+                string sDir = Path.Combine(Path.Combine(Path.Combine(Homer.Paths.localAppData(), "DbDo"), "carried"),
                     Path.GetFileNameWithoutExtension(filePath) + "-" + ((uint) filePath.ToLowerInvariant().GetHashCode()).ToString("x8"));
                 if (Directory.Exists(sDir)) foreach (string sOld in Directory.GetFiles(sDir)) { try { File.Delete(sOld); } catch { } }
                 Directory.CreateDirectory(sDir);
@@ -13166,7 +13169,7 @@ namespace DbDo
             string sIni;
             try
             {
-                string sBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string sBase = Homer.Paths.localAppData();
                 if (string.IsNullOrEmpty(sBase))
                 {
                     // %LOCALAPPDATA% unavailable: fall back to the
@@ -23365,7 +23368,7 @@ namespace DbDo
             // session state. Only [Session] migrated here.
             private static string iniPath()
             {
-                string sBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string sBase = Homer.Paths.localAppData();
                 if (string.IsNullOrEmpty(sBase))
                 {
                     // Extremely unusual: %LOCALAPPDATA% undefined.
@@ -32041,6 +32044,9 @@ namespace DbDo
             try
             {
                 if (Environment.GetEnvironmentVariable("HomerLaunchCheck") == "0") return;
+                // NOT IN A BUILD'S SANDBOX (13 December 2026): there every run starts with fresh settings, so the offer would
+                // be asked in every walk and take the keys meant for the grid.
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HomerLocalAppData"))) return;
                 if (db == null || !db.isOpen() || !db.hasRecordset() || db.readOnly) return;
                 string sTable = db.currentTable;
                 if (string.IsNullOrEmpty(sTable) || db.currentIsView || db.currentIsCustomQuery || DbDoManager.isHiddenTable(sTable)) return;
@@ -38354,7 +38360,7 @@ namespace DbDo
 
         private string configIniPath()
         {
-            string sBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string sBase = Homer.Paths.localAppData();
             if (string.IsNullOrEmpty(sBase))
             {
                 LbcMessage.show(this,
@@ -40016,7 +40022,7 @@ namespace DbDo
                 return;
             }
             // Pure CLI fallback: just print the ini path.
-            string sBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string sBase = Homer.Paths.localAppData();
             string sPath = string.IsNullOrEmpty(sBase) ? "" :
                 System.IO.Path.Combine(System.IO.Path.Combine(sBase, "DbDo"), "DbDo.inix");
             Console.WriteLine("Configuration file: " + sPath);
@@ -44892,7 +44898,7 @@ namespace DbDo
         // form.
         private static UiMode readUiModeFromIni()
         {
-            string sUserBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string sUserBase = Homer.Paths.localAppData();
             string sUserIni = string.IsNullOrEmpty(sUserBase) ? null :
                 Path.Combine(Path.Combine(sUserBase, "DbDo"), "DbDo.inix");
             string sShippedIni = Path.Combine(
@@ -45336,7 +45342,7 @@ namespace DbDo
                 // need no conversion.
                 try
                 {
-                    string sCfgBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    string sCfgBase = Homer.Paths.localAppData();
                     if (!string.IsNullOrEmpty(sCfgBase))
                     {
                         string sCfgDir = System.IO.Path.Combine(sCfgBase, "DbDo");

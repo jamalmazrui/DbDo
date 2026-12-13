@@ -257,6 +257,11 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a
+href="#december-2026-late-morning-tests-keep-their-hands-off-your-data"
+id="toc-december-2026-late-morning-tests-keep-their-hands-off-your-data">13
+December 2026, late morning – tests keep their hands off your
+data</a></li>
 <li><a href="#december-2026-morning-more-of-dbdo-tested"
 id="toc-december-2026-morning-more-of-dbdo-tested">13 December 2026,
 morning – more of DbDo tested</a></li>
@@ -1476,6 +1481,29 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-late-morning-tests-keep-their-hands-off-your-data">13
+December 2026, late morning – tests keep their hands off your data</h2>
+<ul>
+<li><strong>The build’s tests and films use a sandbox.</strong> The film
+of Tutorial 4 was meant to open JobTrail, but its Enter took the first
+template listed, AmericanPlaces, and added a county row to your own copy
+of it. Now every walk the build plays starts DbDo with its settings,
+data and logs in work-sandbox, and puts that back after each walk; DbDo
+reads its per-user folder only through the kit’s Paths, which the
+sandbox redirects. Nothing of yours is opened or changed.</li>
+<li><strong>The row is taken back.</strong> The next build removes,
+once, the county row the walk added to your AmericanPlaces – only a row
+the template lacks, with no geoid and no population – after backing your
+copy up beside it as AmericanPlaces.db.before-undoWalkRecord.</li>
+<li><strong>Tutorials choose their template by name.</strong> Tutorials
+4 to 7 say “I choose JobTrail” (or BookTrail, MusicTrail,
+TalkingBookTopics and WCAG); their walks now choose it, rather than
+whatever is first in the list.</li>
+<li><strong>The search-index offer stays quiet in the sandbox</strong>,
+where every run starts with fresh settings and the offer would take the
+keys meant for the grid.</li>
+</ul>
 <h2 id="december-2026-morning-more-of-dbdo-tested">13 December 2026,
 morning – more of DbDo tested</h2>
 <ul>

@@ -30,6 +30,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I choose TalkingBookTopics: every book the National Library Service announced in its magazine since 1997, with its author, narrator and description. Enter.
+Type=TalkingBookTopics
 Key=Enter
 Hear=A Is for Alibi, Sue Grafton, Row 1 of 60159
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -170,6 +171,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Enter. Each row is one success criterion, in the guidelines' own order: its number, its name and its level.
+Type=WCAG
 Key=Enter
 Hear=1.1.1, Non-text Content, A, Row 1 of 86
 Note=Confirm the wording with a live run: buildTutorials -live.
