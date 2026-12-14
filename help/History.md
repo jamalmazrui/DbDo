@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 13 December 2026, night -- knowledgebases and trails
+
+- **Knowledgebases, one word, beside trails.** The library's two main kinds are now knowledgebases, collections to search and read, and trails, databases for your own records. Open Template Database and Get Database say "Knowledgebase" for one, and the guide, the tutorials and the library page use the same words.
+- **Each template database in one line: name, then details.** Open Template Database says, for example, "BlindVibeCoding (not installed, 409 KB, knowledgebase, recommended)", then what it holds. Shift+F1 says the rest, its license and source, without repeating the kind.
+- **The tutorials type what they say.** Tutorial 2 types ACB before Enter, and Tutorial 3 types seahawks, and Washington in the state box, as the walks narrate.
+
 ## 13 December 2026, evening -- a sentence for every part, a letter for every box, the year's best books
 
 - **Every part of a database can say what it is for, and Shift+F1 says it.** A table, view, field, index or trigger has its sentence in defs. A report, script, macro or settings file has it in its own opening lines, so it goes wherever the file goes. Invoke Script and Edit Script now say a script's or macro's sentence on Shift+F1, as Run Report and the Database Overview do. Save Macro asks for a one-sentence description. The template build gives each index and trigger a sentence and logs any table, view or field that has none.

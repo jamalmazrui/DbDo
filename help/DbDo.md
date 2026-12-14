@@ -1086,7 +1086,7 @@ Pressing Alt+A or Alt+Shift+A on the column that is already first just sets its 
 
 A DbDo database can carry everything it needs besides its data -- its scripts, its report definitions, its transfer maps, its settings, and even its own audio, pictures and documents -- inside the .db itself, so sharing the one file shares everything you have built around it. The person you send it to gets it with Get Database (Control+Shift+G), and its reports, scripts, opening table and newest-first orders are there.
 
-Think of a well-made database as a small app. A knowledge base of guides can carry a welcome recording, a reading list as a web page, and saved searches for the questions people ask most. Anyone with DbDo can then search it by ear, play its audio with Control+P, and open its web addresses with Control+Shift+U.
+Think of a well-made database as a small app. A knowledgebase of guides can carry a welcome recording, a reading list as a web page, and saved searches for the questions people ask most. Anyone with DbDo can then search it by ear, play its audio with Control+P, and open its web addresses with Control+Shift+U.
 
 - **Where each file goes.** The files table names each file by its path from the folder that holds the database, with forward slashes: `Most-Voted.sql` sits beside the database, and `audio/welcome.mp3` sits in an audio folder beside it. Unpacking puts every file back in the same place, and a name can never point outside that folder.
 - **Text and other files.** A script, a report or a web page is kept as text. An audio file, a picture or a Word document is kept as its bytes, and its kind, such as BLOBMP3, says what it is.
@@ -1672,7 +1672,7 @@ changed.
 
 ### Sharing a database with somebody else
 
-A DbDo database is one file, so sharing it is sending that file. A knowledge base
+A DbDo database is one file, so sharing it is sending that file. A knowledgebase
 you build -- your recipes, a collection of documents, a club's records -- can go to
 anyone with DbDo, and it arrives with its saved searches, reports and scripts.
 
@@ -2468,7 +2468,7 @@ or your marked songs.
 #### WCAG, the accessibility guidelines
 
 **WCAG** holds WCAG 2.2, the latest official version of the Web Content
-Accessibility Guidelines, as a knowledge base you can search, filter and follow
+Accessibility Guidelines, as a knowledgebase you can search, filter and follow
 from rule to rule, with the W3C's own supporting publications. It is built from
 the W3C's own source, and nothing from older versions or drafts is in it.
 
@@ -2757,7 +2757,7 @@ parts of a database you build rather than fill. Its buttons are Add table, Defs
 table, Files table, Maps table, Search index and Table properties. D is for Design and for
 Database: Shift+D says the database, and Alt+Shift+D designs this one. **Search index**, the button between
 Maps table and Table properties, gives the table in this window a full-text index over the text columns you
-check, so Filter Records offers Full-text match on it, as it does in the knowledge bases DbDo ships. The index
+check, so Filter Records offers Full-text match on it, as it does in the knowledgebases DbDo ships. The index
 keeps itself current as records change; on a table that has one, the button changes its columns or removes it. It is worth making when a table's records hold paragraphs a person searches by word -- a recipe's steps, a talk's summary -- or when the table holds hundreds of records with real text. It costs some space, about a third of the text's size, and a little time on each edit. A short list is found as quickly by Keywords (Control+K), which also finds letters inside words. With no database open, it offers New database and
 Open template database.
 

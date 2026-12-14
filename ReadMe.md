@@ -66,7 +66,7 @@ Eight things to try:
 - **Open another database.** Control+Shift+O, Open Template Database, lists
   every template database, each with a sentence on what it holds. Six come with
   DbDo: JobTrail for a job search, BookTrail for books, MusicTrail, RadioTrail,
-  and two knowledge bases searched by whole words -- TalkingBookTopics, sixty
+  and two knowledgebases searched by whole words -- TalkingBookTopics, sixty
   thousand talking books, and WCAG, the web accessibility guidelines. Twenty-five
   more, marked not installed, wait in [DbDo's library](https://github.com/JamalMazrui/DbDoLibrary) -- among them AccessICT,
   free guides on accessible technology; DisabilityEmployment, on work and

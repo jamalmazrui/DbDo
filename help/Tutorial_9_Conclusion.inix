@@ -59,14 +59,14 @@ Say=Control plus F narrows the list; I type vibe and press Enter.
 Before=Control+F
 Type=vibe
 Key=Enter
-Hear=BlindVibeCoding, not installed, recommended, 409 KB: A toolbox for building apps with AI by ear
+Hear=BlindVibeCoding (not installed, 409 KB, knowledgebase, recommended): A toolbox for building apps with AI by ear
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Shift plus F1 says what the line does not: the kind of database, its license, and what choosing it would download.
+Say=Shift plus F1 says what the line does not: its license, its source, and what choosing it would download.
 Key=Shift+F1
-Hear=Knowledge base, shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
+Hear=Shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
 Note=The hint comes from the library's list (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
 
 [step]

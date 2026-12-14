@@ -157,7 +157,7 @@ Hear=Wish-List
 
 [step]
 
-Say=Escape. The same search works in every knowledge base, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
+Say=Escape. The same search works in every knowledgebase, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
 Before=Escape
 Key=Control+Shift+O
 Hear=Open Template Database dialog

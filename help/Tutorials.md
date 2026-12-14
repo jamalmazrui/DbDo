@@ -61,7 +61,7 @@ lists them as a podcast feed.
 
 ## 0 - Overview
 
-What DbDo is, the ready-made databases and knowledge bases that come with it, how a database is shared, three keys of the screen reader's own, and the table of contents.
+What DbDo is, the ready-made databases and knowledgebases that come with it, how a database is shared, three keys of the screen reader's own, and the table of contents.
 
 **Before you start:** Nothing is needed; this walk is listened to.
 
@@ -119,7 +119,7 @@ Screen reader:
 
 ### Step 10
 
-Two knowledge bases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service, and WCAG, the web accessibility guidelines. Walk seven searches both.
+Two knowledgebases come too, searched by whole words: TalkingBookTopics, sixty thousand books from the National Library Service, and WCAG, the web accessibility guidelines. Walk seven searches both.
 
 ### Step 11
 
@@ -127,7 +127,7 @@ Twenty-five more wait in DbDo's library, such as AccessICT, DescribedFilms, Tech
 
 ### Step 12: Control+Shift+G
 
-A DbDo database is one file carrying everything it needs, its views, searches, scripts, reports and even audio, so sharing a knowledge base you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
+A DbDo database is one file carrying everything it needs, its views, searches, scripts, reports and even audio, so sharing a knowledgebase you build is sending that file, or putting it on the web. When someone shares one, Control plus Shift plus G, Get Database, adds it to yours from its path or web address.
 
 Screen reader:
 
@@ -1878,7 +1878,7 @@ Screen reader:
 
 ### Step 21: Control+Shift+O
 
-Escape. The same search works in every knowledge base, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
+Escape. The same search works in every knowledgebase, those in the library too. Control plus Shift plus O, and I choose WCAG, the web accessibility guidelines.
 
 Screen reader:
 
@@ -2362,17 +2362,17 @@ Control plus F narrows the list; I type vibe and press Enter.
 
 Screen reader:
 
-- BlindVibeCoding, not installed, recommended, 409 KB: A toolbox for building apps with AI by ear
+- BlindVibeCoding (not installed, 409 KB, knowledgebase, recommended): A toolbox for building apps with AI by ear
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 8: Shift+F1
 
-Shift plus F1 says what the line does not: the kind of database, its license, and what choosing it would download.
+Shift plus F1 says what the line does not: its license, its source, and what choosing it would download.
 
 Screen reader:
 
-- Knowledge base, shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
+- Shared under CC BY-SA 4.0. From Jamal Mazrui's Blind Vibe Coding collection. Choosing it downloads 409 KB from DbDo's library and opens it.
 
 The hint comes from the library's list (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
 

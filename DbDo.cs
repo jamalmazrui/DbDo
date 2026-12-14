@@ -26409,8 +26409,15 @@ namespace DbDo
         // says none of them.
         private static string libraryFacts(LibraryEntry entry)
         {
+            return libraryFacts(entry, true);
+        }
+
+        // bKind false leaves the kind out, for a list whose line already says it (the line pattern, 13 December 2026).
+        private static string libraryFacts(LibraryEntry entry, bool bKind)
+        {
             if (entry == null) return "";
-            string sKind = (entry.sKind ?? "").Trim();
+            // A knowledgebase, one word (13 December 2026), though the registry still writes "knowledge base".
+            string sKind = bKind ? Homer.Library.kindWord(entry.sKind) : "";
             string sLicense = (entry.sLicense ?? "").Trim();
             string sSource = (entry.sSource ?? "").Trim();
             string sText = sKind.Length > 0 ? char.ToUpperInvariant(sKind[0]) + sKind.Substring(1) : "";
@@ -26474,7 +26481,8 @@ namespace DbDo
             {
                 LibraryEntry known;
                 string sSummary = dLibrary.TryGetValue(kv.Key, out known) ? (known.sSummary ?? "").Trim() : "";
-                string sLabel = kv.Key + (sSummary.Length > 0 ? ": " + sSummary : "");
+                // THE LINE PATTERN (kit 1.469.0): the name, then its kind in parentheses, then what it holds.
+                string sLabel = Homer.Util.itemLine(kv.Key, new string[] { known != null ? Homer.Library.kindWord(known.sKind) : "" }, sSummary);
                 dLabels[kv.Key] = sLabel;
                 dLabelPath[sLabel] = kv.Value;
             }
@@ -26486,8 +26494,8 @@ namespace DbDo
                     string sVerb = libraryForOpen.verbFor(entry);
                     if (sVerb == "Withdrawn" || sVerb == "Needs") continue;
                     string sSummary = (entry.sSummary ?? "").Trim();
-                    string sLabel = entry.sId + ", not installed, " + (string.Equals(entry.sOffer, "extra", StringComparison.OrdinalIgnoreCase) ? "extra" : "recommended")
-                        + ", " + librarySize(entry.iSize) + (sSummary.Length > 0 ? ": " + sSummary : "");
+                    string sLabel = Homer.Util.itemLine(entry.sId, new string[] { "not installed", librarySize(entry.iSize), Homer.Library.kindWord(entry.sKind),
+                        string.Equals(entry.sOffer, "extra", StringComparison.OrdinalIgnoreCase) ? "extra" : "recommended" }, sSummary);
                     dLabels[entry.sId] = sLabel;
                     dLabelEntry[sLabel] = entry;
                 }
@@ -26502,11 +26510,11 @@ namespace DbDo
                 LibraryEntry entryShown;
                 string sPathShown;
                 if (dLabelEntry.TryGetValue(sItem, out entryShown))
-                    return libraryFacts(entryShown) + "Choosing it downloads " + librarySize(entryShown.iSize) + " from DbDo's library and opens it.";
+                    return libraryFacts(entryShown, false) + "Choosing it downloads " + librarySize(entryShown.iSize) + " from DbDo's library and opens it.";
                 if (!dLabelPath.TryGetValue(sItem, out sPathShown)) return "";
                 LibraryEntry entryKnown;
                 string sId = System.IO.Path.GetFileNameWithoutExtension(sPathShown);
-                string sFacts = dLibrary.TryGetValue(sId, out entryKnown) ? libraryFacts(entryKnown) : "";
+                string sFacts = dLibrary.TryGetValue(sId, out entryKnown) ? libraryFacts(entryKnown, false) : "";
                 string sFile = Homer.LbcHints.pathHint(sPathShown);
                 return (sFacts + (sFile.Length > 0 ? "Installed. " + sFile : "Installed.")).Trim();
             };

@@ -39,6 +39,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I type seahawks and press Enter. The cursor moves to the first station that mentions the team.
+Type=seahawks
 Key=Enter
 Hear=Radio Browser, 99.3 KDRM, Row 2527 of 18660
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -98,6 +99,9 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I move to the state box, type Washington, and press Enter.
+; Alt+S is the state box's letter if no box before it starts with S; the next walk's log confirms it.
+Before=Alt+S
+Type=Washington
 Key=Enter
 Hear=5 records match.
 Note=Confirm the wording with a live run: buildTutorials -live.

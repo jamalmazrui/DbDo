@@ -79,6 +79,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
+Type=ACB
 Key=Enter
 Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18660
 Note=Confirm the wording with a live run: buildTutorials -live.
