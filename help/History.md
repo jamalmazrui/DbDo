@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 14 December 2026 -- OpenKnowledge in the library
+
+- **OpenKnowledge is in the DbDo Library**, an extra that Get Database (Control+Shift+G) installs. It lists 30 large English collections that anyone may download, reuse and share, even commercially: encyclopedias, public domain books and recordings, open textbooks, lessons in coding, research, government reports and museum collections. Each collection's terms are one of four, from No conditions to Choose the open items, and its views count the collections by terms and by group.
+- **It follows its web page.** The build makes it from the Open Knowledge directory, as it makes BlindSkills, whenever the page changes.
+
 ## 13 December 2026, night -- knowledgebases and trails
 
 - **Knowledgebases, one word, beside trails.** The library's two main kinds are now knowledgebases, collections to search and read, and trails, databases for your own records. Open Template Database and Get Database say "Knowledgebase" for one, and the guide, the tutorials and the library page use the same words.

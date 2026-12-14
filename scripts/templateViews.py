@@ -569,6 +569,12 @@ dViews = {
          "FROM customers c JOIN invoices i ON i.customer_id = c.customer_id GROUP BY c.customer_id ORDER BY spent DESC"),
     ],
 
+    "OpenKnowledge": [
+        countView("view_collections_by_terms", "Each kind of terms, from no conditions to choosing the open items, with how many collections ask it, most first.", "collections", "terms", "terms"),
+        countView("view_collections_by_category", "Each group of collections, such as textbooks or museum collections, with how many it holds, most first.", "collections", "category", "category"),
+        ("view_collections_with_no_conditions", "The collections whose material may be used any way at all, public domain or CC0, by group.",
+         "SELECT title AS collection, category FROM collections WHERE terms = 'No conditions' ORDER BY category COLLATE NOCASE, title COLLATE NOCASE"),
+    ],
     "northwind": [
         ("view_sales_by_category", "Each category with its products, units sold and sales after discount, highest first.",
          "SELECT c.name AS category, count(DISTINCT p.product_id) AS products, sum(d.quantity) AS units, "

@@ -225,6 +225,16 @@ sex = The performer's sex, or group for a band.
 source = Where the performer's facts came from.
 summary = Who the performer is, in a few sentences.
 
+[OpenKnowledge/collections]
+category = The kind of collection, such as textbooks, research or museum collections, as the directory groups them.
+download = How to download from the collection, and in what formats.
+reuse = What reusing the collection's material asks of you, starting with one of the four kinds of terms.
+size = How large the collection is, where known, with the month the size was read.
+source_url = The web address of the page that states the collection's terms, opened with Control+Shift+Enter.
+summary = What the collection holds and what it is good for, in a sentence or two.
+terms = What reuse asks, from fewest conditions to most: no conditions, give credit, give credit and share alike, or choose the open items.
+title = The collection's name.
+
 [RadioTrail/stations]
 bitrate = The stream's quality as a whole number, usually in kilobits per second; higher sounds better and uses more data.
 call_sign = The broadcast call sign, such as KUOW, for an over-the-air station.
@@ -478,6 +488,7 @@ JobTrail/jobs = The jobs you are interested in or have applied for, with where e
 JobTrail/stories = Your work stories for interviews, each told as challenge, action and result.
 MusicTrail/albums = Albums worth hearing, with their artists, years and genres.
 MusicTrail/performers = Singers, players and bands, with what each is known for.
+OpenKnowledge/collections = Large English collections that anyone may download, reuse and share, each with what reuse asks.
 RadioTrail/stations = Internet radio stations from Radio Browser and SomaFM, with your own verdicts and notes.
 RecipeTrail/ingredients = The ingredients your recipes use, by kind.
 RecipeTrail/recipes = Your recipes, with how long each takes and how many it serves.
@@ -569,6 +580,7 @@ DescribedFilms = English movies with audio description in the United States, and
 JobTrail = A job search: the jobs, the people, each step taken, documents and interview stories.
 MusicTrail = Albums and performers worth hearing.
 northwind = Northwind, a sample trading company database for practicing queries.
+OpenKnowledge = Collections of open knowledge in English, from books and encyclopedias to textbooks, research and public records.
 RadioTrail = A catalog of Internet radio stations to find, try and keep, with your own verdicts.
 RecipeTrail = Recipes and the ingredients they use.
 TalkingBookTopics = The books announced in the National Library Service's magazine Talking Book Topics, searchable by full text.

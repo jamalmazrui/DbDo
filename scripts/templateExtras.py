@@ -70,6 +70,7 @@ dChoices = {
     "MusicAwards": {"table": "recordings", "category": "genre", "number": "year"},
     "MusicTrail": {"table": "albums", "category": "genre", "number": "year"},
     "NFBResolutions": {"table": "resolutions", "category": "action", "number": "words"},
+    "OpenKnowledge": {"table": "collections", "category": "terms"},
     "PodcastDirectories": {"table": "episodes", "number": "minutes"},
     "RadioTrail": {"table": "stations", "category": "codec", "number": "votes"},
     "RecipeTrail": {"table": "recipes", "category": "cuisine", "number": "cook_minutes"},

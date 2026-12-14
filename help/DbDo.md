@@ -910,6 +910,14 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Products Above Average Price.
 - Scripts, for Invoke Script (Alt+V): Graphics Unit Price Histogram, NorthwindRowCounts, RecentOrders, Statistics Unit Price Summary.
 
+**OpenKnowledge** (3 views):
+
+- **collections by category** -- Each group of collections, such as textbooks or museum collections, with how many it holds, most first.
+- **collections by terms** -- Each kind of terms, from no conditions to choosing the open items, with how many collections ask it, most first.
+- **collections with no conditions** -- The collections whose material may be used any way at all, public domain or CC0, by group.
+- Reports, for Run Report (Alt+Shift+R): Collections By Terms.
+- Scripts, for Invoke Script (Alt+V): Graphics Terms Bar Chart, Least Conditions, Statistics Terms Frequency.
+
 **RadioTrail** (6 views):
 
 - **stations by codec** -- Each audio codec, such as MP3 or AAC, with how many stations stream in it, most first.
@@ -1881,7 +1889,7 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Twenty-two are extras. AmericanPlaces is the country's places, from the Census Bureau; MLB is Major League Baseball since 1871; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Twenty-three are extras. AmericanPlaces is the country's places, from the Census Bureau; OpenKnowledge is a guide to collections anyone may reuse; MLB is Major League Baseball since 1871; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **AmericanPlaces** -- every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, land and water area, and the point at its center. A place's notes name the places nearest it, with how far and which way, and Enter lists them for the larger places. Views find each state's largest place, the most crowded places and the places with no neighbor within 30 miles; Places-In-A-Box and Zip-Lookup are saved searches; Control+Shift+U opens a map at a record's center.
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
@@ -1896,6 +1904,7 @@ Twenty-two are extras. AmericanPlaces is the country's places, from the Census B
 - **MLB** -- Major League Baseball from 1871 on, with the Negro Leagues, from the Lahman Baseball Database: every player, team season, batting, pitching and fielding line, manager, award and vote, All-Star selection, Hall of Fame ballot, postseason series, salary from 1985, college and ballpark. It opens on ballplayers; the question mark reads a player's life and career totals, and Enter lists his seasons. Views rank the career leaders in home runs, hits, stolen bases, wins, strikeouts and saves, and list every World Series, Most Valuable Player and Hall of Famer.
 - **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
 - **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
+- **OpenKnowledge** -- 30 large English collections that anyone may download, reuse and share, even commercially, from the Open Knowledge directory: Wikipedia, Project Gutenberg, LibriVox, open textbook libraries, research archives, government reports and museum collections. Each has its group, what it holds, how to download from it, and its terms, one of four from No conditions to Choose the open items, so you can tell at a glance what reuse asks. Control+Shift+U opens a collection's site, and Least-Conditions lists those that ask nothing or only credit.
 - **RecipeTrail** -- recipes of the Swahili coast of Mombasa, Kenya, and of Yorkshire, England, from the Wikibooks Cookbook and a Yorkshire cookery book of 1905, in English, with their ingredients and the amounts each needs. A Swahili dish keeps its Swahili name in parentheses, for the curious, and the notes of each recipe credit and link its page. Add your own recipes beside them. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 - **RollingStones** -- the Rolling Stones' whole music career; the section on the band databases below says more.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.

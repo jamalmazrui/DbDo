@@ -207,6 +207,9 @@ scripts/measureSqlite.cmd
 scripts/measureSqlite.py
 scripts/makeBlindSkills.cmd
 scripts/makeBlindSkills.py
+# OpenKnowledge (14 December 2026): built from the Open Knowledge directory, as BlindSkills is.
+scripts/makeOpenKnowledge.cmd
+scripts/makeOpenKnowledge.py
 scripts/makeDescribedFilms.cmd
 scripts/makeDescribedFilms.py
 scripts/makeMusicTrail.cmd

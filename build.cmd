@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.469.0"
+set "kitNeeded=1.469.2"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -847,6 +847,7 @@ rem as on any other developer's machine, the shipped databases are kept as they 
 set "sMyPages="
 set "bSkillsMade=0"
 set "bCreationsMade=0"
+set "bKnowledgeMade=0"
 set "sDirPrint=!homerDev!\scripts\fingerprint.py"
 if defined MyPages if exist "%MyPages%\pages\BlindSkills\BlindSkills.md" set "sMyPages=%MyPages%"
 if not defined sMyPages for %%D in (C D E F G H I J K L M N O P Q R S T U V W X Y Z) do if not defined sMyPages if exist "%%D:\MyPages\pages\BlindSkills\BlindSkills.md" set "sMyPages=%%D:\MyPages"
@@ -877,6 +878,23 @@ if defined sMyPages (
       popd & exit /b 1
     )
     set "bCreationsMade=1"
+  )
+  rem OPENKNOWLEDGE, 14 December 2026, Jamal: "Also create a public, optional db file in the DbDoLibrary". Made from the
+  rem Open Knowledge directory the same way, when its page or its builder changed. A MyPages folder without the page yet,
+  rem as before its first post, keeps the template as shipped.
+  if exist "!sPages!\OpenKnowledge\OpenKnowledge.md" (
+    python "!sDirPrint!" check "%CD%" "template OpenKnowledge" --in "!sPages!\OpenKnowledge\OpenKnowledge.md" scripts\makeOpenKnowledge.py scripts\makeMusicTrail.py --out templates\OpenKnowledge\OpenKnowledge.db >> "!log!" 2>&1
+    if errorlevel 1 (
+      echo Rebuilding the OpenKnowledge template, since its page changed ...
+      python "!sHere!scripts\makeOpenKnowledge.py" "!sPages!\OpenKnowledge\OpenKnowledge.md" >> "!log!" 2>&1
+      if errorlevel 1 (
+        echo makeOpenKnowledge failed. Its log is in logs, named DbDo-makeOpenKnowledge with the date and time.
+        popd & exit /b 1
+      )
+      set "bKnowledgeMade=1"
+    )
+  ) else (
+    echo Directory templates: no OpenKnowledge page in !sPages!, so OpenKnowledge is kept as shipped.>> "!log!"
   )
 )
 if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" after the makers >nul 2>&1
@@ -979,6 +997,7 @@ rem in every build, the installer was rebuilt for it, and push committed a new c
 rem stamped copy is the one remembered.
 if "!bSkillsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
 if "!bCreationsMade!"=="1" python "!sDirPrint!" record "%CD%" "template BlindCreations" --in "!sPages!\BlindApps\BlindApps.md" "!sPages!\BlindBooks\BlindBooks.md" "!sPages!\BlindCreators\BlindCreators.md" "!sPages!\BlindPresenters\BlindPresenters.md" scripts\buildBlindCreations.py scripts\makeMusicTrail.py --out templates\BlindCreations\BlindCreations.db >> "!log!" 2>&1
+if "!bKnowledgeMade!"=="1" python "!sDirPrint!" record "%CD%" "template OpenKnowledge" --in "!sPages!\OpenKnowledge\OpenKnowledge.md" scripts\makeOpenKnowledge.py scripts\makeMusicTrail.py --out templates\OpenKnowledge\OpenKnowledge.db >> "!log!" 2>&1
 if exist "!sHere!scripts\watchTemplates.py" python "!sHere!scripts\watchTemplates.py" after the library measure >nul 2>&1
 rem FULL-TEXT SEARCH THROUGH DbDo'S DRIVER IS TESTED EVERY BUILD (25 November 2026, Jamal: "incorporate tests, with
 rem catch guards, in the build_release process, so that you can learn from the results of one cycle to improve the

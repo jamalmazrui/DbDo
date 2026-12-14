@@ -1,0 +1,36 @@
+﻿; OpenKnowledge.inix -- how this database opens, and how its table is heard.
+;
+; OPEN KNOWLEDGE, from the Open Knowledge directory by Jamal Mazrui: large
+; English collections of books, recordings, encyclopedias, textbooks, lessons,
+; research and public records that anyone may download, reuse and share, even
+; commercially, asking at most for credit or share-alike. Each collection has its
+; group, its terms, a summary, how to download it, what reusing it asks, and
+; where known its size.
+;
+; FIND ONE. The row speaks title, terms and category: what it is, what it asks of
+; you, and what kind of collection it is. terms is one of four, from No conditions
+; to Choose the open items, and category is the directory's group; both are pick
+; lists, so filtering on one offers its values with what each means. tags repeat
+; both, so Keywords (Control+K) finds a collection by either.
+;
+; OPEN ONE. Control+Shift+U opens the collection's site; Control+Shift+Enter on
+; source_url opens the page that states its terms.
+;
+; QUERIES. Least-Conditions lists the collections that ask nothing or only
+; credit. The views count the collections by terms and by group, and list those
+; with no conditions at all.
+;
+; scripts\makeOpenKnowledge in DbDo's development folder rebuilds this file's
+; database from the directory.
+
+[Database]
+
+InitialTable = collections
+
+[Table:collections]
+
+[Table:defs]
+SelectFields = fld, val
+OrderFields = fld, ordinal
+
+[Table:maps]
