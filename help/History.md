@@ -9,6 +9,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 - **OpenKnowledge is in the DbDo Library**, an extra that Get Database (Control+Shift+G) installs. It lists 30 large English collections that anyone may download, reuse and share, even commercially: encyclopedias, public domain books and recordings, open textbooks, lessons in coding, research, government reports and museum collections. Each collection's terms are one of four, from No conditions to Choose the open items, and its views count the collections by terms and by group.
 - **It follows its web page.** The build makes it from the Open Knowledge directory, as it makes BlindSkills, whenever the page changes.
+- **OpenKnowledge grows to 43 collections**, as its page did: NIST's and GAO's reports, United Kingdom research and parliamentary briefings, Section508.gov, the Early English Books texts from Michigan and Oxford, the Library of Congress's historic newspapers, the New York Public Library's and Yale's open collections, the Digital Public Library of America, arXiv, the University of California's eScholarship and the Journal of Statistical Software.
 
 ## 13 December 2026, night -- knowledgebases and trails
 
