@@ -667,6 +667,15 @@ def bandViews():
 # Tupac and VanMorrison (12 December 2026), solo careers by the same builder; a view that finds nothing, such as
 # members for one person, is left out by the template check.
 for sBand in ("RollingStones", "Eagles", "Doors", "Tupac", "VanMorrison"): dViews[sBand] = bandViews()
+# Queen and LedZeppelin (14 December 2026) add the supplement's official videos and books to the bands' views.
+for sBand in ("Queen", "LedZeppelin"):
+    dViews[sBand] = bandViews() + [
+        countView("view_videos_by_category", "Each kind of official video, such as music videos or live performances, with how many there are, most first.", "videos", "category", "category"),
+        ("view_songs_with_official_videos", "The songs an official video presents, with how many videos each has, most first.",
+         "SELECT s.title AS song, count(*) AS videos FROM songs s JOIN maps m ON m.tbl2 = 'songs' AND m.prime2 = s.prime AND m.kind = 'presents' "
+         "GROUP BY s.song_id ORDER BY videos DESC, s.title COLLATE NOCASE"),
+        countView("view_events_by_category", "Each kind of event, such as concerts or recording sessions, with how many there are, most first.", "events", "category", "category"),
+    ]
 dViews["ArtAwards"] = awardsViews("artists", "artist", "name") + [awardsGroupView("artists", "artist", "country", "artists"), awardsGroupView("artists", "artist", "medium", "artists")]
 dViews["BookAwards"] = awardsViews("books", "book", "title") + [awardsGroupView("books", "book", "author", "books"), awardsGroupView("books", "book", "genre", "books")] + awardsPeopleViews("books", "book", "title")
 dViews["FilmAwards"] = awardsViews("films", "film", "title") + [awardsGroupView("films", "film", "director", "films"), awardsGroupView("films", "film", "country", "films")] + awardsPeopleViews("films", "film", "title")

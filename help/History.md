@@ -5,11 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 14 December 2026, afternoon -- Queen and LedZeppelin
+
+- **Queen and LedZeppelin are in the DbDo Library**, two extras that Get Database (Control+Shift+G) installs. Each holds a band's whole music career from MusicBrainz, as the other band databases do: releases, tracks, recordings, songs and their writers, the members, and everyone credited.
+- **More than the other bands.** Each also lists every concert from the band's concert archive, its recording sessions and milestones, its official YouTube videos, and books about it. Play Media (Control+P) plays a song's official video when there is one, and Enter goes from a video to its song.
+- **Built the Homer way.** The same script builds every band, so the two follow the others' keys, views, saved searches and reports; the concerts, videos and books join from a supplement file, and the views add videos by category, songs with official videos and events by category.
+
 ## 14 December 2026 -- OpenKnowledge in the library
 
 - **OpenKnowledge is in the DbDo Library**, an extra that Get Database (Control+Shift+G) installs. It lists 30 large English collections that anyone may download, reuse and share, even commercially: encyclopedias, public domain books and recordings, open textbooks, lessons in coding, research, government reports and museum collections. Each collection's terms are one of four, from No conditions to Choose the open items, and its views count the collections by terms and by group.
 - **It follows its web page.** The build makes it from the Open Knowledge directory, as it makes BlindSkills, whenever the page changes.
-- **OpenKnowledge grows to 43 collections**, as its page did: NIST's and GAO's reports, United Kingdom research and parliamentary briefings, Section508.gov, the Early English Books texts from Michigan and Oxford, the Library of Congress's historic newspapers, the New York Public Library's and Yale's open collections, the Digital Public Library of America, arXiv, the University of California's eScholarship and the Journal of Statistical Software.
+- **OpenKnowledge grows to 71 collections**, as its page did: OECD publications, the Getty Museum's open images, Figshare, web.dev's courses, the National Cancer Institute's dictionary, New Zealand's Education Counts, Georgia's open textbooks, the Institute of Education Sciences, Zenodo, CDC Stacks, the Biodiversity Heritage Library, the Fish and Wildlife Service Library, CERN's open data from the Large Hadron Collider, GSA's Digital.gov guides, the National Archives Catalog, the National Park Service's publications, the Art Institute of Chicago and the National Gallery of Art, the national statistics of Australia, Canada and New Zealand, India's open data platform, the European Union's publications, Microsoft Learn's documentation, the UNESCO and World Bank open repositories, NIST's and GAO's reports, United Kingdom research, parliamentary briefings and the Hansard record of debates, the Wikivoyage travel guide, Section508.gov, the Early English Books texts from Michigan and Oxford, the Library of Congress's historic newspapers, the New York Public Library's and Yale's open collections, the Digital Public Library of America, arXiv, the University of California's eScholarship and the Journal of Statistical Software.
 
 ## 13 December 2026, night -- knowledgebases and trails
 

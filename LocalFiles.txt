@@ -123,6 +123,10 @@ data/Tupac/
 templates/Tupac/
 data/VanMorrison/
 templates/VanMorrison/
+data/Queen/
+templates/Queen/
+data/LedZeppelin/
+templates/LedZeppelin/
 
 # Personal (27 November 2026): every app help guide in one database, built from the AppHelpGuides folder; not shipped,
 # not pushed, named in no public document.

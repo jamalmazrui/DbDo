@@ -67,6 +67,8 @@ dChoices = {
     "Doors": {"table": "albums", "category": "kind", "number": "track_count"},
     "Tupac": {"table": "albums", "category": "kind", "number": "track_count"},
     "VanMorrison": {"table": "albums", "category": "kind", "number": "track_count"},
+    "Queen": {"table": "events", "category": "category"},
+    "LedZeppelin": {"table": "events", "category": "category"},
     "MusicAwards": {"table": "recordings", "category": "genre", "number": "year"},
     "MusicTrail": {"table": "albums", "category": "genre", "number": "year"},
     "NFBResolutions": {"table": "resolutions", "category": "action", "number": "words"},

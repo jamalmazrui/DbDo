@@ -828,6 +828,20 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - Reports, for Run Report (Alt+Shift+R): Wins By Year.
 - Scripts, for Invoke Script (Alt+V): Find Journalist, Graphics Country Bar Chart, Multiple Wins, Prize Counts, Recent Wins, Statistics Born Summary, Wins by Year.
 
+**LedZeppelin** (9 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **events by category** -- Each kind of event, such as concerts or recording sessions, with how many there are, most first.
+- **members and their work** -- Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songs with official videos** -- The songs an official video presents, with how many videos each has, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- **videos by category** -- Each kind of official video, such as music videos or live performances, with how many there are, most first.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Concerts, Graphics Category Bar Chart, Jimmy Page Productions, Live Albums, Longest Tracks, Members, Most Recorded Songs, Page Plant Songs, Playable Songs, Statistics Category Frequency, Studio Albums.
+
 **LifeSkills** (4 views):
 
 - **resources by format** -- Each format, such as podcast or video, with how many resources are in it, most first.
@@ -917,6 +931,20 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **collections with no conditions** -- The collections whose material may be used any way at all, public domain or CC0, by group.
 - Reports, for Run Report (Alt+Shift+R): Collections By Terms.
 - Scripts, for Invoke Script (Alt+V): Graphics Terms Bar Chart, Least Conditions, Statistics Terms Frequency.
+
+**Queen** (9 views):
+
+- **concerts by year** -- Each year with how many concerts and festivals the band played, and where the first was.
+- **events by category** -- Each kind of event, such as concerts or recording sessions, with how many there are, most first.
+- **members and their work** -- Each member of the band with the songs they wrote or co-wrote and the recordings they are credited on.
+- **releases by decade** -- Each decade with how many albums, singles and EPs came out, and how many tracks they hold.
+- **releases by producer** -- Each producer with how many releases they produced and the years they span, most first.
+- **songs by writer** -- Each writer with how many songs here they wrote or co-wrote, most first.
+- **songs with official videos** -- The songs an official video presents, with how many videos each has, most first.
+- **songwriting partnerships** -- Each pair of people who wrote songs together, with how many, most first.
+- **videos by category** -- Each kind of official video, such as music videos or live performances, with how many there are, most first.
+- Reports, for Run Report (Alt+Shift+R): Marked Songs, Studio Albums.
+- Scripts, for Invoke Script (Alt+V): Concerts, Freddie Mercury Songs, Graphics Category Bar Chart, Live Albums, Longest Tracks, Members, Most Recorded Songs, Playable Songs, Roy Thomas Baker Productions, Statistics Category Frequency, Studio Albums.
 
 **RadioTrail** (6 views):
 
@@ -1889,7 +1917,7 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
-Twenty-three are extras. AmericanPlaces is the country's places, from the Census Bureau; OpenKnowledge is a guide to collections anyone may reuse; MLB is Major League Baseball since 1871; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, MichaelJackson, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
+Twenty-five are extras. AmericanPlaces is the country's places, from the Census Bureau; OpenKnowledge is a guide to collections anyone may reuse; MLB is Major League Baseball since 1871; BestBooks is the year's best books as two magazines chose them; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, LedZeppelin, MichaelJackson, Queen, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
 - **AmericanPlaces** -- every state, county, city, town and ZIP code area of the United States and Puerto Rico, from the Census Bureau, with population, land and water area, and the point at its center. A place's notes name the places nearest it, with how far and which way, and Enter lists them for the larger places. Views find each state's largest place, the most crowded places and the places with no neighbor within 30 miles; Places-In-A-Box and Zip-Lookup are saved searches; Control+Shift+U opens a map at a record's center.
 - **ArtAwards** -- artists who won a top prize in painting, sculpture, craft, photography, illustration, cartooning or architecture; its own section below says more.
@@ -1901,10 +1929,12 @@ Twenty-three are extras. AmericanPlaces is the country's places, from the Census
 - **ContactTrail** -- people, and the groups you sort them into. Emergency-Contacts gives the people to call with every number, Phone-List the short list to call from, Group-Roster each group's members, and the address_book report an address book to read through or print.
 - **FilmAwards** -- English-language films that won Best Picture or another top film prize; its own section below says more.
 - **JournalismAwards** -- journalists and newsrooms that won a Pulitzer Prize or another top prize for English-language journalism; its own section below says more.
+- **LedZeppelin** -- Led Zeppelin's whole music career, with every concert, recording sessions, official videos and books; the section on the band databases below says more.
 - **MLB** -- Major League Baseball from 1871 on, with the Negro Leagues, from the Lahman Baseball Database: every player, team season, batting, pitching and fielding line, manager, award and vote, All-Star selection, Hall of Fame ballot, postseason series, salary from 1985, college and ballpark. It opens on ballplayers; the question mark reads a player's life and career totals, and Enter lists his seasons. Views rank the career leaders in home runs, hits, stolen bases, wins, strikeouts and saves, and list every World Series, Most Valuable Player and Hall of Famer.
 - **MichaelJackson** -- Michael Jackson's whole music career, the Jackson 5 and the Jacksons included; its own section below says more.
 - **MusicAwards** -- English-language songs, recordings and albums that won a Grammy or another top music prize; its own section below says more.
 - **OpenKnowledge** -- large English collections that anyone may download, reuse and share, even commercially, from the Open Knowledge directory: Wikipedia, Project Gutenberg, LibriVox, open textbook libraries, research archives, United States and United Kingdom government reports, and museum and library collections. Each has its group, what it holds, how to download from it, and its terms, one of four from No conditions to Choose the open items, so you can tell at a glance what reuse asks. Control+Shift+U opens a collection's site, and Least-Conditions lists those that ask nothing or only credit.
+- **Queen** -- Queen's whole music career, with every concert, recording sessions, official videos and books; the section on the band databases below says more.
 - **RecipeTrail** -- recipes of the Swahili coast of Mombasa, Kenya, and of Yorkshire, England, from the Wikibooks Cookbook and a Yorkshire cookery book of 1905, in English, with their ingredients and the amounts each needs. A Swahili dish keeps its Swahili name in parentheses, for the curious, and the notes of each recipe credit and link its page. Add your own recipes beside them. Mark the recipes you mean to cook, and Shopping-List gives what to buy, aisle by aisle, with the amount each recipe needs; Quick-Meals finds dinner in half an hour, and the cookbook report prints every recipe with its steps.
 - **RollingStones** -- the Rolling Stones' whole music career; the section on the band databases below says more.
 - **SpeechImpact** -- speeches with a documented effect on what followed, from Roosevelt's first fireside chat to Johnson on voting rights. Each has its original recording to play, its whole text, what it can fairly be said to have done, the limits of that claim, and the evidence; its own section below says more.
@@ -2445,9 +2475,9 @@ and Official-Videos; a search is left out
 when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums or
 your marked songs.
 
-#### RollingStones, Eagles, Doors, Tupac and VanMorrison, five careers
+#### RollingStones, Eagles, Doors, Queen, LedZeppelin, Tupac and VanMorrison, seven careers
 
-**RollingStones**, **Eagles** and **Doors** each hold one band's music career, and **Tupac** and **VanMorrison** one artist's, with the groups he recorded with: Thug Life for Tupac Shakur and Them for Van Morrison. Each covers its career
+**RollingStones**, **Eagles**, **Doors**, **Queen** and **LedZeppelin** each hold one band's music career, and **Tupac** and **VanMorrison** one artist's, with the groups he recorded with: Thug Life for Tupac Shakur and Them for Van Morrison. Each covers its career
 from its first records to its latest: every official album, single and EP, the
 tracks on each, the recordings and who produced, wrote, sang and played on them,
 the songs and their writers, the members with their years and instruments, and
@@ -2455,7 +2485,7 @@ the concerts and tours MusicBrainz knows. All of it comes from MusicBrainz, the
 open music encyclopedia, whose data is free for anyone to share. Each record's
 url is its source, so Control+Shift+U opens it.
 
-The five are built alike, with the same tables and the same keys, so what you
+The seven are built alike, with the same tables and the same keys, so what you
 learn in one works in the others. DbDo opens on **albums**, oldest first. Shift+W
 says a whole record, ending with what it is related to. Enter goes from an album
 to its tracks, producers and artist; from a track to its recording; from a
@@ -2470,9 +2500,11 @@ Studio-Albums, Live-Albums, Members, Most-Recorded-Songs, Longest-Tracks,
 Concerts and Playable-Songs in each, with the band's own songwriters and
 producers: Jagger-Richards-Songs and Jimmy-Miller-Productions in RollingStones;
 Henley-Frey-Songs, Bill-Szymczyk-Productions and Glyn-Johns-Productions in Eagles;
-Jim-Morrison-Songs and Paul-Rothchild-Productions in Doors; Tupac-Shakur-Songs and Johnny-J-Productions in Tupac; and Van-Morrison-Songs and Lewis-Merenstein-Productions in VanMorrison, where Groups takes the place of Members. A search is left
+Jim-Morrison-Songs and Paul-Rothchild-Productions in Doors; Freddie-Mercury-Songs and Roy-Thomas-Baker-Productions in Queen; Page-Plant-Songs and Jimmy-Page-Productions in LedZeppelin; Tupac-Shakur-Songs and Johnny-J-Productions in Tupac; and Van-Morrison-Songs and Lewis-Merenstein-Productions in VanMorrison, where Groups takes the place of Members. A search is left
 out when it would find nothing. Run Report (Alt+Shift+R) writes the studio albums
 or your marked songs.
+
+Queen and LedZeppelin hold more. Their **events** list every concert from the band's own concert archive, as well as the recording sessions and milestones, so Filter Records on category finds just the concerts or just the sessions. Their **videos** table holds the official videos from the band's YouTube channel: music videos, live performances and audio. Play Media (Control+P) plays a video, and Enter goes from it to the song it presents; a song with an official video plays that video, not a search. Their **works** table lists books about the band, with who wrote them and when.
 
 #### WCAG, the accessibility guidelines
 

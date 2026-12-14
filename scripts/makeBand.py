@@ -102,6 +102,27 @@ dBands = {
         "examples": {"songs": ["moondance", "morrison"], "recordings": ["live", "\"van morrison\""],
                      "people": ["morrison", "producer"], "albums": ["astral", "live"]},
     },
+    # QUEEN AND LED ZEPPELIN (14 December 2026, Jamal: "enrich the dbs for the library", with ChatGPT's Queen.db and
+    # LedZeppelin.db). MusicBrainz gives each career as for the other bands; ChatGPT's concert lists, official videos and
+    # books join it from data\<Band>\Supplement.json (see addSupplement).
+    "LedZeppelin": {
+        "artist": ("Led Zeppelin", "Group", "1968"),
+        "display": "Led Zeppelin", "plain": "Led Zeppelin",
+        "era": "from their first album in 1969 to the releases after they disbanded in 1980",
+        "writers": ("Page-Plant-Songs", "the songs Jimmy Page and Robert Plant wrote together", ["%Page%", "%Plant%"]),
+        "producers": [("Jimmy-Page-Productions", "Jimmy Page", "Jimmy Page")],
+        "examples": {"songs": ["stairway", "\"robert plant\""], "recordings": ["live", "\"jimmy page\""],
+                     "people": ["page", "producer"], "albums": ["houses", "live"]},
+    },
+    "Queen": {
+        "artist": ("Queen", "Group", "1970"),
+        "display": "Queen", "plain": "Queen",
+        "era": "from their first album in 1973 to their latest releases",
+        "writers": ("Freddie-Mercury-Songs", "the songs Freddie Mercury wrote or co-wrote", ["%Mercury%"]),
+        "producers": [("Roy-Thomas-Baker-Productions", "Roy Thomas Baker", "Roy Thomas Baker")],
+        "examples": {"songs": ["bohemian", "\"freddie mercury\""], "recordings": ["live", "\"brian may\""],
+                     "people": ["mercury", "producer"], "albums": ["opera", "live"]},
+    },
     "Doors": {
         "artist": ("The Doors", "Group", "1965"),
         "display": "the Doors", "plain": "Doors",
@@ -125,7 +146,13 @@ dSpecs = {
     "people": (["name", "kind", "role", "born", "died", "nation"], ["name", "role"], ["name", "kind", "born"]),
     "events": (["title", "event_date", "category", "artist", "venue", "place"], ["title", "event_date", "place"], ["title", "event_date", "venue", "place"]),
 }
-dIds = {"songs": "song_id", "albums": "album_id", "tracks": "track_id", "recordings": "recording_id", "people": "person_id", "events": "event_id"}
+# A SUPPLEMENT'S TABLES (14 December 2026), made only for a band whose data\<Band>\Supplement.json has rows for them, so
+# the other bands' databases stay as they were: official videos, and works such as books about the band.
+dExtraSpecs = {
+    "videos": (["title", "publisher", "category", "stream_url"], ["title", "category"], ["title", "stream_url"]),
+    "works": (["title", "kind", "maker", "year"], ["title", "maker", "year"], ["title", "maker", "year"]),
+}
+dIds = {"songs": "song_id", "videos": "video_id", "works": "work_id", "albums": "album_id", "tracks": "track_id", "recordings": "recording_id", "people": "person_id", "events": "event_id"}
 dTypes = {"album_id": "INTEGER NOT NULL REFERENCES albums(album_id) ON DELETE CASCADE", "born": "TEXTDATE", "died": "TEXTDATE",
           "event_date": "TEXTDATE", "first_released": "TEXTDATE", "position": "INTEGER", "release_date": "TEXTDATE", "track_count": "INTEGER"}
 dPicks = {"albums": ["artist", "country", "kind"], "events": ["artist", "category"], "people": ["kind", "role"]}
@@ -134,6 +161,7 @@ dKinds = {
     "credited_on": "The person is credited on the recording, as the link's notes say.",
     "member_of": "The person is or was a member of the band; the link's notes give the years and instruments MusicBrainz knows.",
     "performed_at": "The band performed at the event.",
+    "presents": "The video presents the song.",
     "produced": "The person produced the release.",
     "recorded": "The artist recorded the release.",
     "records_song": "The recording is of this song.",
@@ -193,6 +221,16 @@ def bandDescriptions(sDb, d):
         ("events", "artist"): "Whose event it was.",
         ("events", "venue"): "Where it was held.",
         ("events", "place"): "The town or city, when known.",
+        ("videos", ""): "Official videos of %s on YouTube: music videos, live performances and channel videos. Play Media (Control+P) plays one; Enter goes to the song it presents." % sBand,
+        ("videos", "title"): "The video's title, as its channel gives it.",
+        ("videos", "publisher"): "The channel that published it.",
+        ("videos", "category"): "Music video, live performance, audio or channel video. F4 lists them.",
+        ("videos", "stream_url"): "The video's address. Play Media (Control+P) plays it.",
+        ("works", ""): "Books and other works about %s, with who wrote or made them and when." % sBand,
+        ("works", "title"): "The work's title.",
+        ("works", "kind"): "Book, film or other kind of work.",
+        ("works", "maker"): "Who wrote or made it.",
+        ("works", "year"): "When it was published or released.",
     }
 
 
@@ -672,8 +710,56 @@ class Band:
         self.oKb.log("EVENTS %d" % iTotal)
         return dRows, lLinks, dTrackRelease
 
+    def addSupplement(self, dRows, lLinks):
+        """data\\<Band>\\Supplement.json, when there is one: concerts and other dated events, official videos and works,
+        in makeMichaelJackson's form, joined to MusicBrainz's records. An event on a date MusicBrainz already has, of the
+        same category, is left out as the same event; a release event is left out, since albums carry release dates; a
+        video presenting a song gives that song its stream, so Play Media plays the official video, not a search."""
+        sPath = os.path.join(self.sDataDir, "Supplement.json")
+        if not os.path.isfile(sPath):
+            self.oKb.log("SUPPLEMENT none at %s" % sPath)
+            return 0
+        dSupplement = json.loads(io.open(sPath, encoding="utf-8-sig").read())
+        sBandKey = next((k for k, d in dRows["people"].items() if d.get("role") == "Artist"), None)
+        setKnown = {(d.get("event_date"), d.get("category")) for d in dRows["events"].values()}
+        iEvents = iSkipped = 0
+        for sKey, dEvent in dSupplement.get("events", {}).items():
+            sCategory, sWhen = dEvent.get("category") or "Event", dateText(dEvent.get("event_date") or "")
+            if sCategory == "Release" or (sWhen, sCategory) in setKnown:
+                iSkipped += 1
+                continue
+            sPlace = ", ".join(s for s in (dEvent.get("place"), dEvent.get("nation")) if s) or None
+            dRows["events"]["supplement:" + sKey] = {"title": dEvent.get("title"), "event_date": sWhen, "category": sCategory,
+                                                     "artist": self.d["display"][0].upper() + self.d["display"][1:], "venue": dEvent.get("venue"),
+                                                     "place": sPlace, "notes": dEvent.get("notes"), "tags": dEvent.get("tags") or sCategory, "url": dEvent.get("url")}
+            if sBandKey and sCategory == "Concert": lLinks.append(("people", sBandKey, "performed_at", "events", "supplement:" + sKey, ""))
+            iEvents += 1
+        dSongsByTitle = {}
+        for sKey, dSong in dRows["songs"].items(): dSongsByTitle.setdefault(kbKey(dSong.get("title")), sKey)
+        sPrefix = r"^\s*(?:%s)\s*[-–:]\s*" % "|".join(re.escape(s) for s in {self.d["artist"][0], self.d["plain"], self.d["display"]})
+        dRows["videos"], iPlayable = {}, 0
+        for sKey, dVideo in dSupplement.get("videos", {}).items():
+            dRows["videos"][sKey] = {s: dVideo.get(s) for s in ("title", "publisher", "category", "stream_url", "notes", "tags", "url")}
+            sTitle = re.sub(r"\s*[\(\[].*?[\)\]]", "", re.sub(sPrefix, "", dVideo.get("title") or "", flags=re.I))
+            sSong = dSongsByTitle.get(kbKey(sTitle))
+            if sSong:
+                lLinks.append(("videos", sKey, "presents", "songs", sSong, ""))
+                if not dRows["songs"][sSong].get("stream_url") and dVideo.get("stream_url"):
+                    dRows["songs"][sSong]["stream_url"] = dVideo["stream_url"]
+                    iPlayable += 1
+        dRows["works"] = {}
+        for sKey, dWork in dSupplement.get("media", {}).items():
+            dRows["works"][sKey] = {"title": dWork.get("title"), "kind": dWork.get("category") or "Book", "maker": dWork.get("author"),
+                                    "year": dateText(dWork.get("published") or ""), "notes": dWork.get("notes"), "tags": dWork.get("tags"), "url": dWork.get("url")}
+        self.oKb.log("SUPPLEMENT %d events (%d left out as releases or already in MusicBrainz), %d videos (%d songs given an official video), %d works" % (
+            iEvents, iSkipped, len(dRows["videos"]), iPlayable, len(dRows["works"])))
+        return iEvents + len(dRows["videos"]) + len(dRows["works"])
+
     def build(self, dRows, lLinks, dTrackRelease):
         oKb, sDb = self.oKb, self.sDb
+        dSpecs = dict(globals()["dSpecs"])
+        for sTable in ("videos", "works"):
+            if dRows.get(sTable): dSpecs[sTable] = dExtraSpecs[sTable]
         # A YOUTUBE SEARCH WHERE NO OFFICIAL STREAM IS KNOWN, as in Beatles and MichaelJackson, so Play Media plays
         # every song, track and recording; an official address is never replaced.
         dSearches = {}
@@ -698,7 +784,7 @@ class Band:
                            "CREATE TRIGGER trg_tracks_count_delete AFTER DELETE ON tracks BEGIN UPDATE albums SET track_count = track_count - 1 WHERE album_id = OLD.album_id; END",
                            "CREATE TRIGGER trg_tracks_count_update AFTER UPDATE OF album_id ON tracks WHEN OLD.album_id IS NOT NEW.album_id BEGIN UPDATE albums SET track_count = track_count - 1 WHERE album_id = OLD.album_id; UPDATE albums SET track_count = coalesce(track_count, 0) + 1 WHERE album_id = NEW.album_id; END"):
             oDb.execute(sStatement)
-        for sTable in ("people", "albums", "songs", "recordings", "events", "tracks"):
+        for sTable in [s for s in ("people", "albums", "songs", "recordings", "events", "tracks", "videos", "works") if s in dSpecs]:
             iMerged = 0
             for sKey, dRow in dRows[sTable].items():
                 dValues = {s: dRow.get(s) for s in dSpecs[sTable][0] + ["notes", "tags", "url"] if s != "album_id"}
@@ -723,17 +809,20 @@ class Band:
                         (t1, dRefs[t1, k1][1], sKind, t2, dRefs[t2, k2][1], sDetail or None))
         oKb.log("MAPS %d written, %d skipped for a missing end" % (oDb.execute("SELECT count(*) FROM maps").fetchone()[0], iSkipped))
         oKb.describe(oDb, bandDescriptions(sDb, self.d))
-        for sTable, lsFields in sorted(dPicks.items()):
+        for sTable, lsFields in sorted(list(dPicks.items()) + [("videos", ["category"]), ("works", ["kind"])]):
+            if sTable not in dSpecs: continue
             for sField in lsFields:
                 lsValues = [r[0] for r in oDb.execute('SELECT DISTINCT "%s" FROM "%s" WHERE coalesce("%s", \'\') <> \'\'' % (sField, sTable, sField))]
                 for iOrdinal, sValue in enumerate(sorted(lsValues, key=str.lower), 1):
                     oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal) VALUES ('makeBand', ?, ?, ?, ?)", (sTable, sField, sValue, iOrdinal))
         for iOrdinal, sKind in enumerate(sorted(dKinds), 1):
             oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES ('makeBand', 'maps', 'kind', ?, ?, ?)", (sKind, iOrdinal, dKinds[sKind]))
+        bSupplement = "videos" in dSpecs or "works" in dSpecs or any(k.startswith("supplement:") for k in dRows["events"])
         oKb.facts(oDb, {
             "license": "CC0 1.0",
             "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "notice": "Releases, tracks, recordings, songs, credits and events from MusicBrainz (musicbrainz.org), the open music encyclopedia of the MetaBrainz Foundation, whose core data is in the public domain under CC0. Each record's url is its source.",
+            "notice": "Releases, tracks, recordings, songs, credits and events from MusicBrainz (musicbrainz.org), the open music encyclopedia of the MetaBrainz Foundation, whose core data is in the public domain under CC0. Each record's url is its source." + (
+                " Further concerts, official videos and books about the band, as facts with a link to each source: the band's official concert archives, its YouTube channel, Wikipedia and Open Library." if bSupplement else ""),
             "source": "MusicBrainz",
             "sourceUrl": "https://musicbrainz.org",
         })
@@ -751,6 +840,8 @@ class Band:
         self.writeCompanions(oDb)
         sSummary = "%s, %s, %s, %s, %s and %s" % (plural(dTotals["albums"], "release"), plural(dTotals["tracks"], "track"), plural(dTotals["recordings"], "recording"),
                                                  plural(dTotals["songs"], "song"), plural(dTotals["people"], "person", "people"), plural(dTotals["events"], "event"))
+        if "videos" in dTotals: sSummary += ", %s" % plural(dTotals["videos"], "video")
+        if "works" in dTotals: sSummary += ", %s" % plural(dTotals["works"], "book or work", "books and works")
         return oKb.finish(oDb, sSummary)
 
     def writeCompanions(self, oDb):
@@ -778,7 +869,7 @@ class Band:
 
     def run(self, lsArgs):
         self.oKb = oKb = kbCore.Builder(self.sDb, self.sDb, __file__)
-        oKb.lsSources = [self.sStamp]
+        oKb.lsSources = [self.sStamp] + [s for s in [os.path.join(self.sDataDir, "Supplement.json")] if os.path.isfile(s)]
         lsExtra = [os.path.join(sHere, "makeBeatles.py")]
         if "--due" in lsArgs and not self.bFetch and not self.gapsDue() and not oKb.isDue(lsExtra):
             print("%s.db is current." % self.sDb)
@@ -793,6 +884,7 @@ class Band:
                 self.cleanUp()
                 return 1
             dRows, lLinks, dTrackRelease = self.gather(dBand)
+            self.addSupplement(dRows, lLinks)
             oKb.log("MUSICBRAINZ %d answers fetched, %d from the cache, %d failed%s" % (self.iFetched, self.iCached, self.iFailed,
                     (": " + "; ".join(self.lsFailed[:20])) if self.lsFailed else ""))
             if self.iGaps: oKb.say("MusicBrainz was asked again for %s the last run missed." % plural(self.iGaps, "answer"))

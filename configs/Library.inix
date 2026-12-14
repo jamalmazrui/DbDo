@@ -349,6 +349,44 @@ licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
 source=MusicBrainz
 sourceUrl=https://musicbrainz.org
 
+[LedZeppelin]
+; ADDED 14 December 2026 (Jamal: "Continue, and enrich the dbs for the library", with ChatGPT's LedZeppelin.db). An extra, not
+; shipped: scripts\makeBand builds it from MusicBrainz, as it builds the other bands, and joins the concerts, official
+; videos and books of ChatGPT's database from data\LedZeppelin\Supplement.json. MusicBrainz's core data is CC0; the supplement
+; is facts with a link to each source. Jamal asked for it as a public database, which is his approval.
+title=LedZeppelin
+kind=knowledge base
+offer=extra
+ship=
+summary=Led Zeppelin's whole music career: releases, tracks, recordings, songs and their writers, everyone credited, every concert, recording sessions, official videos and books.
+approved=2026-12-14
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 14 December 2026; MusicBrainz core data is CC0; the supplement is facts with a link to each source
+scope=The MusicBrainz data on Led Zeppelin, with concerts, official videos and books from the build's supplement
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz, the band's concert archives, its YouTube channel, Wikipedia and Open Library
+sourceUrl=https://musicbrainz.org
+
+[Queen]
+; ADDED 14 December 2026 (Jamal: "Continue, and enrich the dbs for the library", with ChatGPT's Queen.db). An extra, not
+; shipped: scripts\makeBand builds it from MusicBrainz, as it builds the other bands, and joins the concerts, official
+; videos and books of ChatGPT's database from data\Queen\Supplement.json. MusicBrainz's core data is CC0; the supplement
+; is facts with a link to each source. Jamal asked for it as a public database, which is his approval.
+title=Queen
+kind=knowledge base
+offer=extra
+ship=
+summary=Queen's whole music career: releases, tracks, recordings, songs and their writers, everyone credited, every concert, recording sessions, official videos and books.
+approved=2026-12-14
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 14 December 2026; MusicBrainz core data is CC0; the supplement is facts with a link to each source
+scope=The MusicBrainz data on Queen, with concerts, official videos and books from the build's supplement
+license=CC0 1.0
+licenseUrl=https://creativecommons.org/publicdomain/zero/1.0/
+source=MusicBrainz, the band's concert archives, its YouTube channel, Wikipedia and Open Library
+sourceUrl=https://musicbrainz.org
+
 [Doors]
 ; ADDED 10 December 2026 (Jamal: "do optional dbs for a few more of my favorite bands"). An extra, not shipped: the build
 ; makes it with scripts\makeBand and installs it on Jamal's computer. Its source is MusicBrainz, whose core data the

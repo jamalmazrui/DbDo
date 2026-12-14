@@ -288,6 +288,10 @@ data/Tupac/
 templates/Tupac/
 data/VanMorrison/
 templates/VanMorrison/
+data/Queen/
+templates/Queen/
+data/LedZeppelin/
+templates/LedZeppelin/
 data/AppHelpGuides/
 templates/AppHelpGuides/
 scripts/makeAppHelpGuides.cmd

@@ -1,6 +1,6 @@
 ﻿# DbDo and Its Library: Knowledgebases and Trails You Can Search, Hear and Keep
 
-## A free database program for screen reader users on Windows, with a free library of 40 databases
+## A free database program for screen reader users on Windows, with a free library of 42 databases
 
 For more than thirty years I have written software that makes nonvisual work more productive. DbDo is the most ambitious of my Homer Tools: a database program built from the ground up for people who use a screen reader, by ear or by touch. Beside it stands DbDo's library, a shelf of ready-made databases you can install with one key. I built both with AI assistance, and both are free and open source.
 
@@ -8,7 +8,7 @@ Every table in DbDo is a list you arrow through, and each row says the few thing
 
 A DbDo database can also be a small app. One file carries its tables, saved searches, reports and even its own audio, so sharing what you built is sending one file. Control+Shift+G adds a database someone shares with you.
 
-The library holds 40 databases of two main kinds, and six of them come with DbDo. Control+Shift+O lists them all, each with a sentence on what it holds; choose one, and DbDo downloads it and opens it.
+The library holds 42 databases of two main kinds, and six of them come with DbDo. Control+Shift+O lists them all, each with a sentence on what it holds; choose one, and DbDo downloads it and opens it.
 
 Knowledgebases are collections to search and read, 31 of them. Some are searched by whole words: sixty thousand talking books from the National Library Service, the WCAG 2.2 guidelines with the W3C's own explanations, over 450 publications on disability and employment, over 300 guides on accessible technology, and the convention resolutions of ACB and the NFB. Others hold real data to explore, such as 10,000 movies with audio description, 1,170 technology presentations, lessons in blindness skills, the winners of top prizes in books, film, music, art, science, journalism and sports, and the whole careers of the Beatles, Michael Jackson, the Rolling Stones, the Eagles and the Doors.
 
