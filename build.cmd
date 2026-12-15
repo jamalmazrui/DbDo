@@ -606,7 +606,7 @@ if exist "!sHere!scripts\makeAccessICT.py" (
   if not "!iAict!"=="0" echo AccessICT.db was not built; its log in logs names why. The build goes on.
 )
 rem OPENGOV (14 December 2026, Jamal: "consider which each one belongs in an fts db"). makeOpenGov builds
-rem templates\OpenGov\OpenGov.db from C:\docs\opengov_doc (or the OpenGov environment variable), limited to the 887 works
+rem templates\OpenGov\OpenGov.db from C:\docs\opengov_doc (or the OpenGov environment variable), limited to the 137 current works
 rem data\OpenGov\Selection.tsv names as shareable, each body the best Markdown of its copies. An extra in DbDo's library;
 rem not pushed (LocalFiles.txt). --due returns at once when nothing changed; a failure is logged and the build goes on.
 if exist "!sHere!scripts\makeOpenGov.py" (

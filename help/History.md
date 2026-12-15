@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 15 December 2026 -- OpenGov keeps current material only
+
+- **OpenGov is now about 140 current documents.** It is a knowledge base, not a history: laws and circulars still in force, lasting guides, plain language and usability materials, and recent broadband and digital inclusion work. Superseded versions, reports on a past year, talks, webinars and papers about the platforms of their day are gone.
+
 ## 14 December 2026, night -- OpenGov
 
 - **A new extra in the library: OpenGov.** Nearly 900 public documents on open, digital and accountable government, searched by full text: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's digital government guides and webinar transcripts, broadband and election guidance, and Open Government Partnership reports on many countries. Each document has its kind, such as circular, guide or report, the agencies it names, and the topics it covers.

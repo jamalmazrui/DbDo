@@ -6,11 +6,19 @@ each one belongs in an fts db"). His C:\docs\opengov_doc folder holds about 2,07
 in federal service: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's HowTo.gov and DigitalGov
 University guides and webinar transcripts, FCC and NTIA broadband papers, Election Assistance Commission guidance, Open
 Government Partnership reports on dozens of countries, and more. Each was judged for whether its full text may be shared
-in a public database, as LifeSkills' readings were that day; data\OpenGov\Selection.tsv names the 887 that qualify, each
-with its publisher and why, and notes\OpenGov\OpenGovReview.md, on this disk only, gives the verdict on every work.
+in a public database, as LifeSkills' readings were that day; data\OpenGov\Selection.tsv names those
+that qualify, each with its publisher and why, and notes\OpenGov\OpenGovReview.md, on this disk only, gives the verdict on
+every work.
+
+CURRENT MATERIAL ONLY (15 December 2026, Jamal: "I want the OpenGov knowledge base to only include docs that are
+currently relevant and useful. It is not meant as a historical collection. It should not include clearly dated or
+transitory material."). Of the 887 shareable works, 128 stay: laws and circulars still in force, lasting guides such as
+GAO's design and assessment guides, plain language and usability materials, and recent broadband and digital inclusion
+work. Superseded versions, reports on a past period, talks, webinars, country progress reports, and papers about the
+platforms and programs of their day come out. Nine current federal works were added, for 137 in all.
 
     qualify      US federal government works (public domain); works whose text carries an open license (Creative
-                 Commons, the Open Government Licence, the GNU GPL), such as the UNDP-APDIP e-Primers, FLOSS Manuals books
+                 Commons, the Open Government Licence, a free software license), such as the UNDP-APDIP e-Primers, FLOSS Manuals books
                  and World Bank reports; Open Government Partnership reports and Benton Institute reports, public material
                  from nonprofits, shared under Jamal's standing authorization of 29 November 2026.
     left out     company white papers and marketing guides; works marked all rights reserved; other copyrighted works;
@@ -100,15 +108,15 @@ dTags = {"Office of Management and Budget": "OMB", "Government Accountability Of
          "FLOSS Manuals": "FLOSS Manuals", "Benton Institute": "Benton", "Benton Foundation": "Benton", "Organisation for Economic": "OECD",
          "Commonwealth of Australia": "Australian Government", "Crown copyright": "UK Government"}
 
-dSpec = {"about": "Public documents on open, digital and accountable government, from Jamal Mazrui's opengov_doc collection: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's digital government guides and webinar transcripts, broadband and election guidance, Open Government Partnership reports on many countries, and open books on free software and the information society. Each is a US government work, openly licensed, or nonprofit public material.",
-         "samples": ["\"open data\"", "\"plain language\" OR \"plain writing\"", "NEAR(prize challenge, 5)", "FedRAMP OR \"cloud first\"", "\"Section 508\""],
+dSpec = {"about": "Current public documents on open, digital and accountable government: laws and circulars in force, such as the Freedom of Information Act and OMB's M-23-22 on a digital-first public experience; lasting guides from GAO, NIST, the National Archives and others; plain language and usability materials; Open Government Partnership guidance; and recent broadband and digital inclusion work. Each is a US government work, openly licensed, or nonprofit public material.",
+         "samples": ["\"open data\"", "\"plain language\" OR \"plain writing\"", "NEAR(prize challenge, 5)", "\"Freedom of Information\" OR FOIA", "\"Section 508\""],
          "fnKind": kindOf, "lTopics": lTopics, "dTags": dTags,
          "sTagsSentence": "The agencies and bodies the publication's text names, by their short names, one a line.",
          "dDescriptions": {
              ("pubs", "kind"): "What sort of publication it is, from its title: circular, country report, fact sheet, guide, law, memorandum, presentation, report, strategy, transcript, or publication when the title names none of those.",
              ("topics", "category"): "Which of five groups the topic is in: management, openness, people, technology."},
          "dFacts": {"license": "Public domain US government works, openly licensed works, and nonprofit public material, each under its own terms",
-                    "notice": "OpenGov holds public documents from Jamal Mazrui's opengov_doc collection: US federal government works, which are in the public domain in the United States; works whose own text gives an open license, such as Creative Commons, the Open Government Licence or the GNU MIT License, which applies to each; and public reports of the Open Government Partnership and the Benton Institute, shared for their public purpose. Company papers and works marked all rights reserved are left out.",
+                    "notice": "OpenGov holds current public documents from the opengov_doc collection: US federal government works, which are in the public domain in the United States; works whose own text gives an open license, which applies to each; and public reports of the Open Government Partnership and the Benton Institute, shared for their public purpose. Company papers, works marked all rights reserved, and dated or transitory material are left out.",
                     "source": "Jamal Mazrui's opengov_doc collection", "sourceUrl": "https://github.com/JamalMazrui/DbDo"}}
 
 
