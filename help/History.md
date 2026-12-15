@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 14 December 2026, evening -- open readings in LifeSkills
+
+- **LifeSkills gains readings: twelve open works in full.** Studies, reviews and guidance on optimism, strengths, stress and coping now sit beside the paths and sources, each with its credits, license, link and a summary. Browse HTML (Control+Shift+H) reads one with its headings, and Full-text match finds a word in any of them.
+- **Only open works.** Every reading is public domain or openly licensed, so LifeSkills stays free to copy and build on. Each reading's license field says which.
+- **The best Markdown of each.** The build gives each reading's copies, its PDF, Word document or web page, to the kit's bestMarkdown, and keeps the best.
+
 ## 14 December 2026, afternoon -- Queen and LedZeppelin
 
 - **Queen and LedZeppelin are in the DbDo Library**, two extras that Get Database (Control+Shift+G) installs. Each holds a band's whole music career from MusicBrainz, as the other band databases do: releases, tracks, recordings, songs and their writers, the members, and everyone credited.

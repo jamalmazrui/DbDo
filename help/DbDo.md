@@ -1913,7 +1913,7 @@ Twenty-five more are in **DbDo's library**. Open Template Database lists them to
 - **BlindVibeCoding** -- a toolbox for building apps with AI by ear and by touch: 44 prompts to paste, 188 agent skills (the Homer Skills in full), 12 project files such as AGENTS.md, Claude Code's screen reader settings and editor settings, 29 guidelines that say why, the 64 resources of the Blind Vibe Coding directory, and 9 workflows that put them in order; its own section below says more.
 - **DescribedFilms** -- about 10,000 English movies with audio description in the United States, documentaries included, from the Audio Description Project of the American Council of the Blind. Each film has its year, rating, genres and the services that carry it, and Enter lists each service's terms and link. Free-To-Watch finds the ones free with a subscription or ads.
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
-- **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: fourteen short practice paths and 48 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is.
+- **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: fourteen short practice paths and 48 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is, plus twelve open readings in full.
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
 - **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
 
@@ -2313,7 +2313,14 @@ University of Kansas's self-determination questionnaire, and research reviews. E
 that needs nothing bought, and its **lens**, the kind of evidence it is, from
 historical advice to a research synthesis; Control+F2 on lens lists the lenses.
 Control+Shift+U opens a source, and Play Media (Control+P) plays one with a
-stream. Filter Records (Control+F) offers **Full-text match** on both tables.
+stream.
+
+**readings** holds twelve open works in full: studies, reviews and guidance on
+optimism, strengths, stress and coping, such as the World Bank's Mind, Society,
+and Behavior, a study of happy soldiers' performance and the revised Ways of
+Coping questionnaire. Each is public domain or openly licensed, and its
+**license** says which. Browse HTML (Control+Shift+H) reads one with its
+headings. Filter Records (Control+F) offers **Full-text match** on all three tables.
 The saved searches (Invoke Script, Alt+V) are Compare-Planning,
 Find-Listening, Government-Guidance and With-Playback, and Research-and-Practice
 lists the research reviews and the techniques built on them.

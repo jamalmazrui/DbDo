@@ -19,10 +19,31 @@ critic and self-determination -- so four paths and six free sources cover them: 
 (interviews, career changers, social media), the NHS's reframing technique, the University of Kansas Self-Determination
 Inventory, and Scott Barry Kaufman's test of Maslow's self-actualization.
 
+READINGS, THE FULL TEXT OF OPEN WORKS (14 December 2026, Jamal: "analyze all the text files I uploaded from the directory
+C:\docs\psych_doc ... figure out which have qualifying content by topic and intellectual property considerations for
+inclusion in LifeSkills.db ... then adjust the DbDo build_release process so that it finds the best markdown for each
+source"). His psych_doc folder holds about 1,536 works on positive psychology and related topics, most of them a PDF, some
+a Word document or web page, each with a .txt made from it. Each was judged twice: is it about wellbeing, strengths,
+stress, coping, habits and the like, and may its full text be shared? Most cannot be: about 790 are worksheets of
+PositivePsychology.com, Therapist Aid and Get Self Help, licensed for use with clients and not for sharing; the rest are
+mostly journal articles under their publishers' copyright, a university's course and meeting papers, or tools sold by
+their makers. LifeSkills is shared under CC BY-SA 4.0 and its database is committed to GitHub, so only works that are open
+-- public domain, or licensed CC BY or the like -- are taken in, which also makes each one qualify for Open Knowledge.
+Twelve qualify. data\LifeSkills\readings.tsv names each by its file in that folder, with its credits, license, link and
+an original summary; notes\LifeSkills\PsychDocsReview.md, on this disk only, gives the verdict on every work.
+
+The builder finds the folder (named on the command line, in the LifeSkillsDocs environment variable, or C:\docs\psych_doc),
+gives every copy of each reading -- its PDF, Word document, web page or EPUB, never the .txt -- to the kit's bestMarkdown,
+and keeps the best, its reasons in the log; converted copies are cached outside the project, so a rebuild converts only
+what changed. Where the folder is not on this computer, the readings of the database being replaced are carried over
+unchanged, so a build elsewhere loses nothing.
+
 THE SOURCES, data\LifeSkills:
     resources.tsv     one source a line: id, title, creator, publisher, topic, format, lens (the kind of evidence),
                       url, summary and the exercise
     paths.tsv         one practice path a line: id, title, topic, outcome and its steps, separated by " ~ "
+    readings.tsv      one open work a line: its file in the psych_doc folder, title, creator, publisher, year, topic, lens,
+                      license, license address, link and an original summary
     relations.tsv     which path includes which source, and which sources compare or are another format of one work
     SourceChecks.json what each address showed when it was checked, a playable stream where one was found, and its length
 
@@ -30,7 +51,7 @@ THE TABLES. paths and resources, as DbDo keeps any table: the ids in the lists l
 since a key made for machines means nothing to a listener; a path is known by its title, a source by its title, publisher
 and format. maps links each path to its sources and each source to the ones it compares with.
 
-    scripts\makeLifeSkills [--due]
+    scripts\makeLifeSkills [folder of the readings] [--due]
 
 The log goes to logs\DbDo-makeLifeSkills-<stamp>.log. Exit code 0, or 1 when the database could not be built.
 """
@@ -43,17 +64,22 @@ sys.path.insert(0, sHere)
 import kbCore
 
 sSources = os.path.join(kbCore.sProject, "data", "LifeSkills")
-lsSourceFiles = ["resources.tsv", "paths.tsv", "relations.tsv", "SourceChecks.json"]
+lsSourceFiles = ["resources.tsv", "paths.tsv", "relations.tsv", "readings.tsv", "SourceChecks.json"]
+sDocsDefault = r"C:\docs\psych_doc"
+lsReadingTypes = ["md", "docx", "doc", "epub", "odt", "rtf", "htm", "html", "pdf"]
 
 dSpecs = {
     "paths": (["title", "topic", "outcome", "steps"], ["title", "topic"], ["title"]),
     "resources": (["title", "creator", "publisher", "topic", "format", "lens", "summary", "exercise", "access", "checked",
                    "stream_url", "transcript_url", "seconds"], ["title", "topic", "format"], ["title", "publisher", "format"]),
+    "readings": (["title", "creator", "publisher", "year", "topic", "lens", "license", "summary", "words", "headings", "body", "plain_text"],
+                 ["title", "topic", "publisher"], ["title"]),
 }
-dIds = {"paths": "path_id", "resources": "resource_id"}
+dIds = {"paths": "path_id", "resources": "resource_id", "readings": "reading_id"}
 dTypes = {"access": "TEXTMEMO", "checked": "TEXTDATE", "creator": "TEXTLINE", "exercise": "TEXTMEMO", "format": "TEXTLINE",
           "lens": "TEXTLINE", "outcome": "TEXTMEMO", "publisher": "TEXTLINE", "seconds": "INTEGER", "steps": "TEXTMEMO",
-          "stream_url": "TEXTLINE", "summary": "TEXTMEMO", "title": "TEXTLINE", "topic": "TEXTLINE", "transcript_url": "TEXTLINE"}
+          "stream_url": "TEXTLINE", "summary": "TEXTMEMO", "title": "TEXTLINE", "topic": "TEXTLINE", "transcript_url": "TEXTLINE",
+          "year": "TEXTLINE", "license": "TEXTLINE", "words": "INTEGER", "headings": "INTEGER", "body": "TEXTMARKDOWN", "plain_text": "TEXTMEMO"}
 dKinds = {
     "alternate_format": "The same work in another format, such as a volunteer audio reading.",
     "compares_with": "A second source to set beside this one: another view, or the evidence behind it.",
@@ -66,6 +92,7 @@ dLenses = {
     "Practical philosophy": "An argument about how to think or choose, rather than a finding.",
     "Practitioner advice": "Advice from someone who teaches or coaches it; its value is in trying it.",
     "Research interpretation": "A researcher's reading of studies for a general audience; later work may differ.",
+    "Research study": "One study's findings, with its methods and limits; later studies may differ.",
     "Research synthesis": "A review that combines many studies, with their limits.",
     "Research-informed practice": "A technique built on research, put in practical form.",
     "Secular philosophy": "Ethical reflection that needs no religious belief.",
@@ -92,6 +119,19 @@ dDescriptions = {
     ("resources", "stream_url"): "A playable public stream, when one was found. Play Media (Control+P) plays it.",
     ("resources", "transcript_url"): "The publisher's transcript, when there is one.",
     ("resources", "seconds"): "The length of the talk or recording, in seconds.",
+    ("readings", ""): "Open works in full: studies, reviews and guidance on wellbeing, strengths and stress, each public domain or openly licensed. Control+Shift+H reads one as a web page.",
+    ("readings", "title"): "The work's title.",
+    ("readings", "creator"): "Its authors or credited organization.",
+    ("readings", "publisher"): "Its journal or publisher. Control+F2 lists them.",
+    ("readings", "year"): "The year it was published.",
+    ("readings", "topic"): "The area it helps with. Control+F2 lists them.",
+    ("readings", "lens"): "The kind of evidence it is. Control+F2 lists them.",
+    ("readings", "license"): "Why it may be shared: public domain, or its open license. Control+F2 lists them.",
+    ("readings", "summary"): "What it found or offers, in a sentence written for this database.",
+    ("readings", "words"): "How many words it holds.",
+    ("readings", "headings"): "How many headings its Markdown kept, a measure of its structure.",
+    ("readings", "body"): "The work as Markdown, from whichever of its files gave the best. Browse HTML shows it.",
+    ("readings", "plain_text"): "Its words alone, without Markdown, which the full-text index reads.",
 }
 
 dCompanions = {
@@ -121,6 +161,13 @@ SelectFields = title, topic
 [Table:resources]
 
 SelectFields = title, topic, format
+OrderFields = topic, title
+
+; readings holds open works in full -- studies, reviews and guidance, each public domain or openly licensed. Browse HTML
+; (Control+Shift+H) reads one with its headings; Full-text match finds a word in any of them.
+[Table:readings]
+
+SelectFields = title, topic, publisher
 OrderFields = topic, title
 """,
     "report.inix": """; Report definitions for the LifeSkills template. Run them with Run Report (Alt+Shift+R).
@@ -207,7 +254,101 @@ def readRows(sName):
         return list(csv.DictReader(oFile, delimiter="|"))
 
 
-def build(oKb):
+def docsFolder(lsArgs):
+    r"""The folder of the readings' files: named on the command line, in the LifeSkillsDocs environment variable, or
+    C:\docs\psych_doc; "" when none is on this computer."""
+    for sPlace in [s for s in lsArgs if not s.startswith("--")] + [os.environ.get("LifeSkillsDocs", ""), sDocsDefault]:
+        if sPlace and os.path.isdir(sPlace): return os.path.abspath(sPlace)
+    return ""
+
+
+def stemKey(sName):
+    """A file's name without its extensions or a download's -001, so every copy of one work matches."""
+    import re
+    sStem = os.path.splitext(sName)[0]
+    sStem = re.sub(r"(?i)\.(docx?|pdf|pub|indd|qxd|fm|tex|wpd)$", "", sStem)
+    sStem = re.sub(r"(?i)-00\d$", "", sStem)
+    return re.sub(r"[^a-z0-9]", "", sStem.lower())
+
+
+def readingFiles(sFolder, sFile, dByStem):
+    """Every copy of one reading in the folder that bestMarkdown can read: the named file and those of the same name
+    with another extension. Never the .txt, which keeps no headings or lists."""
+    lsOut = [os.path.join(sFolder, s) for s in dByStem.get(stemKey(sFile), [])
+             if os.path.splitext(s)[1].lower().lstrip(".") in lsReadingTypes]
+    sNamed = os.path.join(sFolder, sFile)
+    if os.path.isfile(sNamed) and sNamed not in lsOut: lsOut.insert(0, sNamed)
+    return lsOut
+
+
+def oldReadings(oKb):
+    """The readings of the database being replaced, by title, for a build on a computer without the folder."""
+    import sqlite3
+    if not os.path.isfile(oKb.sTarget): return {}
+    try:
+        oOld = sqlite3.connect(oKb.sTarget)
+        oOld.row_factory = sqlite3.Row
+        dOut = {r["title"]: dict(r) for r in oOld.execute("SELECT * FROM readings")}
+        oOld.close()
+        return dOut
+    except Exception as oError:
+        oKb.log("CARRY the replaced database's readings could not be read: %s" % oError)
+        return {}
+
+
+def addReadings(oKb, oDb, sFolder):
+    """The readings, each with its best Markdown; answers how many were kept."""
+    import re
+    lReadings = readRows("readings.tsv")
+    dOld = {} if sFolder else oldReadings(oKb)
+    if sFolder:
+        import bestMarkdown, conversion, docCollection
+        sPandoc = bestMarkdown.pandocPath()
+        if not sPandoc: raise ValueError("Pandoc was not found, so the readings could not be converted; the kit's installPandoc puts it on this computer")
+        bestMarkdown.prepare(oKb.log)
+        oKb.log("READINGS from %s; bestMarkdown %s; pandoc %s; cache %s" % (sFolder, bestMarkdown.sVersion, sPandoc, docCollection.cacheFolder()))
+        dByStem = {}
+        for sName in os.listdir(sFolder): dByStem.setdefault(stemKey(sName), []).append(sName)
+    else:
+        oKb.say("LifeSkills: the readings' folder is not on this computer, so %s carried over from the database being replaced."
+                % kbCore.plural(len(dOld), "reading is", "readings are"))
+    iKept, iWords = 0, 0
+    for dRow in lReadings:
+        dValues = {s: dRow[s] for s in ("title", "creator", "publisher", "year", "topic", "lens", "license", "summary", "url") if dRow.get(s)}
+        if sFolder:
+            lsFiles = readingFiles(sFolder, dRow["file"], dByStem)
+            if not lsFiles:
+                oKb.log("MISSING %s: no file named %s, or a copy of it, is in %s" % (dRow["title"], dRow["file"], sFolder))
+                oKb.say("  LifeSkills: %s was not found in %s, so it was left out." % (dRow["file"], sFolder))
+                continue
+            dBest = bestMarkdown.pick(lsFiles, fnLog=oKb.log, sCacheDir=docCollection.cacheFolder(), sPandoc=sPandoc)
+            sBody = dBest["markdown"]
+            if not sBody:
+                oKb.log("NO BODY %s: %s" % (dRow["title"], dBest["why"]))
+                oKb.say("  LifeSkills: no Markdown could be made from %s, so it was left out; the log says why." % dRow["file"])
+                continue
+            sPlain = bestMarkdown.plainWords(sBody)
+            dValues.update({"body": sBody, "plain_text": sPlain, "words": len(sPlain.split()), "headings": len(re.findall(r"(?m)^#{1,6} ", sBody))})
+            oKb.log("READING %s: body from .%s of %s; %s, %s; %s" % (dRow["title"], conversion.typeOf(dBest["path"]), kbCore.plural(len(lsFiles), "copy", "copies"),
+                    kbCore.plural(dValues["words"], "word"), kbCore.plural(dValues["headings"], "heading"), dBest.get("why", "")))
+        else:
+            dPrevious = dOld.get(dRow["title"])
+            if not dPrevious or not dPrevious.get("body"):
+                oKb.log("NOT CARRIED %s: the replaced database has no text for it" % dRow["title"])
+                continue
+            dValues.update({s: dPrevious[s] for s in ("body", "plain_text", "words", "headings")})
+        sLicense = dRow["license"] + ((" (%s)" % dRow["license_url"]) if dRow.get("license_url") else "")
+        dValues["tags"] = "\n".join((dRow["topic"], dRow["lens"], dRow["license"]))
+        dValues["notes"] = "## What it found or offers\n\n%s\n\n## Credits\n\n%s, %s%s.\n\n## Why it may be shared\n\n%s. It also qualifies for Open Knowledge: free to read, copy and build on." % (
+            dRow["summary"], dRow["creator"], dRow["publisher"], (", " + dRow["year"]) if dRow.get("year") else "", sLicense)
+        oDb.execute('INSERT INTO readings (%s) VALUES (%s)' % (", ".join('"%s"' % k for k in dValues), ", ".join("?" for k in dValues)), list(dValues.values()))
+        iKept += 1
+        iWords += dValues["words"] or 0
+    oKb.say("LifeSkills: %s in full, %s." % (kbCore.plural(iKept, "open reading"), kbCore.plural(iWords, "word")))
+    return iKept
+
+
+def build(oKb, sFolder=""):
     dChecks = json.loads(io.open(os.path.join(sSources, "SourceChecks.json"), encoding="utf-8-sig").read())
     lResources, lPaths, lRelations = readRows("resources.tsv"), readRows("paths.tsv"), readRows("relations.tsv")
     oKb.log("SOURCES %d resources, %d paths, %d relations, %d checks" % (len(lResources), len(lPaths), len(lRelations), len(dChecks)))
@@ -247,8 +388,9 @@ def build(oKb):
         oDb.execute("INSERT OR IGNORE INTO maps (tbl1, prime1, kind, tbl2, prime2, notes) VALUES (?, ?, ?, ?, ?, ?)",
                     (tOne[0], dPrimes[tOne], dRow["kind"], "resources", dPrimes[tTwo], dRow["note"] or None))
     if lsMissing: raise ValueError("a relation names a path or source that is not in the lists: " + "; ".join(lsMissing))
+    iReadings = addReadings(oKb, oDb, sFolder)
     oKb.describe(oDb, dDescriptions)
-    for sTable, lsFields in (("paths", ["topic"]), ("resources", ["format", "lens", "publisher", "topic"])):
+    for sTable, lsFields in (("paths", ["topic"]), ("resources", ["format", "lens", "publisher", "topic"]), ("readings", ["lens", "license", "publisher", "topic"])):
         for sField in lsFields:
             lsValues = sorted({r[0] for r in oDb.execute('SELECT "%s" FROM "%s" WHERE coalesce("%s", \'\') <> \'\'' % (sField, sTable, sField))}, key=str.lower)
             for iOrdinal, sValue in enumerate(lsValues, 1):
@@ -259,12 +401,15 @@ def build(oKb):
     oKb.facts(oDb, {
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "notice": "LifeSkills, by Jamal Mazrui: its paths, summaries and exercises are original, shared under CC BY-SA 4.0. Each source belongs to its publisher; the database holds only its title, credits and link.",
+        "notice": "LifeSkills, by Jamal Mazrui: its paths, summaries and exercises are original, shared under CC BY-SA 4.0. Each source belongs to its publisher; the database holds only its title, credits and link. The readings are the exception: each is public domain or openly licensed, and holds its full text under the license named with it.",
         "source": "Jamal Mazrui's LifeSkills catalogue",
         "sourceUrl": "https://github.com/JamalMazrui/DbDo",
     })
     oKb.index(oDb, "resources", "resource_id", ["title", "creator", "topic", "summary", "exercise", "tags"], "bm25(10.0, 5.0, 4.0, 2.0, 2.0, 1.0)",
               ["listen*", "money", "stress"], ["title"])
+    if iReadings:
+        oKb.index(oDb, "readings", "reading_id", ["title", "creator", "topic", "summary", "plain_text", "tags"], "bm25(10.0, 5.0, 4.0, 3.0, 1.0, 2.0)",
+                  ["optimism", "stress", "coping"], ["title"])
     oKb.index(oDb, "paths", "path_id", ["title", "topic", "outcome", "steps"], "bm25(10.0, 4.0, 2.0, 1.0)", ["goal", "obstacle"], ["title"])
     oDb.commit()
     for sName, sText in sorted(dCompanions.items()):
@@ -274,18 +419,32 @@ def build(oKb):
         io.open(sPath, "wb").write(b"\xef\xbb\xbf" + sText.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
     iResources = oDb.execute("SELECT count(*) FROM resources").fetchone()[0]
     iPaths = oDb.execute("SELECT count(*) FROM paths").fetchone()[0]
-    return oKb.finish(oDb, "%s and %s" % (kbCore.plural(iPaths, "practice path"), kbCore.plural(iResources, "free source")))
+    return oKb.finish(oDb, "%s, %s and %s" % (kbCore.plural(iPaths, "practice path"), kbCore.plural(iResources, "free source"),
+                                              kbCore.plural(iReadings, "open reading")))
 
 
 def main(lsArgs):
     oKb = kbCore.Builder("LifeSkills", "LifeSkills", __file__)
     oKb.lsSources = [os.path.join(sSources, s) for s in lsSourceFiles]
-    if "--due" in [s.lower() for s in lsArgs] and not oKb.isDue():
+    sFolder = docsFolder(lsArgs)
+    lsKit = []
+    if sFolder:
+        # A READING'S FILE IS A SOURCE TOO: a newer copy in the folder, or a change to the kit's bestMarkdown, rebuilds.
+        dByStem = {}
+        for sName in os.listdir(sFolder): dByStem.setdefault(stemKey(sName), []).append(sName)
+        for dRow in readRows("readings.tsv"): oKb.lsSources += readingFiles(sFolder, dRow["file"], dByStem)
+        try:
+            import bestMarkdown, conversion
+            lsKit = [bestMarkdown.__file__, conversion.__file__]
+        except ImportError:
+            pass
+    if "--due" in [s.lower() for s in lsArgs] and not oKb.isDue(lsKit):
         print("LifeSkills.db is current.")
         return 0
     oKb.startLog()
+    oKb.log("settings: readings folder %s; %s" % (sFolder or "not on this computer, so readings carry over", kbCore.plural(len(oKb.lsSources), "source file")))
     try:
-        return build(oKb)
+        return build(oKb, sFolder)
     except Exception as oError:
         oKb.log("ERROR %s\n%s" % (oError, traceback.format_exc()))
         oKb.say("LifeSkills.db was not built: %s" % oError)

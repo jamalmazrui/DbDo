@@ -482,15 +482,17 @@ sourceUrl=https://www.pulitzer.org/
 [LifeSkills]
 ; ADDED 3 December 2026 (Jamal: "extend and offer this in DbDoLibrary"). Made for Jamal, its paths, summaries and
 ; exercises are his own work, and each source is only named and linked, so his standing authorization covers it.
+; READINGS (14 December 2026): twelve works are also held in full, each public domain or under an open license
+; (CC BY or CC BY 3.0 IGO) that allows copying and building on it, so the database stays open; each reading names its license.
 title=LifeSkills
 kind=knowledge base
 offer=recommended
 ship=
-summary=Free, secular practice in planning, learning, careers, money, stress and more: 14 practice paths and 48 free sources.
+summary=Free, secular practice in planning, learning, careers, money, stress and more: 14 practice paths, 48 free sources and 12 open readings in full.
 approved=2026-12-03
 approvedBy=Jamal Mazrui
 terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
-scope=The LifeSkills paths, summaries and exercises, and the titles, credits and links of the sources they name
+scope=The LifeSkills paths, summaries and exercises, the titles, credits and links of the sources they name, and twelve public-domain or openly licensed readings in full, each under its own license
 license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's LifeSkills catalogue
