@@ -94,6 +94,11 @@ scripts/makeWCAG.py
 # docCollection; the database, over 100 MB, is shipped by the installer, not pushed: see LocalFiles.txt.
 scripts/makeAccessICT.cmd
 scripts/makeAccessICT.py
+# OpenGov (14 December 2026): makeOpenGov builds the template from the opengov_doc folder with docCollection, limited to
+# the works data/OpenGov/Selection.tsv names; the database is offered by the library, not pushed: see LocalFiles.txt.
+data/OpenGov/
+scripts/makeOpenGov.cmd
+scripts/makeOpenGov.py
 # Beatles (3 December 2026): makeBeatles fetches its pages, harvestBeatles reads the facts from them, and
 # beatlesSources.json lists the pages. The database, about 24 MB, is built here and kept off GitHub: see LocalFiles.txt.
 scripts/beatlesSources.json

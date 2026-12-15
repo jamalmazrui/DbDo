@@ -141,6 +141,13 @@ def stemTitle(sStem):
     hyphens (FAQ-About-Disability-Disclosure-under-the-ADA) given its spaces."""
     sName = re.sub(r"\s+", " ", os.path.basename(sStem)).strip()
     sName = re.sub(r"\.pdf$", "", sName, flags=re.I).strip()
+    # A SAVED COPY'S LEFTOVERS (14 December 2026, OpenGov): a PDF printed from Word, PowerPoint, Notepad or a layout program
+    # keeps the source's own extension and window title in its name -- "2009annualfoiarpt.doc", "Rose Lecture MIT final
+    # rev2 (Compatibility Mode)", "challenge-dot-gov.txt - Notepad" -- none of which is part of the title.
+    for _ in range(2):
+        sName = re.sub(r"(?i)\s*\((compatibility mode|read-only)\)$", "", sName).strip()
+        sName = re.sub(r"(?i)\s+-\s+notepad$", "", sName).strip()
+        sName = re.sub(r"(?i)\.(docx?|docm|pptx?|xlsx?|txt|htm|indd|qxd|qxp|pub|wpd|rtf|key|book|indb|tex|fm|p65)$", "", sName).strip()
     if " " not in sName and sName.count("-") >= 2: sName = sName.replace("-", " ")
     # UNDERSCORES TOO (29 November 2026): AccessICT's Alexa_Help_Compendium is the title Alexa Help Compendium.
     if " " not in sName and "_" in sName: sName = sName.replace("_", " ").strip()

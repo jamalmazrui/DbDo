@@ -580,6 +580,24 @@ scope=The Northwind sample database, unchanged in its records
 license=A widely shared sample database, included under Jamal Mazrui's standing authorization
 source=Microsoft's Northwind sample database
 
+[OpenGov]
+; ADDED 14 December 2026 (Jamal: "consider which each one belongs in an fts db", for his opengov_doc folder). An extra,
+; built by scripts\makeOpenGov from the 931 works data\OpenGov\Selection.tsv names: US federal government works, works
+; whose own text gives an open license, and Open Government Partnership and Benton Institute public reports, the last two
+; under his standing authorization of 29 November 2026. Company papers and all-rights-reserved works are left out.
+title=OpenGov
+kind=knowledge base
+offer=extra
+ship=
+summary=About 900 public documents on open, digital and accountable government, from OMB, GAO, NIST, GSA, the FCC, the Open Government Partnership and others, searched by full text.
+approved=2026-12-14
+approvedBy=Jamal Mazrui
+terms=Jamal Mazrui's request of 14 December 2026 and his standing authorization of 29 November 2026, for public material from government agencies and charitable nonprofits, whose sharing is encouraged
+scope=The chosen opengov_doc documents, as the build converts them, each under its own terms
+license=Public domain US government works, openly licensed works, and nonprofit public material, each under its own terms
+source=Jamal Mazrui's opengov_doc collection
+sourceUrl=https://github.com/JamalMazrui/DbDo
+
 [OpenKnowledge]
 ; ADDED 14 December 2026 (Jamal: "Also create a public, optional db file in the DbDoLibrary", with the Open Knowledge
 ; directory he asked for in MyPages the same day). scripts\makeOpenKnowledge builds it from that page, as makeBlindSkills

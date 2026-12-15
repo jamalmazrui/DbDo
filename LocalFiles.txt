@@ -58,6 +58,10 @@ templates/WCAG/WCAG.db.building
 # is past GitHub's limit for a file, so the repository has its builder, settings and saved searches, not the database.
 templates/AccessICT/AccessICT.db
 templates/AccessICT/AccessICT.db.building
+# OpenGov (14 December 2026): built here from C:\docs\opengov_doc and offered by DbDo's library; large, so the repository
+# has its builder and Selection.tsv, not the database.
+templates/OpenGov/OpenGov.db
+templates/OpenGov/OpenGov.db.building
 # Beatles (3 December 2026): built here from pages fetched each month into data\Beatles, installed in your own
 # templates folder by the build, and offered by DbDo's library once approved; the repository has its builder,
 # settings, saved searches and reports, not the database or the pages.

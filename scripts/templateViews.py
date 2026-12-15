@@ -638,7 +638,7 @@ dViews["PodcastDirectories"] = [
 ]
 
 for sDb in ("BrailleForum", "BrailleMonitor"): dViews[sDb] = magazineViews()
-for sDb in ("AccessICT", "AmericanCivics", "ConsumerPubs", "WritingGuides"): dViews[sDb] = pubsViews()
+for sDb in ("AccessICT", "AmericanCivics", "ConsumerPubs", "OpenGov", "WritingGuides"): dViews[sDb] = pubsViews()
 # THE BANDS (10 December 2026): RollingStones, Eagles and Doors, made by makeBand with one shape, share their views.
 def bandViews():
     """A band's database (makeBand): members, writers, producers, releases by decade and concerts by year."""

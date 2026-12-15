@@ -605,6 +605,17 @@ if exist "!sHere!scripts\makeAccessICT.py" (
   echo AccessICT: exit code !iAict!>> "!log!"
   if not "!iAict!"=="0" echo AccessICT.db was not built; its log in logs names why. The build goes on.
 )
+rem OPENGOV (14 December 2026, Jamal: "consider which each one belongs in an fts db"). makeOpenGov builds
+rem templates\OpenGov\OpenGov.db from C:\docs\opengov_doc (or the OpenGov environment variable), limited to the 931 works
+rem data\OpenGov\Selection.tsv names as shareable, each body the best Markdown of its copies. An extra in DbDo's library;
+rem not pushed (LocalFiles.txt). --due returns at once when nothing changed; a failure is logged and the build goes on.
+if exist "!sHere!scripts\makeOpenGov.py" (
+  echo OpenGov: python scripts\makeOpenGov.py --due>> "!log!"
+  python "!sHere!scripts\makeOpenGov.py" --due
+  set "iOgov=!errorlevel!"
+  echo OpenGov: exit code !iOgov!>> "!log!"
+  if not "!iOgov!"=="0" echo OpenGov.db was not built; its log in logs names why. The build goes on.
+)
 rem BEATLES (3 December 2026, Jamal: "create Beatles.db as an optional download in the DbDoLibrary. As a huge Beatles
 rem fan, of course, you can also install it locally for me. Include whatever scripts are needed in the build_release
 rem process to populate the database with accurate, free data"). makeBeatles fetches its pages into data\Beatles, one a

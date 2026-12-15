@@ -41,6 +41,7 @@ sLogPath = ""
 dChoices = {
     "ACBResolutions": {"table": "resolutions", "category": "action", "number": "words"},
     "AccessICT": {"table": "pubs", "number": "words"},
+    "OpenGov": {"table": "pubs", "category": "kind", "number": "words"},
     "AliMazrui": {"table": "pubs", "category": "kind", "number": "words"},
     "AppHelpGuides": {"table": "articles", "category": "category", "number": "words"},
     "ArtAwards": {"table": "artists", "category": "country"},
