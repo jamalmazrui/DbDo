@@ -7,7 +7,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 14 December 2026, night -- OpenGov
 
-- **A new extra in the library: OpenGov.** About 900 public documents on open, digital and accountable government, searched by full text: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's digital government guides and webinar transcripts, broadband and election guidance, and Open Government Partnership reports on many countries. Each document has its kind, such as circular, guide or report, the agencies it names, and the topics it covers.
+- **A new extra in the library: OpenGov.** Nearly 900 public documents on open, digital and accountable government, searched by full text: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's digital government guides and webinar transcripts, broadband and election guidance, and Open Government Partnership reports on many countries. Each document has its kind, such as circular, guide or report, the agencies it names, and the topics it covers.
 - **Only what may be shared.** Each document is a US government work, openly licensed in its own text, or a nonprofit's public report. Company white papers and works marked all rights reserved are left out.
 - **Cleaner titles.** A document saved from Word, PowerPoint or Notepad no longer keeps the leftovers of its source in its title, such as .doc or (Compatibility Mode). This applies to every collection database.
 

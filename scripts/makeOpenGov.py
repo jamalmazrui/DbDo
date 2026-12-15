@@ -6,7 +6,7 @@ each one belongs in an fts db"). His C:\docs\opengov_doc folder holds about 2,07
 in federal service: OMB circulars and memoranda, GAO reports, NIST and NITRD papers, GSA's HowTo.gov and DigitalGov
 University guides and webinar transcripts, FCC and NTIA broadband papers, Election Assistance Commission guidance, Open
 Government Partnership reports on dozens of countries, and more. Each was judged for whether its full text may be shared
-in a public database, as LifeSkills' readings were that day; data\OpenGov\Selection.tsv names the 931 that qualify, each
+in a public database, as LifeSkills' readings were that day; data\OpenGov\Selection.tsv names the 887 that qualify, each
 with its publisher and why, and notes\OpenGov\OpenGovReview.md, on this disk only, gives the verdict on every work.
 
     qualify      US federal government works (public domain); works whose text carries an open license (Creative
