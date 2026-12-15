@@ -7,6 +7,8 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 15 December 2026 -- OpenGov keeps current material only
 
+- **OpenKnowledge follows the new Open Knowledge page.** The page now names each collection's terms link Terms of reuse and explains its terms in plain words, and the database reads both. It also gains the collections of historic places, such as the World Heritage List and the National Register of Historic Places.
+
 - **OpenGov is now about 140 current documents.** It is a knowledge base, not a history: laws and circulars still in force, lasting guides, plain language and usability materials, and recent broadband and digital inclusion work. Superseded versions, reports on a past year, talks, webinars and papers about the platforms of their day are gone.
 
 ## 14 December 2026, night -- OpenGov

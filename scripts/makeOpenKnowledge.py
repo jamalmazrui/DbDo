@@ -8,8 +8,9 @@ optional db file in the DbDoLibrary"). Open Knowledge, Jamal Mazrui's GitHub Pag
 anyone may download, reuse and share, even commercially, asking at most for credit or share-alike: the Open
 Definition's sense of "open". It is kept in MyPages\\pages\\OpenKnowledge\\OpenKnowledge.md, which MyPages'
 notes\\OpenKnowledge\\makeOpenKnowledge.py writes. Each collection is a level-three heading under its group, linking the
-collection's site by a reference-style link, then a one- or two-sentence description with no label, then a Source page
-link (the page that states its terms) when there is one, then the fields Download, Reuse and Size, one to a paragraph.
+collection's site by a reference-style link, then a one- or two-sentence description with no label, then the fields
+Download, Reuse and Size, one to a paragraph, then a Terms of reuse link (the page that states its terms) when there
+is one; pages before v1.16.0 named it Source page and put it after the description.
 Each Reuse field begins with one of four phrases, from fewest conditions to most, which become the terms field here.
 
 WHAT IT MAKES. templates\\OpenKnowledge\\OpenKnowledge.db, the Homer way, with the table helpers makeMusicTrail uses, as
@@ -27,15 +28,15 @@ import datetime, glob, os, platform, re, sqlite3, string, sys, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import makeMusicTrail as trail
 
-sVersion = "2026-12-14 version 1: the first build, from Open Knowledge v1.0.0"
+sVersion = "2026-12-15 version 2: reads the Terms of reuse links and plain-language terms of Open Knowledge v1.16.0"
 lsFields = ["title", "category", "terms", "summary", "download", "reuse", "size", "source_url"]
 dColumnTypes = {"category": "TEXTLINE", "download": "TEXTMEMO", "reuse": "TEXTMEMO", "size": "TEXTLINE", "source_url": "TEXTURL",
                 "summary": "TEXTMEMO", "terms": "TEXTLINE", "title": "TEXTLINE"}
 # The four kinds of terms, as the page's Introduction defines them; each Reuse field begins with one.
-dTerms = {"No conditions": "Public domain or CC0: use it any way you like.",
-          "Give credit": "CC BY: name the source and the license, and say what you changed.",
-          "Give credit and share alike": "CC BY-SA: credit it, and share your own version under the same license.",
-          "Choose the open items": "The collection mixes open and closed material, so pick the items whose license fits."}
+dTerms = {"No conditions": "The material is in the public domain, or its owner has given up all rights. Use it any way you like.",
+          "Give credit": "Name the creator or source, in the way the collection asks. If you change the material, say so.",
+          "Give credit and share alike": "Give credit, and if you share something you made from the material, let others reuse your version on the same terms.",
+          "Choose the open items": "Some items are open and some are not, so take only the items whose label allows reuse."}
 
 sProject = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sLogPath = os.path.join(sProject, "logs", "DbDo-makeOpenKnowledge-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
@@ -80,7 +81,8 @@ def readDirectory(sText):
         sSummary = next((x for x in lsParas if not x.startswith(("**", "["))), "")
         sSource = ""
         for x in lsParas:
-            oLink = re.fullmatch(r"\[Source page\](?:\(([^)\s]+)\)|\[([^\]]+)\])", x)
+            # "Terms of reuse" since Open Knowledge v1.16.0, last in an entry; "Source page" before it, after the description.
+            oLink = re.fullmatch(r"\[(?:Terms of reuse|Source page)\](?:\(([^)\s]+)\)|\[([^\]]+)\])", x)
             if oLink: sSource = oLink.group(1) or dRefs.get(oLink.group(2), "")
         sReuse = dFields.get("reuse", "")
         sTerms = next((s for s in sorted(dTerms, key=len, reverse=True) if sReuse.startswith(s)), "")
