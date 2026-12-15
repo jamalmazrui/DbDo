@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 15 December 2026, afternoon -- Every database says what it holds
+
+- **Open Template Database (Control+Shift+O) gives every database its sentence.** A database that DbDo's library does not offer had no description in the list, though its builder had written one into the database itself. The list now takes that sentence when the library has none.
+
+- **The best books report gives each book's description.** BestBooks keeps each book's publisher's description, from Google Books or else Open Library, in a new summary field. The Best Books of 2026 report puts it right below each book's title, before the details. The description is the publisher's own words, and the database's notice says so.
+
 ## 15 December 2026 -- OpenGov keeps current material only
 
 - **OpenKnowledge follows the new Open Knowledge page.** The page now names each collection's terms link Terms of reuse and explains its terms in plain words, and the database reads both. It also gains the collections of historic places, such as the World Heritage List and the National Register of Historic Places.

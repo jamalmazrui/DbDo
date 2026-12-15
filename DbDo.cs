@@ -5666,6 +5666,56 @@ namespace DbDo
             return dAll;
         }
 
+        // databaseSentence: WHAT A DATABASE HOLDS, FOR A LIST OF DATABASES (15 December 2026, Jamal: in Control+Shift+O
+        // "several dbs did not have a description, including AmericanCivics and AppHelpGuides"). The list took its sentence
+        // from DbDo's library alone, so a database the library does not offer had none, though its builder wrote one into
+        // its own defs: the row with tbl * and fld and val empty, which describes the whole database. This finds that
+        // sentence: first the shipped fieldDescriptions.inix's [database] section, then the row itself, in the template
+        // the database was copied from (whose builder last wrote it) and then in the database at hand. Each file is
+        // opened read-only, briefly, and only when the library has no sentence; the answer is kept for the session by
+        // path and time of last change. Any failure is logged and answers "".
+        private static Dictionary<string, string> dDatabaseSentences = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public static string databaseSentence(string sDbPath)
+        {
+            if (string.IsNullOrEmpty(sDbPath)) return "";
+            string sName = System.IO.Path.GetFileNameWithoutExtension(sDbPath);
+            try
+            {
+                Dictionary<string, string> dDatabases;
+                string sShipped;
+                if (shippedFieldDescriptions().TryGetValue("database", out dDatabases) && dDatabases.TryGetValue(sName, out sShipped) && sShipped.Trim().Length > 0)
+                    return sShipped.Trim();
+            }
+            catch { }
+            List<string> lsCandidates = new List<string>();
+            try { string sOriginal = ScriptHelper.installedTemplateFor(sDbPath); if (!string.IsNullOrEmpty(sOriginal)) lsCandidates.Add(sOriginal); } catch { }
+            if (!lsCandidates.Exists(delegate(string sOne) { return string.Equals(sOne, sDbPath, StringComparison.OrdinalIgnoreCase); })) lsCandidates.Add(sDbPath);
+            foreach (string sCandidate in lsCandidates)
+            {
+                if (!System.IO.File.Exists(sCandidate)) continue;
+                string sKey = sCandidate + "|" + System.IO.File.GetLastWriteTimeUtc(sCandidate).Ticks;
+                string sKnown;
+                if (dDatabaseSentences.TryGetValue(sKey, out sKnown)) { if (sKnown.Length > 0) return sKnown; continue; }
+                string sFound = "";
+                try
+                {
+                    using (DbDoManager oPeek = new DbDoManager())
+                    {
+                        oPeek.openDatabase(sCandidate, null, true);
+                        int iFound;
+                        string sSql = "SELECT descrip FROM defs WHERE coalesce(tbl, '') IN ('*', '') AND coalesce(fld, '') = '' AND coalesce(val, '') = ''"
+                            + " AND coalesce(descrip, '') <> '' ORDER BY CASE WHEN tbl = '*' THEN 0 ELSE 1 END LIMIT 1";
+                        foreach (string[] aRow in oPeek.queryRowsSql(sSql, 1, out iFound))
+                            if (aRow.Length > 0 && aRow[0].Trim().Length > 0) { sFound = aRow[0].Trim(); break; }
+                    }
+                }
+                catch (Exception exceptionPeek) { try { DbDoLog.write("Database sentence not read from " + sCandidate + ": " + exceptionPeek.Message); } catch { } }
+                dDatabaseSentences[sKey] = sFound;
+                if (sFound.Length > 0) return sFound;
+            }
+            return "";
+        }
+
         // getTableDescription: WHAT A TABLE IS FOR (3 November 2026). A defs row with tbl filled and fld and val
         // empty describes the table itself, in one sentence; without one, the shipped fieldDescriptions.inix's
         // [tables] section answers, by "<database>/<table>" and then by the table's name alone.
@@ -26481,6 +26531,8 @@ namespace DbDo
             {
                 LibraryEntry known;
                 string sSummary = dLibrary.TryGetValue(kv.Key, out known) ? (known.sSummary ?? "").Trim() : "";
+                // A database the library does not offer says what it holds in its own defs (15 December 2026).
+                if (sSummary.Length == 0) sSummary = DbDoManager.databaseSentence(kv.Value);
                 // THE LINE PATTERN (kit 1.469.0): the name, then its kind in parentheses, then what it holds.
                 string sLabel = Homer.Util.itemLine(kv.Key, new string[] { known != null ? Homer.Library.kindWord(known.sKind) : "" }, sSummary);
                 dLabels[kv.Key] = sLabel;

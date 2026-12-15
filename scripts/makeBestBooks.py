@@ -53,7 +53,7 @@ sData = os.path.join(kbCore.sProject, "data", "BestBooks")
 lsStatuses = ["want to read", "reading", "read"]
 
 dSpecs = {
-    "books": (["title", "subtitle", "author", "category", "genre", "topic", "publisher", "translation", "year", "status",
+    "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "publisher", "translation", "year", "status",
                "published", "pages", "isbn", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
                "overdrive_search", "library_search", "open_library", "google_books"],
               ["title", "author"], ["title", "author"]),
@@ -64,7 +64,7 @@ dIds = {"books": "book_id", "lists": "list_id", "writers": "writer_id"}
 sCache = os.path.join(sData, "cache")
 dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE", "genre": "TEXTLINE", "name": "TEXTLINE",
           "publication": "TEXTLINE", "publisher": "TEXTLINE", "selections": "INTEGER", "status": "TEXTLINE", "subtitle": "TEXTLINE",
-          "title": "TEXTLINE", "topic": "TEXTLINE", "translation": "TEXTLINE", "year": "INTEGER",
+          "title": "TEXTLINE", "topic": "TEXTLINE", "summary": "TEXTMEMO", "translation": "TEXTLINE", "year": "INTEGER",
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
           "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL",
@@ -84,6 +84,7 @@ dDescriptions = {
     ("books", "category"): "Fiction or Nonfiction. Control+F2 lists them.",
     ("books", "genre"): "The Publishers Weekly list it is on, such as Mystery or Romance, else its category. Control+F2 lists them.",
     ("books", "topic"): "What the book is about, in a few words.",
+    ("books", "summary"): "The publisher's description of the book, in the publisher's own words, from Google Books or Open Library.",
     ("books", "publisher"): "Its publisher.",
     ("books", "translation"): "Who translated it, and from what language, for a book first written in another.",
     ("books", "year"): "The year of the lists that chose it.",
@@ -187,7 +188,7 @@ description: The best English-language books of 2026, as Publishers Weekly and T
      Save it from Run Report as a Word document, and DbDo keeps the Markdown beside it. --}}
 A round-up of the books that Publishers Weekly and TIME named the best of 2026, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, a book chosen by more than one list comes first, then the rest by title. Each title links to the book on Amazon, where its hardcover, paperback, Kindle and audiobook editions are listed. Below each title, the details on record appear one per line, in alphabetical order: **Author**, **Chosen by**, **Publisher**, **Subtitle**, **Topic** and **Translation**, each shown only when known. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, a book chosen by more than one list comes first, then the rest by title. Each title links to the book on Amazon, where its hardcover, paperback, Kindle and audiobook editions are listed. Below each title comes the publisher's description of the book, when one was found, and then the details on record, one per line, in alphabetical order: **Author**, **Chosen by**, **Publisher**, **Subtitle**, **Topic** and **Translation**, each shown only when known. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
@@ -203,6 +204,10 @@ This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of b
 {{#each records}}
 ### [{{title}}]({{editions_url}}) {{headingId "book" title}}
 
+{{#if summary}}
+{{summary}}
+
+{{/if}}
 **Author:** {{author}}
 
 **Chosen by:** {{chosen_by}}
@@ -363,7 +368,7 @@ def build(oKb, bOffline=False):
         lsTags = [dBook["category"], sGenre] + sorted(set(d["publication"] for d in lsMine)) + dMore.get("subjects", [])[:5]
         dValues = {
             "title": dBook["title"], "subtitle": dBook["subtitle"], "author": dBook["author"], "category": dBook["category"], "genre": sGenre,
-            "topic": dBook["topic"], "publisher": dBook["publisher"], "translation": dBook["translation"], "year": int(sYear),
+            "topic": dBook["topic"], "summary": dMore.get("summary", ""), "publisher": dBook["publisher"], "translation": dBook["translation"], "year": int(sYear),
             "published": dMore.get("published", ""), "pages": dMore.get("pages") or None, "isbn": dMore.get("isbn", ""),
             "ebook_access": sAccess, "google_ebook": dMore.get("google_ebook", ""), "archive_url": dMore.get("archive_url", ""),
             "audio_search": searchUrl("https://www.audible.com/search?keywords=", dBook["title"], dBook["author"]),
@@ -391,14 +396,15 @@ def build(oKb, bOffline=False):
     for iOrdinal, sKind in enumerate(sorted(dKinds), 1):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES ('makeBestBooks', 'maps', 'kind', ?, ?, ?)", (sKind, iOrdinal, dKinds[sKind]))
     oKb.facts(oDb, {
-        "license": "CC BY-SA 4.0: the choices are facts about published lists; the topics and notes were written for this database",
+        "license": "CC BY-SA 4.0: the choices are facts about published lists; the topics and notes were written for this database; each summary is its publisher's description, in the publisher's words, and stays the publisher's",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "notice": ("BestBooks records which books Publishers Weekly and TIME named the best of the year, with links to their lists, "
-                   "and holds none of their text. Made for Jamal Mazrui by ChatGPT, then by Claude for DbDo."),
+                   "and holds none of their text. Each book's summary is its publisher's description, as Google Books or Open Library "
+                   "gives it, and remains the publisher's. Made for Jamal Mazrui by ChatGPT, then by Claude for DbDo."),
         "source": "Publishers Weekly's Best Books lists and TIME's lists of the best books of the year",
         "sourceUrl": "https://best-books.publishersweekly.com/pw/best-books/2026/top-10",
     })
-    oKb.index(oDb, "books", "book_id", ["title", "subtitle", "author", "topic", "genre", "publisher"], "bm25(10.0, 4.0, 6.0, 3.0, 2.0, 1.0)",
+    oKb.index(oDb, "books", "book_id", ["title", "subtitle", "author", "topic", "genre", "publisher", "summary"], "bm25(10.0, 4.0, 6.0, 3.0, 2.0, 1.0, 1.0)",
               ["memoir", "translated", "\"science fiction\""], ["title", "author"])
     oDb.commit()
     setEmptySearches = set()
@@ -445,6 +451,8 @@ def gatherFacts(oKb, lBooks, bOffline):
             dGoogle = bookFacts.googleBooks(oFetch, dBook["title"], dBook["author"])
             for sField, oValue in dGoogle.items():
                 if oValue and (not dMore.get(sField) or sField in ("published", "google_books", "google_ebook")): dMore[sField] = oValue
+            # THE PUBLISHER'S DESCRIPTION (15 December 2026): Google Books', else Open Library's for the work.
+            if not dMore.get("summary"): dMore["summary"] = bookFacts.openLibraryDescription(oFetch, dMore.get("open_library", ""))
             lsWriters = []
             for sKey, sName in zip(dMore.get("author_keys", []), dMore.get("author_names", [])):
                 if bookFacts.plain(sName) not in bookFacts.plain(dBook["author"]): continue   # a translator or editor

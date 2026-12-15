@@ -11,7 +11,7 @@ description: The best English-language books of 2026, as Publishers Weekly and T
      Save it from Run Report as a Word document, and DbDo keeps the Markdown beside it. --}}
 A round-up of the books that Publishers Weekly and TIME named the best of 2026, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, a book chosen by more than one list comes first, then the rest by title. Each title links to the book on Amazon, where its hardcover, paperback, Kindle and audiobook editions are listed. Below each title, the details on record appear one per line, in alphabetical order: **Author**, **Chosen by**, **Publisher**, **Subtitle**, **Topic** and **Translation**, each shown only when known. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, a book chosen by more than one list comes first, then the rest by title. Each title links to the book on Amazon, where its hardcover, paperback, Kindle and audiobook editions are listed. Below each title comes the publisher's description of the book, when one was found, and then the details on record, one per line, in alphabetical order: **Author**, **Chosen by**, **Publisher**, **Subtitle**, **Topic** and **Translation**, each shown only when known. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
@@ -27,6 +27,10 @@ This round-up covers **{{count}} {{plural count "book"}}**, grouped by kind of b
 {{#each records}}
 ### [{{title}}]({{editions_url}}) {{headingId "book" title}}
 
+{{#if summary}}
+{{summary}}
+
+{{/if}}
 **Author:** {{author}}
 
 **Chosen by:** {{chosen_by}}

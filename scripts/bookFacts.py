@@ -23,8 +23,14 @@ FROM BIBLIO (12 December 2026). Jamal's own biblio.py, a bibliophile research to
 Wikipedia, Wikidata, Open Library and Google Books -- and its way of reading Wikidata's awards (P166, with the year in
 P585, best-seller lists left out), Wikipedia's page summary and Google Books' volumes is reused here. Its acquisition
 links are kept as searches: WorldCat for a library near you, OverDrive (Libby) for a library e-book or audiobook,
-Libro.fm and Audible for audiobooks. A book's publisher description from Google Books is not kept, since it is the
-publisher's text.
+Libro.fm and Audible for audiobooks.
+
+THE PUBLISHER'S DESCRIPTION IS KEPT (15 December 2026, Jamal: the year's round-up "did not include a publisher's summary
+for each book, which should appear between the title ... and the alpha sorted fieldname:value metadata"). It was left
+out at first because it is the publisher's text. It is now kept in its own field, as the publisher wrote it, so the
+report and the record form can say what each book is about; the database's notice says that these descriptions are the
+publishers' words and not under the database's own license. Google Books' description comes first; when Google has
+none, Open Library's description of the work. describe() turns either into plain paragraphs.
 
 THE NLS BARD API. The Library of Congress says BARD has an API that needs no password (loc.gov/apis/additional-apis/
 nlsbard-api); its documentation is at api.nlsbard.loc.gov, which could not be read from here. bardProbe asks it once a
@@ -249,8 +255,32 @@ def googleBooks(oFetch, sTitle, sAuthor):
         lsIsbn = [d.get("identifier", "") for d in dInfo.get("industryIdentifiers") or [] if d.get("type") == "ISBN_13"]
         return {"google_books": dInfo.get("infoLink", ""), "published": dInfo.get("publishedDate", ""),
                 "pages": dInfo.get("pageCount") or "", "isbn": lsIsbn[0] if lsIsbn else "",
-                "google_ebook": "yes" if (dItem.get("saleInfo") or {}).get("isEbook") else "no"}
+                "google_ebook": "yes" if (dItem.get("saleInfo") or {}).get("isEbook") else "no",
+                "summary": describe(dInfo.get("description", ""))}
     return {}
+
+
+def openLibraryDescription(oFetch, sWorkUrl):
+    """Open Library's description of a work, as plain paragraphs, or "" when it has none."""
+    if not sWorkUrl.startswith("https://openlibrary.org/works/"): return ""
+    oWork = oFetch.text(sWorkUrl + ".json") or {}
+    oDescription = oWork.get("description", "")
+    if isinstance(oDescription, dict): oDescription = oDescription.get("value", "")
+    return describe(oDescription if isinstance(oDescription, str) else "")
+
+
+def describe(sText):
+    """A description as plain paragraphs: HTML tags and Markdown links dropped, entities read, one blank line between
+    paragraphs, and Open Library's trailing source notes ("([source][1])", "----------" and what follows) cut."""
+    import html
+    sText = sText or ""
+    sText = re.sub(r"(?i)</p>|</li>|</div>", "\n\n", re.sub(r"(?i)<br\s*/?>", "\n", sText))
+    sText = html.unescape(re.sub(r"<[^>]+>", "", sText))
+    sText = re.split(r"\n\s*-{5,}", sText)[0]
+    sText = re.sub(r"\(\[source\]\[\d+\]\)", "", sText)
+    sText = re.sub(r"\[([^\]]+)\]\[\d+\]", r"\1", sText)
+    lsParas = [re.sub(r"\s+", " ", s).strip() for s in re.split(r"\n\s*\n", sText.replace("\r", ""))]
+    return "\n\n".join(s for s in lsParas if s)
 
 
 def searchLinks(sTitle, sAuthor):

@@ -250,7 +250,7 @@ dViews = {
         # search for its title and author, which lists every edition -- hardcover, paperback, Kindle and audiobook -- where
         # the url DbDo keeps is the Kindle search. Report-Best-Books-of-2026.md reads it.
         ("view_books_most_recommended", "Each book with the lists that chose it and a link to all its editions on Amazon, the most recommended first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.translation, b.year, %s AS lists, "
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.year, %s AS lists, "
          "(SELECT group_concat(chosen, '; ') FROM (SELECT l.publication || ', ' || l.name || CASE WHEN m.notes LIKE 'number %%' THEN ', ' || m.notes ELSE '' END AS chosen "
          "FROM maps m JOIN lists l ON l.prime = m.prime2 WHERE m.tbl1 = 'books' AND m.prime1 = b.prime AND m.kind = 'on_list' AND m.tbl2 = 'lists' "
          "ORDER BY l.publication, l.name)) AS chosen_by, replace(b.url, 'i=digital-text', 'i=stripbooks') AS editions_url "
