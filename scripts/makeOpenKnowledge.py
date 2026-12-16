@@ -28,7 +28,7 @@ import datetime, glob, os, platform, re, sqlite3, string, sys, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import makeMusicTrail as trail
 
-sVersion = "2026-12-15 version 2: reads the Terms of reuse links and plain-language terms of Open Knowledge v1.16.0"
+sVersion = "2026-12-15 version 3: reads the named Terms of reuse links and renamed closing section of Open Knowledge v1.18.0"
 lsFields = ["title", "category", "terms", "summary", "download", "reuse", "size", "source_url"]
 dColumnTypes = {"category": "TEXTLINE", "download": "TEXTMEMO", "reuse": "TEXTMEMO", "size": "TEXTLINE", "source_url": "TEXTURL",
                 "summary": "TEXTMEMO", "terms": "TEXTLINE", "title": "TEXTLINE"}
@@ -63,7 +63,10 @@ def readDirectory(sText):
     """Each collection as a dictionary, and the groups with their sentences."""
     sText = sText.replace("\r\n", "\n")
     dRefs = dict(re.findall(r"(?m)^\[([^\]]+)\]: (\S+)\s*$", sText))
-    iEnd = sText.find("\n## Free to Read, Not Open")
+    # THE ENTRIES END at the section of sources outside the directory, found by its anchor, which Open Knowledge keeps
+    # whatever that heading is called (v1.18.0 renamed it from Free to Read, Not Open).
+    oEnd = re.search(r"(?m)^## .*\{#not-open\}", sText)
+    iEnd = oEnd.start() - 1 if oEnd else sText.find("\n## Free to Read, Not Open")
     sBody = sText[:iEnd if iEnd > 0 else len(sText)]
     dGroups = {}
     for oGroup in re.finditer(r"(?m)^## (.+?) \(\d+\) \{#cat-[^}]+\}\n\n(.+)$", sBody):
@@ -81,8 +84,9 @@ def readDirectory(sText):
         sSummary = next((x for x in lsParas if not x.startswith(("**", "["))), "")
         sSource = ""
         for x in lsParas:
-            # "Terms of reuse" since Open Knowledge v1.16.0, last in an entry; "Source page" before it, after the description.
-            oLink = re.fullmatch(r"\[(?:Terms of reuse|Source page)\](?:\(([^)\s]+)\)|\[([^\]]+)\])", x)
+            # "Terms of reuse for <title>" since Open Knowledge v1.18.0, plain "Terms of reuse" in v1.16.0 and v1.17.0, last in an
+            # entry; "Source page" before them, after the description.
+            oLink = re.fullmatch(r"\[(?:Terms of reuse(?: for [^\]]+)?|Source page)\](?:\(([^)\s]+)\)|\[([^\]]+)\])", x)
             if oLink: sSource = oLink.group(1) or dRefs.get(oLink.group(2), "")
         sReuse = dFields.get("reuse", "")
         sTerms = next((s for s in sorted(dTerms, key=len, reverse=True) if sReuse.startswith(s)), "")

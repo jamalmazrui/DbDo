@@ -7,7 +7,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 15 December 2026, afternoon -- Every database says what it holds
 
-- **OpenKnowledge reaches beyond text.** It follows Open Knowledge v1.17.0, which adds collections of data, maps, pictures, sound and film from around the world, cataloged in English: 104 collections in 10 groups.
+- **OpenKnowledge reaches beyond text.** It follows Open Knowledge v1.18.0, which adds collections of data, maps, pictures, sound and film from around the world, cataloged in English: 106 collections in 10 groups. Each collection's terms link is now named for it, such as Terms of reuse for GeoNames, and the database still reads them.
 
 - **Open Template Database (Control+Shift+O) gives every database its sentence.** A database that DbDo's library does not offer had no description in the list, though its builder had written one into the database itself. The list now takes that sentence when the library has none.
 
