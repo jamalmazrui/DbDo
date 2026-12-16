@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 16 December 2026 -- More books described
+
+- **Apple Books fills in the best books' descriptions.** The first build gave only 17 of the 106 best books their publisher's description, because Google Books refuses a computer that asks without a key, and Open Library describes only some works. When neither has one, BestBooks now asks Apple Books' store, which needs no key, and takes the description only when the title and the author's surname both match. Its log now says how many books have a description.
+
+- **OpenKnowledge follows Open Knowledge v1.18.1.** The page's corrections reach the database when it is rebuilt.
+
 ## 15 December 2026, afternoon -- Every database says what it holds
 
 - **OpenKnowledge reaches beyond text.** It follows Open Knowledge v1.18.0, which adds collections of data, maps, pictures, sound and film from around the world, cataloged in English: 106 collections in 10 groups. Each collection's terms link is now named for it, such as Terms of reuse for GeoNames, and the database still reads them.

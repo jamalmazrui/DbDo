@@ -269,6 +269,26 @@ def openLibraryDescription(oFetch, sWorkUrl):
     return describe(oDescription if isinstance(oDescription, str) else "")
 
 
+def appleBooksDescription(oFetch, sTitle, sAuthor):
+    """The publisher's description from Apple Books' store, through Apple's public search, which needs no key, or "".
+
+    WHY (16 December 2026). The first build with summaries filled 17 of 106 books: Google Books answers 429, Too Many
+    Requests, to a computer that asks without a key, and Open Library has a description for only some works. Apple's
+    search gives an e-book's description as the publisher wrote it for the store. The title must match, and the
+    author's surname must be among the store's author names, so a study guide or a summary of the book is not taken."""
+    sAuthorFirst = re.split(r"\s+(?:with|and)\s+|,", sAuthor)[0].strip()
+    sQuery = urllib.parse.urlencode({"term": sTitle + " " + sAuthorFirst, "media": "ebook", "entity": "ebook", "limit": 5, "country": "US"})
+    oAnswer = oFetch.text("https://itunes.apple.com/search?" + sQuery) or {}
+    sSurname = plain(sAuthorFirst.split()[-1]) if sAuthorFirst.split() else ""
+    for dItem in oAnswer.get("results", []) or []:
+        sName = plain(dItem.get("trackName", ""))
+        if sName != plain(sTitle) and not sName.startswith(plain(sTitle)): continue
+        if sSurname and sSurname not in plain(dItem.get("artistName", "")): continue
+        sText = describe(dItem.get("description", "") or dItem.get("longDescription", ""))
+        if sText: return sText
+    return ""
+
+
 def describe(sText):
     """A description as plain paragraphs: HTML tags and Markdown links dropped, entities read, one blank line between
     paragraphs, and Open Library's trailing source notes ("([source][1])", "----------" and what follows) cut."""

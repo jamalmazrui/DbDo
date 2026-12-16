@@ -84,7 +84,7 @@ dDescriptions = {
     ("books", "category"): "Fiction or Nonfiction. Control+F2 lists them.",
     ("books", "genre"): "The Publishers Weekly list it is on, such as Mystery or Romance, else its category. Control+F2 lists them.",
     ("books", "topic"): "What the book is about, in a few words.",
-    ("books", "summary"): "The publisher's description of the book, in the publisher's own words, from Google Books or Open Library.",
+    ("books", "summary"): "The publisher's description of the book, in the publisher's own words, from Google Books, Open Library or Apple Books.",
     ("books", "publisher"): "Its publisher.",
     ("books", "translation"): "Who translated it, and from what language, for a book first written in another.",
     ("books", "year"): "The year of the lists that chose it.",
@@ -399,8 +399,8 @@ def build(oKb, bOffline=False):
         "license": "CC BY-SA 4.0: the choices are facts about published lists; the topics and notes were written for this database; each summary is its publisher's description, in the publisher's words, and stays the publisher's",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "notice": ("BestBooks records which books Publishers Weekly and TIME named the best of the year, with links to their lists, "
-                   "and holds none of their text. Each book's summary is its publisher's description, as Google Books or Open Library "
-                   "gives it, and remains the publisher's. Made for Jamal Mazrui by ChatGPT, then by Claude for DbDo."),
+                   "and holds none of their text. Each book's summary is its publisher's description, as Google Books, Open Library "
+                   "or Apple Books gives it, and remains the publisher's. Made for Jamal Mazrui by ChatGPT, then by Claude for DbDo."),
         "source": "Publishers Weekly's Best Books lists and TIME's lists of the best books of the year",
         "sourceUrl": "https://best-books.publishersweekly.com/pw/best-books/2026/top-10",
     })
@@ -453,6 +453,8 @@ def gatherFacts(oKb, lBooks, bOffline):
                 if oValue and (not dMore.get(sField) or sField in ("published", "google_books", "google_ebook")): dMore[sField] = oValue
             # THE PUBLISHER'S DESCRIPTION (15 December 2026): Google Books', else Open Library's for the work.
             if not dMore.get("summary"): dMore["summary"] = bookFacts.openLibraryDescription(oFetch, dMore.get("open_library", ""))
+            # APPLE BOOKS LAST (16 December 2026): the first build filled 17 of 106, since Google refuses keyless asking.
+            if not dMore.get("summary"): dMore["summary"] = bookFacts.appleBooksDescription(oFetch, dBook["title"], dBook["author"])
             lsWriters = []
             for sKey, sName in zip(dMore.get("author_keys", []), dMore.get("author_names", [])):
                 if bookFacts.plain(sName) not in bookFacts.plain(dBook["author"]): continue   # a translator or editor
@@ -471,6 +473,7 @@ def gatherFacts(oKb, lBooks, bOffline):
             oKb.log("FACTS %s by %s failed: %s" % (dBook["title"], dBook["author"], oError))
         oKb.log("FACTS %s by %s: %s" % (dBook["title"], dBook["author"], ", ".join(sorted(k for k, v in dMore.items() if v)) or "none found"))
         dFacts[(dBook["title"], dBook["author"])] = dMore
+    oKb.log("SUMMARIES %d of %d books have the publisher's description" % (sum(1 for d in dFacts.values() if d.get("summary")), len(lBooks)))
     oKb.log("FACTS asked %d, from the cache %d, failed %d; %d of %d books matched; %d writers"
             % (oFetch.iAsked, oFetch.iCached, oFetch.iFailed, sum(1 for d in dFacts.values() if d), len(lBooks), len(dWriters)))
     bookFacts.bardProbe(oFetch, oKb.log)
