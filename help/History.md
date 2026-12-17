@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, late afternoon -- BlindCreations adds BrailleR
+
+- **BlindCreations has a new developer.** Jonathan Godfrey, a blind statistician in New Zealand, and his BrailleR package, which lets blind users read R's graphs and statistics as text. The database now holds 157 creators and 219 apps.
+
 ## 17 December 2026, afternoon -- TechTraining adds NFB's Access On
 
 - **70 Access On episodes are in TechTraining.** The technology podcast of the National Federation of the Blind, hosted by Jonathan Mosen, now has its episodes that teach, review or demonstrate, from November 2024 to December 2026, so the database holds 1,237 presentations. Each plays with Alt+Shift+P, is in the Access On series, and links its transcript where NFB publishes one. News roundups, vendor showcases and listener-feedback episodes are left out, as the directory leaves out material that does not teach.
