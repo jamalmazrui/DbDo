@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026 -- BestBooks2026, all of TIME's 100
+
+- **TIME's whole selection.** All 100 of TIME's must-read books of 2026 are in, not just its two top tens, so the database holds 262 books on 20 lists. TIME still counts as one source; its top tens rank first and the other 80 share the places after them.
+- **More listed formats.** 20 books now list their formats, and a new section of the report names them.
+- **A wider Amazon search.** The round-up's link no longer limits the search to printed books, so e-book and audio editions can show up too.
+- **In Trees links to its 2026 edition.** Its format evidence now opens the hardcover's record, not a paperback due in 2027.
+
 ## 16 December 2026, late night -- BestBooks2026, six sources and listed formats
 
 - **The Independent counts now.** Its year-end selection of 18 books, chosen by named critics, meets the five tests, so the database holds 203 books on 19 lists from six publications.

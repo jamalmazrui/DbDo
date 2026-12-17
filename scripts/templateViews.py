@@ -258,7 +258,7 @@ dViews = {
          "printf('%%04d', b.standing) AS standing_order, %s AS lists, "
          "(SELECT group_concat(chosen, '; ') FROM (SELECT l.publication || ', ' || l.name || CASE WHEN m.notes LIKE 'number %%' THEN ', ' || m.notes ELSE '' END AS chosen "
          "FROM maps m JOIN lists l ON l.prime = m.prime2 WHERE m.tbl1 = 'books' AND m.prime1 = b.prime AND m.kind = 'on_list' AND m.tbl2 = 'lists' "
-         "ORDER BY l.publication, l.name)) AS chosen_by, replace(b.url, 'i=digital-text', 'i=stripbooks') AS editions_url "
+         "ORDER BY l.publication, l.name)) AS chosen_by, replace(b.url, 'i=digital-text&', '') AS editions_url "
          "FROM books b ORDER BY b.standing, b.title COLLATE NOCASE" % mapCount("books", "on_list", "lists", "b")),
         ("view_books_on_most_lists", "Each book with how many lists chose it, most first.",
          "SELECT b.title, b.author, b.genre, %s AS lists FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE"

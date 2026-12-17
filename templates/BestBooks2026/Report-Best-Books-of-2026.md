@@ -12,9 +12,9 @@ description: The best books of 2026, as qualifying year-end lists chose them, ra
      criteria and the sources into it from sCriteria and lists.tsv, and the public page says the same. --}}
 An accessible guide to the books chosen by year-end best-books lists of 2026, ranked by an open method, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
+The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.
 
-Coverage: 203 books from 6 publications across 19 lists. Dated format evidence is included for 15 books; other books have not been checked for formats in this guide.
+Coverage: 262 books from 6 publications across 20 lists. Dated format evidence is included for 20 books; other books have not been checked for formats in this guide.
 
 Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
@@ -24,6 +24,7 @@ Books are grouped by kind, with the kinds in alphabetical order. Within each kin
 - [The sources](#sources)
 - [The Top Ten](#top-ten)
 - [Chosen by More Than One Source](#more-than-one)
+- [Books with Listed Formats](#listed-formats)
 {{#each groups}}
 - [{{key}} ({{count}})](#{{anchor "kind" key}})
 {{/each}}
@@ -42,7 +43,7 @@ A source is one publication's year-end selection of the best books, however many
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
 5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
-A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source.
+A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source. The number of lists is not the number of independent sources, and a book can appear in more than one list.
 
 ### How books are ranked
 
@@ -61,7 +62,7 @@ A book is eligible when a qualifying source selected it in its 2026 year-end lis
 
 ### The sources {#sources}
 
-This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works; some publications have more lists not yet recorded, as each says. Points use each publication's full selection, so the results may change as more lists are added.
+This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works. The coverage statement for each publication counts unique works, not repeated appearances on its lists. Points use each publication's full selection, so the results may change as more lists are added.
 
 #### ABC Arts (Australia) {#source-abc-arts-australia}
 
@@ -108,11 +109,12 @@ The book trade's weekly magazine since 1872; its reviews editors choose the list
 
 #### TIME {#source-time}
 
-A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The two complete top-ten lists are included (20 distinct books); all 20 also appear in the 100 must-read collection according to a separate published index. This guide treats the top tens as a joint first tier of the 100; TIME does not publish a combined ranking. The other 80 titles have not yet been imported. Recorded here: 20 of its 100 books. Checked 16 December 2026.
+A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The full annual selection contains 100 distinct titles: 56 fiction, 38 nonfiction and 6 poetry. The two ranked top-ten lists overlap the collection; they form the joint first tier, and the remaining 80 unranked titles form the second tier. TIME does not publish a combined ranking. Recorded here: 100 of its 100 books. Checked 16 December 2026.
 
 - [TIME: how the selection was made](https://time.com/article/2026/11/17/how-we-chose-100-must-read-books-of-2026/)
 - [TIME, Top 10 Fiction](https://time.com/article/2026/12/11/the-10-best-fiction-books-of-2026/) (10 books)
 - [TIME, Top 10 Nonfiction](https://time.com/article/2026/12/08/the-10-best-nonfiction-books-of-2026/) (10 books)
+- [TIME, 100 Must-Read Books](https://time.com/collection/must-read-books/2026/) (100 books)
 
 ## The Top Ten {#top-ten}
 
@@ -127,6 +129,16 @@ A national news magazine since 1923; its books editor and staff journalists choo
 {{#eachSorted records "standing_order"}}
 {{#if multiple}}
 - [{{title}}](#{{anchor "book" title}}), by {{author}} ({{points}} points)
+{{/if}}
+{{/eachSorted}}
+
+## Books with Listed Formats {#listed-formats}
+
+These are the books with dated evidence of an e-book, audiobook or large-print edition. Books not in this index may also be available in those formats.
+
+{{#eachSorted records "standing_order"}}
+{{#if listed_formats}}
+- [{{title}}](#{{anchor "book" title}}), by {{author}}: {{listed_formats}}
 {{/if}}
 {{/eachSorted}}
 

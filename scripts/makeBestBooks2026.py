@@ -65,6 +65,10 @@ the primary article: a December 12 culture-desk selection of 18 books of 2026 by
 and 3); listed_formats, formats_url and formats_checked, with their checks; the sharper topics; the coverage sentence;
 source subheadings. Changed: format check dates are written out on the page, as source dates are.
 
+CLAUDE4 (17 December 2026): ChatGPT6's builder and data are the base, with all 100 of TIME's selection. Changed: the
+TIME source note no longer tells readers how the titles were gathered (collection filters, a separate index); that is
+working detail for the notes, not the page.
+
     scripts\makeBestBooks2026 [--due]
 
 The log goes to logs\DbDo-makeBestBooks2026-<stamp>.log. Exit code 0, or 1 when the database could not be built.
@@ -79,7 +83,7 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.5.0"
+sPageVersion = "v1.6.1"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
@@ -232,7 +236,7 @@ description: The best books of 2026, as qualifying year-end lists chose them, ra
      criteria and the sources into it from sCriteria and lists.tsv, and the public page says the same. --}}
 An accessible guide to the books chosen by year-end best-books lists of 2026, ranked by an open method, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
+The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.
 
 <<COVERAGE>>
 
@@ -244,6 +248,7 @@ Books are grouped by kind, with the kinds in alphabetical order. Within each kin
 - [The sources](#sources)
 - [The Top Ten](#top-ten)
 - [Chosen by More Than One Source](#more-than-one)
+- [Books with Listed Formats](#listed-formats)
 {{#each groups}}
 - [{{key}} ({{count}})](#{{anchor "kind" key}})
 {{/each}}
@@ -271,6 +276,16 @@ Books are grouped by kind, with the kinds in alphabetical order. Within each kin
 {{#eachSorted records "standing_order"}}
 {{#if multiple}}
 - [{{title}}](#{{anchor "book" title}}), by {{author}} ({{points}} points)
+{{/if}}
+{{/eachSorted}}
+
+## Books with Listed Formats {#listed-formats}
+
+These are the books with dated evidence of an e-book, audiobook or large-print edition. Books not in this index may also be available in those formats.
+
+{{#eachSorted records "standing_order"}}
+{{#if listed_formats}}
+- [{{title}}](#{{anchor "book" title}}), by {{author}}: {{listed_formats}}
 {{/if}}
 {{/eachSorted}}
 
@@ -404,7 +419,7 @@ A source is one publication's year-end selection of the best books, however many
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
 5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
-A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source.
+A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source. The number of lists is not the number of independent sources, and a book can appear in more than one list.
 
 ### How books are ranked
 
@@ -540,8 +555,8 @@ def sourceMarkdown(lSources, lLists, lPicks):
     dates written out, so a reader moving by paragraph meets a source, its coverage and its lists together."""
     def dateText(s):
         return time.strftime("%d %B %Y", time.strptime(s, "%Y-%m-%d")).lstrip("0")
-    lines = ["This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works; "
-             "some publications have more lists not yet recorded, as each says. Points use each publication's full selection, "
+    lines = ["This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works. "
+             "The coverage statement for each publication counts unique works, not repeated appearances on its lists. Points use each publication's full selection, "
              "so the results may change as more lists are added.", ""]
     for d in sorted(lSources, key=lambda d: re.sub(r"^the\s+", "", d["publication"], flags=re.I).casefold()):
         pub = d["publication"]
@@ -631,7 +646,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "## Introduction {#introduction}", "",
              "The Best Books of %d is an accessible guide to the books chosen by year-end best-books lists of %d, ranked by an open method. "
              "It is prepared by Jamal Mazrui for use with DbDo, a database program made for people who use a screen reader." % (iYear, iYear), "",
-             "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.", "",
+             "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.", "",
              coverageText(oDb), "",
              "Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, "
              "highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, "
@@ -643,7 +658,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
-             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten](#top-ten)", "- [Chosen by More Than One Source](#more-than-one)"]
+             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten](#top-ten)", "- [Chosen by More Than One Source](#more-than-one)", "- [Books with Listed Formats](#listed-formats)"]
     dCount = dict((s, sum(1 for d in lRows if d["genre"] == s)) for s in lsGenres)
     for s in lsGenres: lsOut.append("- [%s (%d)](#%s)" % (s, dCount[s], anchorOf("kind", s)))
     lsOut += ["- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", "",
@@ -655,6 +670,10 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     lsOut += ["", "## Chosen by More Than One Source {#more-than-one}", ""]
     for d in [d for d in lRows if d["sources"] > 1]:
         lsOut.append("- [%s](#%s), by %s (%s points)" % (d["title"], anchorOf("book", d["title"]), d["author"], ("%.1f" % d["points"])))
+    lsOut += ["", "## Books with Listed Formats {#listed-formats}", "",
+              "These are the books with dated evidence of an e-book, audiobook or large-print edition. Books not in this index may also be available in those formats.", ""]
+    for d in [d for d in lRows if d["listed_formats"]]:
+        lsOut.append("- [%s](#%s), by %s: %s" % (d["title"], anchorOf("book", d["title"]), d["author"], d["listed_formats"]))
     lsOut.append("")
     for sGenre in lsGenres:
         lsOut += ["## %s (%d) {#%s}" % (sGenre, dCount[sGenre], anchorOf("kind", sGenre)), ""]
@@ -668,7 +687,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
                 lsOut += ["**Listed formats:** %s" % d["listed_formats"], "",
                           "[Format evidence for %s by %s](%s) (checked %s)" % (d["title"], d["author"], d["formats_url"],
                               time.strftime("%d %B %Y", time.strptime(d["formats_checked"], "%Y-%m-%d")).lstrip("0")), ""]
-            lsOut += ["[Search Amazon for %s by %s](%s)" % (d["title"], d["author"], d["url"].replace("i=digital-text", "i=stripbooks")), ""]
+            lsOut += ["[Search Amazon for %s by %s](%s)" % (d["title"], d["author"], d["url"].replace("i=digital-text&", "")), ""]
     lsOut += ["## Appendix A: Books by Title {#appendix-a}", ""]
     for d in sorted(lRows, key=lambda d: titleKey(d["title"])):
         lsOut.append("- [%s](#%s), by %s" % (d["title"], anchorOf("book", d["title"]), d["author"]))
@@ -777,10 +796,10 @@ def build(oKb, bOffline=False):
         lsOn = []
         for d in lsMine:
             lsOn.append("- %s, %s%s" % (d["publication"], d["list"], (", number %s" % d["rank"]) if d["rank"] else ""))
-        sNotes = "%s%s, by %s, is %s book%s. %s.%s%s\n\n## Chosen by\n\n%s" % (
+        sNotes = "%s%s, by %s, is %s book%s.%s%s%s\n\n## Chosen by\n\n%s" % (
             dBook["title"], (": " + dBook["subtitle"]) if dBook["subtitle"] else "", dBook["author"],
             "a " + dBook["category"].lower() if dBook["category"] else "a", (", published by " + dBook["publisher"]) if dBook["publisher"] else "",
-            dBook["topic"], (" Translated " + dBook["translation"] + ".") if dBook["translation"] else "",
+            (" " + dBook["topic"].rstrip(".") + ".") if dBook["topic"] else "", (" Translated " + dBook["translation"] + ".") if dBook["translation"] else "",
             (" It is on %s." % kbCore.plural(len(lsMine), "list")) if len(lsMine) > 1 else "", "\n".join(lsOn))
         if dBook.get("contributors"): sNotes += "\n\n## Contributors\n\n" + dBook["contributors"]
         if dBook.get("listed_formats"):
