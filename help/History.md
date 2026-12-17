@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 16 December 2026, late night -- BestBooks2026, six sources and listed formats
+
+- **The Independent counts now.** Its year-end selection of 18 books, chosen by named critics, meets the five tests, so the database holds 203 books on 19 lists from six publications.
+- **Listed formats.** For 15 books so far, including the whole top ten, new fields name the formats a publisher or library lists, such as e-book, audiobook download and large print, with a link to that record and the date it was checked. A blank means not checked yet, not unavailable. The Listed-Digital-Editions search finds them.
+- **Sharper topics.** Ten books have clearer descriptions of what they are about.
+
 ## 16 December 2026, night -- BestBooks2026, five sources
 
 - **Three more sources, and all of Publishers Weekly.** The Atlantic, The New Yorker and ABC Arts in Australia now count, and Publishers Weekly's poetry, comics, picture book, middle grade and young adult lists are in, so the database holds 191 books on 18 lists. One wordless picture book is left out, since it has no text to read.

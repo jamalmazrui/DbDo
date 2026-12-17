@@ -14,11 +14,14 @@ An accessible guide to the books chosen by year-end best-books lists of 2026, ra
 
 The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
 
-This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+Coverage: 203 books from 6 publications across 19 lists. Dated format evidence is included for 15 books; other books have not been checked for formats in this guide.
+
+Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
 - [How Books Were Chosen and Ranked](#method)
+- [The sources](#sources)
 - [The Top Ten](#top-ten)
 - [Chosen by More Than One Source](#more-than-one)
 {{#each groups}}
@@ -35,7 +38,7 @@ A source is one publication's year-end selection of the best books, however many
 
 1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a documented year-end sales tally from an established measurer of book sales.
 2. **Year-end.** It is the publication's own selection of the best books of 2026, published at the end of that year.
-3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count.
+3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count. An article framed for holiday reading or gifts qualifies only if it explicitly presents the publication's own independent year-end editorial selections.
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
 5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
@@ -56,23 +59,37 @@ A book's points are the sum over the sources that chose it, so a book chosen by 
 
 A book is eligible when a qualifying source selected it in its 2026 year-end list and a text-bearing English-language edition exists, including a translation. Books for young readers and graphic works can qualify, but explicitly wordless books do not. This is not a list limited to first publications in 2026. The source lists concern English-language editions; edition dates and language have not yet been checked title by title. A book known to have appeared in English before 2026 says so under **Earlier English edition**. Poetry and other genres can qualify.
 
-### The sources
+### The sources {#sources}
 
-This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full; some publications have more lists not yet recorded, as each says. Points use each publication's full selection, so the results may change as more lists are added.
+This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works; some publications have more lists not yet recorded, as each says. Points use each publication's full selection, so the results may change as more lists are added.
 
-**ABC Arts (Australia).** Australia’s national public broadcaster; the annual Arts roundup presents its book critics’ own selections. All eleven selections in the ABC Arts year-end article are included. The article has no numerical ranking. Recorded here: 11 of its 11 books. Checked 16 December 2026.
+#### ABC Arts (Australia) {#source-abc-arts-australia}
+
+Australia’s national public broadcaster; the annual Arts roundup presents its book critics’ own selections. All eleven selections in the ABC Arts year-end article are included. The article has no numerical ranking. Recorded here: 11 of its 11 books. Checked 16 December 2026.
 
 - [ABC Arts (Australia), Best Books of 2026](https://www.abc.net.au/news/2026-12-16/best-books-2026-half-his-age-jennette-mccurdy-kin-tayari-jones/107442950) (11 books)
 
-**The Atlantic.** A national magazine with professional book criticism; its editors chose ten new books for the annual list on December 3. All ten titles are included; the list is not ranked. Recorded here: 10 of its 10 books. Checked 16 December 2026.
+#### The Atlantic {#source-the-atlantic}
+
+A national magazine with professional book criticism; its editors chose ten new books for the annual list on December 3. All ten titles are included; the list is not ranked. Recorded here: 10 of its 10 books. Checked 16 December 2026.
 
 - [The Atlantic, The Atlantic 10](https://www.theatlantic.com/books/2026/12/best-books-2026-emma-cline-marlon-james/689457/) (10 books)
 
-**The New Yorker.** The magazine’s editors and critics selected 24 essential reads for its December 2 year-end list. All 24 essentials (12 nonfiction and 12 fiction or poetry) are included; they are alphabetized by author, not ranked. The ongoing All Books collection is not the year-end selection. Recorded here: 24 of its 24 books. Checked 16 December 2026.
+#### The Independent {#source-the-independent}
+
+A UK newspaper; three named culture journalists chose and reviewed their own year-end picks in its Culture/Books/Features section. All 18 individually headed choices in the December 12 year-end editorial article were checked. The headline and introduction explicitly describe the year's best books; the URL's gift-guide label does not change the editorial nature of the selections. No numerical ranks are stated. Incidental mentions and honorable mentions do not count. Recorded here: 18 of its 18 books. Checked 16 December 2026.
+
+- [The Independent, 18 Best Books of 2026](https://www.independent.co.uk/arts-entertainment/books/features/best-books-2026-gift-guide-b3100378.html) (18 books)
+
+#### The New Yorker {#source-the-new-yorker}
+
+The magazine’s editors and critics selected 24 essential reads for its December 2 year-end list. All 24 essentials (12 nonfiction and 12 fiction or poetry) are included; they are alphabetized by author, not ranked. The ongoing All Books collection is not the year-end selection. Recorded here: 24 of its 24 books. Checked 16 December 2026.
 
 - [The New Yorker, The Essential Reads](https://www.newyorker.com/best-books-2026) (24 books)
 
-**Publishers Weekly.** The book trade's weekly magazine since 1872; its reviews editors choose the list each year. All 150 announced titles on thirteen lists were reviewed, including 100 adult and 50 children’s or young-adult selections. Of these, 149 eligible works are ranked; one explicitly wordless picture book (Night Ride) is excluded. The Top 10 precede the other 140 published placements; the declared size remains 150. Recorded here: 149 of its 150 books, with 1 book left out as not eligible. Checked 16 December 2026.
+#### Publishers Weekly {#source-publishers-weekly}
+
+The book trade's weekly magazine since 1872; its reviews editors choose the list each year. All 150 announced titles on thirteen lists were reviewed, including 100 adult and 50 children’s or young-adult selections. Of these, 149 eligible works are ranked; one explicitly wordless picture book (Night Ride) is excluded. The Top 10 precede the other 140 published placements; the declared size remains 150. Recorded here: 149 of its 150 books, with 1 book left out as not eligible. Checked 16 December 2026.
 
 - [Publishers Weekly: how the selection was made](https://best-books.publishersweekly.com/pw/best-books/2026)
 - [Publishers Weekly, Top 10](https://best-books.publishersweekly.com/pw/best-books/2026/top-10) (10 books)
@@ -89,7 +106,9 @@ This is a growing directory, not a survey of every 2026 list. Each list linked b
 - [Publishers Weekly, Science Fiction, Fantasy and Horror](https://best-books.publishersweekly.com/pw/best-books/2026/sf-fantasy-horror) (8 books)
 - [Publishers Weekly, Young Adult](https://best-books.publishersweekly.com/pw/best-books/2026/young-adult) (15 books)
 
-**TIME.** A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The two complete top-ten lists are included (20 distinct books); all 20 also appear in the 100 must-read collection according to a separate published index. This guide treats the top tens as a joint first tier of the 100; TIME does not publish a combined ranking. The other 80 titles have not yet been imported. Recorded here: 20 of its 100 books. Checked 16 December 2026.
+#### TIME {#source-time}
+
+A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The two complete top-ten lists are included (20 distinct books); all 20 also appear in the 100 must-read collection according to a separate published index. This guide treats the top tens as a joint first tier of the 100; TIME does not publish a combined ranking. The other 80 titles have not yet been imported. Recorded here: 20 of its 100 books. Checked 16 December 2026.
 
 - [TIME: how the selection was made](https://time.com/article/2026/11/17/how-we-chose-100-must-read-books-of-2026/)
 - [TIME, Top 10 Fiction](https://time.com/article/2026/12/11/the-10-best-fiction-books-of-2026/) (10 books)
@@ -145,6 +164,12 @@ This is a growing directory, not a survey of every 2026 list. Each list linked b
 {{/if}}
 {{#if contributors}}
 **Contributors:** {{contributors}}
+
+{{/if}}
+{{#if listed_formats}}
+**Listed formats:** {{listed_formats}}
+
+[Format evidence for {{title}} by {{author}}]({{formats_url}}) (checked {{formats_checked}})
 
 {{/if}}
 [Search Amazon for {{title}} by {{author}}]({{editions_url}})

@@ -252,7 +252,7 @@ dViews = {
         # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; top_ten
         # and multiple are 'yes' or empty, so a report's {{#if}} can pick those books out for its short indexes.
         ("view_books_most_recommended", "Each book with its ranking points, the lists that chose it and a search for it on Amazon, the highest ranked first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.contributors, b.year, b.first_published, "
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.contributors, b.year, b.first_published, b.listed_formats, b.formats_url, b.formats_checked, "
          "printf('%%.1f', b.points) AS points, b.sources, b.standing, (SELECT count(*) FROM books) AS books, "
          "CASE WHEN b.standing <= 10 THEN 'yes' END AS top_ten, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
          "printf('%%04d', b.standing) AS standing_order, %s AS lists, "
@@ -271,8 +271,8 @@ dViews = {
         countView("view_writers_by_country", "Each country the writers are citizens of, with how many writers, most first.", "writers", "country", "country"),
         # MORE VIEWS (12 December 2026, Jamal: make sure "the 2026BookRecommendations.db [has] suitable views defined for
         # useful info"): where to get each book, its writers, and what the catalogs did not find.
-        ("view_where_to_get_books", "Each book with its e-book access, its Internet Archive copy, and searches for it at libraries, Libro.fm and OverDrive.",
-         "SELECT title, author, coalesce(nullif(ebook_access, ''), '(none found)') AS ebook_access, archive_url, library_search, librofm_search, overdrive_search "
+        ("view_where_to_get_books", "Each book with recorded format evidence, its e-book access and library or audiobook searches.",
+         "SELECT title, author, listed_formats, formats_url, formats_checked, coalesce(nullif(ebook_access, ''), '(unknown)') AS ebook_access, archive_url, library_search, librofm_search, overdrive_search "
          "FROM books ORDER BY title COLLATE NOCASE"),
         ("view_books_with_writers", "Each book with its writers and what each writer is known for.",
          "SELECT b.title, w.name AS writer, w.description, w.country FROM books b %s ORDER BY b.title COLLATE NOCASE, w.name COLLATE NOCASE"

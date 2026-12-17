@@ -60,6 +60,11 @@ the noise check looks for the words again, not only headings; the writers index 
 name; a database not yet packed is not a failure, since DbDo's build packs it; "place" replaces "display position";
 the sources section groups each source with its own lists.
 
+CLAUDE3 (16 December 2026, night): ChatGPT5's builder is the base. Accepted: The Independent restored (ChatGPT read
+the primary article: a December 12 culture-desk selection of 18 books of 2026 by named critics, which meets criteria 2
+and 3); listed_formats, formats_url and formats_checked, with their checks; the sharper topics; the coverage sentence;
+source subheadings. Changed: format check dates are written out on the page, as source dates are.
+
     scripts\makeBestBooks2026 [--due]
 
 The log goes to logs\DbDo-makeBestBooks2026-<stamp>.log. Exit code 0, or 1 when the database could not be built.
@@ -74,14 +79,14 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.4.0"
+sPageVersion = "v1.5.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
 
 dSpecs = {
     "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
-               "published", "pages", "isbn", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
+               "published", "pages", "isbn", "listed_formats", "formats_url", "formats_checked", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
                "overdrive_search", "library_search", "open_library", "google_books"],
               ["title", "author"], ["title", "author"]),
     "lists": (["publication", "name", "year", "selections", "tier"], ["publication", "name", "year"], ["publication", "name", "year"]),
@@ -95,10 +100,11 @@ dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE
           "points": "REAL", "sources": "INTEGER", "standing": "INTEGER", "tier": "INTEGER",
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
+          "listed_formats": "TEXTLINE", "formats_url": "TEXTURL", "formats_checked": "TEXTDATE",
           "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL",
           "overdrive_search": "TEXTURL", "pages": "INTEGER", "published": "TEXTLINE", "wikidata": "TEXTLINE", "wikipedia": "TEXTURL"}
 dKinds = {"on_list": "A list that named this book among the year's best; the link's notes give its rank when the list numbers its books.",
-          "written_by": "A writer of this book, as Open Library names them."}
+          "written_by": "A writer of this book, as the selecting source credits them."}
 dEbookAccess = {"public": "free to read", "borrowable": "borrowable", "printdisabled": "for print-disabled readers", "no_ebook": "none"}
 
 dDescriptions = {
@@ -114,6 +120,9 @@ dDescriptions = {
     ("books", "topic"): "What the book is about, in a few words.",
     ("books", "summary"): "A short original description for the public database. A linked catalog may have a fuller publisher description.",
     ("books", "publisher"): "Its publisher.",
+    ("books", "listed_formats"): "Selected digital or large-print formats listed by a publisher or library; blank means not checked, not unavailable. This is not a screen reader accessibility test.",
+    ("books", "formats_url"): "The publisher or library record supporting the listed formats.",
+    ("books", "formats_checked"): "The date the linked format evidence was checked.",
     ("books", "contributors"): "Illustrators or editors specifically credited by a source, with their roles; separate from authors.",
     ("books", "translation"): "Who translated it, and from what language, for a book first written in another.",
     ("books", "year"): "The year of the lists that chose it.",
@@ -225,11 +234,14 @@ An accessible guide to the books chosen by year-end best-books lists of 2026, ra
 
 The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
 
-This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+<<COVERAGE>>
+
+Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
 - [How Books Were Chosen and Ranked](#method)
+- [The sources](#sources)
 - [The Top Ten](#top-ten)
 - [Chosen by More Than One Source](#more-than-one)
 {{#each groups}}
@@ -242,7 +254,7 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 
 <<CRITERIA>>
 
-### The sources
+### The sources {#sources}
 
 <<SOURCES>>
 
@@ -298,6 +310,12 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 **Contributors:** {{contributors}}
 
 {{/if}}
+{{#if listed_formats}}
+**Listed formats:** {{listed_formats}}
+
+[Format evidence for {{title}} by {{author}}]({{formats_url}}) (checked {{formats_checked}})
+
+{{/if}}
 [Search Amazon for {{title}} by {{author}}]({{editions_url}})
 
 {{/each}}
@@ -347,6 +365,13 @@ FROM books
 WHERE ebook_access IN ('free to read', 'borrowable', 'for print-disabled readers') OR google_ebook = 'yes'
 ORDER BY title COLLATE NOCASE;
 """,
+    "Listed-Digital-Editions.sql": """-- Listed-Digital-Editions.sql -- formats explicitly listed by a publisher or library; not an accessibility guarantee.
+
+SELECT title, author, listed_formats, formats_url, formats_checked, standing
+FROM books
+WHERE coalesce(listed_formats, '') <> ''
+ORDER BY standing;
+""",
     "Translated-Books.sql": """-- Translated-Books.sql -- the books first written in another language, with who translated them.
 
 SELECT title, author, translation, genre
@@ -375,7 +400,7 @@ A source is one publication's year-end selection of the best books, however many
 
 1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a documented year-end sales tally from an established measurer of book sales.
 2. **Year-end.** It is the publication's own selection of the best books of %(year)s, published at the end of that year.
-3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count.
+3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count. An article framed for holiday reading or gifts qualifies only if it explicitly presents the publication's own independent year-end editorial selections.
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
 5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
@@ -453,6 +478,12 @@ def validateSelection(lSources, lLists, lPicks, lBooks=None):
             raise ValueError("duplicate or blank book key")
         observed = set().union(*dWorks.values())
         if observed != set(lKeys): raise ValueError("books and picks do not match: %s" % (observed.symmetric_difference(lKeys),))
+        for d in lBooks:
+            lsFormat = [d.get(k, "").strip() for k in ("listed_formats", "formats_url", "formats_checked")]
+            if any(lsFormat):
+                if not all(lsFormat) or not lsFormat[1].startswith("https://") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lsFormat[2]):
+                    raise ValueError("incomplete format evidence: %s" % (bookKey(d),))
+                time.strptime(lsFormat[2], "%Y-%m-%d")
     return dMembers
 
 
@@ -509,7 +540,7 @@ def sourceMarkdown(lSources, lLists, lPicks):
     dates written out, so a reader moving by paragraph meets a source, its coverage and its lists together."""
     def dateText(s):
         return time.strftime("%d %B %Y", time.strptime(s, "%Y-%m-%d")).lstrip("0")
-    lines = ["This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full; "
+    lines = ["This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full for eligible works; "
              "some publications have more lists not yet recorded, as each says. Points use each publication's full selection, "
              "so the results may change as more lists are added.", ""]
     for d in sorted(lSources, key=lambda d: re.sub(r"^the\s+", "", d["publication"], flags=re.I).casefold()):
@@ -519,7 +550,8 @@ def sourceMarkdown(lSources, lLists, lPicks):
         iExcluded = sum(int(l.get("excluded") or 0) for l in lMine)
         coverage = "Recorded here: %s of its %s." % (kbCore.plural(n, "book").replace(" books", "").replace(" book", ""), kbCore.plural(int(d["size"]), "book"))
         if iExcluded: coverage = coverage[:-1] + ", with %s left out as not eligible." % kbCore.plural(iExcluded, "book")
-        lines.extend(["**%s.** %s %s %s Checked %s." % (pub, d["basis"], d["size_basis"], coverage, dateText(d["checked"])), ""])
+        lines.extend(["#### %s {#%s}" % (pub, anchorOf("source", pub)), "",
+                      "%s %s %s Checked %s." % (d["basis"], d["size_basis"], coverage, dateText(d["checked"])), ""])
         if d["url"] not in {l["url"] for l in lMine}:
             lines.append("- [%s: how the selection was made](%s)" % (pub, d["url"]))
         for l in lMine:
@@ -561,12 +593,22 @@ def placeText(nPlace):
     return ("%d" % nPlace) if nPlace == int(nPlace) else ("%.1f" % nPlace)
 
 
+def coverageText(oDb):
+    """One concise, computed coverage statement for the public page and report."""
+    iSources = oDb.execute("SELECT count(DISTINCT publication) FROM lists WHERE year = ?", (iYear,)).fetchone()[0]
+    iLists = oDb.execute("SELECT count(*) FROM lists WHERE year = ?", (iYear,)).fetchone()[0]
+    iBooks = oDb.execute("SELECT count(*) FROM books WHERE year = ?", (iYear,)).fetchone()[0]
+    iFormats = oDb.execute("SELECT count(*) FROM books WHERE year = ? AND coalesce(listed_formats, '') <> ''", (iYear,)).fetchone()[0]
+    return ("Coverage: %s from %s across %s. Dated format evidence is included for %s; other books have not been checked for formats in this guide."
+            % (kbCore.plural(iBooks, "book"), kbCore.plural(iSources, "publication"), kbCore.plural(iLists, "list"), kbCore.plural(iFormats, "book")))
+
+
 def writePage(oKb, oDb, sPath, sSourcesMd):
     """THE PUBLIC PAGE (16 December 2026, Jamal: "I want both BestBooks2026.db ... and BestBooks2026 as a GH page"),
     written from the database just built, so the two always agree. Same order and wording as the round-up report,
     plus an index of every writer, co-authors included, which a report of one table cannot make."""
     lRows = [dict(zip([c[0] for c in oCur.description], r)) for oCur in [oDb.execute(
-        "SELECT prime, title, subtitle, author, genre, publisher, topic, translation, contributors, first_published, points, sources, standing, url "
+        "SELECT prime, title, subtitle, author, genre, publisher, topic, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked "
         "FROM books WHERE year = ? ORDER BY standing", (iYear,))] for r in oCur.fetchall()]
     dChosen, dWriters = {}, {}
     for sPrime, sPub, sList, sNotes in oDb.execute(
@@ -590,22 +632,23 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "The Best Books of %d is an accessible guide to the books chosen by year-end best-books lists of %d, ranked by an open method. "
              "It is prepared by Jamal Mazrui for use with DbDo, a database program made for people who use a screen reader." % (iYear, iYear), "",
              "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.", "",
-             "This guide covers **%s**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, "
+             coverageText(oDb), "",
+             "Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, "
              "highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, "
              "**Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; "
              "the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. "
-             "Appendixes list every book by title and every writer by surname. Titles ignore a leading \"A\", \"An\" or \"The\"; all sorting ignores case." % kbCore.plural(iBooks, "book"), "",
-             "BestBooks%d.db is the companion database for DbDo, distributed through the [DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/), "
+             "For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and every writer by surname. Titles ignore a leading \"A\", \"An\" or \"The\"; all sorting ignores case.", "",
+             "BestBooks%d.db is the companion database for DbDo, distributed through the [BestBooks2026 in the DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/#db-bestbooks2026), "
              "for searching, sorting and keeping a reading list." % iYear, "",
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
-             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The Top Ten](#top-ten)", "- [Chosen by More Than One Source](#more-than-one)"]
+             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten](#top-ten)", "- [Chosen by More Than One Source](#more-than-one)"]
     dCount = dict((s, sum(1 for d in lRows if d["genre"] == s)) for s in lsGenres)
     for s in lsGenres: lsOut.append("- [%s (%d)](#%s)" % (s, dCount[s], anchorOf("kind", s)))
     lsOut += ["- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", "",
               "## How Books Were Chosen and Ranked {#method}", "", sCriteria % {"year": iYear}, "",
-              "### The sources", "", sSourcesMd, "",
+              "### The sources {#sources}", "", sSourcesMd, "",
               "## The Top Ten {#top-ten}", ""]
     for d in lRows[:10]:
         lsOut.append("%d. [%s](#%s), by %s (%s points)" % (d["standing"], d["title"], anchorOf("book", d["title"]), d["author"], ("%.1f" % d["points"])))
@@ -621,6 +664,10 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
                       "**Points:** %.1f, from %s; place %d of %d" % (d["points"], kbCore.plural(d["sources"], "source"), d["standing"], iBooks), ""]
             for sLabel, sField in (("Earlier English edition", "first_published"), ("Publisher", "publisher"), ("Subtitle", "subtitle"), ("Topic", "topic"), ("Translation", "translation"), ("Contributors", "contributors")):
                 if d[sField]: lsOut += ["**%s:** %s" % (sLabel, d[sField]), ""]
+            if d["listed_formats"]:
+                lsOut += ["**Listed formats:** %s" % d["listed_formats"], "",
+                          "[Format evidence for %s by %s](%s) (checked %s)" % (d["title"], d["author"], d["formats_url"],
+                              time.strftime("%d %B %Y", time.strptime(d["formats_checked"], "%Y-%m-%d")).lstrip("0")), ""]
             lsOut += ["[Search Amazon for %s by %s](%s)" % (d["title"], d["author"], d["url"].replace("i=digital-text", "i=stripbooks")), ""]
     lsOut += ["## Appendix A: Books by Title {#appendix-a}", ""]
     for d in sorted(lRows, key=lambda d: titleKey(d["title"])):
@@ -736,6 +783,9 @@ def build(oKb, bOffline=False):
             dBook["topic"], (" Translated " + dBook["translation"] + ".") if dBook["translation"] else "",
             (" It is on %s." % kbCore.plural(len(lsMine), "list")) if len(lsMine) > 1 else "", "\n".join(lsOn))
         if dBook.get("contributors"): sNotes += "\n\n## Contributors\n\n" + dBook["contributors"]
+        if dBook.get("listed_formats"):
+            sNotes += "\n\n## Listed formats\n\n%s; [format evidence](%s), checked %s. A listing is not a test of accessibility." % (
+                dBook["listed_formats"], dBook["formats_url"], dBook["formats_checked"])
         dMore = dFacts.get((dBook["title"], dBook["author"]), {})
         dScore = dScores[(dBook["title"].strip().casefold(), dBook["author"].strip().casefold())]
         sNotes += "\n\n## Points\n\n%.1f points from %s:\n\n%s" % (dScore["points"], kbCore.plural(dScore["sources"], "source"), "\n".join(
@@ -751,6 +801,7 @@ def build(oKb, bOffline=False):
             "title": dBook["title"], "subtitle": dBook["subtitle"], "author": dBook["author"], "category": dBook["category"], "genre": sGenre,
             "topic": dBook["topic"], "summary": dBook["topic"], "publisher": dBook["publisher"], "translation": dBook["translation"], "contributors": dBook.get("contributors", ""), "year": int(sYear),
             "first_published": dBook.get("first_published", ""), "points": dScore["points"], "sources": dScore["sources"],
+            "listed_formats": dBook.get("listed_formats", ""), "formats_url": dBook.get("formats_url", ""), "formats_checked": dBook.get("formats_checked", ""),
             "published": dMore.get("published", ""), "pages": dMore.get("pages") or None, "isbn": dMore.get("isbn", ""),
             "ebook_access": sAccess, "google_ebook": dMore.get("google_ebook", ""), "archive_url": dMore.get("archive_url", ""),
             "audio_search": searchUrl("https://www.audible.com/search?keywords=", dBook["title"], dBook["author"]),
@@ -789,7 +840,7 @@ def build(oKb, bOffline=False):
         "metadataStatus": ("Offline build: only cached catalog responses, if present; missing facts are unknown, not evidence of unavailability."
                            if bOffline else "Catalog enrichment attempted; missing facts are unknown, not evidence of unavailability."),
         "source": "; ".join(d["publication"] for d in lSources),
-        "sourceUrl": lSources[0]["url"],
+        "sourceUrl": "https://JamalMazrui.github.io/BestBooks2026/",
     })
     oKb.index(oDb, "books", "book_id", ["title", "subtitle", "author", "topic", "genre", "publisher", "summary", "contributors"], "bm25(10.0, 4.0, 6.0, 3.0, 2.0, 1.0, 1.0, 3.0)",
               ["memoir", "translated", "\"science fiction\""], ["title", "author"])
@@ -800,14 +851,14 @@ def build(oKb, bOffline=False):
         iFound = len(oDb.execute("\n".join(s for s in sText.splitlines() if not s.startswith("--"))).fetchall())
         oKb.log("SAVED SEARCH %s: %s" % (sName, kbCore.plural(iFound, "row")))
         # The searches on the lists must find rows; those on gathered facts may not, when the sources did not answer.
-        if iFound == 0 and sName in ("Accessible-Editions.sql", "Writers-With-Awards.sql"): setEmptySearches.add(sName)
+        if iFound == 0 and sName in ("Accessible-Editions.sql", "Writers-With-Awards.sql", "Listed-Digital-Editions.sql"): setEmptySearches.add(sName)
         elif iFound == 0: raise ValueError("the saved search %s finds nothing in the new database" % sName)
     # THE ROUND-UP'S METHOD AND SOURCES: the same words as the public page, from sCriteria and lists.tsv.
     sSources = sourceMarkdown(lSources, lLists, lPicks)
     sReport = "Report-Best-Books-of-%d.md" % iYear
     dOutputs = dict(dCompanions)
     if sReport in dOutputs:
-        dOutputs[sReport] = dOutputs[sReport].replace("<<CRITERIA>>", sCriteria % {"year": iYear}).replace("<<SOURCES>>", sSources)
+        dOutputs[sReport] = dOutputs[sReport].replace("<<CRITERIA>>", sCriteria % {"year": iYear}).replace("<<SOURCES>>", sSources).replace("<<COVERAGE>>", coverageText(oDb))
     for sName, sText in sorted(dOutputs.items()):
         # A SAVED SEARCH ON GATHERED FACTS IS SHIPPED ONLY WHEN IT FINDS SOMETHING (12 December 2026): the template check
         # fails a saved search with no rows, as it should, and on the first real build no book of 2026 had an
@@ -839,7 +890,7 @@ def build(oKb, bOffline=False):
                 raise ValueError("the finished database failed its integrity check")
             if oChecked.execute("SELECT count(*) FROM view_books_most_recommended").fetchone()[0] != iBooks:
                 raise ValueError("the report view does not cover every book")
-            oChecked.execute("SELECT contributors FROM view_books_most_recommended LIMIT 1")
+            oChecked.execute("SELECT contributors, listed_formats, formats_url, formats_checked FROM view_books_most_recommended LIMIT 1")
             # PACKING MAY COME LATER (Claude2): kbCore packs the template's files only when the kit's column types are
             # on this computer; otherwise DbDo's build packs them with describeFields, so no files table yet is not a
             # failure. A files table without the report is.
