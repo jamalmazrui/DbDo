@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, afternoon -- TechTraining adds NFB's Access On
+
+- **70 Access On episodes are in TechTraining.** The technology podcast of the National Federation of the Blind, hosted by Jonathan Mosen, now has its episodes that teach, review or demonstrate, from November 2024 to December 2026, so the database holds 1,237 presentations. Each plays with Alt+Shift+P, is in the Access On series, and links its transcript where NFB publishes one. News roundups, vendor showcases and listener-feedback episodes are left out, as the directory leaves out material that does not teach.
+- **BlindCreations has three more creators.** Brandon Biggs, whose Audiom map viewer is now among the apps; Robin Christopherson, host of the Dot to Dot podcast; and Debbie Hazelton, host of ACB Radio's On the Inside Track. The database now holds 155 creators and 217 apps.
+
 ## 17 December 2026 -- BestBooks2026, all of TIME's 100
 
 - **TIME's whole selection.** All 100 of TIME's must-read books of 2026 are in, not just its two top tens, so the database holds 262 books on 20 lists. TIME still counts as one source; its top tens rank first and the other 80 share the places after them.
