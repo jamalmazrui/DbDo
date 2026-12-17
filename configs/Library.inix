@@ -208,20 +208,21 @@ licenseUrl=https://creativecommons.org/licenses/by-sa/3.0/
 source=The Lahman Baseball Database (SABR), with the Chadwick Baseball Databank
 sourceUrl=https://sabr.org/lahman-database/
 
-[BestBooks]
+[BestBooks2026]
 ; ADDED 12 December 2026 (Jamal: "enhance this from ChatGPT as an optional public db", with ChatGPT's
-; 2026BookRecommendations.db). scripts\makeBestBooks builds it from data\BestBooks. It records which books Publishers
+; 2026BookRecommendations.db). scripts\makeBestBooks2026 builds it from data\BestBooks2026. It records which books Publishers
 ; Weekly and TIME named the best of the year, with links to their lists, and holds none of their text: the topics and
-; notes were written for it. Jamal asked for it as a public database, which is his approval.
-title=BestBooks
+; notes were written for it. Jamal asked for it as a public database, which is his approval. RENAMED BestBooks2026 on 16
+; December 2026 (Jamal: "rename BestBooks to BestBooks2026 throughout Homer"), and ranked.
+title=BestBooks2026
 kind=knowledge base
 offer=extra
 ship=
-summary=The books Publishers Weekly and TIME named the best of the year, each linked to the lists that chose it, with a status to keep your own reading list.
+summary=The books Publishers Weekly and TIME named the best of 2026, ranked by an open method and each linked to the lists that chose it, with a status to keep your own reading list.
 approved=2026-12-12
 approvedBy=Jamal Mazrui
 terms=Jamal Mazrui's request of 12 December 2026; the lists' choices are facts, linked to their publishers' pages
-scope=Titles, authors, publishers, translators, short topics and the lists that chose each book, with links to the lists; each book's catalog facts and e-book access from Open Library and Google Books; each writer's facts from Open Library and Wikidata (public domain) and the opening of their Wikipedia article (CC BY-SA 4.0, credited)
+scope=Titles, authors, publishers, translators, short topics and the lists that chose each book, with links to the lists; each book's catalog facts and e-book access from Open Library and Google Books; each writer's facts from Open Library and Wikidata (public domain) and the opening of their Wikipedia article (CC BY-SA 4.0, credited); each book's ranking points by the method its round-up report explains; and its publisher's description, credited, which stays the publisher's
 license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Publishers Weekly's Best Books lists and TIME's lists of the best books of the year

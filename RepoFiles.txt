@@ -150,12 +150,12 @@ scripts/makeAmericanPlaces.py
 # kept here: see LocalFiles.txt.
 scripts/makeMLB.cmd
 scripts/makeMLB.py
-# BestBooks (12 December 2026): makeBestBooks builds the template from ChatGPT's lists of the year's best books, kept in
-# data/BestBooks, which travel with it.
-data/BestBooks/
+# BestBooks2026 (12 December 2026): makeBestBooks2026 builds the template from ChatGPT's lists of the year's best books, kept in
+# data/BestBooks2026, which travel with it.
+data/BestBooks2026/
 scripts/bookFacts.py
-scripts/makeBestBooks.cmd
-scripts/makeBestBooks.py
+scripts/makeBestBooks2026.cmd
+scripts/makeBestBooks2026.py
 # Awards (4 December 2026): makeAwards builds ArtAwards, BookAwards, FilmAwards, MusicAwards and SportsAwards from the
 # source lists in data/Awards,
 # which travel with it; the Wikidata answers it keeps in data/Awards/cache stay here: see LocalFiles.txt.

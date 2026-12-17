@@ -1,10 +1,10 @@
-﻿; BestBooks.inix -- how this database opens, and how each table is heard.
+﻿; BestBooks2026.inix -- how this database opens, and how each table is heard.
 ;
 ; BESTBOOKS. The books Publishers Weekly and TIME named the best of the year. The window opens on books, by title. The
 ; question mark reads a book's topic and the lists that chose it; Enter lists those lists, and Backspace comes back.
 ; Control+Shift+U opens a Kindle search for the book. Set status, or mark the books you want, to keep a reading list.
 ;
-; scripts\makeBestBooks in DbDo's development folder builds this database and writes this file.
+; scripts\makeBestBooks2026 in DbDo's development folder builds this database and writes this file.
 
 [Database]
 ; A REFERENCE DATABASE: rebuilt from the lists, so the copy DbDo opens follows each newer build.

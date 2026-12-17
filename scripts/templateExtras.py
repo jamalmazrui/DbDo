@@ -50,7 +50,7 @@ dChoices = {
     "BlindCreations": {"table": "apps", "category": "platform"},
     "BlindVibeCoding": {"table": "prompts", "category": "task", "number": "words"},
     "BlindSkills": {"table": "lessons", "category": "skill", "number": "minutes"},
-    "BestBooks": {"table": "books", "category": "genre", "number": "year"},
+    "BestBooks2026": {"table": "books", "category": "genre", "number": "year"},
     "BookAwards": {"table": "books", "category": "genre", "number": "year"},
     "BookTrail": {"table": "books", "category": "status"},
     "ContactTrail": {"table": "contacts", "category": "state"},

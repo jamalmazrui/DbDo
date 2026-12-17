@@ -32,7 +32,7 @@ shows what to fix. A template with no entry here has its tables and columns logg
 
 import os
 
-sVersion = "1.5.0 (13 December 2026): BestBooks' most recommended books, for the year's round-up"
+sVersion = "1.5.0 (13 December 2026): BestBooks2026' most recommended books, for the year's round-up"
 ViewPrefix = "view_"
 
 
@@ -240,7 +240,7 @@ dViews = {
          "ORDER BY p.population DESC, p.name COLLATE NOCASE, m.map_id" % viaMap("places", "near", "places", "p", "n")),
     ],
 
-    "BestBooks": [
+    "BestBooks2026": [
         countView("view_books_by_genre", "Each genre, such as Mystery or Nonfiction, with how many of the year's best books are in it, most first.",
                   "books", "genre", "genre"),
         ("view_books_by_list", "Each list with how many books it chose, most first.",
@@ -249,12 +249,17 @@ dViews = {
         # THE ROUND-UP'S VIEW (13 December 2026): each book with its lists counted and named, and a link to Amazon's Books
         # search for its title and author, which lists every edition -- hardcover, paperback, Kindle and audiobook -- where
         # the url DbDo keeps is the Kindle search. Report-Best-Books-of-2026.md reads it.
-        ("view_books_most_recommended", "Each book with the lists that chose it and a link to all its editions on Amazon, the most recommended first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.year, %s AS lists, "
+        # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; top_ten
+        # and multiple are 'yes' or empty, so a report's {{#if}} can pick those books out for its short indexes.
+        ("view_books_most_recommended", "Each book with its ranking points, the lists that chose it and a search for it on Amazon, the highest ranked first.",
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.year, b.first_published, "
+         "printf('%%.1f', b.points) AS points, b.sources, b.standing, (SELECT count(*) FROM books) AS books, "
+         "CASE WHEN b.standing <= 10 THEN 'yes' END AS top_ten, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
+         "printf('%%04d', b.standing) AS standing_order, %s AS lists, "
          "(SELECT group_concat(chosen, '; ') FROM (SELECT l.publication || ', ' || l.name || CASE WHEN m.notes LIKE 'number %%' THEN ', ' || m.notes ELSE '' END AS chosen "
          "FROM maps m JOIN lists l ON l.prime = m.prime2 WHERE m.tbl1 = 'books' AND m.prime1 = b.prime AND m.kind = 'on_list' AND m.tbl2 = 'lists' "
          "ORDER BY l.publication, l.name)) AS chosen_by, replace(b.url, 'i=digital-text', 'i=stripbooks') AS editions_url "
-         "FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE" % mapCount("books", "on_list", "lists", "b")),
+         "FROM books b ORDER BY b.standing, b.title COLLATE NOCASE" % mapCount("books", "on_list", "lists", "b")),
         ("view_books_on_most_lists", "Each book with how many lists chose it, most first.",
          "SELECT b.title, b.author, b.genre, %s AS lists FROM books b ORDER BY lists DESC, b.title COLLATE NOCASE"
          % mapCount("books", "on_list", "lists", "b")),

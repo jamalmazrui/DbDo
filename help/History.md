@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 16 December 2026, evening -- BestBooks2026, ranked
+
+- **BestBooks is now BestBooks2026.** The database is named for its year, so next year's can sit beside it. The build moves the old BestBooks folders aside, keeping the catalogs' saved answers, so nothing is asked for again.
+- **Every book has points, by an open method.** A source counts only if it meets five written criteria: a serious publication or sales tally, its own year-end selection, its own judgment, lists anyone can check, and complete records. Each qualifying source gives a book up to 100 points: 50 for being chosen, and up to 50 more by its place in that source's selection. A book's points are the sum over its sources, and its standing is its place among all the books. New fields: points, sources, standing and first published.
+- **The Best Books of 2026 report explains itself.** It says how sources were chosen and books ranked, lists the sources with links, and adds the top ten and the books chosen by more than one source. Within each kind of book, the books come in ranked order. Each entry ends with "Search Amazon for" the book, which is what the link does. The report no longer reprints publishers' descriptions; the summary field keeps them.
+- **The same guide is a web page.** Each build also writes BestBooks2026.md, the public page, from the database it just built, so the two always agree.
+- **Fixes to the books.** The School of Night's topic, The Song of Stork and Dromedary's translator, the first edition date of Padma's All American (2025), and a co-author's name that kept a stray comma.
+
 ## 16 December 2026 -- More books described
 
 - **Apple Books fills in the best books' descriptions.** The first build gave only 17 of the 106 best books their publisher's description, because Google Books refuses a computer that asks without a key, and Open Library describes only some works. When neither has one, BestBooks now asks Apple Books' store, which needs no key, and takes the description only when the title and the author's surname both match. Its log now says how many books have a description.

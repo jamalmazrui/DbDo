@@ -7,7 +7,7 @@ description: The books you marked or want to read, by genre, with what each is a
 ---
 # My Reading List
 
-Prepared {{today}} from BestBooks.
+Prepared {{today}} from BestBooks2026.
 
 {{#each groups}}
 ## {{key}}

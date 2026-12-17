@@ -711,16 +711,38 @@ if exist "!sHere!scripts\makeAmericanPlaces.py" (
   echo AmericanPlaces: exit code !iPlaces!>> "!log!"
   if not "!iPlaces!"=="0" echo AmericanPlaces.db was not built; its log in logs names why. The build goes on.
 )
-rem BESTBOOKS (12 December 2026, Jamal: "enhance this from ChatGPT as an optional public db"). makeBestBooks fills
-rem templates\BestBooks\BestBooks.db from data\BestBooks: the books Publishers Weekly and TIME named the best of the
+rem BESTBOOKS BECAME BESTBOOKS2026 (16 December 2026, Jamal: "rename BestBooks to BestBooks2026 throughout Homer").
+rem Unpacking the zip adds the new names but leaves the old ones, so the build moves them aside here, before the builder
+rem runs: the catalogs' cache moves to data\BestBooks2026\cache, so no answer is asked for again; the old template folder,
+rem data folder and builder scripts move to notes\retired. Each move is logged. A copy in a user's own data folder is
+rem theirs, and nothing here touches it.
+if exist "data\BestBooks\cache" if not exist "data\BestBooks2026\cache" (
+  if not exist "data\BestBooks2026" mkdir "data\BestBooks2026"
+  move "data\BestBooks\cache" "data\BestBooks2026\cache" >nul
+  echo Moved data\BestBooks\cache to data\BestBooks2026\cache: exit code !errorlevel!>> "!log!"
+)
+for %%f in (templates\BestBooks data\BestBooks) do if exist "%%f" (
+  if not exist "notes\retired\BestBooks" mkdir "notes\retired\BestBooks"
+  if /i "%%f"=="templates\BestBooks" (set "sOld=notes\retired\BestBooks\templates") else (set "sOld=notes\retired\BestBooks\data")
+  if exist "!sOld!" rd /s /q "!sOld!"
+  move "%%f" "!sOld!" >nul
+  echo Retired %%f into !sOld!: exit code !errorlevel!>> "!log!"
+)
+for %%F in (makeBestBooks.py makeBestBooks.cmd) do if exist "!sHere!scripts\%%F" (
+  if not exist "notes\retired\BestBooks" mkdir "notes\retired\BestBooks"
+  move /y "!sHere!scripts\%%F" "notes\retired\BestBooks\%%F" >nul
+  echo Retired scripts\%%F: makeBestBooks2026 builds BestBooks2026.db now.>> "!log!"
+)
+rem BESTBOOKS (12 December 2026, Jamal: "enhance this from ChatGPT as an optional public db"). makeBestBooks2026 fills
+rem templates\BestBooks2026\BestBooks2026.db from data\BestBooks2026: the books Publishers Weekly and TIME named the best of the
 rem year, linked to their lists. --due returns at once unless the script, kbCore or a data file changed. It is published
 rem in the library, not shipped by Setup. A failure is reported and logged but does not stop the build.
-if exist "!sHere!scripts\makeBestBooks.py" (
-  echo BestBooks: python scripts\makeBestBooks.py --due>> "!log!"
-  python "!sHere!scripts\makeBestBooks.py" --due
+if exist "!sHere!scripts\makeBestBooks2026.py" (
+  echo BestBooks2026: python scripts\makeBestBooks2026.py --due>> "!log!"
+  python "!sHere!scripts\makeBestBooks2026.py" --due
   set "iBest=!errorlevel!"
-  echo BestBooks: exit code !iBest!>> "!log!"
-  if not "!iBest!"=="0" echo BestBooks.db was not built; its log in logs names why. The build goes on.
+  echo BestBooks2026: exit code !iBest!>> "!log!"
+  if not "!iBest!"=="0" echo BestBooks2026.db was not built; its log in logs names why. The build goes on.
 )
 rem MLB (12 December 2026, Jamal: "Go with MLB.db"). makeMLB fills templates\MLB\MLB.db with Major League Baseball from
 rem 1871 on, the Negro Leagues too, from the Lahman Baseball Database (CC BY-SA 3.0): SABR's newest release, else the

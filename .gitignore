@@ -43,7 +43,7 @@
 !/data/air_quality_pm25_long.csv
 !/data/air_quality_stations.csv
 !/data/Awards/
-!/data/BestBooks/
+!/data/BestBooks2026/
 !/data/BlindVibeCoding/
 !/data/defs.db
 !/data/iris.csv
@@ -124,8 +124,8 @@
 !/scripts/makeBand.py
 !/scripts/makeBeatles.cmd
 !/scripts/makeBeatles.py
-!/scripts/makeBestBooks.cmd
-!/scripts/makeBestBooks.py
+!/scripts/makeBestBooks2026.cmd
+!/scripts/makeBestBooks2026.py
 !/scripts/makeBlindSkills.cmd
 !/scripts/makeBlindSkills.py
 !/scripts/makeBlindVibeCoding.cmd
@@ -271,8 +271,8 @@ templates/AmericanPlaces/AmericanPlaces.db
 data/MLB/
 templates/MLB/MLB.db
 templates/MLB/MLB.db.building
-templates/BestBooks/BestBooks.db.building
-data/BestBooks/cache/
+templates/BestBooks2026/BestBooks2026.db.building
+data/BestBooks2026/cache/
 data/SpeechImpact/cache/
 templates/SpeechImpact/SpeechImpact.db.building
 data/Awards/cache/
