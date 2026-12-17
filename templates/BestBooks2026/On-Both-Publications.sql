@@ -1,4 +1,4 @@
-﻿-- On-Both-Publications.sql -- the books that both Publishers Weekly and TIME chose, the year's surest picks.
+﻿-- On-Both-Publications.sql -- the books that more than one qualifying source chose.
 
 SELECT b.title, b.author, b.genre, b.topic
 FROM books b

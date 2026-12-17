@@ -12,7 +12,9 @@ description: The best books of 2026, as qualifying year-end lists chose them, ra
      criteria and the sources into it from sCriteria and lists.tsv, and the public page says the same. --}}
 An accessible guide to the books chosen by year-end best-books lists of 2026, ranked by an open method, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **First published**, **Publisher**, **Subtitle**, **Topic** and **Translation**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
+
+This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
@@ -31,11 +33,11 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 
 A source is one publication's year-end selection of the best books, however many lists it splits it into. A source counts only if it meets all five of these criteria:
 
-1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a sales tally from an established measurer of book sales.
+1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a documented year-end sales tally from an established measurer of book sales.
 2. **Year-end.** It is the publication's own selection of the best books of 2026, published at the end of that year.
 3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count.
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
-5. **Complete.** Every book in the lists used here is recorded, with its rank when the list numbers its books.
+5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
 A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source.
 
@@ -46,30 +48,50 @@ Each qualifying source gives a book up to 100 points:
 - **50 points for being chosen.** Every book a source chose gets these, whatever its place.
 - **Up to 50 more by its place.** A book's place in the source's whole selection decides these: the top place gets all 50, the bottom place none, and the places between get a share in proportion.
 
-A book's place comes from the source's own order. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection.
+A book's place is calculated from the source's own order; combined places are this guide's convention, not rankings issued by the publication. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on, combining only the lists that have a book at that rank. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection. A work repeated in a lower tier keeps its higher place and does not occupy another slot. An unranked final tier uses all remaining places in the publication’s declared selection, including places for works not imported or excluded for eligibility. Only eligible recorded books receive points. A one-book selection gives that book 100 points.
 
-A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. Books are ranked by points, then by how many sources chose them, then by title. Within each kind of book, the books come in that order, so books with equal points come in title order. The place shown with each book is its place among all the books.
+A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. The place shown with each book is its place among all the recorded books. A top-ten cutoff may split a tie.
 
 ### What "best of 2026" means here
 
-A book is here because a qualifying source chose it as one of the best books of 2026. That is the test; the year of each book's first edition was not checked one by one. A book known to have come out in English before 2026 says so, under **First published**.
+A book is eligible when a qualifying source selected it in its 2026 year-end list and a text-bearing English-language edition exists, including a translation. Books for young readers and graphic works can qualify, but explicitly wordless books do not. This is not a list limited to first publications in 2026. The source lists concern English-language editions; edition dates and language have not yet been checked title by title. A book known to have appeared in English before 2026 says so under **Earlier English edition**. Poetry and other genres can qualify.
 
 ### The sources
 
-**Publishers Weekly.** The book trade's weekly magazine since 1872; its reviews editors choose the list each year. Its editors picked the 150 best books of the year, 50 of them for children and teens; its Top 10 come first, the rest share the places after them.
+This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full; some publications have more lists not yet recorded, as each says. Points use each publication's full selection, so the results may change as more lists are added.
 
-**TIME.** A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. TIME names 100 must-read books each year; its two numbered top-ten lists, fiction and nonfiction, are taken as the head of those 100, side by side.
+**ABC Arts (Australia).** Australia’s national public broadcaster; the annual Arts roundup presents its book critics’ own selections. All eleven selections in the ABC Arts year-end article are included. The article has no numerical ranking. Recorded here: 11 of its 11 books. Checked 16 December 2026.
 
-Two sources qualify so far. Each list below links to the list itself; the lists were checked on 16 December 2026. These are the adult books in each source's selection: Publishers Weekly's poetry, comics and children's lists, and the rest of TIME's 100 must-read books, are not yet included.
+- [ABC Arts (Australia), Best Books of 2026](https://www.abc.net.au/news/2026-12-16/best-books-2026-half-his-age-jennette-mccurdy-kin-tayari-jones/107442950) (11 books)
 
+**The Atlantic.** A national magazine with professional book criticism; its editors chose ten new books for the annual list on December 3. All ten titles are included; the list is not ranked. Recorded here: 10 of its 10 books. Checked 16 December 2026.
+
+- [The Atlantic, The Atlantic 10](https://www.theatlantic.com/books/2026/12/best-books-2026-emma-cline-marlon-james/689457/) (10 books)
+
+**The New Yorker.** The magazine’s editors and critics selected 24 essential reads for its December 2 year-end list. All 24 essentials (12 nonfiction and 12 fiction or poetry) are included; they are alphabetized by author, not ranked. The ongoing All Books collection is not the year-end selection. Recorded here: 24 of its 24 books. Checked 16 December 2026.
+
+- [The New Yorker, The Essential Reads](https://www.newyorker.com/best-books-2026) (24 books)
+
+**Publishers Weekly.** The book trade's weekly magazine since 1872; its reviews editors choose the list each year. All 150 announced titles on thirteen lists were reviewed, including 100 adult and 50 children’s or young-adult selections. Of these, 149 eligible works are ranked; one explicitly wordless picture book (Night Ride) is excluded. The Top 10 precede the other 140 published placements; the declared size remains 150. Recorded here: 149 of its 150 books, with 1 book left out as not eligible. Checked 16 December 2026.
+
+- [Publishers Weekly: how the selection was made](https://best-books.publishersweekly.com/pw/best-books/2026)
 - [Publishers Weekly, Top 10](https://best-books.publishersweekly.com/pw/best-books/2026/top-10) (10 books)
+- [Publishers Weekly, Comics](https://best-books.publishersweekly.com/pw/best-books/2026/comics) (5 books)
 - [Publishers Weekly, Fiction](https://best-books.publishersweekly.com/pw/best-books/2026/fiction) (20 books)
 - [Publishers Weekly, Lifestyle](https://best-books.publishersweekly.com/pw/best-books/2026/lifestyle) (5 books)
+- [Publishers Weekly, Middle Grade](https://best-books.publishersweekly.com/pw/best-books/2026/middle-grade) (15 books)
 - [Publishers Weekly, Mystery](https://best-books.publishersweekly.com/pw/best-books/2026/mystery) (12 books)
 - [Publishers Weekly, Nonfiction](https://best-books.publishersweekly.com/pw/best-books/2026/nonfiction) (25 books)
+- [Publishers Weekly, Picture Books](https://best-books.publishersweekly.com/pw/best-books/2026/picture-books) (19 books; 1 book left out: Night Ride by Christopher Myers is explicitly wordless)
+- [Publishers Weekly, Poetry](https://best-books.publishersweekly.com/pw/best-books/2026/poetry) (5 books)
 - [Publishers Weekly, Religion](https://best-books.publishersweekly.com/pw/best-books/2026/religion) (4 books)
 - [Publishers Weekly, Romance](https://best-books.publishersweekly.com/pw/best-books/2026/romance) (6 books)
 - [Publishers Weekly, Science Fiction, Fantasy and Horror](https://best-books.publishersweekly.com/pw/best-books/2026/sf-fantasy-horror) (8 books)
+- [Publishers Weekly, Young Adult](https://best-books.publishersweekly.com/pw/best-books/2026/young-adult) (15 books)
+
+**TIME.** A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The two complete top-ten lists are included (20 distinct books); all 20 also appear in the 100 must-read collection according to a separate published index. This guide treats the top tens as a joint first tier of the 100; TIME does not publish a combined ranking. The other 80 titles have not yet been imported. Recorded here: 20 of its 100 books. Checked 16 December 2026.
+
+- [TIME: how the selection was made](https://time.com/article/2026/11/17/how-we-chose-100-must-read-books-of-2026/)
 - [TIME, Top 10 Fiction](https://time.com/article/2026/12/11/the-10-best-fiction-books-of-2026/) (10 books)
 - [TIME, Top 10 Nonfiction](https://time.com/article/2026/12/08/the-10-best-nonfiction-books-of-2026/) (10 books)
 
@@ -102,7 +124,7 @@ Two sources qualify so far. Each list below links to the list itself; the lists 
 **Points:** {{points}}, from {{sources}} {{plural sources "source"}}; place {{standing}} of {{books}}
 
 {{#if first_published}}
-**First published:** {{first_published}}
+**Earlier English edition:** {{first_published}}
 
 {{/if}}
 {{#if publisher}}
@@ -119,6 +141,10 @@ Two sources qualify so far. Each list below links to the list itself; the lists 
 {{/if}}
 {{#if translation}}
 **Translation:** {{translation}}
+
+{{/if}}
+{{#if contributors}}
+**Contributors:** {{contributors}}
 
 {{/if}}
 [Search Amazon for {{title}} by {{author}}]({{editions_url}})

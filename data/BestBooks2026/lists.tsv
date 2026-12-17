@@ -1,11 +1,19 @@
-﻿publication	name	year	selections	url	tier
-Publishers Weekly	Fiction	2026	20	https://best-books.publishersweekly.com/pw/best-books/2026/fiction	2
-Publishers Weekly	Mystery	2026	12	https://best-books.publishersweekly.com/pw/best-books/2026/mystery	2
-Publishers Weekly	Romance	2026	6	https://best-books.publishersweekly.com/pw/best-books/2026/romance	2
-Publishers Weekly	Science Fiction, Fantasy and Horror	2026	8	https://best-books.publishersweekly.com/pw/best-books/2026/sf-fantasy-horror	2
-Publishers Weekly	Nonfiction	2026	25	https://best-books.publishersweekly.com/pw/best-books/2026/nonfiction	2
-Publishers Weekly	Religion	2026	4	https://best-books.publishersweekly.com/pw/best-books/2026/religion	2
-Publishers Weekly	Lifestyle	2026	5	https://best-books.publishersweekly.com/pw/best-books/2026/lifestyle	2
-Publishers Weekly	Top 10	2026	10	https://best-books.publishersweekly.com/pw/best-books/2026/top-10	1
-TIME	Top 10 Fiction	2026	10	https://time.com/article/2026/12/11/the-10-best-fiction-books-of-2026/	1
-TIME	Top 10 Nonfiction	2026	10	https://time.com/article/2026/12/08/the-10-best-nonfiction-books-of-2026/	1
+﻿publication	name	year	selections	url	tier	excluded	exclusion_reason
+Publishers Weekly	Fiction	2026	20	https://best-books.publishersweekly.com/pw/best-books/2026/fiction	2	0	
+Publishers Weekly	Mystery	2026	12	https://best-books.publishersweekly.com/pw/best-books/2026/mystery	2	0	
+Publishers Weekly	Romance	2026	6	https://best-books.publishersweekly.com/pw/best-books/2026/romance	2	0	
+Publishers Weekly	Science Fiction, Fantasy and Horror	2026	8	https://best-books.publishersweekly.com/pw/best-books/2026/sf-fantasy-horror	2	0	
+Publishers Weekly	Nonfiction	2026	25	https://best-books.publishersweekly.com/pw/best-books/2026/nonfiction	2	0	
+Publishers Weekly	Religion	2026	4	https://best-books.publishersweekly.com/pw/best-books/2026/religion	2	0	
+Publishers Weekly	Lifestyle	2026	5	https://best-books.publishersweekly.com/pw/best-books/2026/lifestyle	2	0	
+Publishers Weekly	Top 10	2026	10	https://best-books.publishersweekly.com/pw/best-books/2026/top-10	1	0	
+TIME	Top 10 Fiction	2026	10	https://time.com/article/2026/12/11/the-10-best-fiction-books-of-2026/	1	0	
+TIME	Top 10 Nonfiction	2026	10	https://time.com/article/2026/12/08/the-10-best-nonfiction-books-of-2026/	1	0	
+The Atlantic	The Atlantic 10	2026	10	https://www.theatlantic.com/books/2026/12/best-books-2026-emma-cline-marlon-james/689457/	1	0	
+The New Yorker	The Essential Reads	2026	24	https://www.newyorker.com/best-books-2026	1	0	
+Publishers Weekly	Poetry	2026	5	https://best-books.publishersweekly.com/pw/best-books/2026/poetry	2	0	
+Publishers Weekly	Comics	2026	5	https://best-books.publishersweekly.com/pw/best-books/2026/comics	2	0	
+Publishers Weekly	Middle Grade	2026	15	https://best-books.publishersweekly.com/pw/best-books/2026/middle-grade	2	0	
+Publishers Weekly	Picture Books	2026	19	https://best-books.publishersweekly.com/pw/best-books/2026/picture-books	2	1	Night Ride by Christopher Myers is explicitly wordless.
+Publishers Weekly	Young Adult	2026	15	https://best-books.publishersweekly.com/pw/best-books/2026/young-adult	2	0	
+ABC Arts (Australia)	Best Books of 2026	2026	11	https://www.abc.net.au/news/2026-12-16/best-books-2026-half-his-age-jennette-mccurdy-kin-tayari-jones/107442950	1	0	

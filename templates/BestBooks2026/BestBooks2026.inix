@@ -1,6 +1,6 @@
 ﻿; BestBooks2026.inix -- how this database opens, and how each table is heard.
 ;
-; BESTBOOKS. The books Publishers Weekly and TIME named the best of the year. The window opens on books, by title. The
+; BESTBOOKS. The books qualifying year-end lists named the best of the year. The window opens on books, by title. The
 ; question mark reads a book's topic and the lists that chose it; Enter lists those lists, and Backspace comes back.
 ; Control+Shift+U opens a Kindle search for the book. Set status, or mark the books you want, to keep a reading list.
 ;

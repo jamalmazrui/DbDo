@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 16 December 2026, night -- BestBooks2026, five sources
+
+- **Three more sources, and all of Publishers Weekly.** The Atlantic, The New Yorker and ABC Arts in Australia now count, and Publishers Weekly's poetry, comics, picture book, middle grade and young adult lists are in, so the database holds 191 books on 18 lists. One wordless picture book is left out, since it has no text to read.
+- **Illustrators are credited.** A new contributors field names an illustrator or editor a list credits, and searches find it.
+- **Each book's summary is its topic.** The database no longer keeps publishers' descriptions, which are theirs to share, not ours.
+- **The checks are stricter.** The build stops when a list's count does not match its books, when a source is missing its evidence, or when a list names a book twice. The web page is written only after the database is finished and checked.
+
 ## 16 December 2026, evening -- BestBooks2026, ranked
 
 - **BestBooks is now BestBooks2026.** The database is named for its year, so next year's can sit beside it. The build moves the old BestBooks folders aside, keeping the catalogs' saved answers, so nothing is asked for again.

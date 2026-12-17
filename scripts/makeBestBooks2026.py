@@ -1,4 +1,4 @@
-﻿r"""makeBestBooks2026.py -- builds templates\BestBooks2026\BestBooks2026.db: the books that Publishers Weekly and TIME named the best
+﻿r"""makeBestBooks2026.py -- builds templates\BestBooks2026\BestBooks2026.db: the books that qualifying sources named the best
 of the year, each linked to the lists that chose it, with a status field to keep your own reading list.
 
 WHY (12 December 2026, Jamal: "enhance this from ChatGPT as an optional public db", with 2026BookRecommendations.db,
@@ -6,7 +6,7 @@ which ChatGPT made from Publishers Weekly's ten Best Books of 2026 lists and TIM
 10 lists and 110 picks are the data here, in data\BestBooks2026 as three tab-separated files that travel with the repository:
 
     lists.tsv   publication, name, year, selections, url -- one line per published list
-    books.tsv   title, subtitle, author, category, topic, publisher, translation -- one line per book
+    books.tsv   title, subtitle, author, category, topic, publisher, translation, first_published, contributors -- one line per book
     picks.tsv   title, author, publication, list, year, rank -- one line per book on a list; rank only where the
                 list numbers its books (TIME's do, from 10 down to 1; Publishers Weekly's are alphabetical)
 
@@ -48,11 +48,17 @@ script and its data folder with iYear changed. What changed:
       rest of its selection; books.tsv gains first_published, for a book whose first English edition came out before
       the lists' year (Padma's All American, 4 November 2025, by Knopf's own page);
     - every book gets points, sources and standing by the algorithm in scoreBooks, explained in words in sCriteria;
-    - the round-up report no longer reprints publishers' descriptions (the summary field stays in the database, the
-      publisher's, as before); its links say what they are: "Search Amazon for <title> by <author>";
+    - the round-up report no longer reprints publishers' descriptions (the summary field stays in the public database, filled from original topics pending permission for publisher text); its links say what they are: "Search Amazon for <title> by <author>";
     - writePage writes the public page, BestBooks2026.md, from the database just built, into MyPages' pages folder
-      when C:\MyPages sits beside DbDo, so the page and the database never disagree;
+      when C:\MyPages sits beside DbDo, so both products derive from the same records;
     - a co-author line such as "Avital Norman Nathman, with Deborah Wage" splits into two clean names.
+
+CLAUDE2 (16 December 2026, night; Jamal: "fully respond to ChatGPT suggestions"). ChatGPT4's builder is the base:
+its input validation, exclusions, contributors, staged page and metadataStatus fact are kept. Changed here: The
+Independent is not a source (its list is a gift guide, which fails criterion 2, and its page could not be checked);
+the noise check looks for the words again, not only headings; the writers index takes the source's spelling of each
+name; a database not yet packed is not a failure, since DbDo's build packs it; "place" replaces "display position";
+the sources section groups each source with its own lists.
 
     scripts\makeBestBooks2026 [--due]
 
@@ -68,13 +74,13 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.0.0"
+sPageVersion = "v1.4.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
 
 dSpecs = {
-    "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "publisher", "translation", "year", "first_published", "points", "sources", "standing", "status",
+    "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
                "published", "pages", "isbn", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
                "overdrive_search", "library_search", "open_library", "google_books"],
               ["title", "author"], ["title", "author"]),
@@ -85,7 +91,7 @@ dIds = {"books": "book_id", "lists": "list_id", "writers": "writer_id"}
 sCache = os.path.join(sData, "cache")
 dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE", "genre": "TEXTLINE", "name": "TEXTLINE",
           "publication": "TEXTLINE", "publisher": "TEXTLINE", "selections": "INTEGER", "status": "TEXTLINE", "subtitle": "TEXTLINE",
-          "title": "TEXTLINE", "topic": "TEXTLINE", "summary": "TEXTMEMO", "translation": "TEXTLINE", "year": "INTEGER", "first_published": "TEXTLINE",
+          "title": "TEXTLINE", "topic": "TEXTLINE", "summary": "TEXTMEMO", "translation": "TEXTLINE", "contributors": "TEXTLINE", "year": "INTEGER", "first_published": "TEXTLINE",
           "points": "REAL", "sources": "INTEGER", "standing": "INTEGER", "tier": "INTEGER",
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
@@ -96,24 +102,25 @@ dKinds = {"on_list": "A list that named this book among the year's best; the lin
 dEbookAccess = {"public": "free to read", "borrowable": "borrowable", "printdisabled": "for print-disabled readers", "no_ebook": "none"}
 
 dDescriptions = {
-    ("*", ""): ("The books Publishers Weekly and TIME named the best of the year, each linked to the lists that chose it. Mark "
+    ("*", ""): ("The books qualifying year-end lists named the best of the year, each linked to the lists that chose it. Mark "
                 "the ones you want, or set their status, to keep your own reading list; Enter on a book lists its lists."),
     ("books", ""): "Every book on the lists. Enter lists the lists that chose it; Control+P is not needed, but Control+Shift+U opens a Kindle search for it.",
     ("lists", ""): "Every published list of the year's best books. Enter lists its books; Control+Shift+U opens the list itself.",
     ("books", "title"): "The book's title.",
     ("books", "subtitle"): "Its subtitle, when it has one.",
     ("books", "author"): "Its author, or authors, as the list names them.",
-    ("books", "category"): "Fiction or Nonfiction. Control+F2 lists them.",
+    ("books", "category"): "Fiction, Nonfiction, Poetry or another category. Control+F2 lists them.",
     ("books", "genre"): "The Publishers Weekly list it is on, such as Mystery or Romance, else its category. Control+F2 lists them.",
     ("books", "topic"): "What the book is about, in a few words.",
-    ("books", "summary"): "The publisher's description of the book, in the publisher's own words, from Google Books, Open Library or Apple Books.",
+    ("books", "summary"): "A short original description for the public database. A linked catalog may have a fuller publisher description.",
     ("books", "publisher"): "Its publisher.",
+    ("books", "contributors"): "Illustrators or editors specifically credited by a source, with their roles; separate from authors.",
     ("books", "translation"): "Who translated it, and from what language, for a book first written in another.",
     ("books", "year"): "The year of the lists that chose it.",
-    ("books", "first_published"): "When its first English edition came out, for a book first published before the lists' year.",
+    ("books", "first_published"): "A documented English edition before the lists' year; not necessarily the earliest known anywhere.",
     ("books", "points"): "Its ranking points: up to 100 from each qualifying source that chose it, 50 for being chosen and up to 50 more by its place.",
     ("books", "sources"): "How many qualifying sources chose it.",
-    ("books", "standing"): "Its place among all the books by points, 1 the highest.",
+    ("books", "standing"): "Its place among all the books by points, then sources, title and author; 1 is the highest.",
     ("lists", "tier"): "1 for a source's headline list, such as a top ten; 2 for the rest of its selection.",
     ("books", "status"): "Your own reading status: want to read, reading, or read. Control+F2 picks one.",
     ("books", "audio_search"): "An Audible search for the book, to find its audiobook.",
@@ -148,7 +155,7 @@ dDescriptions = {
 dCompanions = {
     "BestBooks2026.inix": """; BestBooks2026.inix -- how this database opens, and how each table is heard.
 ;
-; BESTBOOKS. The books Publishers Weekly and TIME named the best of the year. The window opens on books, by title. The
+; BESTBOOKS. The books qualifying year-end lists named the best of the year. The window opens on books, by title. The
 ; question mark reads a book's topic and the lists that chose it; Enter lists those lists, and Backspace comes back.
 ; Control+Shift+U opens a Kindle search for the book. Set status, or mark the books you want, to keep a reading list.
 ;
@@ -216,7 +223,9 @@ description: The best books of 2026, as qualifying year-end lists chose them, ra
      criteria and the sources into it from sCriteria and lists.tsv, and the public page says the same. --}}
 An accessible guide to the books chosen by year-end best-books lists of 2026, ranked by an open method, gathered with DbDo, a database program made for people who use a screen reader. Prepared {{today}}.
 
-This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **First published**, **Publisher**, **Subtitle**, **Topic** and **Translation**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.
+
+This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
@@ -266,7 +275,7 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 **Points:** {{points}}, from {{sources}} {{plural sources "source"}}; place {{standing}} of {{books}}
 
 {{#if first_published}}
-**First published:** {{first_published}}
+**Earlier English edition:** {{first_published}}
 
 {{/if}}
 {{#if publisher}}
@@ -285,6 +294,10 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 **Translation:** {{translation}}
 
 {{/if}}
+{{#if contributors}}
+**Contributors:** {{contributors}}
+
+{{/if}}
 [Search Amazon for {{title}} by {{author}}]({{editions_url}})
 
 {{/each}}
@@ -301,7 +314,7 @@ This guide covers **{{count}} {{plural count "book"}}**, grouped by kind of book
 - {{author}}: [{{title}}](#{{anchor "book" title}})
 {{/eachSorted}}
 """,
-    "On-Both-Publications.sql": """-- On-Both-Publications.sql -- the books that both Publishers Weekly and TIME chose, the year's surest picks.
+    "On-Both-Publications.sql": """-- On-Both-Publications.sql -- the books that more than one qualifying source chose.
 
 SELECT b.title, b.author, b.genre, b.topic
 FROM books b
@@ -317,7 +330,7 @@ FROM writers w
 WHERE coalesce(w.awards, '') <> ''
 ORDER BY w.name COLLATE NOCASE;
 """,
-    "Ranked-Lists.sql": """-- Ranked-Lists.sql -- TIME's numbered lists, best first: each list, its rank and its book.
+    "Ranked-Lists.sql": """-- Ranked-Lists.sql -- numbered lists, best first: each list, its rank and its book.
 
 SELECT l.name AS list, CAST(substr(m.notes, 8) AS INTEGER) AS rank, b.title, b.author
 FROM maps m
@@ -326,8 +339,8 @@ JOIN books b ON b.prime = m.prime1
 WHERE m.kind = 'on_list' AND m.notes LIKE 'number %'
 ORDER BY l.name, rank;
 """,
-    "Accessible-Editions.sql": """-- Accessible-Editions.sql -- the books with a digital edition a blind reader can get: the Internet Archive's copy
--- (free, borrowable, or for print-disabled readers), or an e-book Google sells. Each row says which.
+    "Accessible-Editions.sql": """-- Accessible-Editions.sql -- possible digital editions: the Internet Archive's copy
+-- (free, borrowable, or for print-disabled readers), or an e-book Google sells. Accessibility and availability require checking.
 
 SELECT title, author, ebook_access, google_ebook, archive_url
 FROM books
@@ -360,11 +373,11 @@ sCriteria = """### Which sources count
 
 A source is one publication's year-end selection of the best books, however many lists it splits it into. A source counts only if it meets all five of these criteria:
 
-1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a sales tally from an established measurer of book sales.
+1. **Serious.** It is a news or book-trade publication whose editors or critics review books as their work, or a documented year-end sales tally from an established measurer of book sales.
 2. **Year-end.** It is the publication's own selection of the best books of %(year)s, published at the end of that year.
 3. **Its own judgment.** Its staff or critics chose the books, or its count of sales did. Reader votes, paid placements, publishers' promotions, award shortlists and starred reviews do not count.
 4. **Open to check.** Its lists are public on the web, at addresses given below, so anyone can check them.
-5. **Complete.** Every book in the lists used here is recorded, with its rank when the list numbers its books.
+5. **Complete.** Every eligible book in each list used here is recorded, with its rank when the list numbers its books. Explicitly ineligible selections are identified and excluded. A publication with other lists not yet recorded is identified as partial coverage.
 
 A source that qualifies counts exactly as much as any other. A book chosen by two lists of the same publication still has one source.
 
@@ -375,51 +388,146 @@ Each qualifying source gives a book up to 100 points:
 - **50 points for being chosen.** Every book a source chose gets these, whatever its place.
 - **Up to 50 more by its place.** A book's place in the source's whole selection decides these: the top place gets all 50, the bottom place none, and the places between get a share in proportion.
 
-A book's place comes from the source's own order. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection.
+A book's place is calculated from the source's own order; combined places are this guide's convention, not rankings issued by the publication. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on, combining only the lists that have a book at that rank. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection. A work repeated in a lower tier keeps its higher place and does not occupy another slot. An unranked final tier uses all remaining places in the publication’s declared selection, including places for works not imported or excluded for eligibility. Only eligible recorded books receive points. A one-book selection gives that book 100 points.
 
-A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. Books are ranked by points, then by how many sources chose them, then by title. Within each kind of book, the books come in that order, so books with equal points come in title order. The place shown with each book is its place among all the books.
+A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. The place shown with each book is its place among all the recorded books. A top-ten cutoff may split a tie.
 
 ### What "best of %(year)s" means here
 
-A book is here because a qualifying source chose it as one of the best books of %(year)s. That is the test; the year of each book's first edition was not checked one by one. A book known to have come out in English before %(year)s says so, under **First published**."""
+A book is eligible when a qualifying source selected it in its %(year)s year-end list and a text-bearing English-language edition exists, including a translation. Books for young readers and graphic works can qualify, but explicitly wordless books do not. This is not a list limited to first publications in %(year)s. The source lists concern English-language editions; edition dates and language have not yet been checked title by title. A book known to have appeared in English before %(year)s says so under **Earlier English edition**. Poetry and other genres can qualify."""
+
+
+def bookKey(d):
+    return (d["title"].strip().casefold(), d["author"].strip().casefold())
+
+
+def listKey(d):
+    return (d["publication"], d.get("list", d.get("name")), d["year"])
+
+
+def validateSelection(lSources, lLists, lPicks, lBooks=None):
+    """Stop on inconsistent source, list or book data before fetching facts or writing products."""
+    dSources, dLists, dMembers = {}, {}, {}
+    for d in lSources:
+        sPub = d["publication"]
+        if not sPub or sPub in dSources: raise ValueError("duplicate or blank source: " + sPub)
+        if int(d["size"]) < 1: raise ValueError("invalid selection size: " + sPub)
+        if d["kind"] not in ("editorial", "sales"): raise ValueError("invalid source kind: " + sPub)
+        if not all(d.get(k) for k in ("basis", "size_basis", "checked", "url")):
+            raise ValueError("missing source evidence: " + sPub)
+        dSources[sPub] = d
+    for d in lLists:
+        k = listKey(d)
+        if k in dLists or k[0] not in dSources: raise ValueError("duplicate list or unknown source: %s" % (k,))
+        if int(d["selections"]) < 1 or int(d["tier"]) < 1 or not d["url"]:
+            raise ValueError("invalid list: %s" % (k,))
+        iExcluded = int(d.get("excluded") or 0)
+        if iExcluded < 0 or bool(iExcluded) != bool(d.get("exclusion_reason", "").strip()):
+            raise ValueError("list exclusions require a count and reason: %s" % (k,))
+        dLists[k], dMembers[k] = d, {}
+    dWorks = {s: set() for s in dSources}
+    for d in lPicks:
+        k, b = listKey(d), bookKey(d)
+        if k not in dLists: raise ValueError("unknown list: %s" % (k,))
+        if not all(b) or b in dMembers[k]: raise ValueError("duplicate or blank pick: %s %s" % (k, b))
+        dMembers[k][b] = d["rank"]
+        dWorks[k[0]].add(b)
+    for k, d in dLists.items():
+        ranks = list(dMembers[k].values())
+        if len(ranks) != int(d["selections"]):
+            raise ValueError("incomplete list: %s: expected %s, got %d" % (k, d["selections"], len(ranks)))
+        if any(ranks) and int(d.get("excluded") or 0):
+            raise ValueError("ranked list with exclusions needs explicit original-position policy: %s" % (k,))
+        if any(ranks) and (not all(ranks) or sorted(map(int, ranks)) != list(range(1, len(ranks) + 1))):
+            raise ValueError("ranks must be all blank or consecutive from 1: %s" % (k,))
+    for sPub, works in dWorks.items():
+        lsMine = [d for d in lLists if d["publication"] == sPub]
+        iExcluded = sum(int(d.get("excluded") or 0) for d in lsMine)
+        if iExcluded and any(int(d.get("excluded") or 0) and int(d["tier"]) != max(int(x["tier"]) for x in lsMine) for d in lsMine):
+            raise ValueError("exclusions outside final unranked tier need explicit positions: " + sPub)
+        if not works or len(works) + iExcluded > int(dSources[sPub]["size"]):
+            raise ValueError("observed selection empty or exceeds declared size: " + sPub)
+    if lBooks is not None:
+        lKeys = [bookKey(d) for d in lBooks]
+        if len(lKeys) != len(set(lKeys)) or any(not all(b) for b in lKeys):
+            raise ValueError("duplicate or blank book key")
+        observed = set().union(*dWorks.values())
+        if observed != set(lKeys): raise ValueError("books and picks do not match: %s" % (observed.symmetric_difference(lKeys),))
+    return dMembers
 
 
 def scoreBooks(lSources, lLists, lPicks):
-    """The ranking algorithm in sCriteria: {(title, author) lower-cased: {"points", "sources", "detail"}}, where detail
-    is one (publication, points, place, size) for each source that chose the book."""
-    dSize = dict((d["publication"], int(d["size"])) for d in lSources)
+    """One contribution per work/source; only distinct works occupy ranking slots.
+    Overlap with a higher tier never uses another slot. Parallel ranked lists
+    interleave only while they have a book at that rank. Unranked final tiers
+    use the declared full selection size, including unimported works.
+    """
+    dMembers = validateSelection(lSources, lLists, lPicks)
     dBest = {}
-    for sSource in dSize:
-        iSize = dSize[sSource]
+    for dSource in lSources:
+        sSource, iSize = dSource["publication"], int(dSource["size"])
         lMine = [d for d in lLists if d["publication"] == sSource]
-        iOffset = 0
-        lsTiers = sorted(set(int(d.get("tier") or 2) for d in lMine))
+        lsTiers = sorted(set(int(d["tier"]) for d in lMine))
+        iOffset, setSeen = 0, set()
+        def award(b, place):
+            if not 1 <= place <= iSize: raise ValueError("place outside declared selection: " + sSource)
+            points = 50.0 + (50.0 * (iSize - place) / (iSize - 1) if iSize > 1 else 50.0)
+            dBest.setdefault(b, {})[sSource] = (sSource, points, place, iSize)
+            setSeen.add(b)
         for iTier, iLevel in enumerate(lsTiers):
-            lTier = [d for d in lMine if int(d.get("tier") or 2) == iLevel]
-            dCounts = dict((d["name"], sum(1 for p in lPicks if p["publication"] == sSource and p["list"] == d["name"] and p["year"] == d["year"])) for d in lTier)
-            lsRanked = [d["name"] for d in lTier if any(p["rank"] for p in lPicks if p["publication"] == sSource and p["list"] == d["name"])]
-            iRankedSlots = sum(dCounts[s] for s in lsRanked)
-            iTierSlots = sum(dCounts.values())
-            if iTier == len(lsTiers) - 1: iTierSlots = max(iTierSlots, iSize - iOffset)   # the last tier fills the selection
-            iUnranked = iTierSlots - iRankedSlots
-            for p in lPicks:
-                if p["publication"] != sSource or p["list"] not in dCounts: continue
-                if p["list"] in lsRanked:
-                    k = len(lsRanked)
-                    nPlace = iOffset + (int(p["rank"]) - 1) * k + (k + 1) / 2.0
-                else:
-                    nPlace = iOffset + iRankedSlots + (iUnranked + 1) / 2.0
-                nPoints = 50.0 + (50.0 * (iSize - nPlace) / (iSize - 1) if iSize > 1 else 50.0)
-                sKey = (p["title"].lower(), p["author"].lower())
-                dOld = dBest.setdefault(sKey, {}).get(sSource)
-                if dOld is None or nPoints > dOld[1]: dBest[sKey][sSource] = (sSource, nPoints, nPlace, iSize)
-            iOffset += iTierSlots
+            lTier = [dMembers[listKey(d)] for d in lMine if int(d["tier"]) == iLevel]
+            lRanked = [m for m in lTier if any(m.values())]
+            lUnranked = [m for m in lTier if not any(m.values())]
+            if lRanked and lUnranked:
+                raise ValueError("separate ranked and unranked lists into explicit tiers: " + sSource)
+            if lRanked:
+                allRanked = [b for m in lRanked for b in m]
+                if len(allRanked) != len(set(allRanked)) or set(allRanked) & setSeen:
+                    raise ValueError("overlapping ranked lists need a documented tier policy: " + sSource)
+                for rank in range(1, max(map(len, lRanked)) + 1):
+                    group = [b for m in lRanked for b, r in m.items() if int(r) == rank]
+                    place = iOffset + (len(group) + 1) / 2.0
+                    for b in group: award(b, place)
+                    iOffset += len(group)
+            else:
+                fresh = set().union(*(set(m) for m in lUnranked)) - setSeen
+                slots = len(fresh)
+                if iTier == len(lsTiers) - 1: slots = iSize - iOffset
+                if slots < len(fresh): raise ValueError("distinct tier exceeds declared size: " + sSource)
+                for b in fresh: award(b, iOffset + (slots + 1) / 2.0)
+                iOffset += slots
     dOut = {}
-    for sKey, dBy in dBest.items():
-        lDetail = sorted(dBy.values(), key=lambda t: (-t[1], t[0]))
-        dOut[sKey] = {"points": round(sum(t[1] for t in lDetail), 1), "sources": len(lDetail), "detail": lDetail}
+    for b, by in dBest.items():
+        detail = sorted(by.values(), key=lambda t: (-t[1], t[0]))
+        dOut[b] = {"points": round(sum(t[1] for t in detail), 1), "sources": len(detail), "detail": detail}
     return dOut
 
+
+def sourceMarkdown(lSources, lLists, lPicks):
+    """State precise coverage and separate declared population from observed works. CLAUDE2 (16 December 2026): each
+    source's own lists now sit right under its paragraph, sources in alphabetical order, coverage in plain words and
+    dates written out, so a reader moving by paragraph meets a source, its coverage and its lists together."""
+    def dateText(s):
+        return time.strftime("%d %B %Y", time.strptime(s, "%Y-%m-%d")).lstrip("0")
+    lines = ["This is a growing directory, not a survey of every 2026 list. Each list linked below is recorded in full; "
+             "some publications have more lists not yet recorded, as each says. Points use each publication's full selection, "
+             "so the results may change as more lists are added.", ""]
+    for d in sorted(lSources, key=lambda d: re.sub(r"^the\s+", "", d["publication"], flags=re.I).casefold()):
+        pub = d["publication"]
+        n = len({bookKey(p) for p in lPicks if p["publication"] == pub})
+        lMine = sorted([l for l in lLists if l["publication"] == pub], key=lambda l: (int(l["tier"]), l["name"].casefold()))
+        iExcluded = sum(int(l.get("excluded") or 0) for l in lMine)
+        coverage = "Recorded here: %s of its %s." % (kbCore.plural(n, "book").replace(" books", "").replace(" book", ""), kbCore.plural(int(d["size"]), "book"))
+        if iExcluded: coverage = coverage[:-1] + ", with %s left out as not eligible." % kbCore.plural(iExcluded, "book")
+        lines.extend(["**%s.** %s %s %s Checked %s." % (pub, d["basis"], d["size_basis"], coverage, dateText(d["checked"])), ""])
+        if d["url"] not in {l["url"] for l in lMine}:
+            lines.append("- [%s: how the selection was made](%s)" % (pub, d["url"]))
+        for l in lMine:
+            count = kbCore.plural(int(l["selections"]), "book")
+            if int(l.get("excluded") or 0): count += "; " + kbCore.plural(int(l["excluded"]), "book") + " left out: " + l["exclusion_reason"].rstrip(".")
+            lines.append("- [%s, %s](%s) (%s)" % (pub, l["name"], l["url"], count))
+        lines.append("")
+    return "\n".join(lines).rstrip("\n")
 
 def titleKey(sTitle):
     """A title as it is filed: case ignored, a leading A, An or The set aside."""
@@ -458,7 +566,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     written from the database just built, so the two always agree. Same order and wording as the round-up report,
     plus an index of every writer, co-authors included, which a report of one table cannot make."""
     lRows = [dict(zip([c[0] for c in oCur.description], r)) for oCur in [oDb.execute(
-        "SELECT prime, title, subtitle, author, genre, publisher, topic, translation, first_published, points, sources, standing, url "
+        "SELECT prime, title, subtitle, author, genre, publisher, topic, translation, contributors, first_published, points, sources, standing, url "
         "FROM books WHERE year = ? ORDER BY standing", (iYear,))] for r in oCur.fetchall()]
     dChosen, dWriters = {}, {}
     for sPrime, sPub, sList, sNotes in oDb.execute(
@@ -480,13 +588,14 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "keywords:", "  - best books of %d" % iYear, "  - book recommendations", "  - year-end book lists", "  - accessible reading guide", "---", "",
              "## Introduction {#introduction}", "",
              "The Best Books of %d is an accessible guide to the books chosen by year-end best-books lists of %d, ranked by an open method. "
-             "It was gathered by Jamal Mazrui with DbDo, a database program made for people who use a screen reader." % (iYear, iYear), "",
+             "It is prepared by Jamal Mazrui for use with DbDo, a database program made for people who use a screen reader." % (iYear, iYear), "",
+             "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete; the source notes show which selections are fully or partly recorded.", "",
              "This guide covers **%s**, grouped by kind of book, with the kinds in alphabetical order. Within each kind, the books come in ranked order, "
-             "highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **First published**, "
-             "**Publisher**, **Subtitle**, **Topic** and **Translation**. Each entry ends with a link that searches Amazon for the book; "
-             "the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. "
+             "highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, "
+             "**Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; "
+             "the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. "
              "Appendixes list every book by title and every writer by surname. Titles ignore a leading \"A\", \"An\" or \"The\"; all sorting ignores case." % kbCore.plural(iBooks, "book"), "",
-             "The same books are in BestBooks%d.db, a database for DbDo, in the [DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/), "
+             "BestBooks%d.db is the companion database for DbDo, distributed through the [DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/), "
              "for searching, sorting and keeping a reading list." % iYear, "",
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
@@ -510,7 +619,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
             lsOut += ["### %s {#%s}" % (d["title"], anchorOf("book", d["title"])), "",
                       "**Author:** %s" % d["author"], "", "**Chosen by:** %s" % "; ".join(dChosen.get(d["prime"], [])), "",
                       "**Points:** %.1f, from %s; place %d of %d" % (d["points"], kbCore.plural(d["sources"], "source"), d["standing"], iBooks), ""]
-            for sLabel, sField in (("First published", "first_published"), ("Publisher", "publisher"), ("Subtitle", "subtitle"), ("Topic", "topic"), ("Translation", "translation")):
+            for sLabel, sField in (("Earlier English edition", "first_published"), ("Publisher", "publisher"), ("Subtitle", "subtitle"), ("Topic", "topic"), ("Translation", "translation"), ("Contributors", "contributors")):
                 if d[sField]: lsOut += ["**%s:** %s" % (sLabel, d[sField]), ""]
             lsOut += ["[Search Amazon for %s by %s](%s)" % (d["title"], d["author"], d["url"].replace("i=digital-text", "i=stripbooks")), ""]
     lsOut += ["## Appendix A: Books by Title {#appendix-a}", ""]
@@ -523,11 +632,14 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     for sKey, sWriter, d in sorted(lPeople, key=lambda t: (t[0], titleKey(t[2]["title"]))):
         lsOut.append("- %s: [%s](#%s)" % (filedName(sWriter), d["title"], anchorOf("book", d["title"])))
     lsOut += ["", "[Back to the table of contents](#contents)", ""]
-    sText = "\r\n".join(lsOut)
+    sText = "\n".join(lsOut).replace("\r\n", "\n").replace("\n", "\r\n")
     # NO EDITORIAL NOTES IN THE PUBLIC PAGE (16 December 2026, Jamal: the final products "without the editorial notes en
     # route, which is noise for most readers"): the two AIs' notes to each other live only in the notes folder of their
-    # exchange zips, and a page that names either of them, or calls something an editorial note, is not written.
-    oNoise = re.search(r"(?i)\b(chatgpt|claude|editorial note|decision log|todo|tbd)\b", sText)
+    # exchange zips. Only declared TSV data and generated prose reach the page. CLAUDE2 (16 December 2026) restored the
+    # word check beside ChatGPT4's heading check: a note can leak as a sentence as easily as a heading, and no title,
+    # writer or list in the data uses these words. If a real book ever does, name it here as an exception.
+    oNoise = (re.search(r"(?im)^#{1,6}\s+(?:editorial notes?|decision log|private working notes)\b", sText)
+              or re.search(r"(?i)\b(chatgpt|claude|editorial note|decision log)\b", sText))
     if oNoise: raise ValueError("the page holds an editorial note (%s); it belongs in the notes, not the page" % oNoise.group(0))
     lsIds = re.findall(r"\{#([^}]+)\}", sText)
     if len(lsIds) != len(set(lsIds)): raise ValueError("the page has a heading id twice: %s" % sorted(set(s for s in lsIds if lsIds.count(s) > 1)))
@@ -543,8 +655,15 @@ def readTsv(sName):
     """The rows of a data file, each a dict by its header."""
     sText = io.open(os.path.join(sData, sName), "rb").read().decode("utf-8-sig")
     lsLines = [s for s in sText.replace("\r\n", "\n").split("\n") if s.strip()]
+    if not lsLines: raise ValueError("empty TSV: " + sName)
     lsHeader = lsLines[0].split("\t")
-    return [dict(zip(lsHeader, (s.split("\t") + [""] * len(lsHeader))[:len(lsHeader)])) for s in lsLines[1:]]
+    if len(lsHeader) != len(set(lsHeader)): raise ValueError("duplicate TSV columns: " + sName)
+    lRows = []
+    for iLine, sLine in enumerate(lsLines[1:], 2):
+        lsCells = sLine.split("\t")
+        if len(lsCells) != len(lsHeader): raise ValueError("TSV column count: %s line %d" % (sName, iLine))
+        lRows.append(dict(zip(lsHeader, lsCells)))
+    return lRows
 
 
 def searchUrl(sBase, sTitle, sAuthor):
@@ -565,19 +684,20 @@ def build(oKb, bOffline=False):
             raise ValueError("the list %s, %s is from a publication sources.tsv does not name as qualifying" % (dList["publication"], dList["name"]))
     lLists = [d for d in lLists if d["year"] == str(iYear)]
     lPicks = [d for d in lPicks if d["year"] == str(iYear)]
+    validateSelection(lSources, lLists, lPicks, lBooks)
     dScores = scoreBooks(lSources, lLists, lPicks)
     for dSource in lSources:
         oKb.log("SOURCE %s: %s, selection of %s, checked %s" % (dSource["publication"], dSource["kind"], dSource["size"], dSource["checked"]))
     oKb.log("DATA %d lists, %d books, %d picks from %s" % (len(lLists), len(lBooks), len(lPicks), sData))
     dListKey = dict(((d["publication"], d["name"], d["year"]), d) for d in lLists)
-    dBookKey = dict(((d["title"].lower(), d["author"].lower()), d) for d in lBooks)
+    dBookKey = dict(((d["title"].strip().casefold(), d["author"].strip().casefold()), d) for d in lBooks)
     for dPick in lPicks:
         if (dPick["publication"], dPick["list"], dPick["year"]) not in dListKey:
             raise ValueError("a pick names a list that lists.tsv lacks: %s %s %s" % (dPick["publication"], dPick["list"], dPick["year"]))
-        if (dPick["title"].lower(), dPick["author"].lower()) not in dBookKey:
+        if (dPick["title"].strip().casefold(), dPick["author"].strip().casefold()) not in dBookKey:
             raise ValueError("a pick names a book that books.tsv lacks: %s by %s" % (dPick["title"], dPick["author"]))
     dPicksOf = {}
-    for dPick in lPicks: dPicksOf.setdefault((dPick["title"].lower(), dPick["author"].lower()), []).append(dPick)
+    for dPick in lPicks: dPicksOf.setdefault((dPick["title"].strip().casefold(), dPick["author"].strip().casefold()), []).append(dPick)
 
     dFacts, dWriters = gatherFacts(oKb, lBooks, bOffline)
 
@@ -589,19 +709,18 @@ def build(oKb, bOffline=False):
     for dList in lLists:
         sKey = (dList["publication"], dList["name"], dList["year"])
         iCount = sum(1 for d in lPicks if (d["publication"], d["list"], d["year"]) == sKey)
-        if dList.get("selections") and dList["selections"].isdigit() and int(dList["selections"]) != iCount:
-            oKb.log("LIST %s %s %s: the file says %s selections, the picks count %d; the count is kept" % (sKey + (dList["selections"], iCount)))
         lsBooks = sorted(("%s, by %s" % (d["title"], d["author"]), d["rank"]) for d in lPicks if (d["publication"], d["list"], d["year"]) == sKey)
         bRanked = any(r for t, r in lsBooks)
         if bRanked: lsBooks.sort(key=lambda t: int(t[1] or 999))
-        sNotes = "%s's %s list of the best books of %s chose %s%s." % (dList["publication"], dList["name"], dList["year"],
+        sNotes = "%s's %s list of the best books of %s has %s recorded here%s." % (dList["publication"], dList["name"], dList["year"],
                                                                      kbCore.plural(iCount, "book"), ", numbered from best" if bRanked else ", in no ranked order")
+        if int(dList.get("excluded") or 0): sNotes += " The published list also contains %s excluded for eligibility: %s" % (kbCore.plural(int(dList["excluded"]), "book"), dList["exclusion_reason"])
         sNotes += "\n\n" + "\n".join(("%s. %s" % (r, t)) if r else ("- " + t) for t, r in lsBooks)
         dListPrime[sKey] = insert(oDb, "lists", {"publication": dList["publication"], "name": dList["name"], "year": int(dList["year"]),
                                                  "selections": iCount, "tier": int(dList.get("tier") or 2), "notes": sNotes, "tags": dList["publication"], "url": dList["url"]})
 
     for dBook in lBooks:
-        lsMine = dPicksOf.get((dBook["title"].lower(), dBook["author"].lower()), [])
+        lsMine = dPicksOf.get((dBook["title"].strip().casefold(), dBook["author"].strip().casefold()), [])
         if not lsMine:
             oKb.log("BOOK %s by %s is on no list; left out" % (dBook["title"], dBook["author"]))
             continue
@@ -616,8 +735,9 @@ def build(oKb, bOffline=False):
             "a " + dBook["category"].lower() if dBook["category"] else "a", (", published by " + dBook["publisher"]) if dBook["publisher"] else "",
             dBook["topic"], (" Translated " + dBook["translation"] + ".") if dBook["translation"] else "",
             (" It is on %s." % kbCore.plural(len(lsMine), "list")) if len(lsMine) > 1 else "", "\n".join(lsOn))
+        if dBook.get("contributors"): sNotes += "\n\n## Contributors\n\n" + dBook["contributors"]
         dMore = dFacts.get((dBook["title"], dBook["author"]), {})
-        dScore = dScores[(dBook["title"].lower(), dBook["author"].lower())]
+        dScore = dScores[(dBook["title"].strip().casefold(), dBook["author"].strip().casefold())]
         sNotes += "\n\n## Points\n\n%.1f points from %s:\n\n%s" % (dScore["points"], kbCore.plural(dScore["sources"], "source"), "\n".join(
             "- %s: %.1f, at place %s of %d" % (t[0], t[1], placeText(t[2]), t[3]) for t in dScore["detail"]))
         sAccess = dEbookAccess.get(dMore.get("ebook_access", ""), "")
@@ -629,9 +749,9 @@ def build(oKb, bOffline=False):
         lsTags = [dBook["category"], sGenre] + sorted(set(d["publication"] for d in lsMine)) + dMore.get("subjects", [])[:5]
         dValues = {
             "title": dBook["title"], "subtitle": dBook["subtitle"], "author": dBook["author"], "category": dBook["category"], "genre": sGenre,
-            "topic": dBook["topic"], "summary": dMore.get("summary", ""), "publisher": dBook["publisher"], "translation": dBook["translation"], "year": int(sYear),
+            "topic": dBook["topic"], "summary": dBook["topic"], "publisher": dBook["publisher"], "translation": dBook["translation"], "contributors": dBook.get("contributors", ""), "year": int(sYear),
             "first_published": dBook.get("first_published", ""), "points": dScore["points"], "sources": dScore["sources"],
-            "published": dBook.get("first_published") or dMore.get("published", ""), "pages": dMore.get("pages") or None, "isbn": dMore.get("isbn", ""),
+            "published": dMore.get("published", ""), "pages": dMore.get("pages") or None, "isbn": dMore.get("isbn", ""),
             "ebook_access": sAccess, "google_ebook": dMore.get("google_ebook", ""), "archive_url": dMore.get("archive_url", ""),
             "audio_search": searchUrl("https://www.audible.com/search?keywords=", dBook["title"], dBook["author"]),
             "open_library": dMore.get("open_library", ""), "google_books": dMore.get("google_books", ""),
@@ -647,7 +767,7 @@ def build(oKb, bOffline=False):
                         (sPrime, dListPrime[(d["publication"], d["list"], d["year"])], ("number " + d["rank"]) if d["rank"] else None))
 
     # STANDING: each book's place among all of the year's books, by points, then sources, then title.
-    lOrder = sorted(oDb.execute("SELECT prime, points, sources, title FROM books").fetchall(), key=lambda r: (-r[1], -r[2], titleKey(r[3])))
+    lOrder = sorted(oDb.execute("SELECT prime, points, sources, title, author FROM books").fetchall(), key=lambda r: (-r[1], -r[2], titleKey(r[3]), r[3].casefold(), r[4].casefold(), r[0]))
     for iPlace, r in enumerate(lOrder, 1): oDb.execute("UPDATE books SET standing = ? WHERE prime = ?", (iPlace, r[0]))
     for iPlace, r in enumerate(lOrder[:10], 1): oKb.log("TOP %d %s, %.1f points" % (iPlace, r[3], r[1]))
     oKb.describe(oDb, dDescriptions)
@@ -662,15 +782,16 @@ def build(oKb, bOffline=False):
     for iOrdinal, sKind in enumerate(sorted(dKinds), 1):
         oDb.execute("INSERT INTO defs (src, tbl, fld, val, ordinal, descrip) VALUES ('makeBestBooks2026', 'maps', 'kind', ?, ?, ?)", (sKind, iOrdinal, dKinds[sKind]))
     oKb.facts(oDb, {
-        "license": "CC BY-SA 4.0: the choices are facts about published lists; the topics and notes were written for this database; each summary is its publisher's description, in the publisher's words, and stays the publisher's",
+        "license": "CC BY-SA 4.0: original guide text and arrangement; source selections are factual data. Attributed Wikipedia text follows its source license.",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "notice": ("BestBooks2026 records which books Publishers Weekly and TIME named the best of the year, ranked by the open method its round-up report explains, with links to their lists, "
-                   "and holds none of their text. Each book's summary is its publisher's description, as Google Books, Open Library "
-                   "or Apple Books gives it, and remains the publisher's. Made for Jamal Mazrui by ChatGPT, then by Claude for DbDo."),
-        "source": "Publishers Weekly's Best Books lists and TIME's lists of the best books of the year",
-        "sourceUrl": "https://best-books.publishersweekly.com/pw/best-books/2026/top-10",
+        "notice": ("BestBooks2026 records works chosen by qualifying year-end sources, ranked under the method in its report. "
+                   "Original topics serve as public summaries; edition links are searches or catalog records, not guarantees of accessibility."),
+        "metadataStatus": ("Offline build: only cached catalog responses, if present; missing facts are unknown, not evidence of unavailability."
+                           if bOffline else "Catalog enrichment attempted; missing facts are unknown, not evidence of unavailability."),
+        "source": "; ".join(d["publication"] for d in lSources),
+        "sourceUrl": lSources[0]["url"],
     })
-    oKb.index(oDb, "books", "book_id", ["title", "subtitle", "author", "topic", "genre", "publisher", "summary"], "bm25(10.0, 4.0, 6.0, 3.0, 2.0, 1.0, 1.0)",
+    oKb.index(oDb, "books", "book_id", ["title", "subtitle", "author", "topic", "genre", "publisher", "summary", "contributors"], "bm25(10.0, 4.0, 6.0, 3.0, 2.0, 1.0, 1.0, 3.0)",
               ["memoir", "translated", "\"science fiction\""], ["title", "author"])
     oDb.commit()
     setEmptySearches = set()
@@ -682,18 +803,12 @@ def build(oKb, bOffline=False):
         if iFound == 0 and sName in ("Accessible-Editions.sql", "Writers-With-Awards.sql"): setEmptySearches.add(sName)
         elif iFound == 0: raise ValueError("the saved search %s finds nothing in the new database" % sName)
     # THE ROUND-UP'S METHOD AND SOURCES: the same words as the public page, from sCriteria and lists.tsv.
-    lsWords = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
-    sSources = "\n\n".join("**%s.** %s %s" % (d["publication"], d["basis"], d["size_basis"]) for d in lSources) + "\n\n"
-    sSources += ("%s qualify so far. Each list below links to the list itself; the lists were checked on %s. "
-                "These are the adult books in each source's selection: Publishers Weekly's poetry, comics and children's lists, "
-                "and the rest of TIME's 100 must-read books, are not yet included.\n\n" % ((lsWords[len(lSources)] if len(lSources) < len(lsWords) else str(len(lSources))) + (" source" if len(lSources) == 1 else " sources"),
-                time.strftime("%d %B %Y", time.strptime(max(d["checked"] for d in lSources), "%Y-%m-%d")).lstrip("0")))
-    sSources += "\n".join("- [%s, %s](%s) (%s)" % (d["publication"], d["name"], d["url"], kbCore.plural(sum(1 for p in lPicks if p["publication"] == d["publication"] and p["list"] == d["name"]), "book"))
-                         for d in sorted(lLists, key=lambda d: (d["publication"], int(d.get("tier") or 2), d["name"])))
+    sSources = sourceMarkdown(lSources, lLists, lPicks)
     sReport = "Report-Best-Books-of-%d.md" % iYear
-    if sReport in dCompanions:
-        dCompanions[sReport] = dCompanions[sReport].replace("<<CRITERIA>>", sCriteria % {"year": iYear}).replace("<<SOURCES>>", sSources)
-    for sName, sText in sorted(dCompanions.items()):
+    dOutputs = dict(dCompanions)
+    if sReport in dOutputs:
+        dOutputs[sReport] = dOutputs[sReport].replace("<<CRITERIA>>", sCriteria % {"year": iYear}).replace("<<SOURCES>>", sSources)
+    for sName, sText in sorted(dOutputs.items()):
         # A SAVED SEARCH ON GATHERED FACTS IS SHIPPED ONLY WHEN IT FINDS SOMETHING (12 December 2026): the template check
         # fails a saved search with no rows, as it should, and on the first real build no book of 2026 had an
         # accessible edition yet. Such a search is written once the facts give it rows, and removed while they do not.
@@ -711,9 +826,33 @@ def build(oKb, bOffline=False):
     # beside the database, where the template check passes over a .md that is not a report.
     sPages = os.path.join(os.path.dirname(kbCore.sProject), "MyPages", "pages")
     sPage = os.path.join(sPages, sDbName, sDbName + ".md") if os.path.isdir(sPages) else os.path.join(kbCore.sProject, "notes", sDbName, sDbName + ".md")
-    writePage(oKb, oDb, sPage, sSources)
-    oKb.say("Wrote the page %s" % sPage)
-    return oKb.finish(oDb, "%s on %s, %s" % (kbCore.plural(iBooks, "book"), kbCore.plural(iLists, "list"), kbCore.plural(iMaps, "pick")))
+    # Stage the page; do not replace the public source if the database build fails.
+    sStagedPage = sPage + ".building"
+    try:
+        writePage(oKb, oDb, sStagedPage, sSources)
+        iResult = oKb.finish(oDb, "%s on %s, %s" % (kbCore.plural(iBooks, "book"), kbCore.plural(iLists, "list"), kbCore.plural(iMaps, "pick")))
+        if iResult != 0: return iResult
+        # finish() may log (rather than raise) a repair or packing failure. Check the elements the guide needs.
+        import sqlite3
+        with sqlite3.connect(oKb.sTarget) as oChecked:
+            if oChecked.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("the finished database failed its integrity check")
+            if oChecked.execute("SELECT count(*) FROM view_books_most_recommended").fetchone()[0] != iBooks:
+                raise ValueError("the report view does not cover every book")
+            oChecked.execute("SELECT contributors FROM view_books_most_recommended LIMIT 1")
+            # PACKING MAY COME LATER (Claude2): kbCore packs the template's files only when the kit's column types are
+            # on this computer; otherwise DbDo's build packs them with describeFields, so no files table yet is not a
+            # failure. A files table without the report is.
+            if oChecked.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'files'").fetchone():
+                if not oChecked.execute("SELECT 1 FROM files WHERE lower(name) = lower(?)", (sReport,)).fetchone():
+                    raise ValueError("the database does not carry its report")
+            else:
+                oKb.log("CHECK no files table yet; DbDo's build packs the report and companions with describeFields")
+        os.replace(sStagedPage, sPage)
+        oKb.say("Wrote the page %s" % sPage)
+        return 0
+    finally:
+        if os.path.isfile(sStagedPage): os.remove(sStagedPage)
 
 
 def splitAuthors(sAuthor):
@@ -735,10 +874,6 @@ def gatherFacts(oKb, lBooks, bOffline):
             dGoogle = bookFacts.googleBooks(oFetch, dBook["title"], dBook["author"])
             for sField, oValue in dGoogle.items():
                 if oValue and (not dMore.get(sField) or sField in ("published", "google_books", "google_ebook")): dMore[sField] = oValue
-            # THE PUBLISHER'S DESCRIPTION (15 December 2026): Google Books', else Open Library's for the work.
-            if not dMore.get("summary"): dMore["summary"] = bookFacts.openLibraryDescription(oFetch, dMore.get("open_library", ""))
-            # APPLE BOOKS LAST (16 December 2026): the first build filled 17 of 106, since Google refuses keyless asking.
-            if not dMore.get("summary"): dMore["summary"] = bookFacts.appleBooksDescription(oFetch, dBook["title"], dBook["author"])
             lsWriters = []
             for sKey, sName in zip(dMore.get("author_keys", []), dMore.get("author_names", [])):
                 if bookFacts.plain(sName) not in bookFacts.plain(dBook["author"]): continue   # a translator or editor
@@ -746,20 +881,28 @@ def gatherFacts(oKb, lBooks, bOffline):
                 lsWriters.append(sName)
             # A WRITER OPEN LIBRARY DOES NOT LINK IS SOUGHT ON WIKIDATA BY NAME (12 December 2026): half the books were
             # not in Open Library yet, so their writers had no facts at all.
-            for sName in (lsWriters or splitAuthors(dBook["author"])):
+            for sName in dict.fromkeys(lsWriters + splitAuthors(dBook["author"])):
                 if sName not in dWriters: dWriters[sName] = {}
                 if not dWriters[sName].get("wikidata"):
                     dWiki = bookFacts.wikidataWriter(oFetch, sName, dLabels)
                     for sField, oValue in dWiki.items():
                         if oValue and not dWriters[sName].get(sField): dWriters[sName][sField] = oValue
-            if lsWriters: dMore["writers"] = lsWriters
+            # THE SOURCE'S CREDIT NAMES THE WRITERS (Claude2, 16 December 2026): the index lists each person once, spelled
+            # as the list spelled them; a catalog spelling of the same person ("Chang-Rae Lee") lends its facts instead
+            # of adding a second entry.
+            lsCredited = splitAuthors(dBook["author"])
+            for sName in lsWriters:
+                for sCredit in lsCredited:
+                    if sCredit != sName and bookFacts.plain(sCredit) == bookFacts.plain(sName):
+                        for sField, oValue in dWriters.get(sName, {}).items():
+                            if oValue and not dWriters.setdefault(sCredit, {}).get(sField): dWriters[sCredit][sField] = oValue
+            dMore["writers"] = lsCredited
         except Exception as oError:
             oKb.log("FACTS %s by %s failed: %s" % (dBook["title"], dBook["author"], oError))
         oKb.log("FACTS %s by %s: %s" % (dBook["title"], dBook["author"], ", ".join(sorted(k for k, v in dMore.items() if v)) or "none found"))
         dFacts[(dBook["title"], dBook["author"])] = dMore
-    oKb.log("SUMMARIES %d of %d books have the publisher's description" % (sum(1 for d in dFacts.values() if d.get("summary")), len(lBooks)))
-    oKb.log("FACTS asked %d, from the cache %d, failed %d; %d of %d books matched; %d writers"
-            % (oFetch.iAsked, oFetch.iCached, oFetch.iFailed, sum(1 for d in dFacts.values() if d), len(lBooks), len(dWriters)))
+    oKb.log("FACTS asked %d, from the cache %d, failed %d; %d of %d books have a recorded Open Library or Google Books match; %d writer names"
+            % (oFetch.iAsked, oFetch.iCached, oFetch.iFailed, sum(1 for d in dFacts.values() if d.get("open_library") or d.get("google_books")), len(lBooks), len(dWriters)))
     bookFacts.bardProbe(oFetch, oKb.log)
     return dFacts, dWriters
 

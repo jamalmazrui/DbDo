@@ -252,7 +252,7 @@ dViews = {
         # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; top_ten
         # and multiple are 'yes' or empty, so a report's {{#if}} can pick those books out for its short indexes.
         ("view_books_most_recommended", "Each book with its ranking points, the lists that chose it and a search for it on Amazon, the highest ranked first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.year, b.first_published, "
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.contributors, b.year, b.first_published, "
          "printf('%%.1f', b.points) AS points, b.sources, b.standing, (SELECT count(*) FROM books) AS books, "
          "CASE WHEN b.standing <= 10 THEN 'yes' END AS top_ten, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
          "printf('%%04d', b.standing) AS standing_order, %s AS lists, "
@@ -284,7 +284,7 @@ dViews = {
          "SELECT title, author, genre, pages FROM books WHERE pages IS NOT NULL AND CAST(pages AS INTEGER) > 0 ORDER BY CAST(pages AS INTEGER) DESC, title COLLATE NOCASE"),
         ("view_translated_books", "Each translated book with its translator, by title.",
          "SELECT title, author, translation, publisher FROM books WHERE coalesce(trim(translation), '') <> '' ORDER BY title COLLATE NOCASE"),
-        ("view_books_without_catalog_match", "Each book Open Library did not match, so it has no ISBN, pages or e-book facts yet.",
+        ("view_books_without_catalog_match", "Each book without a recorded Open Library match; a missing match is not evidence of unavailability.",
          "SELECT title, author, publisher FROM books WHERE coalesce(trim(open_library), '') = '' ORDER BY title COLLATE NOCASE"),
     ],
 

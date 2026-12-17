@@ -1,4 +1,4 @@
-﻿-- Ranked-Lists.sql -- TIME's numbered lists, best first: each list, its rank and its book.
+﻿-- Ranked-Lists.sql -- numbered lists, best first: each list, its rank and its book.
 
 SELECT l.name AS list, CAST(substr(m.notes, 8) AS INTEGER) AS rank, b.title, b.author
 FROM maps m
