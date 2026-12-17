@@ -656,6 +656,22 @@ if exist "!sHere!scripts\makeBlindVibeCoding.py" (
   echo BlindVibeCoding: exit code !iVibe!>> "!log!"
   if not "!iVibe!"=="0" echo BlindVibeCoding.db was not built; its log in logs names why. The build goes on.
 )
+rem TECHTRAINING WITH TRANSCRIPTS (17 December 2026, Jamal: "Please add available transcripts to an appropriate field
+rem in TechTraining.db and consider making it FTS"). makeTechTraining rebuilds templates\TechTraining\TechTraining.db from
+rem MyPages' Tech Training directory, with its full-text index. It looks on the web for at most five minutes' more
+rem transcripts (publishers' pages, and videos' captions through yt-dlp), then hears recordings that have none with the
+rem kit's speech recognition for at most fifteen minutes, a line every ten seconds. Every answer is kept in
+rem data\TechTraining, so the next build carries on where this one stopped; scripts\makeTechTraining --listen 28800 hears
+rem more overnight. It runs before the template check, which describes the new fields. A failure is reported and logged
+rem but does not stop the build, and the old database is kept.
+if exist "!sHere!scripts\makeTechTraining.py" (
+  echo TechTraining: transcripts, up to five minutes on the web and fifteen of speech recognition ...
+  echo TechTraining: python scripts\makeTechTraining.py --transcripts 300 --listen 900>> "!log!"
+  python "!sHere!scripts\makeTechTraining.py" --transcripts 300 --listen 900
+  set "iTech=!errorlevel!"
+  echo TechTraining: exit code !iTech!>> "!log!"
+  if not "!iTech!"=="0" echo TechTraining.db was not rebuilt; its log in logs, named DbDo-makeTechTraining, names why. The build goes on.
+)
 rem RESOLUTIONS (8 December 2026, Jamal: "add two, optional public databases: ACBResolutions.db and NFBResolutions.db.
 rem Since resolutions are intended as public documents, I approve them now being in a public database ... This should be an
 rem FTS db."). makeResolutions builds both with one schema, from each organization's resolutions pages at acb.org and

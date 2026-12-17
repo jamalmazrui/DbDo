@@ -1033,7 +1033,7 @@ The scripts whose names begin with Statistics and Graphics are the examples. Eac
 - **presentations by series** -- Each series with how many presentations it has and their total hours, most first.
 - **presentations by year** -- Each year with how many presentations it has and their total hours, latest first.
 - Reports, for Run Report (Alt+Shift+R): Listening List.
-- Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Newest, Quick Lessons, Statistics Minutes Summary.
+- Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart, Newest, Quick Lessons, Statistics Minutes Summary, Transcripts.
 
 **Tupac** (4 views):
 
@@ -1923,7 +1923,7 @@ Twenty-six more are in **DbDo's library**. Open Template Database lists them too
 - **DisabilityEmployment** -- over 450 publications on the employment of people with disabilities, from the Departments of Labor, Justice and Education, the EEOC, the Job Accommodation Network and others: hiring, accommodations, rights and careers, each readable as a web page, searched by full text and linked to about 100 conditions
 - **LifeSkills** -- free, secular practice in planning, learning, communicating, deciding, money, stress and follow-through: fourteen short practice paths and 48 free sources, from classic books to talks, open courses, government fact sheets and research reviews, each with a summary, an exercise that needs nothing bought, and the kind of evidence it is, plus twelve open readings in full.
 - **NFBResolutions** -- the resolutions of the National Federation of the Blind's national conventions, built the same way as ACBResolutions; its own section below says more.
-- **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less.
+- **TechTraining** -- about 1,170 free presentations on technology and accessibility, from the Tech Training directory, each with its year, length, description and source. Play Media (Control+P) plays the presentation itself, and marked ones play as a list; Quick-Lessons finds the ones of fifteen minutes or less. Each build adds transcripts to the transcript field, from the publisher's page, a video's captions, or speech recognition, so a word spoken in a presentation finds it with full-text search; Transcripts lists them.
 
 Twenty-six are extras. AmericanPlaces is the country's places, from the Census Bureau; OpenKnowledge is a guide to collections anyone may reuse; OpenGov is public documents on open and digital government; MLB is Major League Baseball since 1871; BestBooks2026 is the year's best books as two magazines chose them, ranked; ArtAwards, BookAwards, FilmAwards, JournalismAwards, MusicAwards, ScienceAwards and SportsAwards are lists of prize winners; ContactTrail overlaps with JobTrail, which keeps the contacts of a job search; Beatles, Doors, Eagles, LedZeppelin, MichaelJackson, Queen, RollingStones, Tupac and VanMorrison are each one artist's career; RecipeTrail is a small sample to fill in; SpeechImpact is a small collection of a few historic speeches; and chinook and northwind are teaching databases:
 
@@ -2014,6 +2014,15 @@ presentation on its publisher's site -- opens in your browser with Control+Shift
 its url. Control+Shift+Enter on **source_url** opens the publisher's page about it, and
 **resources** lists any slides, transcripts or handouts. Filter on **category**
 to stay in one topic; its pick list gives each category's definition.
+
+Presentations also have their words in **transcript**: a transcript the
+publisher put on a web page, the English captions of a video, or, for a
+recording with neither, what speech recognition heard on the computer that built
+the database. The **transcript_source** field says which, since automatic captions
+and speech recognition have some wrong words. Search the database's full-text
+index to find a presentation by something said in it, and the **Transcripts**
+script lists every presentation that has one, or links one. Preview Markdown in
+Web Browser (Control+Shift+H) on **transcript** shows it as a page.
 
 #### DescribedFilms says where to watch
 

@@ -340,6 +340,8 @@ source = Who publishes it.
 source_url = The web address of the recording.
 summary = What it covers, in a few sentences.
 title = The presentation's title.
+transcript = What was said, from the publisher's transcript or the video's captions; Control+Shift+H shows it as a page.
+transcript_source = Where the transcript came from: a page's transcript, creator captions, automatic captions or speech recognition.
 year = The year it was given.
 
 [chinook/albums]

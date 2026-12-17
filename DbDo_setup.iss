@@ -224,6 +224,9 @@ Type: filesandordirs; Name: "{app}\templates\ContactTrail"
 Type: filesandordirs; Name: "{app}\templates\northwind"
 Type: filesandordirs; Name: "{app}\templates\RecipeTrail"
 Type: filesandordirs; Name: "{app}\templates\TechTraining"
+; BESTBOOKS BECAME BESTBOOKS2026 (16 December 2026). No setup shipped it, but any copy an older build left in the
+; program's templates goes, so the old name is never listed. A library copy in the data folder moves by itself.
+Type: filesandordirs; Name: "{app}\templates\BestBooks"
 ; STALE SIDE FILES BESIDE THE TEMPLATES (24 November 2026). A template opened read-write in this folder could be left
 ; with a -wal or -shm beside it, and Update Copies from Templates copied RadioTrail's beside a person's fresh copy. The
 ; build never ships them (the Excludes on the templates line), and DbDo now reads a template read-only; these lines

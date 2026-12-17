@@ -45,6 +45,9 @@ data/TalkingBookTopics/
 # data/RadioTrail/ (1 December 2026) holds fetchStations' cache of Wikipedia articles and Wikidata answers for
 # station histories; tidy had moved it to notes as stray files, so every build fetched the same articles again.
 data/RadioTrail/
+# data/TechTraining/ (17 December 2026) keeps makeTechTraining's answers about transcripts and the pages it read for
+# them, so each build asks only about presentations not yet answered. The publishers' text stays on this disk.
+data/TechTraining/
 # The template itself until its size is known and it is decided how it ships (cycle 2, 27 November 2026).
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building

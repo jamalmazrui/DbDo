@@ -214,6 +214,9 @@ sourceUrl=https://sabr.org/lahman-database/
 ; named the best of the year, with links to their lists, and holds none of their text: the topics and
 ; notes were written for it. Jamal asked for it as a public database, which is his approval. RENAMED BestBooks2026 on 16
 ; December 2026 (Jamal: "rename BestBooks to BestBooks2026 throughout Homer"), and ranked.
+; FORMERLY BestBooks (17 December 2026, Jamal heard "BestBooks" still): a copy installed under the old name moves
+; to this one, and Update brings the new content.
+formerly=BestBooks
 title=BestBooks2026
 kind=knowledge base
 offer=extra
@@ -746,11 +749,14 @@ title=TechTraining
 kind=knowledge base
 offer=recommended
 ship=
-summary=About 1,170 free audio and video presentations on technology and accessibility, ready to play.
+summary=About 1,200 free audio and video presentations on technology and accessibility, ready to play, with transcripts, all searchable.
 approved=2026-11-29
 approvedBy=Jamal Mazrui
 terms=Jamal Mazrui's own work, shared under CC BY-SA 4.0
-scope=The entries of Jamal Mazrui's Tech Training directory
+; TRANSCRIPTS (17 December 2026, Jamal: "add available transcripts ... and consider making it FTS"): copied only from
+; every publisher, by his request of the same day ("as many ... as possible"); the notice says so.
+scope=The entries of Jamal Mazrui's Tech Training directory, with transcripts from publishers' pages, video captions and speech recognition
+notice=Published transcripts and captions remain their publishers' work, each presentation linking to its publisher; other transcripts were made by speech recognition and may have wrong words.
 license=CC BY-SA 4.0
 licenseUrl=https://creativecommons.org/licenses/by-sa/4.0/
 source=Jamal Mazrui's Tech Training directory

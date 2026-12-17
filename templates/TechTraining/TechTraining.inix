@@ -20,8 +20,14 @@
 ; fifteen minutes or less; Newest lists those from this year and last; the
 ; listening_list report writes up the marked ones, to keep or print.
 ;
+; HEAR WHAT WAS SAID. transcript holds a presentation's words: a transcript from
+; its publisher's page, a video's English captions, or what speech recognition
+; heard in the recording; transcript_source says which.
+; The full-text index covers the transcripts, so a word spoken in a presentation
+; finds it. Transcripts lists the presentations that have one.
+;
 ; scripts\makeTechTraining in DbDo's development folder rebuilds this file from
-; the directory.
+; the directory, and each build asks the web for a few minutes' more transcripts.
 ;
 ; ; Look is each table's default columns and prime its default order (5 November 2026); a table's
 ; saved columns, order and filter are written here only when a person chooses them, except an order

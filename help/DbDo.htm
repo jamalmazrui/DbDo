@@ -2852,7 +2852,7 @@ presentations it has and their total hours, most first.</li>
 presentations it has and their total hours, latest first.</li>
 <li>Reports, for Run Report (Alt+Shift+R): Listening List.</li>
 <li>Scripts, for Invoke Script (Alt+V): Graphics Category Bar Chart,
-Newest, Quick Lessons, Statistics Minutes Summary.</li>
+Newest, Quick Lessons, Statistics Minutes Summary, Transcripts.</li>
 </ul>
 <p><strong>Tupac</strong> (4 views):</p>
 <ul>
@@ -4969,7 +4969,11 @@ ACBResolutions; its own section below says more.</li>
 technology and accessibility, from the Tech Training directory, each
 with its year, length, description and source. Play Media (Control+P)
 plays the presentation itself, and marked ones play as a list;
-Quick-Lessons finds the ones of fifteen minutes or less.</li>
+Quick-Lessons finds the ones of fifteen minutes or less. Each build adds
+transcripts to the transcript field, from the publisher’s page, a
+video’s captions, or speech recognition, so a word spoken in a
+presentation finds it with full-text search; Transcripts lists
+them.</li>
 </ul>
 <p>Twenty-six are extras. AmericanPlaces is the country’s places, from
 the Census Bureau; OpenKnowledge is a guide to collections anyone may
@@ -5177,6 +5181,16 @@ Control+Shift+Enter on its url. Control+Shift+Enter on
 <strong>resources</strong> lists any slides, transcripts or handouts.
 Filter on <strong>category</strong> to stay in one topic; its pick list
 gives each category’s definition.</p>
+<p>Presentations also have their words in <strong>transcript</strong>: a
+transcript the publisher put on a web page, the English captions of a
+video, or, for a recording with neither, what speech recognition heard
+on the computer that built the database. The
+<strong>transcript_source</strong> field says which, since automatic
+captions and speech recognition have some wrong words. Search the
+database’s full-text index to find a presentation by something said in
+it, and the <strong>Transcripts</strong> script lists every presentation
+that has one, or links one. Preview Markdown in Web Browser
+(Control+Shift+H) on <strong>transcript</strong> shows it as a page.</p>
 <h4 id="describedfilms-says-where-to-watch">DescribedFilms says where to
 watch</h4>
 <p><strong>DescribedFilms</strong> holds the English movies in the Film

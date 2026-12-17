@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, evening -- TechTraining's transcripts, and BestBooks2026's old name
+
+- **TechTraining has transcripts, searchable by every word.** A presentation's transcript field holds what was said in it, and transcript_source says where it came from: a transcript on the publisher's page (a Transcript link in the directory, the presentation's own page, or its episode page), a video's English captions, or, for a recording with neither, speech recognition by the kit's Whisper on this computer. The full-text index covers the transcripts, so a word spoken in a presentation finds it, and the Transcripts script lists them. Each build looks on the web for five minutes and listens for fifteen, a line every ten seconds, and keeps every answer on this computer, so the next build carries on where the last stopped; scripts\makeTechTraining --listen 28800 listens overnight.
+- **A BestBooks copy moves to its new name.** A database the library installed as BestBooks, before it became BestBooks2026, stayed under the old name, so DbDo still listed and said "BestBooks". DbDo now moves such a copy to BestBooks2026 when it starts, and the library offers Update, which brings the new books. A database of your own is never moved, and setup removes any BestBooks template an older build left.
+
 ## 17 December 2026, late afternoon -- BlindCreations adds BrailleR
 
 - **BlindCreations has a new developer.** Jonathan Godfrey, a blind statistician in New Zealand, and his BrailleR package, which lets blind users read R's graphs and statistics as text. The database now holds 157 creators and 219 apps.
