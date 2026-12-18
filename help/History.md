@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, night -- BlindCreations adds four creators and five books
+
+- **BlindCreations has three more authors and a developer.** Geerat Vermeij, David Paterson and Sabriye Tenberken join with a book each, Ted Henter joins as a developer of JAWS, and Abbie Johnson Taylor's poetry collection How to Build a Better Mousetrap joins her other books. The database now holds 161 creators, 114 books and 219 apps.
+
+## 17 December 2026, late evening -- TechTraining finds transcripts faster
+
+- **Quick transcripts first.** The first two builds found 40 transcripts, but each YouTube video took about sixteen seconds to ask, so five minutes covered only 16 and 30 presentations. Web pages and episode pages, which take a second or two, are now looked at first, and videos get the time that is left.
+- **YouTube is not pressed.** When YouTube asks to confirm that a request is not from a bot, no more videos are asked in that build, and the next build tries again.
+
 ## 17 December 2026, evening -- TechTraining's transcripts, and BestBooks2026's old name
 
 - **TechTraining has transcripts, searchable by every word.** A presentation's transcript field holds what was said in it, and transcript_source says where it came from: a transcript on the publisher's page (a Transcript link in the directory, the presentation's own page, or its episode page), a video's English captions, or, for a recording with neither, speech recognition by the kit's Whisper on this computer. The full-text index covers the transcripts, so a word spoken in a presentation finds it, and the Transcripts script lists them. Each build looks on the web for five minutes and listens for fifteen, a line every ten seconds, and keeps every answer on this computer, so the next build carries on where the last stopped; scripts\makeTechTraining --listen 28800 listens overnight.

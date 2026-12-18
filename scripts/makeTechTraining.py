@@ -414,10 +414,22 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         say("Transcripts: %d presentation%s to look for on the web; up to %d seconds this time, a line every ten seconds." % (len(lDue), "" if len(lDue) == 1 else "s", nBudget))
         oCache = homerFetch.Cache(os.path.join(os.path.dirname(sTranscripts), "pages"), fLog=log, nDelay=1.0, iTimeout=60, iRetries=2)
         sYtdlp = findYtdlp() if any(d["medium"] == "video" for d in lDue) else ""
+        # QUICK ONES FIRST (17 December 2026, the first two builds): a page took a second or two, but each video took
+        # about sixteen, yt-dlp starting and YouTube answering, so five minutes looked at only 16 and 30 presentations,
+        # mostly videos. Pages and recordings' episode pages now come first, and videos have what time is left.
+        lDue.sort(key=lambda d: 1 if d["medium"] == "video" else 0)
+        # YOUTUBE'S BOT CHECK (16:28, the second build): YouTube answered one video with "Sign in to confirm you're not a
+        # bot". That is not gone around, by cookies or any other way: no more videos are asked this run, so YouTube is
+        # not pressed, and the next build tries again.
+        bYouTubeRefused = False
         for dRow in lDue:
             if time.time() - nStart > nBudget: break
+            if bYouTubeRefused and dRow["medium"] == "video": continue
             try: dAnswer = askTranscript(dRow, oCache, sYtdlp)
             except Exception as oError: dAnswer = {"status": "failed", "problems": [str(oError)]}
+            if any("YouTube refused" in sProblem for sProblem in dAnswer.get("problems", [])):
+                bYouTubeRefused = True
+                say("  YouTube asked to confirm this is not a bot, so no more videos are asked this time.")
             dAnswer = writeAnswer(dRow, dAnswer)
             dCounts["asked"] += 1
             log("Transcript %s: %s | %s%s" % (dAnswer["status"], dRow["title"], dAnswer.get("source", ""), (" | " + "; ".join(dAnswer.get("problems", []))) if dAnswer.get("problems") else ""))
