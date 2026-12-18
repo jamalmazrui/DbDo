@@ -56,7 +56,7 @@ The old file is replaced only when the new one is complete and passes its own ch
 logs\\DbDo-makeTechTraining-<date>-<time>.log, names every entry it read and every one it could not.
 """
 
-import datetime, glob, hashlib, html, json, os, platform, re, shutil, sqlite3, string, subprocess, sys, tempfile, time, traceback, urllib.request
+import datetime, glob, hashlib, html, json, os, platform, re, shutil, sqlite3, string, subprocess, sys, tempfile, time, traceback, urllib.parse, urllib.request
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -80,6 +80,9 @@ dTranscriptKinds = {"a page's transcript": "Published on a web page by the prese
                     "automatic captions": "YouTube's own English captions, made by speech recognition; expect some wrong words.",
                     "speech recognition": "Heard by Whisper on the computer that built this database, from the recording itself; expect some wrong words."}
 iMinWords, iParagraphWords, nPauseSeconds, iRecheckDays = 150, 150, 2.0, 60
+# THE ASKER'S VERSION (17 December 2026): raised whenever the looking improves, so answers of "none" or "waiting to be
+# heard" from an older way of looking are looked for again once. 2: a page's Transcript link is followed.
+iAsker = 2
 lsMediaEnds = (".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".mp4", ".m4v", ".mov", ".webm")
 sTranscripts = os.path.join(os.path.dirname(sHere), "data", "TechTraining", "transcripts")
 sYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
@@ -175,7 +178,7 @@ def readAnswer(dRow):
 
 def writeAnswer(dRow, dAnswer):
     os.makedirs(sTranscripts, exist_ok=True)
-    dAnswer = dict(dAnswer, title=dRow["title"], url=dRow["url"], checked=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
+    dAnswer = dict(dAnswer, title=dRow["title"], url=dRow["url"], checked=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), asker=dAnswer.get("asker", iAsker))
     with open(transcriptKey(dRow), "w", encoding="utf-8-sig", newline="\r\n") as f: json.dump(dAnswer, f, ensure_ascii=False, indent=1)
     return dAnswer
 
@@ -184,6 +187,7 @@ def isDue(dAnswer):
     """True when a presentation should be asked about: never asked, failed last time, or none found 60 days ago."""
     if not dAnswer: return True
     if dAnswer.get("status") == "failed": return True
+    if dAnswer.get("status") in ("none", "listen") and dAnswer.get("asker", 1) < iAsker: return True
     if dAnswer.get("status") == "none":
         try: return (datetime.datetime.now() - datetime.datetime.strptime(dAnswer.get("checked", ""), "%Y-%m-%d %H:%M")).days >= iRecheckDays
         except ValueError: return True
@@ -251,12 +255,28 @@ def markdownOf(sFragment, sTitle):
         shutil.rmtree(sWork, ignore_errors=True)
 
 
-def pageTranscript(oCache, sUrl, sTitle, bWholePage):
-    """(markdown, problem) for a transcript on a web page."""
+def transcriptLinkOnPage(sMarkup, sBase):
+    """The address of a link whose words say transcript, as Blind Abilities' "Full Transcript" heading is; "" if none."""
+    for oLink in re.finditer(r"(?is)<a\b[^>]*\bhref\s*=\s*[\"']([^\"'#][^\"']*)[\"'][^>]*>(.*?)</a>", sMarkup):
+        sWords = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", oLink.group(2)))).strip()
+        if len(sWords) <= 60 and re.search(r"(?i)\btranscript", sWords):
+            return urllib.parse.urljoin(sBase, html.unescape(oLink.group(1)))
+    return ""
+
+
+def pageTranscript(oCache, sUrl, sTitle, bWholePage, bFollow=True):
+    """(markdown, problem) for a transcript on a web page, or on the page its Transcript link leads to.
+    FOLLOWED LINKS (17 December 2026, the third build): Blind Abilities titles its episodes "(Transcript Provided)",
+    but the page's "Full Transcript" heading is only a link to a separate page, so 0 words were found under it."""
     dResult = oCache.fetch(sUrl)
     if not dResult.get("body"): return "", "the page did not come: %s %s" % (dResult.get("code"), dResult.get("error"))
     sMarkup = dResult["body"].decode("utf-8", "replace")
     sFragment = transcriptSection(sMarkup, bWholePage)
+    if bFollow and (not sFragment or wordCount(re.sub(r"<[^>]+>", " ", sFragment)) < iMinWords):
+        sLinked = transcriptLinkOnPage(sMarkup, sUrl)
+        if sLinked and sLinked.rstrip("/") != sUrl.rstrip("/"):
+            log("  following the page's transcript link: " + sLinked)
+            return pageTranscript(oCache, sLinked, sTitle, True, False)
     if not sFragment: return "", ""
     sMarkdown = markdownOf(sFragment, sTitle)
     if wordCount(sMarkdown) < iMinWords: return "", "only %d words where the transcript should be" % wordCount(sMarkdown)
@@ -443,6 +463,12 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
     if lListen and nListen > 0:
         # Shortest first, so the most presentations are heard in the time given.
         lListen.sort(key=lambda d: d.get("minutes") or 999)
+        # THE FASTER MODEL (17 December 2026, the first three builds): the kit's large turbo model took about a
+        # recording's own length to hear it, so 511 recordings waited. Speech recognition here asks the kit for the
+        # base model when it is installed; its transcripts are labelled speech recognition either way.
+        os.environ.setdefault("HomerWhisperModel", "base")
+        sWhisperDir = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Whisper")
+        log("Whisper models here: %s; asking first for one named like %s" % (", ".join(sorted(os.path.basename(s) for s in glob.glob(os.path.join(sWhisperDir, "ggml-*.bin")))) or "none found in " + sWhisperDir, os.environ["HomerWhisperModel"]))
         say("Speech recognition: %d recording%s to hear; up to %d seconds this time, one at a time." % (len(lListen), "" if len(lListen) == 1 else "s", nListen))
         nListenStart = time.time()
         for dRow in lListen:

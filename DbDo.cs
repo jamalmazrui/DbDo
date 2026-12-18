@@ -45497,6 +45497,26 @@ namespace DbDo
                             sSavedDb = "";
                             sSavedTbl = "";
                         }
+                        // A RENAMED LIBRARY DATABASE IS FOLLOWED (17 December 2026). DbDo reopened
+                        // data\BestBooks\BestBooks.db at every start, before the library client existed, so the copy was
+                        // always open and the library never moved it to BestBooks2026. The client now starts first, which
+                        // moves such a copy, and the session restores the new path.
+                        if (!string.IsNullOrEmpty(sSavedDb) && !bReadOnly)
+                        {
+                            try
+                            {
+                                Homer.Library oLibrary = DbDoForm.libraryClient();
+                                string sMoved = oLibrary.renamedPath(sSavedDb);
+                                if (sMoved.Length > 0)
+                                {
+                                    DbDoLog.write("The last database was renamed by the library: " + sSavedDb + " is now " + sMoved);
+                                    sSavedDb = sMoved;
+                                    sSavedTbl = "";
+                                    try { DbDoForm.IniSession.lastDatabase = sMoved; } catch { }
+                                }
+                            }
+                            catch (Exception oMoveError) { DbDoLog.write("The library's move of renamed databases was not done at start: " + oMoveError.Message); }
+                        }
                         bool bRestoredSomething = false;
                         if (!string.IsNullOrEmpty(sSavedDb) && System.IO.File.Exists(sSavedDb))
                         {

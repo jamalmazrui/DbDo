@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, later night -- BestBooks moves for real; more transcripts
+
+- **BestBooks really moves to BestBooks2026.** DbDo reopened data\BestBooks\BestBooks.db at every start, before the library had a chance to move it, so it stayed under the old name and open. The library now moves such a copy first, and DbDo opens it under its new name; the library list no longer offers BestBooks beside BestBooks2026.
+- **TechTraining follows Transcript links.** Blind Abilities marks episodes "(Transcript Provided)", but the transcript is on a separate page its "Full Transcript" heading links to; such links are now followed, and presentations looked at the old way are looked at again once.
+- **Speech recognition asks for Whisper's base model first,** when it is installed; the large model took about a recording's own length, and 511 recordings were waiting.
+
 ## 17 December 2026, night -- BlindCreations adds four creators and five books
 
 - **BlindCreations has three more authors and a developer.** Geerat Vermeij, David Paterson and Sabriye Tenberken join with a book each, Ted Henter joins as a developer of JAWS, and Abbie Johnson Taylor's poetry collection How to Build a Better Mousetrap joins her other books. The database now holds 161 creators, 114 books and 219 apps.
