@@ -16,7 +16,7 @@ InitialTable = athletes
 
 [Table:athletes]
 
-SelectFields = name, sport
+SelectFields = name, sport, country
 OrderFields = name
 
 [Table:wins]

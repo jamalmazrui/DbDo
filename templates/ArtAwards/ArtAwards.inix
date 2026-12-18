@@ -16,7 +16,7 @@ InitialTable = artists
 
 [Table:artists]
 
-SelectFields = name, medium
+SelectFields = name, medium, country
 OrderFields = name
 
 [Table:wins]

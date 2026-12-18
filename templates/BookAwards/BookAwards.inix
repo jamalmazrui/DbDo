@@ -28,3 +28,8 @@ OrderFields = year DESC, prize
 
 SelectFields = name, ceremony
 OrderFields = name
+
+[Table:creators]
+
+SelectFields = name, role, description
+OrderFields = name

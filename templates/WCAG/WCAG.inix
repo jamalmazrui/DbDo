@@ -35,6 +35,8 @@ InitialTable = criteria
 
 [Table:act_rules]
 SelectFields = title, rule_type, criteria
+; OrderFields, 17 December 2026 (the template audit): by title, the first column, not by the rule's id, a code such as 23a2a8 that says nothing by ear.
+OrderFields = title
 
 [Table:criteria]
 SelectFields = number, name, level

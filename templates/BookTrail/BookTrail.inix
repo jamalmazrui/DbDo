@@ -42,6 +42,8 @@ InitialTable = books
 ; author, and first-letter navigation searches the first column. Then the title,
 ; then where it sits in its series. Four fields, the ceiling.
 ; SelectFields, 13 October 2026: the book is named first; the order stays by author and series, so a series is heard in order.
+; SelectFields, 17 December 2026 (the template audit): books sort by author, series and volume (prime), so the author comes first and typing a letter finds an author; status says whether it is read, being read or still to read.
+SelectFields = author, title, status
 
 [Table:defs]
 

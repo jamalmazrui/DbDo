@@ -16,7 +16,7 @@ InitialTable = films
 
 [Table:films]
 
-SelectFields = title, year
+SelectFields = title, year, director
 OrderFields = title
 
 [Table:wins]
@@ -27,4 +27,9 @@ OrderFields = year DESC, prize
 [Table:prizes]
 
 SelectFields = name, ceremony
+OrderFields = name
+
+[Table:creators]
+
+SelectFields = name, role, description
 OrderFields = name

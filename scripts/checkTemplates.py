@@ -481,6 +481,60 @@ dFtsAdd = {
     "FilmAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
     "MusicAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
 }
+# THE AUDITED INDEXES (17 December 2026, Jamal: "an audit of each and every template db ... whether FTS is appropriate
+# or not, and if so, whether it is implemented optimally"). Each entry is the index a table should have: its columns in
+# order, each with its bm25 weight. Where a template's index lacks a column the table has, or weighs them otherwise, the
+# index is made again this way. Columns the table lacks are left out, so an older build is not failed for them.
+#   The award winners (artists, journalists, scientists, athletes) and the creators: who they are -- description,
+#   occupation, awards from Wikidata -- was in each record but not in the index, or in it at weight 1 like a note.
+#   TechTraining and RadioTrail weighed every column but the title 1, so a presenter's or a call sign's match ranked no
+#   higher than a word in a transcript or a station's history.
+# ROLLBACK: empty dFtsWanted; the indexes stay as they are.
+lsWhoTheyAre = [("description", 3.0), ("occupation", 2.0), ("awards", 1.0), ("notes", 1.0), ("tags", 2.0)]
+dFtsWanted = {
+    "ArtAwards|artists": [("name", 10.0), ("medium", 4.0)] + lsWhoTheyAre,
+    "JournalismAwards|journalists": [("name", 10.0), ("kind", 4.0)] + lsWhoTheyAre,
+    "ScienceAwards|scientists": [("name", 10.0), ("field", 4.0)] + lsWhoTheyAre,
+    "SportsAwards|athletes": [("name", 10.0), ("sport", 4.0)] + lsWhoTheyAre,
+    "BookAwards|creators": [("name", 10.0), ("role", 3.0)] + lsWhoTheyAre,
+    "FilmAwards|creators": [("name", 10.0), ("role", 3.0)] + lsWhoTheyAre,
+    "MusicAwards|creators": [("name", 10.0), ("role", 3.0)] + lsWhoTheyAre,
+    "TechTraining|presentations": [("title", 10.0), ("presenter", 5.0), ("series", 3.0), ("category", 2.0), ("summary", 2.0),
+                                   ("resources", 1.0), ("transcript", 1.0), ("notes", 1.0), ("tags", 2.0)],
+    "RadioTrail|stations": [("name", 10.0), ("call_sign", 8.0), ("slogan", 3.0), ("genre", 3.0), ("format", 3.0), ("country", 1.0),
+                            ("state", 2.0), ("city", 2.0), ("language", 1.0), ("owner", 2.0), ("description", 2.0), ("history", 1.0),
+                            ("notes", 1.0), ("tags", 2.0)],
+}
+
+
+def wantedRank(lWanted):
+    """bm25(...) from [(column, weight)], in that order."""
+    return "bm25(%s)" % ", ".join("%.1f" % n for _, n in lWanted)
+
+
+def conformWanted(oDb, sRoot, homerFts):
+    """Makes each audited index (dFtsWanted) as it should be: its columns, then its weights; a no-op when it already is."""
+    for sKey, lWanted in sorted(dFtsWanted.items()):
+        sOwner, sTable = sKey.split("|")
+        if sOwner != sRoot or sTable not in tables(oDb): continue
+        sFts = sTable + "_fts"
+        lsHave = [r[1] for r in oDb.execute("PRAGMA table_info(" + quoted(sTable) + ")")]
+        lWanted = [(s, n) for s, n in lWanted if s in lsHave]
+        if not lWanted: continue
+        lsWanted = [s for s, _ in lWanted]
+        sRank = wantedRank(lWanted)
+        d = homerFts.describe(oDb, sFts)
+        if d and d["columns"] == lsWanted:
+            if homerFts.rankWeights(d["rank"], d["columns"]) == dict(lWanted): continue
+            homerFts.setRank(oDb, sFts, sRank)
+            repaired(sRoot, sFts + ": weighed as audited, " + sRank)
+            continue
+        homerFts.createIndex(oDb, sTable, primaryKey(oDb, sTable), lsWanted, sFts, homerFts.sDefaultTokenize, "")
+        homerFts.setRank(oDb, sFts, sRank)
+        homerFts.optimize(oDb, sFts)
+        repaired(sRoot, sFts + ": made again on " + ", ".join(lsWanted) + ", weighed " + sRank)
+
+
 # INDEXES RETIRED BY A RECORDED DECISION (7 December 2026). DbDo reads a table whole into its client-side cursor, so an
 # index serves only a filter's WHERE or a saved query's ORDER BY, never the grid's paging. The old open sweep indexed
 # marked, look, tags, url, added and edited on every table: tags is searched with LIKE '%word%', which no index serves;
@@ -504,6 +558,7 @@ def conformFullText(oDb, sRoot):
     for (sFts,) in oDb.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%' AND lower(sql) LIKE '%fts5%'").fetchall():
         lsDone = homerFts.conform(oDb, sFts)
         if lsDone: repaired(sRoot, sFts + ": " + "; ".join(lsDone))
+    conformWanted(oDb, sRoot, homerFts)
     for sKey, lsWanted in sorted(dFtsAdd.items()):
         sOwner, sTable = sKey.split("|")
         if sOwner != sRoot or sTable not in tables(oDb): continue
@@ -927,7 +982,17 @@ def checkSettings(sRoot, sFolder, oDb):
     sPath = os.path.join(sFolder, sRoot + ".inix")
     if not os.path.isfile(sPath): return 0
     lTables = tables(oDb)
+    # ONE SECTION TO A TABLE (17 December 2026, the template audit): the retired views table's move wrote its values in
+    # new sections under old headings, so BlindCreations had two [Table:apps] sections and the second's columns hid the
+    # 13 October choice the first one's notes explained. A heading that comes twice is a fault to mend in the file.
+    lsHeadings = [s for s, _ in readInix(sPath)]
+    for sTwice in sorted({s for s in lsHeadings if lsHeadings.count(s) > 1}):
+        fail(sRoot, sRoot + ".inix has the section [" + sTwice + "] " + str(lsHeadings.count(sTwice)) + " times; keep one")
     for sSection, dKeys in readInix(sPath):
+        if sSection.startswith("Table:"):
+            lsShown = [s for s in dKeys.get("SelectFields", "").split(",") if s.strip()]
+            # Four fields is a heard row's ceiling (homer-db, "A row is heard, not seen"); more is noted, not failed.
+            if len(lsShown) > 4: log(sRoot + ": " + sSection[6:].strip() + " shows " + str(len(lsShown)) + " fields, above the ceiling of 4")
         if sSection == "Database":
             sInitial = dKeys.get("InitialTable", "")
             if sInitial and sInitial not in lTables: fail(sRoot, "InitialTable " + sInitial + " is not a table")

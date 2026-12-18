@@ -29,35 +29,28 @@ InitialTable = apps
 ; name, then category, then platform: what it is, what it is for, where it runs. The platform answers the
 ; proposal's question of operating system; Control+F, Fields, narrows by it.
 ; SelectFields, 13 October 2026: who made it is the point of this database, so it is heard second.
+; SelectFields, 17 December 2026 (the template audit): the 13 October choice above -- who made it, heard second -- restored; the views move had put platform in its place.
+SelectFields = name, by, category
+OrderFields = name
 
 [Table:books]
 
 ; title, then author, then year, the way a reader asks for a book.
 ; SelectFields, 13 October 2026: the form a book comes in -- braille, audio, print -- tells a reader more than its year.
+; SelectFields, 17 December 2026 (the template audit): the 13 October choice above -- the form a book comes in, not its year -- restored.
+SelectFields = title, by, format
+OrderFields = title
 
 [Table:creators]
 
 ; surname, then first name, then roles -- author, developer, presenter -- so typing a letter finds a person by
 ; surname, as in the directories.
+SelectFields = last_name, first_name, roles
+OrderFields = last_name, first_name
 
 [Table:presentations]
 
 ; title, then presenter, then kind: a podcast, a broadcast, a talk or keynote, a video series.
-
-; Saved view settings moved from the retired views table (describeFields, 4 November 2026).
-[Table:apps]
-SelectFields = name, category, platform
-[Table:apps]
-OrderFields = name
-[Table:books]
-SelectFields = title, by, year
-[Table:books]
-OrderFields = title
-[Table:creators]
-SelectFields = last_name, first_name, roles
-[Table:creators]
-OrderFields = last_name, first_name
-[Table:presentations]
 SelectFields = title, by, kind
-[Table:presentations]
 OrderFields = title
+

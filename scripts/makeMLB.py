@@ -186,29 +186,33 @@ FollowTemplate = yes
 
 InitialTable = ballplayers
 
+; FOUR TO A ROW (17 December 2026, the template audit): a row is heard, and four fields is the ceiling, so each table
+; keeps the fields a fan asks for first -- a hitter's home runs and average, a pitcher's wins and earned run average.
+; The rest, team and games among them, are one keystroke away in the record (Enter), and Choose Columns adds them back.
+
 [Table:ballplayers]
 
-SelectFields = name, born, birthplace, debut, final_game
+SelectFields = name, birthplace, debut
 OrderFields = name
 
 [Table:hitters]
 
-SelectFields = player, year, team, games, home_runs, runs_batted_in, batting_average
+SelectFields = player, year, home_runs, batting_average
 OrderFields = player, year, stint
 
 [Table:pitchers]
 
-SelectFields = player, year, team, wins, losses, earned_run_average, strikeouts
+SelectFields = player, year, wins, earned_run_average
 OrderFields = player, year, stint
 
 [Table:fielders]
 
-SelectFields = player, year, team, position, games, fielding_average
+SelectFields = player, year, position, fielding_average
 OrderFields = player, year, stint
 
 [Table:teams]
 
-SelectFields = name, year, wins, losses, finish
+SelectFields = name, year, wins, losses
 OrderFields = year DESC, name
 
 [Table:awards]
@@ -218,7 +222,7 @@ OrderFields = award, year DESC
 
 [Table:rounds]
 
-SelectFields = year, round, winner, loser, wins, losses
+SelectFields = year, round, winner, loser
 OrderFields = year DESC, round
 """,
 }

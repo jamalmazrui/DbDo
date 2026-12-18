@@ -16,7 +16,7 @@ InitialTable = scientists
 
 [Table:scientists]
 
-SelectFields = name, field
+SelectFields = name, field, country
 OrderFields = name
 
 [Table:wins]

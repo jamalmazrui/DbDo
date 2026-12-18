@@ -29,6 +29,9 @@ InitialTable = collections
 
 [Table:collections]
 
+; SelectFields, 17 December 2026 (the template audit): look put the terms of use second; what kind of collection it is comes first, the terms last.
+SelectFields = title, category, terms
+
 [Table:defs]
 SelectFields = fld, val
 OrderFields = fld, ordinal

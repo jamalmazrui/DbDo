@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 17 December 2026, past midnight -- an audit of every template
+
+Each template database was weighed for its fields, the columns a row is heard by, its sort, and its full-text search.
+
+- **Rows say a little more, never too much.** The award winners now give a third field, their country; a film its director; the people who made winning books, films and recordings their role and a few words on who they are. A recipe gives its course and cuisine, an ingredient its category, a northwind product its price and stock, and an Open Knowledge collection its category before its terms of use. MLB's statistics tables, heard five to seven fields at a time, now say four: a hitter's year, home runs and average, a pitcher's wins and earned run average. The rest are one Enter away, and Choose Columns adds them back.
+- **Typing a letter follows the order.** Contacts and employees show the surname first, as they sort; BookTrail shows the author first, as it sorts, and then the title and whether you have read it. WCAG's ACT rules sort by title rather than by their code.
+- **Choices restored.** In BlindCreations an app is heard with who made it, and a book with its format, as chosen on 13 October; a settings move had given each table a second section that hid the choice. The same repeat in BlindSkills is gone, and the template check now fails any section that comes twice. RadioTrail again names a station's place before its long list of genres.
+- **Search finds people by who they are.** Full-text match in the award databases now searches each winner's and creator's description, occupation and awards, so "physicist" or "Peabody" finds them. TechTraining ranks a presenter's own talks above talks that only mention them, and RadioTrail ranks a call sign above a word in a station's history.
+- **What stayed.** Every table without a full-text index is small enough that Filter Records is instant; lists sorted by group or by date stay so on purpose; BestBooks2026's writers stay heard by name, since most of their other fields are blank.
+
 ## 17 December 2026, later night -- BestBooks moves for real; more transcripts
 
 - **BestBooks really moves to BestBooks2026.** DbDo reopened data\BestBooks\BestBooks.db at every start, before the library had a chance to move it, so it stayed under the old name and open. The library now moves such a copy first, and DbDo opens it under its new name; the library list no longer offers BestBooks beside BestBooks2026.

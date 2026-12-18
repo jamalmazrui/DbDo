@@ -78,6 +78,8 @@ InitialTable = stations
 ; SelectFields, 13 October 2026: the long list of genres comes last, so Down Arrow can cut it off.
 ; Order: prime, by name then stream address (5 November 2026). The 13 October OrderFields, which put the
 ; American Council of the Blind's streams first, was retired then; Jump (Control+J) on "ACB" finds them together.
+; SelectFields, 17 December 2026 (the template audit): look leads with genre, a long list, so the 13 October order above is set again: where the station is, then its genres last.
+SelectFields = name, state, country, genre
 
 [Table:defs]
 

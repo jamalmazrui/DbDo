@@ -30,6 +30,8 @@ InitialTable = tracks
 
 [Table:customers]
 
+; SelectFields, 17 December 2026 (the template audit): surname first, as customers sort, so typing a letter finds one.
+SelectFields = last_name, first_name, company
 
 [Table:invoices]
 
@@ -39,4 +41,9 @@ OrderFields = invoice_date DESC
 
 
 [Table:maps]
+
+[Table:employees]
+
+; SelectFields, 17 December 2026 (the template audit): surname first, as employees sort.
+SelectFields = last_name, first_name, title
 

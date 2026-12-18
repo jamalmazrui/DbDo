@@ -94,6 +94,8 @@ OrderFields = action_date DESC
 ; Surname first, because that is how a person is looked up and how the list is
 ; sorted. The employer follows, since "which Pat" is usually answered by where
 ; they work.
+; SelectFields, 17 December 2026 (the template audit): surname first, as contacts sort (prime), so typing a letter finds a person by surname.
+SelectFields = last_name, first_name, enterprise
 
 [Table:docs]
 

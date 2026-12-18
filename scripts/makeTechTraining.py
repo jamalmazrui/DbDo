@@ -73,6 +73,7 @@ dColumnTypes = {"category": "TEXTLINE", "medium": "TEXTLINE", "minutes": "INTEGE
             "series": "TEXTLINE", "source": "TEXTLINE", "source_url": "TEXTLINE", "summary": "TEXTMARKDOWN", "title": "TEXTLINE", "year": "TEXTLINE",
             "transcript": "TEXTMARKDOWN", "transcript_source": "TEXTLINE"}
 lsFtsColumns = ["title", "presenter", "series", "category", "summary", "resources", "transcript", "notes", "tags"]
+dFtsWeights = {"title": 10.0, "presenter": 5.0, "series": 3.0, "category": 2.0, "summary": 2.0, "tags": 2.0}
 # Publishers whose transcripts are not copied (see EVERY PUBLISHER); none.
 lsNoTranscriptSources = []
 dTranscriptKinds = {"a page's transcript": "Published on a web page by the presentation's publisher, converted to Markdown.",
@@ -520,6 +521,10 @@ def build(sText, sTarget, nBudget=0, nListen=0):
     # check, so its columns are the ones a person would search.
     homerFts.createIndex(oDb, "presentations", "presentation_id", lsFtsColumns)
     homerFts.conform(oDb, "presentations_fts", log)
+    # THE WEIGHTS (17 December 2026, the template audit): a presenter's name 5, a series 3, a category and summary 2, a
+    # transcript 1, so a search for a presenter ranks their talks above talks that only mention them. checkTemplates'
+    # dFtsWanted holds the same weights.
+    homerFts.setRank(oDb, "presentations_fts", "bm25(%s)" % ", ".join("%.1f" % dFtsWeights.get(s, 1.0) for s in lsFtsColumns))
     homerFts.rebuild(oDb, "presentations_fts")
     # No views rows (7 December 2026): the views table is retired and no longer made; TechTraining.inix holds the views.
     # A STARTER LISTENING LIST: three short presentations come marked, so the listening_list report and a play list

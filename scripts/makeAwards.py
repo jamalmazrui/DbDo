@@ -720,6 +720,15 @@ def companions(sDb, dKind):
     """The settings, saved searches and report, the same in every award database but for the winners' table and words."""
     sTable, sOne, sName = dKind["table"], dKind["one"], dKind["name"]
     lsShown = dKind["look"] + [f for f in ("year", "sport", "medium", "kind", "field") if f in dKind["fields"] and f not in dKind["look"]][:1]
+    # THREE FIELDS TO A ROW (17 December 2026, Jamal's template audit). A row of two left a field unheard that a person
+    # often wants: a film's director, a winner's country. The next useful field is added up to three, the target in
+    # homer-db's "A row is heard, not seen". ROLLBACK: delete these two lines.
+    for sMore in ("director", "country"):
+        if len(lsShown) < 3 and sMore in dKind["fields"] and sMore not in lsShown: lsShown.append(sMore)
+    # THE CREATORS' ROW (17 December 2026): the people who made the winning works were heard by name alone. Their role on
+    # the works and the few words on who they are follow; description, the longest, comes last, so Down Arrow can cut it
+    # off. Only the book, film and music databases have the table, so only theirs gets the section.
+    sCreators = "" if sDb not in ("BookAwards", "FilmAwards", "MusicAwards") else "\n[Table:creators]\n\nSelectFields = name, role, description\nOrderFields = name\n"
     sTitle = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", sDb)
     sWhat = dKind.get("what") or ("English-language %s" % sTable if dKind["language"] else sTable.capitalize())
     return {
@@ -753,8 +762,8 @@ OrderFields = year DESC, prize
 
 SelectFields = name, ceremony
 OrderFields = name
-""" % (sDb, sTitle, sWhat, dKind["field"], sTable, sName, sOne, sOne, sNumber(len(lsDatabases)), ", ".join(lsDatabases[:-1]) + " and " + lsDatabases[-1],
-       sTable, sTable, ", ".join(lsShown), sName, sName),
+%s""" % (sDb, sTitle, sWhat, dKind["field"], sTable, sName, sOne, sOne, sNumber(len(lsDatabases)), ", ".join(lsDatabases[:-1]) + " and " + lsDatabases[-1],
+       sTable, sTable, ", ".join(lsShown), sName, sName, sCreators),
         "report.inix": """; Report definitions for %s. Run them with Run Report (Alt+Shift+R).
 
 FileTask = report
@@ -992,8 +1001,16 @@ def build(sDb, oKb, bOffline):
         "source": "%s, first gathered by ChatGPT for Jamal Mazrui" % dKind.get("origin", "Wikipedia's lists of prize winners and Wikidata"),
         "sourceUrl": "https://www.wikidata.org/",
     })
-    lsIndex = [f for f in [sName, "director", "author", "artist", "starring", "writer", "sport", "medium", "field"] if f in dKind["fields"]] + ["notes", "tags"]
-    sRank = "bm25(%s)" % ", ".join(["10.0"] + ["4.0"] * (len(lsIndex) - 3) + ["1.0", "2.0"])
+    lsIndex = [f for f in [sName, "director", "author", "artist", "starring", "writer", "sport", "medium", "field", "kind"] if f in dKind["fields"]]
+    # WHO THEY ARE IS SEARCHED TOO (17 December 2026, the template audit): a winner's description, occupation and awards,
+    # from Wikidata, were in the record but not the index, so Full-text match on "physicist" or "Peabody" missed them.
+    # They are indexed when the table has them, weighted 3, 2 and 1; checkTemplates' dFtsWanted makes the same index in a
+    # database built before this. ROLLBACK: set lsWhoTheyAre to [].
+    lsHave = [r[1] for r in oDb.execute('PRAGMA table_info("%s")' % sTable)]
+    lsWhoTheyAre = [f for f in ("description", "occupation", "awards") if f in lsHave]
+    dWeights = {"description": "3.0", "occupation": "2.0", "awards": "1.0"}
+    lsIndex = lsIndex + lsWhoTheyAre + ["notes", "tags"]
+    sRank = "bm25(%s)" % ", ".join(["10.0"] + ["4.0"] * (len(lsIndex) - 3 - len(lsWhoTheyAre)) + [dWeights[f] for f in lsWhoTheyAre] + ["1.0", "2.0"])
     oKb.index(oDb, sTable, sId, lsIndex, sRank, [dKind["sample"], "\"%s\"" % lPrizes[0]["category"].lower().replace('"', "")], dKind["look"])
     oDb.commit()
     dCompanions = companions(sDb, dKind)

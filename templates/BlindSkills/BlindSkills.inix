@@ -46,23 +46,16 @@ InitialTable = lessons
 [Table:lessons]
 
 ; OrderFields, 14 October 2026: by skill group, as the directory reads, then by title; skills do not age as software does.
-
-[Table:defs]
-
-
-[Table:maps]
-
-
-; Saved view settings moved from the retired views table (describeFields, 4 November 2026).
-[Table:defs]
-SelectFields = fld, val
-[Table:defs]
-OrderFields = fld, ordinal
-[Table:maps]
-SelectFields = kind, prime1, prime2
-[Table:maps]
-OrderFields = kind, prime1
-[Table:lessons]
 SelectFields = title, medium, source
-[Table:lessons]
 OrderFields = category, title
+
+[Table:defs]
+
+SelectFields = fld, val
+OrderFields = fld, ordinal
+
+[Table:maps]
+
+SelectFields = kind, prime1, prime2
+OrderFields = kind, prime1
+

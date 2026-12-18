@@ -21,6 +21,8 @@ InitialTable = products
 
 [Table:products]
 
+; SelectFields, 17 December 2026 (the template audit): a product's price and stock follow its name.
+SelectFields = name, unit_price, units_in_stock
 
 [Table:orders]
 
@@ -34,6 +36,8 @@ OrderFields = order_date DESC
 
 [Table:employees]
 
+; SelectFields, 17 December 2026 (the template audit): surname first, as employees sort.
+SelectFields = last_name, first_name, title
 
 [Table:defs]
 

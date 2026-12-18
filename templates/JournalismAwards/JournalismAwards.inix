@@ -16,7 +16,7 @@ InitialTable = journalists
 
 [Table:journalists]
 
-SelectFields = name, kind
+SelectFields = name, kind, country
 OrderFields = name
 
 [Table:wins]

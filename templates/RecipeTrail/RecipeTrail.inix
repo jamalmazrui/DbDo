@@ -22,10 +22,14 @@ InitialTable = recipes
 
 ; SelectFields, 13 October 2026: cuisine is nearly always the same, so it says little.
 ; OrderFields, 13 October 2026: grouped by course, as a cookbook is.
+; SelectFields, 17 December 2026 (the template audit): a recipe was heard by name alone; its course and cuisine follow.
+SelectFields = name, course, cuisine
 
 [Table:ingredients]
 
 ; OrderFields, 13 October 2026: grouped by where each sits in the store, as the shopping list is.
+; SelectFields, 17 December 2026 (the template audit): an ingredient's category follows its name.
+SelectFields = name, category
 
 [Table:defs]
 
