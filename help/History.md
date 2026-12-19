@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 18 December 2026, night -- the walks catch up
+
+- **Walk 4 writes to a contact** with Mail Record (Control+M) and opens the contact's web page with Open url (Control+Shift+U).
+- **Walks 0 and 9 say that a knowledgebase keeps itself current,** while Update from Template is for the trails, which hold your own records.
+
 ## 18 December 2026, afternoon -- writing to a contact from any record
 
 - **Mail Record (Control+M) finds every email field, and a linked contact's.** It used the first field whose name held "mail", so a contact with only a personal email was told its email field was empty, and an action in JobTrail had no email at all. Now it looks at the record's own email fields, then those of the record each link points to (an action's contact, as "contact business_email"); one with a value is used at once, and two or more are offered in a list that starts on your last choice.

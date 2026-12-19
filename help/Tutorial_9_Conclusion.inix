@@ -31,7 +31,7 @@ Hear=Back: Backspace
 
 [step]
 
-Say=The templates are a start, not a museum. Make them yours; when DbDo improves one, Help, Update from Template keeps your copy current.
+Say=The templates are a start, not a museum. Make them yours; when DbDo improves a trail, Help, Update from Template keeps your copy current. A knowledgebase, such as TalkingBookTopics or one from the library, is not yours to change, so DbDo brings each new edition in by itself and says so.
 Key=
 Hear=RadioTrail, to listen
 Hear=JobTrail, to search for work

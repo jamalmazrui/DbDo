@@ -133,6 +133,12 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
+Say=To write to Pat, Control plus M, Mail Record, starts an email at Pat's address, with the record's look as the subject; Control plus Shift plus U, Open url, opens Pat's web page. A contact with two addresses, business and personal, gets a list to choose from; one with only one uses it at once. On an action, the same keys reach the action's contact.
+Key=
+Hear=
+
+[step]
+
 Say=Backspace comes back up a level, as in FileDir.
 Key=Backspace
 Hear=jobs, Example Widgets Company (sample employer), Accessibility Analyst
@@ -181,3 +187,9 @@ Hear=Shift plus W
 Say=Go into the related records.
 Key=
 Hear=Enter
+
+[step]
+
+Say=Write to a contact.
+Key=
+Hear=Control plus M

@@ -123,7 +123,7 @@ Two knowledgebases come too, searched by whole words: TalkingBookTopics, sixty t
 
 ### Step 11
 
-Twenty-five more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it.
+Twenty-five more wait in DbDo's library, such as AccessICT, DescribedFilms, TechTraining, the winners of top prizes, and the convention resolutions of ACB and the NFB. Open Template Database, Control plus Shift plus O, lists them with the rest, each with a sentence on what it holds, marked not installed; choosing one downloads it and opens it, and a knowledgebase keeps itself current from then on.
 
 ### Step 12: Control+Shift+G
 
@@ -1189,7 +1189,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19: Backspace
+### Step 19
+
+To write to Pat, Control plus M, Mail Record, starts an email at Pat's address, with the record's look as the subject; Control plus Shift plus U, Open url, opens Pat's web page. A contact with two addresses, business and personal, gets a list to choose from; one with only one uses it at once. On an action, the same keys reach the action's contact.
+
+### Step 20: Backspace
 
 Backspace comes back up a level, as in FileDir.
 
@@ -1199,7 +1203,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 20: Alt+V
+### Step 21: Alt+V
 
 JobTrail also keeps its own questions as scripts. Alt plus V, Invoke Script, lists them; Today shows the actions due, oldest first.
 
@@ -1209,15 +1213,15 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21
+### Step 22
 
 Escape, for now. When the samples have shown the shape, delete them and add your own.
 
-### Step 22
+### Step 23
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 23
+### Step 24
 
 Pick a fixed value.
 
@@ -1225,7 +1229,7 @@ Screen reader:
 
 - Control plus F2
 
-### Step 24
+### Step 25
 
 Add a record.
 
@@ -1233,7 +1237,7 @@ Screen reader:
 
 - Control plus N
 
-### Step 25
+### Step 26
 
 Say what a record leads to.
 
@@ -1241,13 +1245,21 @@ Screen reader:
 
 - Shift plus W
 
-### Step 26
+### Step 27
 
 Go into the related records.
 
 Screen reader:
 
 - Enter
+
+### Step 28
+
+Write to a contact.
+
+Screen reader:
+
+- Control plus M
 
 **Something to try:** Replace one sample job with a real lead of your own.
 
@@ -2327,7 +2339,7 @@ Screen reader:
 
 ### Step 4
 
-The templates are a start, not a museum. Make them yours; when DbDo improves one, Help, Update from Template keeps your copy current.
+The templates are a start, not a museum. Make them yours; when DbDo improves a trail, Help, Update from Template keeps your copy current. A knowledgebase, such as TalkingBookTopics or one from the library, is not yours to change, so DbDo brings each new edition in by itself and says so.
 
 Screen reader:
 
