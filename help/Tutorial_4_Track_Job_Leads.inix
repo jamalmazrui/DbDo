@@ -31,7 +31,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=I choose JobTrail and press Enter. It opens on actions, newest first, so the last thing done is the first thing heard.
 Type=JobTrail
 Key=Enter
-Hear=2026-09-24, Follow up on the Accessibility Analyst interview, awaiting reply, Row 1 of 7
+Hear=2026-09-24, Record 1 of 8
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -51,12 +51,13 @@ Note=The live run of 19 December pressed Enter on actions, the first table, and 
 
 Say=Enter.
 Key=Enter
-Hear=jobs, 4 records, no filter, sorted by employer, title
+Hear=Demo Data Cooperative (made up), Record 1 of 4
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Four openings, each at a different stage. I move to the status column of the Accessibility Analyst job.
+Say=Four openings, each at a different stage. Down Arrow moves to the Accessibility Analyst job, and Right Arrow twice to its status.
+Before=Down Arrow, Right Arrow
 Key=Right Arrow
 Hear=status, interviewing
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -65,47 +66,71 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Status has fixed values, so Control plus F2, Pick Value, offers them and nothing is mistyped.
 Key=Control+F2
-Hear=status: list box, interviewing, 3 of 7
+Hear=interviewing, 3 of 7
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Down Arrow twice to offer, and Enter. F2 would edit the cell as free text instead, as F2 renames a file in Windows.
+Before=Down Arrow, Down Arrow
 Key=Enter
 Hear=status, offer
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Control plus N, N for New, adds a record, and focus goes to its first field.
+Say=Control plus N, N for New, opens a form for a new record, with focus on its first field, employer.
 Key=Control+N
 Hear=New record
+Hear=employer
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I fill employer, title and status with F2. Shift plus A, Say Added, says when it was added.
+Say=I type the employer, and Tab moves to the title.
+Type=Practice Employer (made up)
+Key=Tab
+Hear=title
+
+[step]
+
+Say=I type the title, and Control plus Enter, OK, adds the record. The other fields can wait.
+Type=Practice Analyst
+Key=Control+Enter
+Hear=Practice Employer (made up)
+
+[step]
+
+Say=Shift plus A, Say Added, says when it was added.
 Key=Shift+A
-Hear=added: today at 3:40 PM
+Hear=Added, today
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=A planned misstep: Control plus D deletes a record, D for Delete, and asks first. Escape answers no.
 Key=Control+D
-Hear=Delete this record? No button
+Hear=Delete this record?
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Escape keeps it. Notes hold what does not fit a column. Alt plus Shift plus N, Edit Notes, opens them in a box of their own.
+Before=Escape
 Key=Alt+Shift+N
-Hear=Notes: edit, multiline
+Hear=Notes
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I type a line about the opening, and Control plus Enter keeps it. Shift plus N says it back.
+Say=I type a line about the opening, and Control plus Enter keeps it.
+Type=Heard about it from a former colleague; apply by Friday.
+Key=Control+Enter
+Note=Nothing is listened for here: the box closes back to the grid, and the next step hears the note read back.
+
+[step]
+
+Say=Shift plus N, Say Notes, says it back.
 Key=Shift+N
 Hear=Heard about it from a former colleague; apply by Friday.
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -118,7 +143,8 @@ Hear=
 
 [step]
 
-Say=Now the links. Up Arrow to the Accessibility Analyst job. Shift plus W, Say Whole Record, ends with what it leads to, changing nothing.
+Say=Now the links. Control plus Home goes to the first row, and Down Arrow to the Accessibility Analyst job. Shift plus W, Say Whole Record, ends with what it leads to, changing nothing.
+Before=Control+Home, Down Arrow
 Key=Shift+W
 Hear=contacts 1, docs 2
 Note=Confirm the wording with a live run: buildTutorials -live.

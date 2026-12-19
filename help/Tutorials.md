@@ -1051,7 +1051,7 @@ I choose JobTrail and press Enter. It opens on actions, newest first, so the las
 
 Screen reader:
 
-- 2026-09-24, Follow up on the Accessibility Analyst interview, awaiting reply, Row 1 of 7
+- 2026-09-24, Record 1 of 8
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1079,13 +1079,13 @@ Enter.
 
 Screen reader:
 
-- jobs, 4 records, no filter, sorted by employer, title
+- Demo Data Cooperative (made up), Record 1 of 4
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 8: Right Arrow
 
-Four openings, each at a different stage. I move to the status column of the Accessibility Analyst job.
+Four openings, each at a different stage. Down Arrow moves to the Accessibility Analyst job, and Right Arrow twice to its status.
 
 Screen reader:
 
@@ -1099,7 +1099,7 @@ Status has fixed values, so Control plus F2, Pick Value, offers them and nothing
 
 Screen reader:
 
-- status: list box, interviewing, 3 of 7
+- interviewing, 3 of 7
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1115,47 +1115,70 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 11: Control+N
 
-Control plus N, N for New, adds a record, and focus goes to its first field.
+Control plus N, N for New, opens a form for a new record, with focus on its first field, employer.
 
 Screen reader:
 
 - New record
+- employer
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Shift+A
+### Step 12: Tab
 
-I fill employer, title and status with F2. Shift plus A, Say Added, says when it was added.
+I type the employer, and Tab moves to the title.
 
 Screen reader:
 
-- added: today at 3:40 PM
+- title
+
+### Step 13: Control+Enter
+
+I type the title, and Control plus Enter, OK, adds the record. The other fields can wait.
+
+Screen reader:
+
+- Practice Employer (made up)
+
+### Step 14: Shift+A
+
+Shift plus A, Say Added, says when it was added.
+
+Screen reader:
+
+- Added, today
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 13: Control+D
+### Step 15: Control+D
 
 A planned misstep: Control plus D deletes a record, D for Delete, and asks first. Escape answers no.
 
 Screen reader:
 
-- Delete this record? No button
+- Delete this record?
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 14: Alt+Shift+N
+### Step 16: Alt+Shift+N
 
 Escape keeps it. Notes hold what does not fit a column. Alt plus Shift plus N, Edit Notes, opens them in a box of their own.
 
 Screen reader:
 
-- Notes: edit, multiline
+- Notes
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15: Shift+N
+### Step 17: Control+Enter
 
-I type a line about the opening, and Control plus Enter keeps it. Shift plus N says it back.
+I type a line about the opening, and Control plus Enter keeps it.
+
+Nothing is listened for here: the box closes back to the grid, and the next step hears the note read back.
+
+### Step 18: Shift+N
+
+Shift plus N, Say Notes, says it back.
 
 Screen reader:
 
@@ -1163,13 +1186,13 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 16
+### Step 19
 
 Tags work the same way: Alt plus Shift plus T to edit, Shift plus T to hear, single words such as remote, to filter by later. Alt plus Shift plus U edits the posting's web address.
 
-### Step 17: Shift+W
+### Step 20: Shift+W
 
-Now the links. Up Arrow to the Accessibility Analyst job. Shift plus W, Say Whole Record, ends with what it leads to, changing nothing.
+Now the links. Control plus Home goes to the first row, and Down Arrow to the Accessibility Analyst job. Shift plus W, Say Whole Record, ends with what it leads to, changing nothing.
 
 Screen reader:
 
@@ -1177,7 +1200,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 18: Enter
+### Step 21: Enter
 
 Enter goes into the related records.
 
@@ -1187,7 +1210,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19: Down Arrow
+### Step 22: Down Arrow
 
 The hiring manager, linked as the contact for this job.
 
@@ -1197,11 +1220,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 20
+### Step 23
 
 To write to Pat, Control plus M, Mail Record, starts an email at Pat's address, with the record's look as the subject; Control plus Shift plus U, Open url, opens Pat's web page. A contact with two addresses, business and personal, gets a list to choose from; one with only one uses it at once. On an action, the same keys reach the action's contact.
 
-### Step 21: Backspace
+### Step 24: Backspace
 
 Backspace comes back up a level, as in FileDir.
 
@@ -1211,7 +1234,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22: Alt+V
+### Step 25: Alt+V
 
 JobTrail also keeps its own questions as scripts. Alt plus V, Invoke Script, lists them; Today shows the actions due, oldest first.
 
@@ -1221,15 +1244,15 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 23
+### Step 26
 
 Escape, for now. When the samples have shown the shape, delete them and add your own.
 
-### Step 24
+### Step 27
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 25
+### Step 28
 
 Pick a fixed value.
 
@@ -1237,7 +1260,7 @@ Screen reader:
 
 - Control plus F2
 
-### Step 26
+### Step 29
 
 Add a record.
 
@@ -1245,7 +1268,7 @@ Screen reader:
 
 - Control plus N
 
-### Step 27
+### Step 30
 
 Say what a record leads to.
 
@@ -1253,7 +1276,7 @@ Screen reader:
 
 - Shift plus W
 
-### Step 28
+### Step 31
 
 Go into the related records.
 
@@ -1261,7 +1284,7 @@ Screen reader:
 
 - Enter
 
-### Step 29
+### Step 32
 
 Write to a contact.
 

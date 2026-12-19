@@ -50,6 +50,25 @@ book chose one essay of a collection (Emerson's Self-Reliance), that essay's hea
     research source in resources.
 The texts are fetched once into the kit's cache through homerFetch and kept, so a rebuild asks Gutenberg nothing.
 
+SIX MORE (19 December 2026, Jamal: "Review all books mentioned in these uploads", Butler-Bowdon's 50 Classics guides
+to economics, philosophy, politics, prosperity, psychology, spirituality and success, The Book of Great Books, and
+four single titles). Added: Epictetus (Long's selection with the Encheiridion), Aristotle's Nicomachean Ethics
+(Chase), Bacon's Essays, Dewey's How We Think, Barnum's Art of Money Getting, and the Habit chapter of William
+James's Psychology: Briefer Course, the shorter book holding the chapter the guide praises as one clean section.
+Left out, and why:
+  - Not on Project Gutenberg, the builder's one source: Seneca's letters, Gracian's Art of Worldly Wisdom, Adler's
+    Understanding Human Nature.
+  - Its translator died in 1958: Giles's Art of War, under copyright until 2029 where copyright lasts 70 years.
+  - Gutenberg's De Officiis interleaves the Latin with the English, so its text would be half Latin.
+  - Already here: The Way to Wealth is in the appendix of the Franklin Autobiography edition above.
+  - Scripture, devotional and metaphysical works, as before: the spiritual guide's list, and New Thought prosperity
+    books such as Wattles's Science of Getting Rich, Allen's Path of Prosperity and Collier's Secret of the Ages.
+  - Clason's Richest Man in Babylon (1926): Clason died in 1957, so it stays under copyright until 2028 abroad.
+  - Outside LifeSkills' topics: the economics and politics classics, the clinical and laboratory psychology
+    (Freud, Pavlov, Piaget and the like), and The Book of Great Books, which is literature.
+  - Business memoirs (Carnegie, Bok, Ford): public domain, but stories of one career rather than practice.
+  - The rest: under copyright.
+
 The builder finds the folder (named on the command line, in the LifeSkillsDocs environment variable, or C:\docs\psych_doc),
 gives every copy of each reading -- its PDF, Word document, web page or EPUB, never the .txt -- to the kit's bestMarkdown,
 and keeps the best, its reasons in the log; converted copies are cached outside the project, so a rebuild converts only

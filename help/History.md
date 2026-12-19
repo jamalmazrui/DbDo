@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026, mid-afternoon -- six more classics in LifeSkills
+
+- **LifeSkills gains six more classics in full,** from Tom Butler-Bowdon's guides to the classics of philosophy, prosperity, psychology and success: Epictetus's Discourses with his handbook, the Encheiridion; Aristotle's Nicomachean Ethics; Bacon's Essays; Dewey's How We Think; Barnum's The Art of Money Getting; and William James's chapter on habit. That makes 22 classics among 34 readings.
+- **The same tests as before.** Each is free to share everywhere, secular, and about the practice LifeSkills teaches. Some that pass are not on Project Gutenberg, where the build gets its texts, such as Seneca's letters; some are too recent abroad, such as The Art of War in Giles's translation; and economics, politics, clinical psychology and literature are outside LifeSkills' topics.
+
+## 19 December 2026, afternoon -- walk 4 catches up with DbDo
+
+- **Walk 4 matches DbDo again.** Its live run heard 4 of its 18 lines. The walk said it moved to the Accessibility Analyst job's status but pressed only one Right Arrow, which lands on the title of the first job; it said Down Arrow twice to offer but pressed nothing; and it expected New Record to add a row in the grid, where DbDo opens a form. The walk now presses the keys it names, fills the form's employer and title and presses Control+Enter, presses Escape where it says Escape keeps the record, types the note it says it types, and expects what DbDo says today, such as "Record 1 of 8".
+
 ## 19 December 2026, early afternoon -- the build passes again, and long recordings wait their turn
 
 - **The build passes again.** Both builds of the morning failed at the template check: the BestBooks2026 round-up report links each Wikipedia summary to its article, but the view it reads lacked that link. The view now has it.
