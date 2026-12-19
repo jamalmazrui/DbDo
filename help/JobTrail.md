@@ -290,6 +290,8 @@ knows which job you are on.
 - `works_at` -- this person works at that employer, linking contact to contact
 - `sent_for` -- this document was sent for that job, with the date in the note
 
+To write to a contact, press Control+M, Mail Record, on the contact, or on an action that names one: the action's own contact_id leads to the contact's business or personal email. Control+Shift+U, Open url, likewise opens the action's own url or its contact's. A job names its contact in employer_contact as text, not as a link, so from a job, go to the contact or one of the job's actions.
+
 ## The scripts
 
 In `Scripts\`, which is where DbDo looks and what the Homer layout calls the

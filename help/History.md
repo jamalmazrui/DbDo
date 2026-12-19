@@ -5,6 +5,17 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 18 December 2026, afternoon -- writing to a contact from any record
+
+- **Mail Record (Control+M) finds every email field, and a linked contact's.** It used the first field whose name held "mail", so a contact with only a personal email was told its email field was empty, and an action in JobTrail had no email at all. Now it looks at the record's own email fields, then those of the record each link points to (an action's contact, as "contact business_email"); one with a value is used at once, and two or more are offered in a list that starts on your last choice.
+- **Open url (Control+Shift+U) also opens a linked contact's web address,** as "contact url", beside the record's own.
+- **The build checks that HomerDev 1.469.39 or later is installed,** with the library's updateReferences, before compiling. The 09:19 build failed because DbDo was built before the new HomerDev; it now says so plainly.
+
+## 18 December 2026, late morning -- reference databases keep themselves current
+
+- **BestBooks is BestBooks2026 for good.** The last fix moved the library's own copy of the template, but DbDo reopens your working copy in its data folder, so you still heard "BestBooks". At start, a working copy whose name the library lists as a former name now moves to its new name, or, when the new one is already there, is set aside as a .bak so it is no longer listed; the session then opens the new one.
+- **The library's reference databases update themselves.** A few seconds after DbDo opens, it reads the library's list and downloads a newer version of every reference database you have, such as BestBooks2026, and says "Updated:" with its name. A copy that is not open takes the new content at once; an open one, at the next start. A downloaded reference database now follows each newer download, as one shipped with DbDo always has. Trail databases, and any database you have changed, still wait for your choice in Get Database (Control+Shift+G).
+
 ## 17 December 2026, past midnight -- an audit of every template
 
 Each template database was weighed for its fields, the columns a row is heard by, its sort, and its full-text search.

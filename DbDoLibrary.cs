@@ -69,6 +69,98 @@ namespace DbDo
             return libraryClientShared;
         }
 
+        // followRenamedCopy: the person's working copy of a database the library renamed, under its new name (18 December
+        // 2026). Jamal still heard "BestBooks": the library had moved its template to BestBooks2026, but DbDo reopened
+        // data\BestBooks\BestBooks.db, the copy in the data folder, which only DbDo looks after. For a copy in the data
+        // folder whose name the library lists as a former name: when the new name's copy is already there, the old one
+        // is set aside as <old>.db.renamed-<new>-<stamp>.bak, so it is no longer listed; when it is not, the old copy moves
+        // to the new name, and the template takes it from there. An open copy, or one with a journal beside it, is left
+        // for the next start. Answers the new path, or "" when nothing applies.
+        internal static string followRenamedCopy(string sPath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(sPath)) return "";
+                string sData = Path.GetFullPath(Homer.Paths.data()).TrimEnd('\\') + "\\";
+                string sFull = Path.GetFullPath(sPath);
+                if (!sFull.StartsWith(sData, StringComparison.OrdinalIgnoreCase)) return "";
+                string sOld = Path.GetFileNameWithoutExtension(sFull);
+                string sNew = libraryClient().newNameFor(sOld);
+                if (sNew.Length == 0 || string.Equals(sNew, sOld, StringComparison.OrdinalIgnoreCase)) return "";
+                // The templates are seeded first, so a template already under the new name has made its copy.
+                try { ScriptHelper.getTemplateDir(); } catch { }
+                string sNewPath = Path.Combine(Path.Combine(Homer.Paths.data(), sNew), sNew + ".db");
+                if (!File.Exists(sFull)) return File.Exists(sNewPath) ? sNewPath : "";
+                if (isDatabaseOpen(sFull)) { DbDoLog.write("Renamed: " + sFull + " is open, so it follows its new name, " + sNew + ", at the next start."); return ""; }
+                foreach (string sSide in new string[] { "-journal", "-wal", "-shm" })
+                    if (File.Exists(sFull + sSide)) { DbDoLog.write("Renamed: " + sFull + " has " + sOld + ".db" + sSide + " beside it, so it waits for the next start."); return ""; }
+                string sStamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+                if (File.Exists(sNewPath))
+                {
+                    string sAside = sFull + ".renamed-" + sNew + "-" + sStamp + ".bak";
+                    File.Move(sFull, sAside);
+                    if (File.Exists(sFull + ".seed")) { try { File.Delete(sFull + ".seed"); } catch { } }
+                    DbDoLog.write("Renamed: " + sNew + " is here, so the old copy " + sFull + " was set aside as " + sAside);
+                }
+                else
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(sNewPath));
+                    File.Move(sFull, sNewPath);
+                    if (File.Exists(sFull + ".seed")) { try { File.Delete(sFull + ".seed"); } catch { } }
+                    DbDoLog.write("Renamed: " + sFull + " moved to its new name, " + sNewPath);
+                }
+                return sNewPath;
+            }
+            catch (Exception oError)
+            {
+                try { DbDoLog.write("Renamed: " + sPath + " did not follow its new name: " + oError.Message); } catch { }
+                return "";
+            }
+        }
+
+        // startReferenceUpdates: the library's reference databases brought up to date in the background (18 December
+        // 2026). Some seconds after the window opens, beside the kit's own check for a newer DbDo, the registry is read;
+        // each knowledgebase here with a newer version is downloaded and installed by the kit's Library, and the templates
+        // are then seeded, so a copy not open takes the new content at once and an open one at the next start. Only what
+        // was updated is said, once: "Updated: BestBooks2026". A test's launch (HomerLaunchCheck=0), a read-only start or no
+        // network does nothing and says nothing; every step is in the session log.
+        private static bool bReferenceUpdatesStarted;
+        private void startReferenceUpdates()
+        {
+            if (bReferenceUpdatesStarted) return;
+            bReferenceUpdatesStarted = true;
+            if (Environment.GetEnvironmentVariable("HomerLaunchCheck") == "0") return;
+            Thread oThread = new Thread(delegate()
+            {
+                try
+                {
+                    Thread.Sleep(8000);
+                    Homer.Library library = libraryClient();
+                    string sProblem;
+                    LibraryRegistry registry = library.readRegistry(new LibraryWebTransport(), sLibraryRegistryUrl, sLibraryReleasePrefix, out sProblem);
+                    if (registry == null || !registry.bFresh) { DbDoLog.write("Reference updates: the library's list was not read just now" + (sProblem.Length > 0 ? ": " + sProblem : "")); return; }
+                    List<LibraryResult> lResults = library.updateReferences(registry, new LibraryWebTransport(), CancellationToken.None);
+                    List<string> lsUpdated = new List<string>();
+                    foreach (LibraryResult result in lResults)
+                    {
+                        DbDoLog.write("Reference updates: " + result.sId + " " + result.sVersion + ": " + result.sOutcome + (result.bDone ? "" : ", " + result.sProblem));
+                        if (result.bDone) lsUpdated.Add(result.sId);
+                    }
+                    if (lResults.Count == 0) DbDoLog.write("Reference updates: every reference database here is current");
+                    if (lsUpdated.Count == 0) return;
+                    BeginInvoke((MethodInvoker)delegate()
+                    {
+                        try { ScriptHelper.getTemplateDir(); } catch (Exception oSeed) { DbDoLog.write("Reference updates: seeding: " + oSeed.Message); }
+                        Say.say("Updated: " + string.Join(", ", lsUpdated.ToArray()));
+                    });
+                }
+                catch (Exception oError) { try { DbDoLog.write("Reference updates: " + oError.Message); } catch { } }
+            });
+            oThread.IsBackground = true;
+            oThread.Name = "DbDo reference updates";
+            oThread.Start();
+        }
+
         // libraryTemplateFor: the template a copy named sName updates from, by the client's resolver, or null when neither
         // the shipped folder nor the library holds one. ScriptHelper.installedTemplateFor asks this.
         internal static string libraryTemplateFor(string sName)

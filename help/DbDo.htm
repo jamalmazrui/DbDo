@@ -1300,6 +1300,16 @@ that Open Cell Value opens suits another Homer program – a folder
 FileDir, Markdown or text EdSharp, a database or workbook DbDo – it asks
 where to go next, that program first, with the Windows default app
 beside it.</li>
+<li><strong>Mail Record</strong> (Control+M) starts an email to the
+record, and <strong>Open url</strong> (Control+Shift+U) opens its web
+address. Each looks in the record’s own fields first, then in the record
+each link points to. So in ContactTrail a contact is mailed at its
+business or personal email, and in JobTrail an action is mailed at its
+contact’s email (“contact business_email”) or opens its contact’s url
+(“contact url”). Empty fields are skipped. When only one has a value it
+is used at once; when several do, a list asks which, and it starts on
+the one you chose last in that table. The subject is the record’s look
+and the body its notes.</li>
 <li><strong>Pick Value</strong> (Control+F2) picks a value for the
 current field: a value listed in defs, a date or time, a year, yes or
 no, or one the field already holds.</li>

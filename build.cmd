@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.469.2"
+set "kitNeeded=1.469.39"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -218,6 +218,7 @@ findstr /c:"string expect(MacroStep macroStep);" "!homerDev!\exec\CSharp\Macro.c
 findstr /c:"public static bool drawChart(" "!homerDev!\exec\CSharp\DataReport.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the chart engine (DataReport.cs, kit 1.269.0)"
 findstr /c:"public Button addChoiceButton(" "!homerDev!\exec\CSharp\Lbc.cs" >nul 2>&1 || set "kitMissing=!kitMissing! addChoiceButton (Lbc.cs, kit 1.278.0)"
 findstr /c:"public sealed class ReportTemplate" "!homerDev!\exec\CSharp\ReportTemplate.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the report language (ReportTemplate.cs, kit 1.450.0)"
+findstr /c:"public List<LibraryResult> updateReferences(" "!homerDev!\exec\CSharp\Library.cs" >nul 2>&1 || set "kitMissing=!kitMissing! the Library's reference updates (Library.cs, kit 1.469.39)"
 if defined kitMissing (
   echo ERROR: C:\HomerDev says !homerVer! but its code lacks:!kitMissing! >> "!log!"
   echo.

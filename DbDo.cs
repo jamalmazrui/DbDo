@@ -253,9 +253,18 @@ namespace DbDo
             try
             {
                 string sInix = System.IO.Path.ChangeExtension(sSrcPath, ".inix");
-                if (!System.IO.File.Exists(sInix)) return false;
-                string sValue = InixCodec.readValue(sInix, "Database", "FollowTemplate", "");
-                return string.Equals(sValue, "yes", StringComparison.OrdinalIgnoreCase);
+                if (System.IO.File.Exists(sInix))
+                {
+                    string sValue = InixCodec.readValue(sInix, "Database", "FollowTemplate", "");
+                    if (sValue.Length > 0) return string.Equals(sValue, "yes", StringComparison.OrdinalIgnoreCase);
+                }
+                // A LIBRARY DOWNLOAD HAS NO .INIX BESIDE IT (18 December 2026). The library's zip holds the database alone,
+                // so a reference database from the library -- BestBooks2026 -- never said FollowTemplate, and its copy kept
+                // the old content after every Update. The library's kind says it instead: a knowledgebase is followed.
+                string sUserTemplates = System.IO.Path.GetFullPath(Homer.Paths.userTemplates()).TrimEnd('\\') + "\\";
+                if (System.IO.Path.GetFullPath(sSrcPath).StartsWith(sUserTemplates, StringComparison.OrdinalIgnoreCase))
+                    return DbDoForm.libraryClient().isReference(System.IO.Path.GetFileNameWithoutExtension(sSrcPath));
+                return false;
             }
             catch { return false; }
         }
@@ -15165,6 +15174,7 @@ namespace DbDo
             updateStatusBar();
             if (miToggleReadOnly != null && db != null) miToggleReadOnly.Checked = db.readOnly;
             startStateKeeping();
+            startReferenceUpdates();
         }
 
         // THE VIEW IS KEPT AS IT CHANGES, NOT ONLY AT CLOSE (22 November 2026). Each table's filter, order, current record
@@ -29172,27 +29182,26 @@ namespace DbDo
         }
 
         // Mail Record (Ctrl+Shift+M): build a mailto: URI from the
-        // current row. Scans for an email-like column (any column
-        // whose name contains 'email', 'e_mail', or 'mail' case-
-        // insensitively); uses the 'look' column for the subject;
-        // uses 'notes' for the body. Falls back gracefully if any
-        // of the three are absent.
+        // current row; uses the 'look' column for the subject and
+        // 'notes' for the body when they are there.
+        // EVERY EMAIL FIELD, AND A LINKED CONTACT'S (18 December 2026, Jamal: "ensure that ContactTrail and JobTrail have
+        // keys or scripts that support initiating an email message to the current contact, or opening an url related to
+        // the contact"). Mail Record used the FIRST column whose name held "mail", so a contact with only a personal_email
+        // was told its email field was empty, and an action in JobTrail, whose contact is a link (contact_id), had no
+        // email at all. It now works as Open url does: the record's own email fields (TEXTEMAIL, or a name holding email,
+        // e_mail or mail), then those of each record it links to (an action's contact, as "contact business_email"); the
+        // empty ones are left out, one left is used at once, and two or more are offered in a list that opens on the one
+        // chosen last in this table. For marked records the field is chosen once, and each record's value in it is used.
         private void recMailClicked(object sender, EventArgs evArgs)
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0)
             { Say.say("No record selected"); return; }
             if (db.eof || db.bof) { Say.say("No record selected"); return; }
-            string sEmailCol = null;
-            foreach (string sCol in db.getFieldNames())
-            {
-                string sLow = sCol.ToLowerInvariant();
-                if (sLow.Contains("email") || sLow.Contains("e_mail") || sLow.Contains("mail"))
-                { sEmailCol = sCol; break; }
-            }
-            if (sEmailCol == null)
+            List<string> lEmailFields = addressSources(true);
+            if (lEmailFields.Count == 0)
             {
                 LbcMessage.show(this,
-                    "This table has no email-like column. Mail Record needs a field whose name contains 'email', 'e_mail', or 'mail'.",
+                    "This table has no email field, and links to no table with one. Mail Record needs a field of email addresses here or in a linked record, such as a contact.",
                     "Mail Record", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -29203,17 +29212,33 @@ namespace DbDo
             List<string> lTo = new List<string>();
             string sSubject = "";
             string sBody = "";
-            string sMailCol = sEmailCol;
-            forEachPosition(lMail, delegate
+            if (lMail.Count == 1 && lMail[0] == db.absolutePosition)
             {
-                string sOne = (db.getFieldValue(sMailCol) ?? "").Trim();
-                if (sOne.Length > 0 && !lTo.Contains(sOne)) lTo.Add(sOne);
-                if (lMail.Count == 1)
+                string sOne;
+                string sSource = chooseFilledSource("Mail Record", lEmailFields, "email", "MailField", out sOne);
+                if (sSource == null) return;
+                foreach (string sPart in sOne.Split(new char[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (sPart.Trim().Length > 0 && !lTo.Contains(sPart.Trim())) lTo.Add(sPart.Trim());
+                if (db.hasField("look")) sSubject = db.getFieldValue("look") ?? "";
+                if (db.hasField("notes")) sBody = db.getFieldValue("notes") ?? "";
+                DbDoLog.write("Mail Record: " + sSource + " of " + lEmailFields.Count + " email sources");
+            }
+            else
+            {
+                string sSource = lEmailFields.Count == 1 ? lEmailFields[0] : pickRemembered("Mail Record", "Email field:", lEmailFields, "MailField");
+                if (string.IsNullOrEmpty(sSource)) return;
+                bool bOnly = lMail.Count == 1;
+                forEachPosition(lMail, delegate
                 {
-                    if (db.hasField("look")) sSubject = db.getFieldValue("look") ?? "";
-                    if (db.hasField("notes")) sBody = db.getFieldValue("notes") ?? "";
-                }
-            });
+                    string sOne = sourceValue(sSource).Trim();
+                    if (sOne.Length > 0 && !lTo.Contains(sOne)) lTo.Add(sOne);
+                    if (bOnly)
+                    {
+                        if (db.hasField("look")) sSubject = db.getFieldValue("look") ?? "";
+                        if (db.hasField("notes")) sBody = db.getFieldValue("notes") ?? "";
+                    }
+                });
+            }
             string sTo = string.Join(",", lTo.ToArray());
             if (sTo.Length == 0) { Say.say(lMail.Count == 1 ? "Email field is empty" : "The marked records have no email"); return; }
             // Build mailto: with URI-encoded subject and body. We use
@@ -29583,6 +29608,111 @@ namespace DbDo
                     lUrls.Add(sOne);
             }
             return lUrls;
+        }
+
+        // emailFieldsOf: a table's fields that hold an email address, in table order: one declared TEXTEMAIL, or
+        // named with email, e_mail or mail, as Mail Record has always found them.
+        private List<string> emailFieldsOf(string sTable)
+        {
+            List<string> lEmails = new List<string>();
+            foreach (string sOne in db.getColumnsOfTable(sTable))
+            {
+                string sType = "", sLower = (sOne ?? "").ToLowerInvariant();
+                try { sType = db.getColumnDeclaredType(sTable, sOne) ?? ""; } catch { }
+                if (string.Equals(sType, "TEXTEMAIL", StringComparison.OrdinalIgnoreCase) || sLower.Contains("email") || sLower.Contains("e_mail") || sLower.Contains("mail"))
+                    lEmails.Add(sOne);
+            }
+            return lEmails;
+        }
+
+        // urlFieldsOf: urlFields for any table, so a linked record's web addresses can be offered too.
+        private List<string> urlFieldsOf(string sTable)
+        {
+            List<string> lUrls = new List<string>();
+            foreach (string sOne in db.getColumnsOfTable(sTable))
+            {
+                string sType = "", sLower = (sOne ?? "").ToLowerInvariant();
+                try { sType = db.getColumnDeclaredType(sTable, sOne) ?? ""; } catch { }
+                if (string.Equals(sType, "TEXTURL", StringComparison.OrdinalIgnoreCase) || sLower == "url" || sLower == "homepage" || sLower.EndsWith("_url"))
+                    lUrls.Add(sOne);
+            }
+            return lUrls;
+        }
+
+        // addressSources (18 December 2026): where Mail Record (bEmail) or Open url finds an address for a record -- the
+        // current table's own email or web address fields by name, then, for each link field (contact_id and the like),
+        // the linked table's, named by the link without its _id and the field: "contact business_email", "contact url".
+        // So an action in JobTrail mails or opens its contact, and a contact itself offers its own fields. The link
+        // fields are read in table order, and the defs table and DbDo's own tables are never followed.
+        private List<string> addressSources(bool bEmail)
+        {
+            List<string> lSources = new List<string>(bEmail ? emailFieldsOf(db.currentTable) : urlFields());
+            foreach (string sCol in db.getFieldNames())
+            {
+                string sLinkTable = "";
+                try { sLinkTable = db.linkTableOf(sCol, db.currentTable); } catch { }
+                if (string.IsNullOrEmpty(sLinkTable) || string.Equals(sLinkTable, "defs", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(sLinkTable, "maps", StringComparison.OrdinalIgnoreCase)) continue;
+                string sStem = sCol.Substring(0, sCol.Length - 3);
+                foreach (string sField in bEmail ? emailFieldsOf(sLinkTable) : urlFieldsOf(sLinkTable))
+                {
+                    string sSource = sStem + " " + sField;
+                    if (!lSources.Contains(sSource)) lSources.Add(sSource);
+                }
+            }
+            return lSources;
+        }
+
+        // sourceValue: the current record's value for a source addressSources named -- its own field, or the field of
+        // the record its link points to, read by one query; "" when the link is empty or the record is gone.
+        private string sourceValue(string sSource)
+        {
+            int iSpace = sSource.IndexOf(' ');
+            if (iSpace < 0) { try { return db.getFieldValue(sSource) ?? ""; } catch { return ""; } }
+            string sLinkCol = sSource.Substring(0, iSpace) + "_id";
+            string sField = sSource.Substring(iSpace + 1);
+            string sId = "";
+            try { sId = (db.getFieldValue(sLinkCol) ?? "").Trim(); } catch { }
+            if (sId.Length == 0) return "";
+            string sLinkTable = db.linkTableOf(sLinkCol, db.currentTable);
+            if (sLinkTable.Length == 0) return "";
+            try
+            {
+                int iFound;
+                List<string[]> lRows = db.queryRowsSql("SELECT \"" + sField.Replace("\"", "\"\"") + "\" FROM \"" + sLinkTable.Replace("\"", "\"\"")
+                    + "\" WHERE \"" + sLinkCol.Replace("\"", "\"\"") + "\" = '" + sId.Replace("'", "''") + "'", 1, out iFound);
+                return lRows.Count > 0 && lRows[0].Length > 0 ? (lRows[0][0] ?? "") : "";
+            }
+            catch (Exception ex) { DbDoLog.write("sourceValue " + sSource + ": " + ex.Message); return ""; }
+        }
+
+        // chooseFilledSource: chooseFilledField for addressSources, so a linked record's field is offered beside the
+        // record's own, by the same rules: empty ones left out, one used at once, two or more in a remembered list.
+        private string chooseFilledSource(string sTitle, List<string> lSources, string sNoun, string sSection, out string sValue)
+        {
+            sValue = "";
+            Dictionary<string, string> dValues = new Dictionary<string, string>();
+            List<string> lFilled = new List<string>();
+            foreach (string sOne in lSources)
+            {
+                string sOneValue = sourceValue(sOne);
+                if (sOneValue.Trim().Length == 0) continue;
+                lFilled.Add(sOne);
+                dValues[sOne] = sOneValue;
+            }
+            if (lFilled.Count == 0)
+            {
+                Say.say(lSources.Count == 1 ? "The " + lSources[0] + " field is empty." : "Every " + sNoun + " field of this record is empty.");
+                return null;
+            }
+            string sChosen = lFilled[0];
+            if (lFilled.Count > 1)
+            {
+                sChosen = pickRemembered(sTitle, sNoun + " field:", lFilled, sSection);
+                if (string.IsNullOrEmpty(sChosen)) return null;
+            }
+            sValue = dValues[sChosen];
+            return sChosen;
         }
 
         private void recOpenCellClicked(object sender, EventArgs evArgs)
@@ -33819,7 +33949,9 @@ namespace DbDo
         {
             if (db == null || !db.hasRecordset() || db.recordCount == 0)
             { Say.say("No record selected"); return; }
-            List<string> lUrlFields = urlFields();
+            // A LINKED CONTACT'S ADDRESS TOO (18 December 2026): an action in JobTrail opens its own url or its contact's
+            // ("contact url"), as Mail Record writes to its contact; see addressSources.
+            List<string> lUrlFields = addressSources(false);
             if (lUrlFields.Count == 0)
             { Say.say("This table has no web address field"); return; }
             List<int> lOpen = scopePositions("Open url");
@@ -33829,7 +33961,7 @@ namespace DbDo
                 string sUrlField = lUrlFields.Count == 1 ? lUrlFields[0] : pickRemembered("Open url", "Web address field:", lUrlFields, "UrlField");
                 if (string.IsNullOrEmpty(sUrlField)) return;
                 List<string> lUrls = new List<string>();
-                forEachPosition(lOpen, delegate { string sOne = (db.getFieldValue(sUrlField) ?? "").Trim(); if (sOne.Length > 0) lUrls.Add(sOne); });
+                forEachPosition(lOpen, delegate { string sOne = sourceValue(sUrlField).Trim(); if (sOne.Length > 0) lUrls.Add(sOne); });
                 if (lUrls.Count == 0) { Say.say("The marked records have no " + sUrlField); return; }
                 if (lUrls.Count > 10 && LbcMessage.show(this, "Open " + lUrls.Count + " pages, one for each marked record?", "Open url",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
@@ -33843,7 +33975,7 @@ namespace DbDo
                 return;
             }
             string sUrl;
-            string sField = chooseFilledField("Open url", lUrlFields, "web address", "UrlField", out sUrl);
+            string sField = chooseFilledSource("Open url", lUrlFields, "web address", "UrlField", out sUrl);
             if (sField == null) return;
             sUrl = sUrl.Trim();
             DbDoLog.write("Open url: " + sField + " of " + lUrlFields.Count + " web address fields, " + sUrl);
@@ -45507,6 +45639,10 @@ namespace DbDo
                             {
                                 Homer.Library oLibrary = DbDoForm.libraryClient();
                                 string sMoved = oLibrary.renamedPath(sSavedDb);
+                                // THE PERSON'S COPY FOLLOWS TOO (18 December 2026). renamedPath follows the library's own
+                                // template, but the session reopens the working copy in the data folder, data\BestBooks\
+                                // BestBooks.db, which the library never touches; so Jamal still heard "BestBooks".
+                                if (sMoved.Length == 0) sMoved = DbDoForm.followRenamedCopy(sSavedDb);
                                 if (sMoved.Length > 0)
                                 {
                                     DbDoLog.write("The last database was renamed by the library: " + sSavedDb + " is now " + sMoved);
