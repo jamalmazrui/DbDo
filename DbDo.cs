@@ -46177,7 +46177,8 @@ namespace DbDo
         // template, by Jamal's rule of test-and-learn cycles. The script reads a sample page in scripts\tests, named in the
         // DBDO_POSTING environment variable so it asks nothing and opens no window. The first run must add one job with the
         // fields the page carries; the second must update that job rather than add another.
-        //   DbDo --selftest-posting <report> <database copy> <script> <page>
+        //   DbDo --selftest-posting <report> <database copy> <script> <page> [<email>]
+        // With a sample email (19 December 2026), a third run must add the job the email describes.
         // runRecordsSelfTest (1 December 2026): contact cards in and out of ContactTrail, proved in every build. A sample
         // vCard in scripts\tests is read by the kit's records engine, its columns renamed to the contacts table's fields,
         // and merged; then the table is written back out as a vCard, which must carry the same person.
@@ -46317,6 +46318,30 @@ namespace DbDo
                     fCheck("the second run updates the job", sSecond.StartsWith("Updated"), "Updated ...", sSecond);
                     fCheck("still one job more, not two", fScalar("SELECT count(*) FROM jobs") == (iBefore + 1).ToString(), (iBefore + 1).ToString(), fScalar("SELECT count(*) FROM jobs"));
                     fCheck("the status set by hand is kept", fScalar("SELECT status" + sWhere) == "applied", "applied", fScalar("SELECT status" + sWhere));
+                    // FROM AN EMAIL (19 December 2026): a job listing forwarded from a mailing list, saved from Outlook
+                    // as text in Windows-1252, read by the kit's JobPostingReader.fromEmail when the build names one.
+                    if (aArgs.Length > iAt + 5 && File.Exists(aArgs[iAt + 5]))
+                    {
+                        Environment.SetEnvironmentVariable("DBDO_POSTING", aArgs[iAt + 5]);
+                        string sEmailRun = ScriptHelper.runScript(sScript, null, oDb) ?? "";
+                        lsOut.Add("email run said: " + sEmailRun.Replace("\r", " ").Replace("\n", " "));
+                        if (!sEmailRun.StartsWith("Added") && ScriptHelper.lastScriptFailure != "") lsOut.Add("the error in full: " + ScriptHelper.lastScriptFailure);
+                        fCheck("the email adds its job", sEmailRun.StartsWith("Added") && sEmailRun.Contains("from its email"), "Added ... from its email ...", sEmailRun);
+                        string sEmailWhere = " FROM jobs WHERE title = 'Accessibility Program Lead'";
+                        string[,] aEmail = {
+                            { "employer", "Fictional Hiring Company (test email)" }, { "status", "lead" }, { "source", "employer site" },
+                            { "location", "Redmond, Washington" }, { "pay", "$119,800 to $234,700 a year" }, { "reference", "TEST-4242" },
+                            { "url", "https://careers.example.com/jobs/4242" } };
+                        for (int i = 0; i < aEmail.GetLength(0); i++)
+                        {
+                            string sGot = fScalar("SELECT " + aEmail[i, 0] + sEmailWhere);
+                            fCheck("from the email, " + aEmail[i, 0] + " is " + aEmail[i, 1], sGot == aEmail[i, 1], aEmail[i, 1], sGot);
+                        }
+                        string sEmailPosting = fScalar("SELECT posting" + sEmailWhere);
+                        fCheck("the email's description is kept, its curly apostrophe read right", sEmailPosting.Contains("company\u2019s programs") && sEmailPosting.Contains("- Work with assistive technology makers."),
+                            "the description, joined", sEmailPosting);
+                    }
+                    else lsOut.Add("no sample email named, so the email reader was not tried");
                 }
             }
             catch (Exception oError) { lsOut.Add("ERROR the test could not run: " + oError); iResult = 2; }

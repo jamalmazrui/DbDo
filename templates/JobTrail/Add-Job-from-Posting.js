@@ -1,10 +1,18 @@
-﻿// Add-Job-from-Posting.js -- adds a job to this database from its posting on the web, so you need not type it in.
+﻿// Add-Job-from-Posting.js -- adds a job to this database from its posting on the web, or from an email about it, so you
+// need not type it in.
 //
 // Run it with Invoke Script, Alt+V, with JobTrail open. It reads the posting from one of three places, first found first:
 //   1. a web address you copied, such as an employer's job page;
-//   2. the path of a page you saved, copied as text;
-//   3. otherwise, a page you choose in an Open dialog: one you saved in your browser with Control+S, as HTML or as a
-//      single file (.mht or .mhtml).
+//   2. the path of a page or email you saved, copied as text;
+//   3. otherwise, a file you choose in an Open dialog: a page you saved in your browser with Control+S, as HTML or as a
+//      single file (.mht or .mhtml), or a job email you saved from Outlook as a web page or as text (.htm or .txt).
+//
+// FROM AN EMAIL (19 December 2026, Jamal: three leads came as emails -- an Indeed match, a LinkedIn notice and a listing
+// forwarded from a mailing list -- and none could be added). A page with no JobPosting data is read as an email by the
+// kit's JobPostingReader.fromEmail: the title and employer from its subject, its labeled facts (job number, REQ#, date
+// posted, place, pay), the job's own address behind its View job or Original Source link, and its description. An email
+// that is about no one job, such as LinkedIn's "hired near you", adds nothing and says so. With no address, the source
+// is "board" when the email came from a job board and "network" otherwise, such as a friend forwarding a listing.
 // Most job pages carry their facts for search engines in a standard form, schema.org's JobPosting, and that is what is
 // read: the employer, the title, the place, the pay, the closing date, the reference and the description. The job is
 // added as a lead, and Edit Record opens on it so you can check it by ear and add what a page cannot know, such as how
@@ -143,10 +151,10 @@ function chooseSource() {
   var sCopied = "";
   try { if (Clipboard.ContainsText()) sCopied = text(Clipboard.GetText()); } catch (e) { sCopied = ""; }
   if (sCopied.indexOf("\n") < 0 && /^https?:\/\/\S+$/i.test(sCopied)) return sCopied;
-  if (sCopied.indexOf("\n") < 0 && /\.(html?|mht|mhtml)$/i.test(sCopied.replace(/^"|"$/g, "")) && System.IO.File.Exists(sCopied.replace(/^"|"$/g, ""))) return sCopied.replace(/^"|"$/g, "");
+  if (sCopied.indexOf("\n") < 0 && /\.(html?|mht|mhtml|txt|eml)$/i.test(sCopied.replace(/^"|"$/g, "")) && System.IO.File.Exists(sCopied.replace(/^"|"$/g, ""))) return sCopied.replace(/^"|"$/g, "");
   var oDialog = new OpenFileDialog();
-  oDialog.Title = "Add Job from Posting: choose a saved job page";
-  oDialog.Filter = "Saved web pages (*.htm, *.html, *.mht, *.mhtml)|*.htm;*.html;*.mht;*.mhtml|All files (*.*)|*.*";
+  oDialog.Title = "Add Job from Posting: choose a saved job page or job email";
+  oDialog.Filter = "Saved pages and emails (*.htm, *.html, *.mht, *.mhtml, *.txt, *.eml)|*.htm;*.html;*.mht;*.mhtml;*.txt;*.eml|All files (*.*)|*.*";
   oDialog.InitialDirectory = String(System.Environment.GetEnvironmentVariable("USERPROFILE")) + "\\Downloads"; // not Path.Combine, which is overloaded
   if (oDialog.ShowDialog(frm) != DialogResult.OK) return "";
   return oDialog.FileName;
@@ -195,13 +203,19 @@ try {
     sHtml = readSource(sSource);
     sStep = "finding the posting in the page";
     var aPairs = homerCall("JobPostingReader", "fromHtml", [sHtml]);
+    var bEmail = false;
+    if (aPairs.Length == 0 && sHtml != "") {
+      sStep = "reading it as an email about a job";
+      aPairs = homerCall("JobPostingReader", "fromEmail", [sHtml]);
+      bEmail = aPairs.Length > 0;
+    }
     dFields = {};
     for (var iPair = 0; iPair + 1 < aPairs.Length; iPair += 2) dFields[String(aPairs[iPair])] = text(aPairs[iPair + 1]);
     if (sHtml == "") {
       sResult = "The page could not be read from " + sSource + ". If it is on LinkedIn or Indeed, save it in your browser with Control+S and choose the saved file.";
     }
     else if (aPairs.Length == 0 || dFields["title"] == "") {
-      sResult = "That page has no job posting data, so no job was added. If it is on LinkedIn or Indeed, save the page in your browser with Control+S and choose the saved file; a page saved from the job's own site usually has it.";
+      sResult = "That page has no job posting data, and it is not an email about one job, so no job was added. If it is on LinkedIn or Indeed, save the page in your browser with Control+S and choose the saved file; a page saved from the job's own site usually has it.";
     }
     else {
       sStep = "preparing the fields";
@@ -211,7 +225,9 @@ try {
       var bRemote = /^remote/i.test(dFields["location"]);
       sTitle = dFields["title"];
       // In the table's order. status and tags are set only when the job is new; the others come from the posting.
-      var aPosting = [["employer", dFields["employer"]], ["title", sTitle], ["source", hostIn(sHost, sBoards) != "" ? "board" : "employer site"],
+      var sFrom = sHost != "" ? (hostIn(sHost, sBoards) != "" ? "board" : "employer site")
+        : (/(indeed|linkedin|glassdoor|ziprecruiter|monster|dice|simplyhired|careerbuilder|usajobs)\.(com|gov)/i.test(sHtml) ? "board" : "network");
+      var aPosting = [["employer", dFields["employer"]], ["title", sTitle], ["source", sFrom],
         ["location", locationOf(dFields["location"])], ["pay", dFields["pay"]], ["ats", sSystem == "" ? "" : sSystem.split("=")[1]],
         ["reference", dFields["reference"]], ["closing_date", dFields["validThrough"]], ["posting", postingOf()], ["url", sUrl]];
       var lNames = [], lValues = [], lSets = [];
@@ -229,7 +245,7 @@ try {
         + lValues.join(", ") + ", 'lead'" + (bRemote ? ", 'remote'" : "") + ")", null);
       var sAt = dFields["employer"] != "" ? " at " + dFields["employer"] : "";
       if (iRows > 0) {
-        sResult = "Added the job " + sTitle + sAt + ", as a lead.";
+        sResult = "Added the job " + sTitle + sAt + (bEmail ? ", from its email," : ",") + " as a lead.";
       }
       else {
         sStep = "updating the job";

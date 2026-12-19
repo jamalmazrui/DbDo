@@ -1736,12 +1736,13 @@ rem --selftest-posting runs the script on a copy of the JobTrail template with s
 rem job page, named in DBDO_POSTING so it asks nothing and opens no window. The first run must add the job with every
 rem field the page carries, the second must update it and keep a status set by hand. A failure stops the build, since
 rem a script that fills a job in wrongly is worse than none. The report is logs\DbDo-posting-<time>.log.
+rem scripts\tests\jobEmail.txt, a made-up job listing forwarded by email (19 December 2026), must add its job too.
 if exist "!sHere!templates\JobTrail\JobTrail.db" if exist "!sHere!scripts\tests\jobPosting.htm" (
   echo Testing Add Job from Posting on a sample page ...
   set "sPostingCopy=%TEMP%\DbDo-selftest-JobTrail.db"
   copy /y "!sHere!templates\JobTrail\JobTrail.db" "!sPostingCopy!" >nul
   echo Posting self-test: DbDo.exe --selftest-posting on a copy of templates\JobTrail\JobTrail.db, !sPostingCopy! >> "!log!"
-  "DbDo.exe" --selftest-posting "!sHere!logs\DbDo-posting-%sStamp%.log" "!sPostingCopy!" "!sHere!templates\JobTrail\Add-Job-from-Posting.js" "!sHere!scripts\tests\jobPosting.htm" >> "!log!" 2>&1
+  "DbDo.exe" --selftest-posting "!sHere!logs\DbDo-posting-%sStamp%.log" "!sPostingCopy!" "!sHere!templates\JobTrail\Add-Job-from-Posting.js" "!sHere!scripts\tests\jobPosting.htm" "!sHere!scripts\tests\jobEmail.txt" >> "!log!" 2>&1
   set "iPosting=!errorlevel!"
   del /q "!sPostingCopy!" "!sPostingCopy!-journal" "!sPostingCopy!-wal" "!sPostingCopy!-shm" 2>nul
   if exist "!sHere!logs\DbDo-posting-%sStamp%.log" type "!sHere!logs\DbDo-posting-%sStamp%.log" >> "!log!"

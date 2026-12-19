@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026, late afternoon -- JobTrail adds a job from an email
+
+- **Add-Job-from-Posting reads job emails.** Many leads arrive by email, such as a match from Indeed or a listing a friend forwards, and they carry none of the data the script read from job pages, so they could not be added. Save the email in Outlook as a web page or as text, choose it, and the script reads the title and employer from its subject, then its job number, pay, place, date posted, the job's own web address and its description. An email about no one job, such as LinkedIn's note that a company has hired near you, adds nothing and says so.
+- **Every build proves it** on a made-up job email beside the made-up job page it already used.
+
 ## 19 December 2026, mid-afternoon -- six more classics in LifeSkills
 
 - **LifeSkills gains six more classics in full,** from Tom Butler-Bowdon's guides to the classics of philosophy, prosperity, psychology and success: Epictetus's Discourses with his handbook, the Encheiridion; Aristotle's Nicomachean Ethics; Bacon's Essays; Dewey's How We Think; Barnum's The Art of Money Getting; and William James's chapter on habit. That makes 22 classics among 34 readings.
