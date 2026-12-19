@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026 -- walk 4 opens the jobs table
+
+- **Walk 4 now presses J before Enter in Open Table.** The live run of 19 December showed the list starts on actions, in alphabetical order, so Enter opened actions and every later step went astray.
+
 ## 18 December 2026, night -- the walks catch up
 
 - **Walk 4 writes to a contact** with Mail Record (Control+M) and opens the contact's web page with Open url (Control+Shift+U).

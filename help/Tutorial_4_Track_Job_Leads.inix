@@ -36,10 +36,16 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Control plus T, T for Table, Open Table, lists its tables: jobs, contacts, actions, documents and stories. I choose jobs, and it opens in a window of its own.
+Say=Control plus T, T for Table, Open Table, lists its tables in alphabetical order, starting with actions.
 Key=Control+T
 Hear=Open Table dialog
-Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=J, as in jobs, moves to the jobs table, as a first letter does in any Windows list.
+Key=J
+Hear=jobs, 4 records
+Note=The live run of 19 December pressed Enter on actions, the first table, and every later step went astray; this step is the fix.
 
 [step]
 

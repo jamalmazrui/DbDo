@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through DbDo, the database program built for working by ear, and the ready-made databases that come with it. Ten walks, most about four minutes and the longest about eight, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 05:44:42 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 17:22:56 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -51,8 +51,8 @@
       <description>DbDo is open. Full transcript: Tutorials.htm#0d-4-track-job-leads</description>
       <link>Tutorials.htm#0d-4-track-job-leads</link>
       <guid isPermaLink="false">homer-tutorial_4_track_job_leads</guid>
-      <enclosure url="tutorials/4_Track_Job_Leads.mp3" length="1660007" type="audio/mpeg"/>
-      <itunes:duration>00:04:09</itunes:duration>
+      <enclosure url="tutorials/4_Track_Job_Leads.mp3" length="1693376" type="audio/mpeg"/>
+      <itunes:duration>00:04:15</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>

@@ -1057,15 +1057,23 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 5: Control+T
 
-Control plus T, T for Table, Open Table, lists its tables: jobs, contacts, actions, documents and stories. I choose jobs, and it opens in a window of its own.
+Control plus T, T for Table, Open Table, lists its tables in alphabetical order, starting with actions.
 
 Screen reader:
 
 - Open Table dialog
 
-Confirm the wording with a live run: buildTutorials -live.
+### Step 6: J
 
-### Step 6: Enter
+J, as in jobs, moves to the jobs table, as a first letter does in any Windows list.
+
+Screen reader:
+
+- jobs, 4 records
+
+The live run of 19 December pressed Enter on actions, the first table, and every later step went astray; this step is the fix.
+
+### Step 7: Enter
 
 Enter.
 
@@ -1075,7 +1083,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 7: Right Arrow
+### Step 8: Right Arrow
 
 Four openings, each at a different stage. I move to the status column of the Accessibility Analyst job.
 
@@ -1085,7 +1093,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 8: Control+F2
+### Step 9: Control+F2
 
 Status has fixed values, so Control plus F2, Pick Value, offers them and nothing is mistyped.
 
@@ -1095,7 +1103,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 9: Enter
+### Step 10: Enter
 
 Down Arrow twice to offer, and Enter. F2 would edit the cell as free text instead, as F2 renames a file in Windows.
 
@@ -1105,7 +1113,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 10: Control+N
+### Step 11: Control+N
 
 Control plus N, N for New, adds a record, and focus goes to its first field.
 
@@ -1115,7 +1123,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 11: Shift+A
+### Step 12: Shift+A
 
 I fill employer, title and status with F2. Shift plus A, Say Added, says when it was added.
 
@@ -1125,7 +1133,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 12: Control+D
+### Step 13: Control+D
 
 A planned misstep: Control plus D deletes a record, D for Delete, and asks first. Escape answers no.
 
@@ -1135,7 +1143,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 13: Alt+Shift+N
+### Step 14: Alt+Shift+N
 
 Escape keeps it. Notes hold what does not fit a column. Alt plus Shift plus N, Edit Notes, opens them in a box of their own.
 
@@ -1145,7 +1153,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 14: Shift+N
+### Step 15: Shift+N
 
 I type a line about the opening, and Control plus Enter keeps it. Shift plus N says it back.
 
@@ -1155,11 +1163,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15
+### Step 16
 
 Tags work the same way: Alt plus Shift plus T to edit, Shift plus T to hear, single words such as remote, to filter by later. Alt plus Shift plus U edits the posting's web address.
 
-### Step 16: Shift+W
+### Step 17: Shift+W
 
 Now the links. Up Arrow to the Accessibility Analyst job. Shift plus W, Say Whole Record, ends with what it leads to, changing nothing.
 
@@ -1169,7 +1177,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17: Enter
+### Step 18: Enter
 
 Enter goes into the related records.
 
@@ -1179,7 +1187,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 18: Down Arrow
+### Step 19: Down Arrow
 
 The hiring manager, linked as the contact for this job.
 
@@ -1189,11 +1197,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19
+### Step 20
 
 To write to Pat, Control plus M, Mail Record, starts an email at Pat's address, with the record's look as the subject; Control plus Shift plus U, Open url, opens Pat's web page. A contact with two addresses, business and personal, gets a list to choose from; one with only one uses it at once. On an action, the same keys reach the action's contact.
 
-### Step 20: Backspace
+### Step 21: Backspace
 
 Backspace comes back up a level, as in FileDir.
 
@@ -1203,7 +1211,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 21: Alt+V
+### Step 22: Alt+V
 
 JobTrail also keeps its own questions as scripts. Alt plus V, Invoke Script, lists them; Today shows the actions due, oldest first.
 
@@ -1213,15 +1221,15 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 22
+### Step 23
 
 Escape, for now. When the samples have shown the shape, delete them and add your own.
 
-### Step 23
+### Step 24
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 24
+### Step 25
 
 Pick a fixed value.
 
@@ -1229,7 +1237,7 @@ Screen reader:
 
 - Control plus F2
 
-### Step 25
+### Step 26
 
 Add a record.
 
@@ -1237,7 +1245,7 @@ Screen reader:
 
 - Control plus N
 
-### Step 26
+### Step 27
 
 Say what a record leads to.
 
@@ -1245,7 +1253,7 @@ Screen reader:
 
 - Shift plus W
 
-### Step 27
+### Step 28
 
 Go into the related records.
 
@@ -1253,7 +1261,7 @@ Screen reader:
 
 - Enter
 
-### Step 28
+### Step 29
 
 Write to a contact.
 
