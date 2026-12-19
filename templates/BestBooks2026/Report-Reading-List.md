@@ -13,9 +13,9 @@ Prepared {{today}} from BestBooks2026.
 ## {{key}}
 
 {{#each records}}
-### {{title}}, by {{author}}
+### {{title}}{{#if subtitle}}: {{subtitle}}{{/if}}, by {{author}}
 
-{{topic}}.{{#if translation}} Translated {{translation}}.{{/if}}
+{{#if summary}}{{summary}}{{else}}{{topic}}.{{/if}}{{#if translation}} Translated {{translation}}.{{/if}}
 
 - Kindle: {{url}}
 - Audiobook: {{audio_search}}

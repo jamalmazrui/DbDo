@@ -5,6 +5,37 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026, early afternoon -- the build passes again, and long recordings wait their turn
+
+- **The build passes again.** Both builds of the morning failed at the template check: the BestBooks2026 round-up report links each Wikipedia summary to its article, but the view it reads lacked that link. The view now has it.
+- **LifeSkills builds again.** It stopped at Franklin's Autobiography, whose pictures have empty descriptions; those are now passed over. The two lines that still named Project Gutenberg, in each page's hidden head, are gone too.
+- **TechTraining measures each recording before hearing it.** A recording with no length listed is measured from the file itself, so the build says how long it is, begins it only if it can finish in the time left, and says how far it has got each minute. One too long for this build waits for a later one, and its length is kept, so the next build need not download it to know.
+- **TechTraining no longer looks again for transcripts it has settled.** Raising its version this morning had sent about 900 presentations back to be looked for on the web; only those last looked for the old way go back now.
+- **The fast model works.** Each six-minute recording now takes about 35 seconds to hear, where it took about four minutes.
+
+## 19 December 2026, noon -- a leaner BestBooks2026 page
+
+- **Each book's heading is its link.** The title and subtitle link to the book's editions on Amazon, as headings do in the other directories, so the separate Amazon line is gone.
+- **Only what a reader needs.** The format evidence link and the date it was checked are gone from each book; they stay in the database. The introduction says once when the directory was published.
+- **The fields read as one block.** Author, Chosen by, Points and the rest come in alphabetical order, one to a line, with no blank line between them. Listed formats is now just Formats, and Points reads like "246.0 (rank 7 of 262, 3 sources)". The round-up report matches the page.
+
+## 19 December 2026, late morning -- TechTraining's transcripts, right and faster
+
+- **No presentation is transcribed twice.** Each one's result is kept, and a transcript once found is never looked for again. About 530 recordings are waiting because they are being heard for the first time, and each build spends fifteen minutes on them.
+- **They are heard faster now.** The build asked for Whisper's fast model, but it was not on this computer, so the large model was used: about four recordings in fifteen minutes. The kit now fetches the fast English model, base.en, once, so each build hears many more.
+- **A page's transcript link must say only that it is a transcript.** Every page of The Accessibility Guy links to his article "How to Edit a Transcript in DocAccess Using Workbench," and the build took that article as the transcript of each of his presentations it looked at. Now only a link whose words say no more than "Transcript" or "Full Transcript" is followed, and a transcript shared word for word by several presentations is looked for again.
+
+## 19 December 2026, midday -- self-help classics in LifeSkills
+
+- **LifeSkills gains sixteen classics in full.** From the books in Tom Butler-Bowdon's 50 Self-Help Classics and his list of 50 more, these are the ones free to share everywhere: As a Man Thinketh, Marcus Aurelius's Meditations, The Consolation of Philosophy, Franklin's Autobiography, Emerson's Self-Reliance, the Tao Te Ching, Walden, Smiles's Self-Help, Ragged Dick, the Analects of Confucius, Acres of Diamonds, Coué's Self Mastery Through Conscious Autosuggestion, The Prophet, A Message to Garcia, William James's The Will to Believe and Pushing to the Front. Each is in readings, with a short summary that says where its advice is dated or its claims go too far.
+- **Only what copyright allows.** Each was published before 1931, by an author and translator who died more than seventy years ago. The rest are still under copyright, or, like the Bible and the Bhagavad-Gita, are scripture, and LifeSkills stays secular.
+- **The build fetches each text once and keeps it,** then makes the best Markdown it can, as it does for the other readings.
+
+## 19 December 2026, morning -- BestBooks2026 says what each book is about
+
+- **A book's subtitle is now part of its heading,** after a colon, as in "Bury Me Already (It's Nice Down Here): Comics on Pregnancy and Parenting", on the page and in the reports, and the separate Subtitle line is gone.
+- **What the book is about comes first, with no field name.** When the book has an English Wikipedia article, that is the opening of the article, up to about 90 words, with a link to it and its license, CC BY-SA 4.0, the same license as the guide. Otherwise it is the book's short topic, as before. Publishers' descriptions stay out, since they are the publishers' own words. The build log says how many summaries came from Wikipedia.
+
 ## 19 December 2026 -- walk 4 opens the jobs table
 
 - **Walk 4 now presses J before Enter in Open Table.** The live run of 19 December showed the list starts on actions, in alphabetical order, so Enter opened actions and every later step went astray.

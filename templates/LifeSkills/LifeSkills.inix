@@ -26,7 +26,7 @@ SelectFields = title, topic
 SelectFields = title, topic, format
 OrderFields = topic, title
 
-; readings holds open works in full -- studies, reviews and guidance, each public domain or openly licensed. Browse HTML
+; readings holds open works in full -- self-help classics, and studies, reviews and guidance, each public domain or openly licensed. Browse HTML
 ; (Control+Shift+H) reads one with its headings; Full-text match finds a word in any of them.
 [Table:readings]
 

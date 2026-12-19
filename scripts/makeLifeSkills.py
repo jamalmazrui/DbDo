@@ -32,6 +32,24 @@ their makers. LifeSkills is shared under CC BY-SA 4.0 and its database is commit
 Twelve qualify. data\LifeSkills\readings.tsv names each by its file in that folder, with its credits, license, link and
 an original summary; notes\LifeSkills\PsychDocsReview.md, on this disk only, gives the verdict on every work.
 
+CLASSICS FROM PROJECT GUTENBERG (19 December 2026, Jamal: "Review all the classics mentioned [in Tom Butler-Bowdon's
+50 Self-Help Classics], and if copyright allows, include each in LifeSkills.db", their source text, in the best Markdown).
+Of the book's 50 classics and its 50 more, sixteen may be shared everywhere: published before 1931, so public domain in
+the United States, by authors and translators dead more than seventy years, so public domain in most other countries
+too. Each is read from Project Gutenberg, whose name and license are taken out with its header and footer, as its
+license asks of anyone who shares a text without them. A readings.tsv row names its eBook in gutenberg= and, where the
+book chose one essay of a collection (Emerson's Self-Reliance), that essay's heading in section=. Left out, and why:
+  - Scripture and devotional works, since LifeSkills is secular: the Bible, the Bhagavad-Gita, the Dhammapada, the I
+    Ching, Al-Ghazali's Alchemy of Happiness, and Shinn's The Game of Life (left out on 12 December for the same reason).
+  - Bertrand Russell's The Conquest of Happiness (1930): public domain in the United States since 1 January 2026, but
+    Russell died in 1970, so it stays under copyright until 2041 where copyright lasts seventy years after death, and
+    DbDo's library is downloaded everywhere.
+  - Alfred Adler's What Life Could Mean to You (1931): public domain in the United States only from 1 January 2027.
+  - Ficino's Book of Life: the work is old, but its English translations are recent and under copyright.
+  - The other 79, from Carnegie (1936) to Kondo (2014): under copyright. Many already have a free talk, course or
+    research source in resources.
+The texts are fetched once into the kit's cache through homerFetch and kept, so a rebuild asks Gutenberg nothing.
+
 The builder finds the folder (named on the command line, in the LifeSkillsDocs environment variable, or C:\docs\psych_doc),
 gives every copy of each reading -- its PDF, Word document, web page or EPUB, never the .txt -- to the kit's bestMarkdown,
 and keeps the best, its reasons in the log; converted copies are cached outside the project, so a rebuild converts only
@@ -42,8 +60,9 @@ THE SOURCES, data\LifeSkills:
     resources.tsv     one source a line: id, title, creator, publisher, topic, format, lens (the kind of evidence),
                       url, summary and the exercise
     paths.tsv         one practice path a line: id, title, topic, outcome and its steps, separated by " ~ "
-    readings.tsv      one open work a line: its file in the psych_doc folder, title, creator, publisher, year, topic, lens,
-                      license, license address, link and an original summary
+    readings.tsv      one open work a line: its file in the psych_doc folder or its Project Gutenberg eBook number,
+                      the essay to keep when only one is wanted, title, creator, publisher, year, topic, lens, license,
+                      license address, link and an original summary
     relations.tsv     which path includes which source, and which sources compare or are another format of one work
     SourceChecks.json what each address showed when it was checked, a playable stream where one was found, and its length
 
@@ -119,11 +138,11 @@ dDescriptions = {
     ("resources", "stream_url"): "A playable public stream, when one was found. Play Media (Control+P) plays it.",
     ("resources", "transcript_url"): "The publisher's transcript, when there is one.",
     ("resources", "seconds"): "The length of the talk or recording, in seconds.",
-    ("readings", ""): "Open works in full: studies, reviews and guidance on wellbeing, strengths and stress, each public domain or openly licensed. Control+Shift+H reads one as a web page.",
+    ("readings", ""): "Open works in full: classics of self-help and practical philosophy, and studies, reviews and guidance on wellbeing, strengths and stress, each public domain or openly licensed. Control+Shift+H reads one as a web page.",
     ("readings", "title"): "The work's title.",
     ("readings", "creator"): "Its authors or credited organization.",
     ("readings", "publisher"): "Its journal or publisher. Control+F2 lists them.",
-    ("readings", "year"): "The year it was published.",
+    ("readings", "year"): "The year it was first published, or its era for an ancient work.",
     ("readings", "topic"): "The area it helps with. Control+F2 lists them.",
     ("readings", "lens"): "The kind of evidence it is. Control+F2 lists them.",
     ("readings", "license"): "Why it may be shared: public domain, or its open license. Control+F2 lists them.",
@@ -163,7 +182,7 @@ SelectFields = title, topic
 SelectFields = title, topic, format
 OrderFields = topic, title
 
-; readings holds open works in full -- studies, reviews and guidance, each public domain or openly licensed. Browse HTML
+; readings holds open works in full -- self-help classics, and studies, reviews and guidance, each public domain or openly licensed. Browse HTML
 ; (Control+Shift+H) reads one with its headings; Full-text match finds a word in any of them.
 [Table:readings]
 
@@ -296,41 +315,123 @@ def oldReadings(oKb):
         return {}
 
 
+def gutenbergCache(oKb):
+    """The kit's polite fetcher, keeping Project Gutenberg's pages beside the converted copies, outside the project."""
+    import docCollection, homerFetch
+    oCache = homerFetch.Cache(os.path.join(docCollection.cacheFolder(), "gutenberg"), fLog=oKb.log, nDelay=2.0)
+    oCache.bTrustKept = True   # a public-domain text does not change in a way that matters; ask once
+    return oCache
+
+
+def gutenbergFile(oKb, oCache, sNumber):
+    """The eBook's HTML with Project Gutenberg's header, footer and name taken out, written as pg<n>.htm in the cache
+    for bestMarkdown; "" when it could not be had. Pictures go, except a drop capital, which becomes its letter."""
+    import re
+    sUrl = "https://www.gutenberg.org/cache/epub/%s/pg%s-images.html" % (sNumber, sNumber)
+    dResult = oCache.fetch(sUrl)
+    oKb.log("GUTENBERG %s: %s, HTTP %s %s" % (sUrl, dResult.get("status"), dResult.get("code"), dResult.get("error", "")))
+    if not dResult.get("body"): return ""
+    sHtml = dResult["body"].decode("utf-8", "replace")
+    sHtml = re.sub(r"(?is)<section[^>]*pg-boilerplate[^>]*>.*?</section>", "", sHtml)
+    oStart = re.search(r"\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG[^*]*\*\*\*", sHtml, re.I)
+    if oStart:
+        oBody = re.search(r"(?i)<body[^>]*>", sHtml)
+        oClose = re.search(r"(?i)</(pre|p|div|span)>", sHtml[oStart.end():])
+        iFrom = oStart.end() + (oClose.end() if oClose else 0)
+        sHtml = (sHtml[:oBody.end()] if oBody else "") + sHtml[iFrom:]
+    oEnd = re.search(r"\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG", sHtml, re.I)
+    if oEnd:
+        iOpen = max(sHtml.rfind("<pre", 0, oEnd.start()), sHtml.rfind("<p", 0, oEnd.start()), sHtml.rfind("<div", 0, oEnd.start()))
+        sHtml = sHtml[:iOpen if iOpen > 0 else oEnd.start()] + "</body></html>"
+    def imageText(oMatch):
+        oAlt = re.search(r'(?i)alt\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', oMatch.group(0))
+        # AN EMPTY ALT IS NO LETTER (19 December 2026): Franklin's Autobiography has pictures with alt="", which
+        # gave the match None and stopped the whole LifeSkills build.
+        sAlt = ((oAlt.group(1) if oAlt.group(1) is not None else oAlt.group(2)) or "") if oAlt else ""
+        oCap = re.match(r"(?i)\s*(capital|drop[- ]?cap|initial|illuminated)\W*(?:letter\W*)?([A-Z])\b", sAlt)
+        return oCap.group(2) if oCap else ""
+    sHtml = re.sub(r"(?is)<img\b[^>]*>", imageText, sHtml)
+    # The page's own title and generator tag still named Project Gutenberg (first build, 19 December 2026).
+    sHtml = re.sub(r"(?is)<title>.*?</title>", "", sHtml)
+    sHtml = re.sub(r"(?is)<meta[^>]*gutenberg[^>]*>", "", sHtml)
+    lsLeft = re.findall(r"(?i)[^<>]{0,60}project gutenberg[^<>]{0,60}", sHtml)
+    if lsLeft: oKb.log("GUTENBERG %s: %s still naming Project Gutenberg, kept as the book's own text: %s" % (sNumber, kbCore.plural(len(lsLeft), "line"), " | ".join(s.strip() for s in lsLeft[:3])))
+    sPath = os.path.join(oCache.sFolder, "pg%s.htm" % sNumber)
+    io.open(sPath, "w", encoding="utf-8").write(sHtml)
+    return sPath
+
+
+def sectionOf(sMarkdown, sSection):
+    """Only the essay a classic is known by, from its heading to the next heading as high or higher; the whole text when
+    no heading matches."""
+    import re
+    fnKey = lambda s: re.sub(r"[^a-z]", "", s.lower())
+    lsLines = sMarkdown.splitlines()
+    for i, sLine in enumerate(lsLines):
+        oHead = re.match(r"(#{1,6})\s+(.*)", sLine)
+        if oHead and fnKey(oHead.group(2)) == fnKey(sSection):
+            iLevel, lsOut = len(oHead.group(1)), [sLine]
+            for sNext in lsLines[i + 1:]:
+                oNext = re.match(r"(#{1,6})\s", sNext)
+                if oNext and len(oNext.group(1)) <= iLevel: break
+                lsOut.append(sNext)
+            return "\n".join(lsOut).strip() + "\n"
+    return sMarkdown
+
+
 def addReadings(oKb, oDb, sFolder):
     """The readings, each with its best Markdown; answers how many were kept."""
     import re
     lReadings = readRows("readings.tsv")
-    dOld = {} if sFolder else oldReadings(oKb)
-    if sFolder:
+    dOld = oldReadings(oKb)
+    bGutenberg = any(d.get("gutenberg") for d in lReadings)
+    sPandoc, oCache = "", None
+    if sFolder or bGutenberg:
         import bestMarkdown, conversion, docCollection
         sPandoc = bestMarkdown.pandocPath()
         if not sPandoc: raise ValueError("Pandoc was not found, so the readings could not be converted; the kit's installPandoc puts it on this computer")
         bestMarkdown.prepare(oKb.log)
-        oKb.log("READINGS from %s; bestMarkdown %s; pandoc %s; cache %s" % (sFolder, bestMarkdown.sVersion, sPandoc, docCollection.cacheFolder()))
-        dByStem = {}
+        oKb.log("READINGS from %s; bestMarkdown %s; pandoc %s; cache %s" % (sFolder or "Project Gutenberg only", bestMarkdown.sVersion, sPandoc, docCollection.cacheFolder()))
+        if bGutenberg: oCache = gutenbergCache(oKb)
+    dByStem = {}
+    if sFolder:
         for sName in os.listdir(sFolder): dByStem.setdefault(stemKey(sName), []).append(sName)
     else:
+        iFiled = sum(1 for d in lReadings if not d.get("gutenberg"))
         oKb.say("LifeSkills: the readings' folder is not on this computer, so %s carried over from the database being replaced."
-                % kbCore.plural(len(dOld), "reading is", "readings are"))
-    iKept, iWords = 0, 0
+                % kbCore.plural(iFiled, "reading is", "readings are"))
+    iKept, iWords, iClassics = 0, 0, 0
     for dRow in lReadings:
         dValues = {s: dRow[s] for s in ("title", "creator", "publisher", "year", "topic", "lens", "license", "summary", "url") if dRow.get(s)}
-        if sFolder:
+        sGutenberg = (dRow.get("gutenberg") or "").strip()
+        lsFiles = []
+        if sGutenberg:
+            sFile = gutenbergFile(oKb, oCache, sGutenberg)
+            lsFiles = [sFile] if sFile else []
+            if not lsFiles: oKb.say("  LifeSkills: Project Gutenberg's eBook %s could not be had, so %s keeps its last text, if any." % (sGutenberg, dRow["title"]))
+        elif sFolder:
             lsFiles = readingFiles(sFolder, dRow["file"], dByStem)
             if not lsFiles:
                 oKb.log("MISSING %s: no file named %s, or a copy of it, is in %s" % (dRow["title"], dRow["file"], sFolder))
                 oKb.say("  LifeSkills: %s was not found in %s, so it was left out." % (dRow["file"], sFolder))
                 continue
+        if lsFiles:
             dBest = bestMarkdown.pick(lsFiles, fnLog=oKb.log, sCacheDir=docCollection.cacheFolder(), sPandoc=sPandoc)
             sBody = dBest["markdown"]
+            if sBody and dRow.get("section"):
+                sWhole = sBody
+                sBody = sectionOf(sBody, dRow["section"])
+                oKb.log("SECTION %s: %s kept of %s" % (dRow["title"], kbCore.plural(len(sBody.split()), "word"), kbCore.plural(len(sWhole.split()), "word")))
+                if sBody == sWhole: oKb.say("  LifeSkills: no heading %s was found in %s, so the whole book was kept." % (dRow["section"], dRow["title"]))
             if not sBody:
                 oKb.log("NO BODY %s: %s" % (dRow["title"], dBest["why"]))
-                oKb.say("  LifeSkills: no Markdown could be made from %s, so it was left out; the log says why." % dRow["file"])
+                oKb.say("  LifeSkills: no Markdown could be made for %s, so it was left out; the log says why." % dRow["title"])
                 continue
             sPlain = bestMarkdown.plainWords(sBody)
             dValues.update({"body": sBody, "plain_text": sPlain, "words": len(sPlain.split()), "headings": len(re.findall(r"(?m)^#{1,6} ", sBody))})
             oKb.log("READING %s: body from .%s of %s; %s, %s; %s" % (dRow["title"], conversion.typeOf(dBest["path"]), kbCore.plural(len(lsFiles), "copy", "copies"),
                     kbCore.plural(dValues["words"], "word"), kbCore.plural(dValues["headings"], "heading"), dBest.get("why", "")))
+            if sGutenberg: iClassics += 1
         else:
             dPrevious = dOld.get(dRow["title"])
             if not dPrevious or not dPrevious.get("body"):
@@ -338,13 +439,15 @@ def addReadings(oKb, oDb, sFolder):
                 continue
             dValues.update({s: dPrevious[s] for s in ("body", "plain_text", "words", "headings")})
         sLicense = dRow["license"] + ((" (%s)" % dRow["license_url"]) if dRow.get("license_url") else "")
+        if sGutenberg: sLicense += ". The text was transcribed by Project Gutenberg's volunteers, eBook %s" % sGutenberg
         dValues["tags"] = "\n".join((dRow["topic"], dRow["lens"], dRow["license"]))
         dValues["notes"] = "## What it found or offers\n\n%s\n\n## Credits\n\n%s, %s%s.\n\n## Why it may be shared\n\n%s. It also qualifies for Open Knowledge: free to read, copy and build on." % (
             dRow["summary"], dRow["creator"], dRow["publisher"], (", " + dRow["year"]) if dRow.get("year") else "", sLicense)
         oDb.execute('INSERT INTO readings (%s) VALUES (%s)' % (", ".join('"%s"' % k for k in dValues), ", ".join("?" for k in dValues)), list(dValues.values()))
         iKept += 1
         iWords += dValues["words"] or 0
-    oKb.say("LifeSkills: %s in full, %s." % (kbCore.plural(iKept, "open reading"), kbCore.plural(iWords, "word")))
+    if oCache: oCache.save()
+    oKb.say("LifeSkills: %s in full (%s from Project Gutenberg), %s." % (kbCore.plural(iKept, "open reading"), kbCore.plural(iClassics, "classic"), kbCore.plural(iWords, "word")))
     return iKept
 
 
@@ -432,7 +535,8 @@ def main(lsArgs):
         # A READING'S FILE IS A SOURCE TOO: a newer copy in the folder, or a change to the kit's bestMarkdown, rebuilds.
         dByStem = {}
         for sName in os.listdir(sFolder): dByStem.setdefault(stemKey(sName), []).append(sName)
-        for dRow in readRows("readings.tsv"): oKb.lsSources += readingFiles(sFolder, dRow["file"], dByStem)
+        for dRow in readRows("readings.tsv"):
+            if dRow.get("file"): oKb.lsSources += readingFiles(sFolder, dRow["file"], dByStem)
         try:
             import bestMarkdown, conversion
             lsKit = [bestMarkdown.__file__, conversion.__file__]

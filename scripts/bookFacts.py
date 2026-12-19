@@ -244,6 +244,44 @@ def wikipediaSummary(oFetch, sArticle):
     return (oSummary.get("extract") or "").strip()
 
 
+# A BOOK'S OWN WIKIPEDIA ARTICLE (19 December 2026, Jamal: "Please try to get more substantive book summaries that can
+# be legitimately shared ... otherwise the reader has little idea about the book content"). Publishers' descriptions
+# stay out of the public page, since they are the publishers' words. An English Wikipedia article is shared under
+# CC BY-SA 4.0, the page's own license, so its opening may be reprinted with a link and the license named. One search,
+# then the article's summary: no guessed article names, so no run of 404s trips the fetcher's stop after five failures.
+# The article counts only when it is about a book (its short description names a kind of book) by this author (the
+# description or the opening names the author's surname). The opening is kept to its first sentences, about 90 words.
+rxBookWords = re.compile(r"(?i)\b(novel|novella|book|memoir|biography|autobiography|collection|essays?|poetry|poems|"
+                         r"non-?fiction|history|graphic|comic|manga|short stor|story|stories|study|account|cookbook|play)\b")
+
+
+def wikipediaBook(oFetch, sTitle, sAuthor):
+    """{"summary": opening sentences, "url": article address, "article": its name}, or {} when no article fits."""
+    lsSurnames = [plain(s.split()[-1]) for s in re.split(r",| and | with |&", sAuthor or "") if s.strip()]
+    sQuery = 'intitle:"%s" %s' % (sTitle.replace('"', ""), " ".join(s.split()[-1] for s in re.split(r",| and | with |&", sAuthor or "") if s.strip()))
+    oFound = oFetch.text("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=5&srsearch="
+                         + urllib.parse.quote(sQuery)) or {}
+    for dHit in ((oFound.get("query") or {}).get("search") or []):
+        sArticle = dHit.get("title", "")
+        sBare = re.sub(r"\s*\([^)]*\)$", "", sArticle)
+        if plain(sBare) != plain(sTitle) and plain(sBare) != plain(sTitle.split(":")[0]): continue
+        oSummary = oFetch.text("https://en.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(sArticle.replace(" ", "_"))) or {}
+        if oSummary.get("type") != "standard": continue
+        sDescription, sExtract = oSummary.get("description") or "", (oSummary.get("extract") or "").strip()
+        if not rxBookWords.search(sDescription + " " + sExtract[:200]): continue
+        if lsSurnames and not any(s and s in plain(sDescription + " " + sExtract) for s in lsSurnames): continue
+        lsSentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'])", sExtract)
+        sKeep = ""
+        for sSentence in lsSentences:
+            if sKeep and len((sKeep + " " + sSentence).split()) > 90: break
+            sKeep = (sKeep + " " + sSentence).strip()
+        if len(sKeep.split()) < 12: continue
+        sUrl = ((oSummary.get("content_urls") or {}).get("desktop") or {}).get("page") or \
+            "https://en.wikipedia.org/wiki/" + urllib.parse.quote(sArticle.replace(" ", "_"))
+        return {"summary": sKeep, "url": sUrl, "article": sArticle}
+    return {}
+
+
 def googleBooks(oFetch, sTitle, sAuthor):
     """Google Books' volume for a title and author: whether it is sold as an e-book, its date, pages and page."""
     sAuthorFirst = re.split(r"\s+(?:with|and)\s+|,", sAuthor)[0].strip()

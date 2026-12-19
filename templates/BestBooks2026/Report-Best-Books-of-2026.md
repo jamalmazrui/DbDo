@@ -14,7 +14,7 @@ An accessible guide to the books chosen by year-end best-books lists of 2026, ra
 
 The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.
 
-Coverage: 262 books from 6 publications across 20 lists. Dated format evidence is included for 20 books; other books have not been checked for formats in this guide.
+Coverage: 262 books from 6 publications across 20 lists. Formats are listed for 20 books; for the rest, formats are not known.
 
 Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
@@ -134,7 +134,7 @@ A national news magazine since 1923; its books editor and staff journalists choo
 
 ## Books with Listed Formats {#listed-formats}
 
-These are the books with dated evidence of an e-book, audiobook or large-print edition. Books not in this index may also be available in those formats.
+These books have a listed e-book, audiobook or large-print edition. Others may have one too.
 
 {{#eachSorted records "standing_order"}}
 {{#if listed_formats}}
@@ -146,45 +146,20 @@ These are the books with dated evidence of an e-book, audiobook or large-print e
 ## {{key}} ({{count}}) {{headingId "kind" key}}
 
 {{#each records}}
-### {{title}} {{headingId "book" title}}
+### [{{title}}{{#if subtitle}}: {{subtitle}}{{/if}}]({{editions_url}}) {{headingId "book" title}}
 
-**Author:** {{author}}
-
-**Chosen by:** {{chosen_by}}
-
-**Points:** {{points}}, from {{sources}} {{plural sources "source"}}; place {{standing}} of {{books}}
-
-{{#if first_published}}
-**Earlier English edition:** {{first_published}}
+{{#if summary}}
+{{summary}}{{#if summary_url}} ([Wikipedia]({{summary_url}})){{/if}}
 
 {{/if}}
-{{#if publisher}}
-**Publisher:** {{publisher}}
-
-{{/if}}
-{{#if subtitle}}
-**Subtitle:** {{subtitle}}
-
-{{/if}}
-{{#if topic}}
-**Topic:** {{topic}}
-
-{{/if}}
-{{#if translation}}
-**Translation:** {{translation}}
-
-{{/if}}
-{{#if contributors}}
-**Contributors:** {{contributors}}
-
-{{/if}}
-{{#if listed_formats}}
-**Listed formats:** {{listed_formats}}
-
-[Format evidence for {{title}} by {{author}}]({{formats_url}}) (checked {{formats_checked}})
-
-{{/if}}
-[Search Amazon for {{title}} by {{author}}]({{editions_url}})
+**Author:** {{author}}\
+**Chosen by:** {{chosen_by}}{{#if contributors}}\
+**Contributors:** {{contributors}}{{/if}}{{#if first_published}}\
+**Earlier English edition:** {{first_published}}{{/if}}{{#if listed_formats}}\
+**Formats:** {{listed_formats}}{{/if}}\
+**Points:** {{points}} (rank {{standing}} of {{books}}, {{sources}} {{plural sources "source"}}){{#if publisher}}\
+**Publisher:** {{publisher}}{{/if}}{{#if translation}}\
+**Translation:** {{translation}}{{/if}}
 
 {{/each}}
 {{/each}}

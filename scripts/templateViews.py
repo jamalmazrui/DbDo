@@ -251,8 +251,10 @@ dViews = {
         # the url DbDo keeps is the Kindle search. Report-Best-Books-of-2026.md reads it.
         # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; top_ten
         # and multiple are 'yes' or empty, so a report's {{#if}} can pick those books out for its short indexes.
+        # SUMMARY_URL (19 December 2026): the round-up report links a Wikipedia summary to its article, and the template
+        # check failed both builds of that day because this view lacked the column.
         ("view_books_most_recommended", "Each book with its ranking points, the lists that chose it and a search for it on Amazon, the highest ranked first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.translation, b.contributors, b.year, b.first_published, b.listed_formats, b.formats_url, b.formats_checked, "
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.summary_url, b.translation, b.contributors, b.year, b.first_published, b.listed_formats, b.formats_url, b.formats_checked, "
          "printf('%%.1f', b.points) AS points, b.sources, b.standing, (SELECT count(*) FROM books) AS books, "
          "CASE WHEN b.standing <= 10 THEN 'yes' END AS top_ten, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
          "printf('%%04d', b.standing) AS standing_order, %s AS lists, "

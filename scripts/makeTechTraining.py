@@ -82,8 +82,18 @@ dTranscriptKinds = {"a page's transcript": "Published on a web page by the prese
                     "speech recognition": "Heard by Whisper on the computer that built this database, from the recording itself; expect some wrong words."}
 iMinWords, iParagraphWords, nPauseSeconds, iRecheckDays = 150, 150, 2.0, 60
 # THE ASKER'S VERSION (17 December 2026): raised whenever the looking improves, so answers of "none" or "waiting to be
-# heard" from an older way of looking are looked for again once. 2: a page's Transcript link is followed.
-iAsker = 2
+# heard" from an older way of looking are looked for again once. 2: a page's Transcript link is followed. 3: only a
+# link whose words say no more than "transcript" is followed, and a page's transcript that several presentations share
+# word for word is looked for again (19 December 2026: The Accessibility Guy's pages each link to his article "How to
+# Edit a Transcript in DocAccess Using Workbench", and each of his presentations looked at was given that article).
+iAsker = 3
+# A "none" or "waiting to be heard" answer is looked for again only when it came from before the last change to how a
+# page is looked at, version 2 (19 December 2026): version 3 changed only which pages count as a transcript, and raising
+# iAsker to 3 had sent some 900 settled answers back to the web queue, 947 waiting where there had been 314.
+iLookingVersion = 2
+setGenericWords = {"a", "accessible", "complete", "download", "episode", "for", "full", "get", "here", "html", "of", "open",
+                   "pdf", "podcast", "printable", "read", "see", "show", "text", "the", "this", "transcript", "transcripts",
+                   "transcription", "view", "word"}
 lsMediaEnds = (".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".mp4", ".m4v", ".mov", ".webm")
 sTranscripts = os.path.join(os.path.dirname(sHere), "data", "TechTraining", "transcripts")
 sYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
@@ -184,11 +194,14 @@ def writeAnswer(dRow, dAnswer):
     return dAnswer
 
 
-def isDue(dAnswer):
-    """True when a presentation should be asked about: never asked, failed last time, or none found 60 days ago."""
+def isDue(dAnswer, setShared=frozenset()):
+    """True when a presentation should be asked about: never asked, failed last time, none found 60 days ago, or a
+    page's transcript found the old way that other presentations share word for word (setShared holds those texts' hashes)."""
     if not dAnswer: return True
+    if dAnswer.get("status") == "found" and dAnswer.get("source") == "a page's transcript" and dAnswer.get("asker", 1) < iAsker \
+            and markdownHash(dAnswer) in setShared: return True
     if dAnswer.get("status") == "failed": return True
-    if dAnswer.get("status") in ("none", "listen") and dAnswer.get("asker", 1) < iAsker: return True
+    if dAnswer.get("status") in ("none", "listen") and dAnswer.get("asker", 1) < iLookingVersion: return True
     if dAnswer.get("status") == "none":
         try: return (datetime.datetime.now() - datetime.datetime.strptime(dAnswer.get("checked", ""), "%Y-%m-%d %H:%M")).days >= iRecheckDays
         except ValueError: return True
@@ -196,6 +209,9 @@ def isDue(dAnswer):
 
 
 def wordCount(sText): return len(re.findall(r"[A-Za-z0-9']+", sText or ""))
+
+
+def markdownHash(dAnswer): return hashlib.sha1((dAnswer.get("markdown") or "").encode("utf-8")).hexdigest()
 
 
 def transcriptLinks(sResources):
@@ -260,7 +276,8 @@ def transcriptLinkOnPage(sMarkup, sBase):
     """The address of a link whose words say transcript, as Blind Abilities' "Full Transcript" heading is; "" if none."""
     for oLink in re.finditer(r"(?is)<a\b[^>]*\bhref\s*=\s*[\"']([^\"'#][^\"']*)[\"'][^>]*>(.*?)</a>", sMarkup):
         sWords = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", oLink.group(2)))).strip()
-        if len(sWords) <= 60 and re.search(r"(?i)\btranscript", sWords):
+        lsWords = re.findall(r"[a-z]+", sWords.lower())
+        if len(sWords) <= 60 and re.search(r"(?i)\btranscript", sWords) and all(sWord in setGenericWords for sWord in lsWords):
             return urllib.parse.urljoin(sBase, html.unescape(oLink.group(1)))
     return ""
 
@@ -383,12 +400,20 @@ def isMediaFile(sUrl):
 def dRowMedium(sUrl): return mediumOf(sUrl)
 
 
-def listenTranscript(dRow):
-    """(markdown, problem): the recording downloaded to a temporary folder and heard by the kit's transcribing."""
+def listenTranscript(dRow, fnFits=None):
+    """(markdown, problem, seconds): the recording downloaded to a temporary folder, measured, and heard by the kit's
+    transcribing when fnFits(seconds) says it can finish in the time left; problem is "later" when it cannot.
+    MEASURED FIRST (19 December 2026, Jamal: "I am baffled why you cannot determine the length of the audio in
+    advance"). The directory gave no length for "Accessible Audio Post-Production with Auphonic", 88 MB of sound, and the
+    build began it with 95 of its 900 seconds left, saying nothing for minutes; he stopped it, taking it for a hang.
+    Now the file's own header gives its length (the kit's mediaSeconds) before any hearing starts; the length is kept
+    with the answer, so the next build knows it without downloading; and a long hearing says how far it has got each
+    minute."""
+    nSeconds = 0.0
     try:
         import conversion
     except ImportError as oError:
-        return "", "the kit's conversion module is not here: %s" % oError
+        return "", "the kit's conversion module is not here: %s" % oError, 0.0
     sWork = tempfile.mkdtemp(prefix="DbDo-listen-")
     try:
         sExt = os.path.splitext(dRow["url"].split("?")[0])[1].lower()
@@ -397,16 +422,27 @@ def listenTranscript(dRow):
         oRequest = urllib.request.Request(dRow["url"], headers={"User-Agent": "Mozilla/5.0 (DbDo makeTechTraining)"})
         with urllib.request.urlopen(oRequest, timeout=120) as oResponse, open(sMedia, "wb") as f: shutil.copyfileobj(oResponse, f)
         log("  downloaded %s bytes from %s" % ("{:,}".format(os.path.getsize(sMedia)), dRow["url"]))
-        sRoute = conversion.mediaConvert(sMedia, sOut, "md")
-        if not sRoute or not os.path.isfile(sOut): return "", "the kit could not transcribe it"
+        nSeconds = conversion.mediaSeconds(sMedia) if hasattr(conversion, "mediaSeconds") else 0.0
+        log("  its length: %s" % ("%d seconds" % nSeconds if nSeconds else "not told by its header"))
+        if fnFits and not fnFits(nSeconds): return "", "later", nSeconds
+        if nSeconds: say("  %d minutes long; hearing it" % max(1, round(nSeconds / 60)))
+        import threading
+        oDone = threading.Event()
+        def tell():
+            nStart = time.time()
+            while not oDone.wait(60): say("  still hearing, %d minutes so far" % round((time.time() - nStart) / 60))
+        threading.Thread(target=tell, daemon=True).start()
+        try: sRoute = conversion.mediaConvert(sMedia, sOut, "md")
+        finally: oDone.set()
+        if not sRoute or not os.path.isfile(sOut): return "", "the kit could not transcribe it", nSeconds
         with open(sOut, encoding="utf-8-sig", errors="replace") as f: sMarkdown = f.read()
         # The kit's transcript opens with its own title line; the record has the title, so headings start at four.
         sMarkdown = re.sub(r"\A#\s[^\n]*\n+", "", sMarkdown)
         sMarkdown = re.sub(r"(?m)^(#{1,3}) ", lambda o: "#" * min(6, len(o.group(1)) + 2) + " ", sMarkdown).strip()
-        if wordCount(sMarkdown) < iMinWords: return "", "only %d words were heard" % wordCount(sMarkdown)
-        return sMarkdown, ""
+        if wordCount(sMarkdown) < iMinWords: return "", "only %d words were heard" % wordCount(sMarkdown), nSeconds
+        return sMarkdown, "", nSeconds
     except Exception as oError:
-        return "", "speech recognition failed: %s" % str(oError)[:300]
+        return "", "speech recognition failed: %s" % str(oError)[:300], nSeconds
     finally:
         shutil.rmtree(sWork, ignore_errors=True)
 
@@ -422,14 +458,23 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
     dSourceUses = {}
     for dRow in lPresentations: dSourceUses[dRow.get("source_url") or ""] = dSourceUses.get(dRow.get("source_url") or "", 0) + 1
     lDue, lListen = [], []
+    # ONE TEXT GIVEN TO MANY (iAsker 3): a page's transcript that more than one presentation holds word for word is
+    # most likely a page every article links to, not any one's transcript, so each is looked for again.
+    dTimes = {}
+    for dRow in lPresentations:
+        dAnswer = readAnswer(dRow)
+        if dAnswer and dAnswer.get("status") == "found" and dAnswer.get("source") == "a page's transcript":
+            sHash = markdownHash(dAnswer); dTimes[sHash] = dTimes.get(sHash, 0) + 1
+    setShared = frozenset(s for s, i in dTimes.items() if i > 1)
+    if setShared: log("Transcripts shared word for word by several presentations, looked for again: %d texts, %d presentations" % (len(setShared), sum(dTimes[s] for s in setShared)))
     for dRow in lPresentations:
         dRow["transcript"] = dRow["transcript_source"] = ""
         dRow["bOwnSource"] = dSourceUses.get(dRow.get("source_url") or "", 0) == 1
         if dRow["source"] in lsNoTranscriptSources: dCounts["not copied"] += 1; continue
         dAnswer = readAnswer(dRow)
-        if isDue(dAnswer): lDue.append(dRow)
+        if isDue(dAnswer, setShared): lDue.append(dRow)
         elif dAnswer.get("status") == "listen": lListen.append(dRow)
-        if dAnswer and dAnswer.get("status") == "found": setFound(dRow, dAnswer)
+        if dAnswer and dAnswer.get("status") == "found" and not isDue(dAnswer, setShared): setFound(dRow, dAnswer)
     nStart = nLastSaid = time.time()
     if lDue and nBudget > 0:
         say("Transcripts: %d presentation%s to look for on the web; up to %d seconds this time, a line every ten seconds." % (len(lDue), "" if len(lDue) == 1 else "s", nBudget))
@@ -463,27 +508,53 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         except Exception as oError: log("The page cache's manifest was not saved: %s" % oError)
     if lListen and nListen > 0:
         # Shortest first, so the most presentations are heard in the time given.
+        # A length measured by an earlier build stands in for one the directory lacks.
+        for dRow in lListen:
+            if not dRow.get("minutes"): dRow["minutes"] = (readAnswer(dRow) or {}).get("minutes") or 0
         lListen.sort(key=lambda d: d.get("minutes") or 999)
         # THE FASTER MODEL (17 December 2026, the first three builds): the kit's large turbo model took about a
         # recording's own length to hear it, so 511 recordings waited. Speech recognition here asks the kit for the
         # base model when it is installed; its transcripts are labelled speech recognition either way.
-        os.environ.setdefault("HomerWhisperModel", "base")
+        # BASE.EN, FETCHED WHEN MISSING (19 December 2026): "base" matched no installed model, so the large one was
+        # used and four recordings were heard an hour. The kit (1.469.45) now fetches a model asked for by its whole
+        # name, base.en, into the person's own app data, which needs no administrator rights.
+        os.environ.setdefault("HomerWhisperModel", "base.en")
         sWhisperDir = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Whisper")
         log("Whisper models here: %s; asking first for one named like %s" % (", ".join(sorted(os.path.basename(s) for s in glob.glob(os.path.join(sWhisperDir, "ggml-*.bin")))) or "none found in " + sWhisperDir, os.environ["HomerWhisperModel"]))
         say("Speech recognition: %d recording%s to hear; up to %d seconds this time, one at a time." % (len(lListen), "" if len(lListen) == 1 else "s", nListen))
         nListenStart = time.time()
+        # THE PACE, MEASURED AS IT GOES (19 December 2026): the base.en model heard six-minute recordings in about 35
+        # seconds, a tenth of their length. Each recording heard this run refines the pace; until one is, a fifth.
+        lPace = [0.0, 0.0]   # seconds of work, seconds of sound
+        def fits(nSeconds):
+            nLeft = nListen - (time.time() - nListenStart)
+            nPace = lPace[0] / lPace[1] if lPace[1] else 0.2
+            # A length not told is begun only with half the time still left; the minute reports show its progress.
+            return nSeconds * nPace <= nLeft if nSeconds else nLeft >= nListen / 2
+        iLater = 0
         for dRow in lListen:
             nUsed = time.time() - nListenStart
-            # A recording is begun only when it can likely finish in the time left (Whisper here takes about a third of
-            # a recording's length; a guess the log lets the next version correct).
-            if nUsed > nListen or (dRow.get("minutes") and nUsed + dRow["minutes"] * 20 > nListen and dCounts["heard"] > 0): continue
-            say("  hearing %s (%s minutes)" % (dRow["title"][:70], dRow.get("minutes") or "unknown"))
+            if nUsed > nListen: break
+            if dRow.get("minutes") and not fits(dRow["minutes"] * 60):
+                iLater += 1
+                continue
+            say("  hearing %s (%s)" % (dRow["title"][:70], "%d minutes" % dRow["minutes"] if dRow.get("minutes") else "length not listed; measuring"))
             nOne = time.time()
-            sMarkdown, sProblem = listenTranscript(dRow)
-            if sMarkdown: dAnswer = writeAnswer(dRow, {"status": "found", "source": "speech recognition", "transcript_url": dRow["url"], "markdown": sMarkdown}); setFound(dRow, dAnswer)
-            else: writeAnswer(dRow, {"status": "failed" if "failed" in sProblem or "download" in sProblem else "none", "problems": [sProblem]})
+            sMarkdown, sProblem, nSeconds = listenTranscript(dRow, fits)
+            if sProblem == "later":
+                iLater += 1
+                writeAnswer(dRow, dict(readAnswer(dRow) or {"status": "listen"}, minutes=max(1, round(nSeconds / 60)) if nSeconds else 0))
+                say("  %s; left for a later build" % ("%d minutes long, more than the time left" % round(nSeconds / 60) if nSeconds else "its length is not told, and too little time is left"))
+                log("Later %s: %s seconds of sound, %d seconds of listening left" % (dRow["title"], int(nSeconds), nListen - (time.time() - nListenStart)))
+                continue
+            dExtra = {"minutes": max(1, round(nSeconds / 60))} if nSeconds else {}
+            if sMarkdown: dAnswer = writeAnswer(dRow, dict({"status": "found", "source": "speech recognition", "transcript_url": dRow["url"], "markdown": sMarkdown}, **dExtra)); setFound(dRow, dAnswer)
+            else: writeAnswer(dRow, dict({"status": "failed" if "failed" in sProblem or "download" in sProblem else "none", "problems": [sProblem]}, **dExtra))
             dCounts["heard"] += 1
-            log("Heard %s in %d seconds: %s" % (dRow["title"], time.time() - nOne, "a transcript of %d words" % wordCount(sMarkdown) if sMarkdown else sProblem))
+            if sMarkdown and nSeconds: lPace[0] += time.time() - nOne; lPace[1] += nSeconds
+            log("Heard %s in %d seconds (%s of sound): %s" % (dRow["title"], time.time() - nOne, "%d seconds" % nSeconds if nSeconds else "length unknown",
+                "a transcript of %d words" % wordCount(sMarkdown) if sMarkdown else sProblem))
+        if iLater: say("  %d recording%s left for later builds, too long for the time left." % (iLater, "" if iLater == 1 else "s"))
     dCounts["waiting"] = len(lDue) - dCounts["asked"]
     for dRow in lPresentations:
         if dRow["source"] in lsNoTranscriptSources: continue
