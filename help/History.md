@@ -5,6 +5,11 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026, night -- a form feed between whole records
+
+- **When a copy keeps its values whole, a form feed now separates the records.** Copy Grid, Copy Record and the other copies, and Export Data to a .txt file, still use Tab and Newline unless a value holds a tab or a line break. Then they use the unit separator between values, as before, and now a form feed and a line break between records, so the copy opened in EdSharp has one record to a section, and Control+PageDown moves from one to the next. Merge Data reads every form back.
+- **Form feed is a new choice** for the record separator in Edit Settings, General Options.
+
 ## 19 December 2026, evening -- BestBooks2026 is quieter and says more
 
 - **Less to hear for each book.** The Chosen by and Formats lines are gone from the page and the round-up report. Points appear once, in each book's own entry, and no longer in the Top Ten or in the list of books more than one source chose. Formats mattered more when few books came in a form a blind reader could use; most now come as e-text or audio from Bookshare, NLS or Audible. Which lists chose a book is still in the database.

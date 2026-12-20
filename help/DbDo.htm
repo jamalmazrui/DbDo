@@ -3227,14 +3227,17 @@ a spreadsheet, a Word table or an editor.</p>
 <p>DbDo never changes a value to fit. When a value holds a tab or a line
 break, as a note or a Markdown field may, that copy or file uses two
 characters made for this job instead: the ASCII <strong>unit
-separator</strong> (character 31) between values, and the ASCII
-<strong>record separator</strong> (character 30, then a line break)
-between records. No one types them, so every value goes in whole –
-several lines, Markdown, urls and all – with nothing escaped. DbDo says
-when it does this. A spreadsheet will not split such text into cells,
-but Merge Data reads it back.</p>
-<p>The choices are Tab, Newline, Blank line, Unit separator, Record
-separator, Pipe, Comma and Semicolon. In DbDo.inix, under
+separator</strong> (character 31) between values, and a <strong>form
+feed</strong> (character 12, then a line break) between records, the
+section break EdSharp moves by with Control+PageDown. When a value holds
+a form feed itself, as text from Word can for a page break, the ASCII
+<strong>record separator</strong> (character 30) separates the records
+instead. No one types these, so every value goes in whole – several
+lines, Markdown, urls and all – with nothing escaped. DbDo says when it
+does this. A spreadsheet will not split such text into cells, but Merge
+Data reads it back.</p>
+<p>The choices are Tab, Newline, Blank line, Form feed, Unit separator,
+Record separator, Pipe, Comma and Semicolon. In DbDo.inix, under
 <code>[General]</code>, FieldSeparator and RecordSeparator may also hold
 any text of your own. A <code>.csv</code> or <code>.tsv</code> file
 keeps its own standard rules.</p>

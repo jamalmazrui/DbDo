@@ -83,14 +83,15 @@ SpeakMenuDescriptions = Y
 ; records, and what a .txt file is written and read with by Export
 ; Data and Import Data. Each is one of these names, or any text:
 ;
-;   Tab, Newline, Blank line, Unit separator, Record separator,
+;   Tab, Newline, Blank line, Form feed, Unit separator,
+;   Record separator,
 ;   Pipe, Comma, Semicolon
 ;
 ; The defaults, Tab and Newline, paste well into spreadsheets, tables
 ; and editors. Nothing is ever escaped: when a value holds the field
 ; separator or a line break, that copy uses the ASCII unit separator
-; (character 31) between values and the ASCII record separator
-; (character 30, then a line break) between records instead, so every
+; (character 31) between values and a form feed (character 12, then a
+; line break) between records instead, so every
 ; value goes in whole -- several lines, Markdown, urls and all. DbDo
 ; reads either form back. Edit Settings, General Options, sets both.
 FieldSeparator = Tab
