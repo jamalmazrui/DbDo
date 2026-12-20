@@ -9,6 +9,7 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 - **When a copy keeps its values whole, a form feed now separates the records.** Copy Grid, Copy Record and the other copies, and Export Data to a .txt file, still use Tab and Newline unless a value holds a tab or a line break. Then they use the unit separator between values, as before, and now a form feed and a line break between records, so the copy opened in EdSharp has one record to a section, and Control+PageDown moves from one to the next. Merge Data reads every form back.
 - **Form feed is a new choice** for the record separator in Edit Settings, General Options.
+- **BestBooks2026 links only real interviews.** The first run matched 243 podcast episodes, many of them machine-read summaries in other languages and readers' reviews. An episode now counts only when it says a conversation took place, its title does not call it a review or summary, and it is in English. The Guardian is asked only when a key of your own is set in GUARDIAN_API_KEY, since it refused its shared test key.
 
 ## 19 December 2026, evening -- BestBooks2026 is quieter and says more
 

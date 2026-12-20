@@ -376,15 +376,35 @@ def authorInterviews(oFetch, sTitle, sAuthor, iYear):
         sText = plain(sText)
         return sTitlePlain in sText and sSurname in sText
     lOut = []
+    # AN INTERVIEW, IN ENGLISH, NOT A SUMMARY (19 December 2026 evening, learnt from the first run: 243 matches, many
+    # of them machine-read summaries in other languages -- "9Natree Bulgarian", "Résumés & Analyses de livres" -- and
+    # readers' reviews). An episode now counts only when its words say a conversation took place ("interview", "in
+    # conversation", "talks with", "joins", "discusses" ...), none of its title says it is a review, summary or
+    # analysis, and its description reads as English.
+    oConversation = re.compile(r"\b(interview\w*|in conversation|conversation with|talk(s|ed)? (with|about)|speak(s)? (with|about)|"
+                               r"spoke (with|about)|joins?\b|sits? down|chat(s|ted)? with|discuss(es|ed|ing)?|author of|"
+                               r"(her|his|their) (new|latest) (book|novel|memoir))", re.I)
+    oNotInterview = re.compile(r"\b(review|reviews|summary|summaries|recap|analysis|analyses|résumé|résumés|book report|"
+                               r"readers?'? pick|explained)\b", re.I)
+    setEnglish = {"the", "and", "of", "to", "in", "her", "his", "with", "about", "is", "a", "book", "new"}
+    def english(sText):
+        lsWords = re.findall(r"[a-z']+", sText.lower())
+        return len([s for s in lsWords if s in setEnglish]) >= 4 and len(re.findall(r"[^\x00-\x7f\u2018-\u201d\u2013\u2014\u00e0-\u00ff]", sText)) < 5
     oAnswer = oFetch.text("https://itunes.apple.com/search?" + urllib.parse.urlencode(
         {"term": "%s %s" % (sTitle, lsSurnames[0]), "media": "podcast", "entity": "podcastEpisode", "limit": 25, "country": "US"})) or {}
     for dItem in sorted(oAnswer.get("results") or [], key=lambda d: d.get("releaseDate") or "", reverse=True):
         sText = " ".join(str(dItem.get(k) or "") for k in ("trackName", "description", "shortDescription"))
         if (dItem.get("releaseDate") or "")[:10] < sSince or not dItem.get("trackViewUrl"): continue
         if not names(sText): continue
+        if oNotInterview.search(str(dItem.get("trackName") or "") + " " + str(dItem.get("collectionName") or "")): continue
+        if not oConversation.search(sText) or not english(sText): continue
         lOut.append({"kind": "audio", "outlet": dItem.get("collectionName") or "Podcast", "url": dItem["trackViewUrl"].split("?")[0], "name": dItem.get("trackName") or ""})
         break
-    sKey = os.environ.get("GUARDIAN_API_KEY") or "test"
+    # The Guardian refused its shared "test" key with 401 Unauthorized on the first run, so it is asked only when a
+    # key of one's own is set in GUARDIAN_API_KEY (free from the Guardian's Open Platform); no key, no requests.
+    sKey = os.environ.get("GUARDIAN_API_KEY") or ""
+    if not sKey:
+        return [d for d in lOut if d["url"]]
     oAnswer = oFetch.text("https://content.guardianapis.com/search?" + urllib.parse.urlencode(
         {"q": '"%s"' % sTitle.replace('"', ""), "tag": "tone/interviews", "from-date": sSince, "show-fields": "trailText", "page-size": 10, "api-key": sKey})) or {}
     for dItem in ((oAnswer.get("response") or {}).get("results") or []):
