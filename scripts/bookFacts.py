@@ -384,8 +384,10 @@ def authorInterviews(oFetch, sTitle, sAuthor, iYear):
     oConversation = re.compile(r"\b(interview\w*|in conversation|conversation with|talk(s|ed)? (with|about)|speak(s)? (with|about)|"
                                r"spoke (with|about)|joins?\b|sits? down|chat(s|ted)? with|discuss(es|ed|ing)?|author of|"
                                r"(her|his|their) (new|latest) (book|novel|memoir))", re.I)
+    # NOT AN AUDIOBOOK OFFER (20 December 2026, ChatGPT's audit): links for Hooked, Listen to the Girls and Paper Cut
+    # were audiobook samples and free-trial offers, not conversations with the author.
     oNotInterview = re.compile(r"\b(review|reviews|summary|summaries|recap|analysis|analyses|résumé|résumés|book report|"
-                               r"readers?'? pick|explained)\b", re.I)
+                               r"readers?'? pick|explained|audiobooks?|free trial|full audiobook|download|sample)\b", re.I)
     setEnglish = {"the", "and", "of", "to", "in", "her", "his", "with", "about", "is", "a", "book", "new"}
     def english(sText):
         lsWords = re.findall(r"[a-z']+", sText.lower())
@@ -396,9 +398,20 @@ def authorInterviews(oFetch, sTitle, sAuthor, iYear):
         sText = " ".join(str(dItem.get(k) or "") for k in ("trackName", "description", "shortDescription"))
         if (dItem.get("releaseDate") or "")[:10] < sSince or not dItem.get("trackViewUrl"): continue
         if not names(sText): continue
+        # THE AUTHOR IS THE GUEST (20 December 2026, ChatGPT's audit): an episode whose description merely mentioned the
+        # book matched it -- The Ten Year Affair was linked to an interview with another writer about his own memoir. The
+        # author's surname must now be in the episode's own title.
+        if sSurname not in plain(str(dItem.get("trackName") or "")): continue
         if oNotInterview.search(str(dItem.get("trackName") or "") + " " + str(dItem.get("collectionName") or "")): continue
         if not oConversation.search(sText) or not english(sText): continue
-        lOut.append({"kind": "audio", "outlet": dItem.get("collectionName") or "Podcast", "url": dItem["trackViewUrl"].split("?")[0], "name": dItem.get("trackName") or ""})
+        # THE EPISODE, NOT THE SHOW (20 December 2026, ChatGPT's audit): the link was cut at "?", which dropped Apple's
+        # "i=" episode number, so all 184 Apple links opened the show's page, and different books shared one show link.
+        # Only "i=" is kept; tracking parameters are still dropped.
+        sUrl = dItem["trackViewUrl"]
+        oEpisode = re.search(r"[?&]i=(\d+)", sUrl)
+        sUrl = sUrl.split("?")[0] + ("?i=" + oEpisode.group(1) if oEpisode else "")
+        if not oEpisode and dItem.get("trackId"): sUrl = sUrl.split("?")[0] + "?i=%s" % dItem["trackId"]
+        lOut.append({"kind": "audio", "outlet": dItem.get("collectionName") or "Podcast", "url": sUrl, "name": dItem.get("trackName") or ""})
         break
     # The Guardian refused its shared "test" key with 401 Unauthorized on the first run, so it is asked only when a
     # key of one's own is set in GUARDIAN_API_KEY (free from the Guardian's Open Platform); no key, no requests.

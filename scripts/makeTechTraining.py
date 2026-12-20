@@ -414,6 +414,8 @@ def listenTranscript(dRow, fnFits=None):
         import conversion
     except ImportError as oError:
         return "", "the kit's conversion module is not here: %s" % oError, 0.0
+    # Whisper's command and timings go to this log, not the console (kit 1.470.3; an older kit simply ignores this).
+    conversion.fnMediaLog = lambda sText: log("  " + sText)
     sWork = tempfile.mkdtemp(prefix="DbDo-listen-")
     try:
         sExt = os.path.splitext(dRow["url"].split("?")[0])[1].lower()
@@ -488,6 +490,18 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         # bot". That is not gone around, by cookies or any other way: no more videos are asked this run, so YouTube is
         # not pressed, and the next build tries again.
         bYouTubeRefused = False
+        # A DAY'S REST AFTER A REFUSAL (20 December 2026, Jamal: are the transcripts being added in the most efficient
+        # manner?). YouTube refused the first video of every build on the 19th and 20th, so each build spent its first
+        # half minute being refused again. A refusal is now kept with the time it came, and videos are not asked at all
+        # for a day after it: YouTube is pressed less, and the build's time goes to what can be done.
+        sYouTubeRest = os.path.join(os.path.dirname(sTranscripts), "youtubeRefused.inix")
+        try:
+            with open(sYouTubeRest, encoding="utf-8-sig") as f: oRefused = re.search(r"(?m)^refused=(\d+)", f.read())
+            nSince = time.time() - int(oRefused.group(1)) if oRefused else 0
+            if oRefused and nSince < 86400:
+                bYouTubeRefused = True
+                say("  YouTube refused %d hours ago, so videos wait until a day has passed." % round(nSince / 3600))
+        except OSError: pass
         for dRow in lDue:
             if time.time() - nStart > nBudget: break
             if bYouTubeRefused and dRow["medium"] == "video": continue
@@ -495,7 +509,11 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
             except Exception as oError: dAnswer = {"status": "failed", "problems": [str(oError)]}
             if any("YouTube refused" in sProblem for sProblem in dAnswer.get("problems", [])):
                 bYouTubeRefused = True
-                say("  YouTube asked to confirm this is not a bot, so no more videos are asked this time.")
+                say("  YouTube asked to confirm this is not a bot, so no more videos are asked for a day.")
+                try:
+                    with open(sYouTubeRest, "w", encoding="utf-8-sig", newline="\r\n") as f:
+                        f.write("; When YouTube last refused makeTechTraining, in seconds since 1970; videos wait a day after it.\n[YouTube]\nrefused=%d\n" % int(time.time()))
+                except OSError as oError: log("The YouTube refusal was not kept: %s" % oError)
             dAnswer = writeAnswer(dRow, dAnswer)
             dCounts["asked"] += 1
             log("Transcript %s: %s | %s%s" % (dAnswer["status"], dRow["title"], dAnswer.get("source", ""), (" | " + "; ".join(dAnswer.get("problems", []))) if dAnswer.get("problems") else ""))
@@ -506,6 +524,12 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
                 nLastSaid = time.time()
         try: oCache.save()
         except Exception as oError: log("The page cache's manifest was not saved: %s" % oError)
+        # TIME NOT NEEDED ON THE WEB GOES TO LISTENING (20 December 2026). With every page answered and YouTube resting,
+        # the web step used 25 of its 300 seconds and the rest was lost; a build that listens now listens that much longer.
+        nSpare = nBudget - (time.time() - nStart)
+        if nListen > 0 and nSpare > 30:
+            nListen += int(nSpare)
+            log("Web step left %d seconds unused; listening for %d seconds instead of %d" % (nSpare, nListen, nListen - int(nSpare)))
     if lListen and nListen > 0:
         # Shortest first, so the most presentations are heard in the time given.
         # A length measured by an earlier build stands in for one the directory lacks.
@@ -519,6 +543,11 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         # used and four recordings were heard an hour. The kit (1.469.45) now fetches a model asked for by its whole
         # name, base.en, into the person's own app data, which needs no administrator rights.
         os.environ.setdefault("HomerWhisperModel", "base.en")
+        # ALL THE CORES, AND ONE GUESS AT A TIME (20 December 2026, kit 1.470.3). On its own Whisper used 4 threads and
+        # tried five readings of every stretch of speech, hearing about twelve seconds of sound a second. A bulk job
+        # asks the kit for greedy decoding; the kit also gives Whisper the computer's real cores and, for base.en,
+        # English. The transcripts are labelled speech recognition, so a few more wrong words are expected anyway.
+        os.environ.setdefault("HomerWhisperFast", "1")
         sWhisperDir = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Whisper")
         log("Whisper models here: %s; asking first for one named like %s" % (", ".join(sorted(os.path.basename(s) for s in glob.glob(os.path.join(sWhisperDir, "ggml-*.bin")))) or "none found in " + sWhisperDir, os.environ["HomerWhisperModel"]))
         say("Speech recognition: %d recording%s to hear; up to %d seconds this time, one at a time." % (len(lListen), "" if len(lListen) == 1 else "s", nListen))

@@ -83,7 +83,7 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.9.0"
+sPageVersion = "v1.10.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
@@ -556,8 +556,15 @@ def titleKey(sTitle):
     return re.sub(r"^(a|an|the)\s+", "", (sTitle or "").strip(), flags=re.I).lower()
 
 
+# NAMES FILED AS THEIR OWNERS FILE THEM (20 December 2026, ChatGPT's audit): a family name that comes first, or has two
+# words, cannot be found by taking the last word. Each is filed here as its owner's own publishers and agents give it.
+dFiledNames = {"Kim Hyo-eun": ("Kim", "Hyo-eun"), "Yáng Shuāng-zǐ": ("Yáng", "Shuāng-zǐ"), "Xiong Liang": ("Xiong", "Liang"),
+               "Layli Long Soldier": ("Long Soldier", "Layli"), "Doireann Ní Ghríofa": ("Ní Ghríofa", "Doireann")}
+
+
 def surnameKey(sName):
     """A person's name as it is filed, surname first: "Ahamed Liaquat" for "Liaquat Ahamed"; a lone name as it is."""
+    if (sName or "").strip() in dFiledNames: return " ".join(dFiledNames[sName.strip()]).lower()
     lsWords = [s for s in re.sub(r"^[\u2019']", "", (sName or "").strip()).split() if s]
     while len(lsWords) > 1 and re.match(r"^(jr|sr|ii|iii|iv)\.?$", lsWords[-1], re.I): lsWords.pop()
     if len(lsWords) < 2: return " ".join(lsWords).lower()
@@ -566,6 +573,7 @@ def surnameKey(sName):
 
 def filedName(sName):
     """"Lee, Chang-rae" for "Chang-rae Lee", as an index shows it; a lone name as it is."""
+    if sName.strip() in dFiledNames: return "%s, %s" % dFiledNames[sName.strip()]
     lsWords = sName.split()
     if len(lsWords) < 2: return sName
     lsTail = []
@@ -736,8 +744,11 @@ def readTsv(sName):
 
 def twoSentences(sText):
     """A Wikipedia opening cut to its first two sentences (19 December 2026, Jamal: "The optimum length of the
-    description paragraph, after the book title, is two sentences")."""
-    lsParts = re.split(r"(?<=[.!?])\s+(?=[A-Z\u201c\"])", (sText or "").strip())
+    description paragraph, after the book title, is two sentences"). AN INITIAL IS NOT A SENTENCE'S END (20 December
+    2026, ChatGPT's audit): One Leg on Earth's summary stopped at "by W." of W. W. Norton; a full stop after a lone
+    capital letter, or after Mr, Mrs, Ms, Dr, St or Jr, no longer ends a sentence."""
+    lsParts = re.split(r"(?<![\s.][A-Z]\.)(?<!\b(?:Mr|Ms|Dr|St|Jr)\.)(?<!\bMrs\.)(?<=[.!?])\s+(?=[A-Z\u201c\"])", " " + (sText or "").strip())
+    lsParts[0] = lsParts[0].lstrip()
     return " ".join(lsParts[:2]).strip()
 
 
@@ -809,6 +820,15 @@ def build(oKb, bOffline=False):
     for dPick in lPicks: dPicksOf.setdefault((dPick["title"].strip().casefold(), dPick["author"].strip().casefold()), []).append(dPick)
 
     dFacts, dWriters = gatherFacts(oKb, lBooks, bOffline)
+    # ONE INTERVIEW, ONE BOOK (20 December 2026, ChatGPT's audit): In a Common Hour and When I Am Sixty-Four shared one
+    # podcast link, whose episode was about neither. A link the catalog matched to two or more books is dropped from all.
+    dUses = {}
+    for dMore in dFacts.values():
+        for d in dMore.get("interviews", []): dUses[d["url"]] = dUses.get(d["url"], 0) + 1
+    for dMore in dFacts.values():
+        lKept = [d for d in dMore.get("interviews", []) if dUses[d["url"]] == 1]
+        if len(lKept) < len(dMore.get("interviews", [])): oKb.log("INTERVIEWS dropped a link shared by several books: %s" % "; ".join(d["url"] for d in dMore["interviews"] if d not in lKept))
+        if "interviews" in dMore: dMore["interviews"] = lKept
     writeWorksheet(oKb, lBooks, dFacts, dWritten)
 
     oDb = oKb.newDatabase()

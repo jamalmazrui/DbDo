@@ -5,6 +5,21 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026, later -- BestBooks2026 1.10: corrections from a second review
+
+- **A new source, the Chicago Sun-Times and WBEZ.** Their joint selection of 23 books counts as one source; 14 of its books were already in the guide, and 9 are new, such as Major Taylor and Everybody Loses. The guide now has 292 books from 10 publications.
+- **Every book has a real summary.** The 13 books that had none, among them Stations and Big Little Truths, now have two sentences about what each is about, written for this guide; so do the 9 new books. A summary taken from Wikipedia no longer stops at an initial, as One Leg on Earth's did at "W."
+- **Corrections.** Said the Dead is filed under Nonfiction. Kim Hyo-eun, Yáng Shuāng-zǐ, Xiong Liang, Layli Long Soldier and Doireann Ní Ghríofa are filed under their family names. Six nonfiction books gained their subtitles, twelve books their publishers, and Gaining Ground its first edition, in 1978 as Abra.
+- **Interviews open the right episode.** Apple podcast links kept only the show, so they opened its home page; they now open the episode. A podcast must name the author in the episode's own title, an audiobook sample or free trial no longer counts, and a link that matched two different books is dropped. The Ten Year Affair now links to a conversation with Erin Somers herself.
+- **Honest denominators.** Amazon's source now links to its editors' own article, and the notes for Amazon and the New York Times say their points are provisional until their larger lists can be recorded.
+
+## 20 December 2026, afternoon -- TechTraining hears faster
+
+- **Speech recognition is two to three times faster.** Whisper now uses all of the computer's cores, not just four; knows the recordings are in English; and makes one guess at each stretch of speech instead of comparing five. The transcripts are still labelled speech recognition.
+- **Time the web step does not need goes to listening.** With every page answered and YouTube resting, the web step used half a minute of its five; the rest now goes to hearing more recordings in the same build.
+- **YouTube gets a day's rest after it refuses.** It refused the first video of every recent build, so after a refusal videos are not asked again for a day.
+- **The log says how long Whisper itself took** for each recording, so a slow download and a slow hearing can be told apart.
+
 ## 20 December 2026 -- lists stop at the end too
 
 - **A search in a list no longer goes round.** In the Alternate Menu and every other list in DbDo's dialogs, Control+J, Control+K and F3 look from the item below the cursor to the last one, and their Shift forms look up to the first. When nothing matches that way, the cursor stays put and you hear "No match", as the grid's searches have said since 3 December. This comes from HomerDev 1.470, which DbDo is now built with. Typing a letter to move in a list still goes round, as Windows lists always do.

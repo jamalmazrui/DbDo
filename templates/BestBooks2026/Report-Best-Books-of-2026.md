@@ -14,7 +14,7 @@ An accessible guide to the books chosen by year-end best-books lists of 2026, ra
 
 The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.
 
-Coverage: 283 books from 9 publications across 23 lists.
+Coverage: 292 books from 10 publications across 24 lists.
 
 Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Each heading is the book's title and any subtitle, linked to a search for it on Amazon; a two-sentence description follows, then **Author**, **Points** and, when known, **Contributors**, **Earlier English edition**, **Interviews** (links to interviews with the author, marked audio, video or text), **Publisher** and **Translation**. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
@@ -71,15 +71,21 @@ Australia’s national public broadcaster; the annual Arts roundup presents its 
 
 #### Amazon {#source-amazon}
 
-The Amazon Editors, who read and review books as their work, chose and ranked the year's best books on November 12. The editors' top 20 are recorded in their ranked order. The full selection also has a top 100 and lists by category, which are not yet recorded, so coverage is partial. Recorded here: 20 of its 20 books. Checked 19 December 2026.
+The Amazon Editors, who read and review books as their work, chose and ranked the year's best books on November 12. The editors' top 20, in the ranked order of Amazon's own article of 12 November, are recorded and scored as a list of 20. Amazon's full top 100 at amazon.com/bestbooks could not be read from a public page, so these points are provisional and will change when the larger list is recorded. Recorded here: 20 of its 20 books. Checked 20 December 2026.
 
-- [Amazon, Best Books of 2026: Top 20](https://press.aboutamazon.com/books-and-authors/2026/11/min-jin-lees-contemporary-epic-american-hagwon-selected-as-amazons-best-book-of-2026) (20 books)
+- [Amazon, Best Books of 2026: Top 20](https://www.aboutamazon.com/news/books-and-authors/best-books-of-the-year-2026) (20 books)
 
 #### The Atlantic {#source-the-atlantic}
 
 A national magazine with professional book criticism; its editors chose ten new books for the annual list on December 3. All ten titles are included; the list is not ranked. Recorded here: 10 of its 10 books. Checked 16 December 2026.
 
 - [The Atlantic, The Atlantic 10](https://www.theatlantic.com/books/2026/12/best-books-2026-emma-cline-marlon-james/689457/) (10 books)
+
+#### Chicago Sun-Times and WBEZ {#source-chicago-sun-times-and-wbez}
+
+A Chicago daily newspaper and its public radio partner; their staff chose one joint selection of the year's best books, counted as one source. All 23 books in the joint year-end selection of 17 December are included. They are listed alphabetically by author, not ranked. Recorded here: 23 of its 23 books. Checked 20 December 2026.
+
+- [Chicago Sun-Times and WBEZ, Best Books of 2026](https://chicago.suntimes.com/graphics/arts-and-culture/2026/best-books-2026-new-releases-wbez-sun-times-staff-reads-gifts/) (23 books)
 
 #### The Guardian {#source-the-guardian}
 
@@ -95,7 +101,7 @@ A UK newspaper; three named culture journalists chose and reviewed their own yea
 
 #### The New York Times {#source-the-new-york-times}
 
-The editors of the New York Times Book Review chose the ten best books of the year, published December 1. All ten titles, five fiction and five nonfiction, are included; the list is not ranked. The 100 Notable Books of 2026 are not yet recorded, so coverage is partial. Recorded here: 10 of its 10 books. Checked 19 December 2026.
+The editors of the New York Times Book Review chose the ten best books of the year, published December 1. All ten titles, five fiction and five nonfiction, are included unranked and scored as a list of 10. The 100 Notable Books of 2026 are not yet recorded, so these points are provisional and will change when the larger list is recorded. Recorded here: 10 of its 10 books. Checked 19 December 2026.
 
 - [The New York Times, The 10 Best Books of 2026](https://www.nytimes.com/2026/12/01/books/review/10-best-books-2026.html) (10 books)
 
@@ -139,12 +145,11 @@ These publications were weighed by the same criteria. Their books do not count h
 
 - **Audible:** Its editors choose the year's best listens, judged as audio productions and including podcasts and Audible Originals, so it is not a selection of books. The books its parent company's editors chose are counted under Amazon.
 - **Boston Globe:** No 2026 year-end selection of books from the Globe was found when this guide was checked.
-- **Chicago Sun-Times:** Its staff's favorite books of 2026, chosen with WBEZ, meet the criteria; they are not yet recorded here.
-- **Los Angeles Times:** Its critics' 21 best fiction and 21 best nonfiction books of 2026 meet the criteria; they are not yet recorded here.
+- **Los Angeles Times:** Its critics' 21 best fiction and 21 best nonfiction books of 2026 meet the criteria; its pages could not be read to record them.
 - **NPR:** Books We Love, more than 380 books of 2026 chosen by NPR staff and critics, meets the criteria; its picks are not yet recorded here.
 - **Royal Society:** Its Trivedi Science Book Prize names a winner and a shortlist, and award shortlists do not count (criterion 3).
 - **The Times (London):** Its critics' books of the year, shown publicly at the Times Bookshop, have not yet been checked for 2026.
-- **The Washington Post:** The Post closed its books section, Book World, in February 2026, and published no year-end selection of books.
+- **The Washington Post:** The Post closed its books section, Book World, in February 2026. A December staff conversation about the year's books was reported, but it could not be read to check whether it is a critics' selection of the best books.
 
 ## The Top Ten in Fiction {#top-fiction}
 
