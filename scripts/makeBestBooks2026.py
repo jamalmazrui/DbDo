@@ -74,7 +74,7 @@ working detail for the notes, not the page.
 The log goes to logs\DbDo-makeBestBooks2026-<stamp>.log. Exit code 0, or 1 when the database could not be built.
 """
 
-import io, os, re, sys, time, traceback, urllib.parse
+import datetime, io, os, re, sys, time, traceback, urllib.parse
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -83,13 +83,13 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.8.0"
+sPageVersion = "v1.9.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
 
 dSpecs = {
-    "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "summary_url", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
+    "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "summary_url", "interviews", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
                "published", "pages", "isbn", "listed_formats", "formats_url", "formats_checked", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
                "overdrive_search", "library_search", "open_library", "google_books"],
               ["title", "author"], ["title", "author"]),
@@ -100,7 +100,7 @@ dIds = {"books": "book_id", "lists": "list_id", "writers": "writer_id"}
 sCache = os.path.join(sData, "cache")
 dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE", "genre": "TEXTLINE", "name": "TEXTLINE",
           "publication": "TEXTLINE", "publisher": "TEXTLINE", "selections": "INTEGER", "status": "TEXTLINE", "subtitle": "TEXTLINE",
-          "title": "TEXTLINE", "topic": "TEXTLINE", "summary": "TEXTMEMO", "summary_url": "TEXTURL", "translation": "TEXTLINE", "contributors": "TEXTLINE", "year": "INTEGER", "first_published": "TEXTLINE",
+          "title": "TEXTLINE", "topic": "TEXTLINE", "summary": "TEXTMEMO", "summary_url": "TEXTURL", "interviews": "TEXTMEMO", "translation": "TEXTLINE", "contributors": "TEXTLINE", "year": "INTEGER", "first_published": "TEXTLINE",
           "points": "REAL", "sources": "INTEGER", "standing": "INTEGER", "tier": "INTEGER",
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
@@ -122,8 +122,9 @@ dDescriptions = {
     ("books", "category"): "Fiction, Nonfiction, Poetry or another category. Control+F2 lists them.",
     ("books", "genre"): "The Publishers Weekly list it is on, such as Mystery or Romance, else its category. Control+F2 lists them.",
     ("books", "topic"): "What the book is about, in a few words.",
-    ("books", "summary"): "What the book is about: the opening of its English Wikipedia article when it has one, shared under CC BY-SA 4.0, else its topic.",
+    ("books", "summary"): "What the book is about, in two sentences: written for this guide when it has them, else the opening of its English Wikipedia article, shared under CC BY-SA 4.0, else its topic.",
     ("books", "summary_url"): "The Wikipedia article the summary comes from; blank when the summary is the book's own topic.",
+    ("books", "interviews"): "Links to interviews with the author about the book, at most one each of audio, video and text, such as \"[NPR (audio)](url)\"; blank when none was found.",
     ("books", "publisher"): "Its publisher.",
     ("books", "listed_formats"): "Selected digital or large-print formats listed by a publisher or library; blank means not checked, not unavailable. This is not a screen reader accessibility test.",
     ("books", "formats_url"): "The publisher or library record supporting the listed formats.",
@@ -241,15 +242,14 @@ The guide is intended to help you discover books and decide what to read next. I
 
 <<COVERAGE>>
 
-Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Under each title come its details: **Author**, **Chosen by**, **Points**, and then, when known, **Earlier English edition**, **Publisher**, **Subtitle**, **Topic**, **Translation** and **Contributors**. Each entry ends with a link that searches Amazon for the book; the search shows whatever editions Amazon has, which may or may not include an e-book or audiobook. Illustrated books and comics may rely heavily on visual content; check the particular edition for accessibility. For some books, **Listed formats** and a dated source link identify formats recorded by a publisher or library. Formats can vary by country. A listing does not establish availability to you, compatibility with a screen reader, or the accessibility of illustrations. No listing here means unknown. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
+Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Each heading is the book's title and any subtitle, linked to a search for it on Amazon; a two-sentence description follows, then **Author**, **Points** and, when known, **Contributors**, **Earlier English edition**, **Interviews** (links to interviews with the author, marked audio, video or text), **Publisher** and **Translation**. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
 ## Table of Contents {#contents}
 
 - [How Books Were Chosen and Ranked](#method)
 - [The sources](#sources)
-- [The Top Ten](#top-ten)
-- [Chosen by More Than One Source](#more-than-one)
-- [Books with Listed Formats](#listed-formats)
+- [The Top Ten in Fiction](#top-fiction)
+- [The Top Ten in Nonfiction](#top-nonfiction)
 {{#each groups}}
 - [{{key}} ({{count}})](#{{anchor "kind" key}})
 {{/each}}
@@ -264,29 +264,19 @@ Books are grouped by kind, with the kinds in alphabetical order. Within each kin
 
 <<SOURCES>>
 
-## The Top Ten {#top-ten}
+## The Top Ten in Fiction {#top-fiction}
 
 {{#eachSorted records "standing_order"}}
-{{#if top_ten}}
-{{standing}}. [{{title}}](#{{anchor "book" title}}), by {{author}} ({{points}} points)
+{{#if fiction_place}}
+{{fiction_place}}. [{{title}}](#{{anchor "book" title}}), by {{author}}
 {{/if}}
 {{/eachSorted}}
 
-## Chosen by More Than One Source {#more-than-one}
+## The Top Ten in Nonfiction {#top-nonfiction}
 
 {{#eachSorted records "standing_order"}}
-{{#if multiple}}
-- [{{title}}](#{{anchor "book" title}}), by {{author}} ({{points}} points)
-{{/if}}
-{{/eachSorted}}
-
-## Books with Listed Formats {#listed-formats}
-
-These books have a listed e-book, audiobook or large-print edition. Others may have one too.
-
-{{#eachSorted records "standing_order"}}
-{{#if listed_formats}}
-- [{{title}}](#{{anchor "book" title}}), by {{author}}: {{listed_formats}}
+{{#if nonfiction_place}}
+{{nonfiction_place}}. [{{title}}](#{{anchor "book" title}}), by {{author}}
 {{/if}}
 {{/eachSorted}}
 
@@ -300,11 +290,10 @@ These books have a listed e-book, audiobook or large-print edition. Others may h
 {{summary}}{{#if summary_url}} ([Wikipedia]({{summary_url}})){{/if}}
 
 {{/if}}
-**Author:** {{author}}\\
-**Chosen by:** {{chosen_by}}{{#if contributors}}\\
+**Author:** {{author}}{{#if contributors}}\\
 **Contributors:** {{contributors}}{{/if}}{{#if first_published}}\\
-**Earlier English edition:** {{first_published}}{{/if}}{{#if listed_formats}}\\
-**Formats:** {{listed_formats}}{{/if}}\\
+**Earlier English edition:** {{first_published}}{{/if}}{{#if interviews}}\\
+**Interviews:** {{interviews}}{{/if}}\\
 **Points:** {{points}} (rank {{standing}} of {{books}}, {{sources}} {{plural sources "source"}}){{#if publisher}}\\
 **Publisher:** {{publisher}}{{/if}}{{#if translation}}\\
 **Translation:** {{translation}}{{/if}}
@@ -550,6 +539,16 @@ def sourceMarkdown(lSources, lLists, lPicks):
             if int(l.get("excluded") or 0): count += "; " + kbCore.plural(int(l["excluded"]), "book") + " left out: " + l["exclusion_reason"].rstrip(".")
             lines.append("- [%s, %s](%s) (%s)" % (pub, l["name"], l["url"], count))
         lines.append("")
+    # SOURCES CONSIDERED (19 December 2026, Jamal: "Did you consider ... Amazon ... the Royal Society ... NPR ... the NY
+    # Times, LA Times, Chicago Sun, Washington Post, The Guardian, and London Times, and Boston Globe?"). Each
+    # publication weighed by the same five criteria and not counted, or not yet recorded, is named with the reason, so
+    # a reader who follows one of them can see it was not overlooked.
+    if os.path.isfile(os.path.join(sData, "considered.tsv")):
+        lConsidered = sorted(readTsv("considered.tsv"), key=lambda d: re.sub(r"^the\s+", "", d["publication"], flags=re.I).casefold())
+        if lConsidered:
+            lines += ["#### Also considered {#source-considered}", "",
+                      "These publications were weighed by the same criteria. Their books do not count here, for the reason given.", ""]
+            lines += ["- **%s:** %s" % (d["publication"], d["reason"]) for d in lConsidered] + [""]
     return "\n".join(lines).rstrip("\n")
 
 def titleKey(sTitle):
@@ -590,8 +589,8 @@ def coverageText(oDb):
     iLists = oDb.execute("SELECT count(*) FROM lists WHERE year = ?", (iYear,)).fetchone()[0]
     iBooks = oDb.execute("SELECT count(*) FROM books WHERE year = ?", (iYear,)).fetchone()[0]
     iFormats = oDb.execute("SELECT count(*) FROM books WHERE year = ? AND coalesce(listed_formats, '') <> ''", (iYear,)).fetchone()[0]
-    return ("Coverage: %s from %s across %s. Formats are listed for %s; for the rest, formats are not known."
-            % (kbCore.plural(iBooks, "book"), kbCore.plural(iSources, "publication"), kbCore.plural(iLists, "list"), kbCore.plural(iFormats, "book")))
+    return ("Coverage: %s from %s across %s."
+            % (kbCore.plural(iBooks, "book"), kbCore.plural(iSources, "publication"), kbCore.plural(iLists, "list")))
 
 
 def writePage(oKb, oDb, sPath, sSourcesMd):
@@ -599,7 +598,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     written from the database just built, so the two always agree. Same order and wording as the round-up report,
     plus an index of every writer, co-authors included, which a report of one table cannot make."""
     lRows = [dict(zip([c[0] for c in oCur.description], r)) for oCur in [oDb.execute(
-        "SELECT prime, title, subtitle, author, genre, publisher, topic, summary, summary_url, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked "
+        "SELECT prime, title, subtitle, author, category, genre, publisher, topic, summary, summary_url, interviews, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked "
         "FROM books WHERE year = ? ORDER BY standing", (iYear,))] for r in oCur.fetchall()]
     dChosen, dWriters = {}, {}
     for sPrime, sPub, sList, sNotes in oDb.execute(
@@ -627,32 +626,32 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              coverageText(oDb), "",
              "This directory was published in December %d. Books are grouped by kind, the kinds in alphabetical order, and ranked within each kind, highest first. "
              "Each book's heading is its title and any subtitle, and it links to the book's editions on Amazon. The paragraph under it says what the book is about: "
-             "the opening of its English Wikipedia article, shared under CC BY-SA 4.0, when it has one, or else a short description written for this guide. "
-             "Its details follow in alphabetical order. **Formats** names any e-book, audiobook or large-print edition a publisher or library lists; formats vary by country, "
-             "and a listing says nothing about how well an edition works with a screen reader. Illustrated books and comics may rely on pictures. "
+             "two sentences written for this guide when it has them, else the opening of its English Wikipedia article, shared under CC BY-SA 4.0. "
+             "Its details follow in alphabetical order; **Interviews** links to talks with the author about the book, each marked audio, video or text. Illustrated books and comics may rely on pictures. "
              "Appendixes list every book by title and every writer by surname; titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case." % iYear, "",
              "BestBooks%d.db is the companion database for DbDo, distributed through the [BestBooks2026 in the DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/#db-bestbooks2026), "
              "for searching, sorting and keeping a reading list." % iYear, "",
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
-             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten](#top-ten)", "- [Chosen by More Than One Source](#more-than-one)", "- [Books with Listed Formats](#listed-formats)"]
+             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten in Fiction](#top-fiction)", "- [The Top Ten in Nonfiction](#top-nonfiction)"]
     dCount = dict((s, sum(1 for d in lRows if d["genre"] == s)) for s in lsGenres)
     for s in lsGenres: lsOut.append("- [%s (%d)](#%s)" % (s, dCount[s], anchorOf("kind", s)))
     lsOut += ["- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", "",
               "## How Books Were Chosen and Ranked {#method}", "", sCriteria % {"year": iYear}, "",
               "### The sources {#sources}", "", sSourcesMd, "",
-              "## The Top Ten {#top-ten}", ""]
-    for d in lRows[:10]:
-        lsOut.append("%d. [%s](#%s), by %s (%s points)" % (d["standing"], d["title"], anchorOf("book", d["title"]), d["author"], ("%.1f" % d["points"])))
-    lsOut += ["", "## Chosen by More Than One Source {#more-than-one}", ""]
-    for d in [d for d in lRows if d["sources"] > 1]:
-        lsOut.append("- [%s](#%s), by %s (%s points)" % (d["title"], anchorOf("book", d["title"]), d["author"], ("%.1f" % d["points"])))
-    lsOut += ["", "## Books with Listed Formats {#listed-formats}", "",
-              "These books have a listed e-book, audiobook or large-print edition. Others may have one too.", ""]
-    for d in [d for d in lRows if d["listed_formats"]]:
-        lsOut.append("- [%s](#%s), by %s: %s" % (d["title"], anchorOf("book", d["title"]), d["author"], d["listed_formats"]))
-    lsOut.append("")
+              ]
+    # NO MORE-THAN-ONE-SOURCE LIST (19 December 2026, Jamal: "drop the list of books that appeared in at least two
+    # sources, which seemed repetitive"). The books at the top were all chosen by more than one source, so it mostly
+    # repeated them; the source count stays in each book's Points line, and On-Both-Publications finds them in the database.
+    # A TOP TEN EACH IN FICTION AND NONFICTION (19 December 2026, Jamal: "Rather than the 20 top books, how about the top
+    # 10 fiction and the top 10 nonfiction?"). Numbered within the category; a book's overall rank stays in its Points
+    # line. Poetry, a category of its own, has its own section below.
+    for sCategory, sAnchor in (("Fiction", "top-fiction"), ("Nonfiction", "top-nonfiction")):
+        lsOut += ["## The Top Ten in %s {#%s}" % (sCategory, sAnchor), ""]
+        for iPlace, d in enumerate([d for d in lRows if d["category"] == sCategory][:10], 1):
+            lsOut.append("%d. [%s](#%s), by %s" % (iPlace, d["title"], anchorOf("book", d["title"]), d["author"]))
+        lsOut.append("")
     for sGenre in lsGenres:
         lsOut += ["## %s (%d) {#%s}" % (sGenre, dCount[sGenre], anchorOf("kind", sGenre)), ""]
         for d in [d for d in lRows if d["genre"] == sGenre]:
@@ -675,10 +674,14 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
                     sAbout += " ([Wikipedia](%s))" % d["summary_url"]
                     setQuoted.add(len(lsOut))
                 lsOut += [sAbout, ""]
-            lFields = [("Author", d["author"]), ("Chosen by", "; ".join(dChosen.get(d["prime"], []))),
+            # LESS TO HEAR (19 December 2026, Jamal: "Drop the chosen-by field and value. Drop the point count mentions
+            # except for once within each book entry ... drop the field about available formats"; a blind reader can
+            # nearly always find a book as e-text or audio through Bookshare, NLS or Audible now). Which lists chose a
+            # book stays in the database and its notes; points appear once, here.
+            lFields = [("Author", d["author"]),
                        ("Points", "%.1f (rank %d of %d, %s)" % (d["points"], d["standing"], iBooks, kbCore.plural(d["sources"], "source"))),
                        ("Earlier English edition", d["first_published"]), ("Publisher", d["publisher"]), ("Translation", d["translation"]),
-                       ("Contributors", d["contributors"]), ("Formats", d["listed_formats"])]
+                       ("Contributors", d["contributors"]), ("Interviews", d["interviews"])]
             # ONE LINE A FIELD, NO BLANK LINE BETWEEN (19 December 2026, Jamal: "JAWS is reading a blank line between each
             # field: value line, which is unnecessary"). The fields are one paragraph, each line ended by a backslash, the
             # hard line break that Pandoc and GitHub both read, so each field is still a line of its own.
@@ -731,6 +734,45 @@ def readTsv(sName):
     return lRows
 
 
+def twoSentences(sText):
+    """A Wikipedia opening cut to its first two sentences (19 December 2026, Jamal: "The optimum length of the
+    description paragraph, after the book title, is two sentences")."""
+    lsParts = re.split(r"(?<=[.!?])\s+(?=[A-Z\u201c\"])", (sText or "").strip())
+    return " ".join(lsParts[:2]).strip()
+
+
+def writtenSummaries():
+    """WRITTEN SUMMARIES COME FIRST (19 December 2026, Jamal: "Make sure that the book summary is a meaningful description
+    of the content of the book ... Be careful, however, about descriptions that include spoilers ... The optimum length
+    ... is two sentences"). summaries.tsv holds this guide's own two-sentence descriptions, written from the publishers'
+    descriptions and reviews without giving away endings, and shared under the guide's license; a publisher's own words
+    are its copyright, so they stay out. {(title, author) folded: summary}; empty when the file is absent."""
+    if not os.path.isfile(os.path.join(sData, "summaries.tsv")): return {}
+    return dict(((d["title"].strip().casefold(), d["author"].strip().casefold()), d["summary"].strip()) for d in readTsv("summaries.tsv") if d["summary"].strip())
+
+
+def curatedInterviews():
+    """interviews.tsv: interviews with a book's author about it, found by hand and checked at their own pages. {(title,
+    author) folded: [{"kind", "outlet", "url"}]}; empty when the file is absent."""
+    if not os.path.isfile(os.path.join(sData, "interviews.tsv")): return {}
+    dOut = {}
+    for d in readTsv("interviews.tsv"):
+        if d["url"].strip(): dOut.setdefault((d["title"].strip().casefold(), d["author"].strip().casefold()), []).append(d)
+    return dOut
+
+
+lsInterviewKinds = ["audio", "video", "text"]
+
+
+def interviewLinks(lCurated, lFound):
+    """At most one interview of each kind, audio then video then text; one found by hand comes before one a catalog
+    matched. As Markdown links whose words name the outlet and the kind: "[NPR (audio)](url); [Monocle (text)](url)"."""
+    dByKind = {}
+    for d in list(lCurated) + list(lFound):
+        if d["kind"] in lsInterviewKinds and d["kind"] not in dByKind: dByKind[d["kind"]] = d
+    return "; ".join("[%s (%s)](%s)" % (dByKind[k]["outlet"].replace("[", "(").replace("]", ")"), k, dByKind[k]["url"]) for k in lsInterviewKinds if k in dByKind)
+
+
 def searchUrl(sBase, sTitle, sAuthor):
     return sBase + urllib.parse.quote_plus(sTitle + " " + sAuthor)
 
@@ -742,6 +784,8 @@ def insert(oDb, sTable, dValues):
 
 def build(oKb, bOffline=False):
     lLists, lBooks, lPicks, lSources = readTsv("lists.tsv"), readTsv("books.tsv"), readTsv("picks.tsv"), readTsv("sources.tsv")
+    dWritten = writtenSummaries()
+    dCuratedInterviews = curatedInterviews()
     # ONLY QUALIFYING SOURCES COUNT: a list whose publication sources.tsv does not name stops the build.
     setQualified = set(d["publication"] for d in lSources)
     for dList in lLists:
@@ -765,6 +809,7 @@ def build(oKb, bOffline=False):
     for dPick in lPicks: dPicksOf.setdefault((dPick["title"].strip().casefold(), dPick["author"].strip().casefold()), []).append(dPick)
 
     dFacts, dWriters = gatherFacts(oKb, lBooks, bOffline)
+    writeWorksheet(oKb, lBooks, dFacts, dWritten)
 
     oDb = oKb.newDatabase()
     for sTable, (lsFields, lsLook, lsPrime) in dSpecs.items():
@@ -814,10 +859,13 @@ def build(oKb, bOffline=False):
             lsWhere.append("The Internet Archive has it, " + sAccess + ".")
         if dMore.get("google_ebook") == "yes": lsWhere.append("Google sells it as an e-book.")
         if lsWhere: sNotes += "\n\n## Digital editions\n\n" + " ".join(lsWhere)
+        sWritten = dWritten.get((dBook["title"].strip().casefold(), dBook["author"].strip().casefold()), "")
         lsTags = [dBook["category"], sGenre] + sorted(set(d["publication"] for d in lsMine)) + dMore.get("subjects", [])[:5]
         dValues = {
             "title": dBook["title"], "subtitle": dBook["subtitle"], "author": dBook["author"], "category": dBook["category"], "genre": sGenre,
-            "topic": dBook["topic"], "summary": dMore.get("wiki_summary") or dBook["topic"], "summary_url": dMore.get("wiki_url", ""), "publisher": dBook["publisher"], "translation": dBook["translation"], "contributors": dBook.get("contributors", ""), "year": int(sYear),
+            "topic": dBook["topic"], "summary": sWritten or twoSentences(dMore.get("wiki_summary", "")) or dBook["topic"],
+            "summary_url": "" if sWritten else dMore.get("wiki_url", ""),
+            "interviews": interviewLinks(dCuratedInterviews.get((dBook["title"].strip().casefold(), dBook["author"].strip().casefold()), []), dMore.get("interviews", [])), "publisher": dBook["publisher"], "translation": dBook["translation"], "contributors": dBook.get("contributors", ""), "year": int(sYear),
             "first_published": dBook.get("first_published", ""), "points": dScore["points"], "sources": dScore["sources"],
             "listed_formats": dBook.get("listed_formats", ""), "formats_url": dBook.get("formats_url", ""), "formats_checked": dBook.get("formats_checked", ""),
             "published": dMore.get("published", ""), "pages": dMore.get("pages") or None, "isbn": dMore.get("isbn", ""),
@@ -838,7 +886,7 @@ def build(oKb, bOffline=False):
     # STANDING: each book's place among all of the year's books, by points, then sources, then title.
     lOrder = sorted(oDb.execute("SELECT prime, points, sources, title, author FROM books").fetchall(), key=lambda r: (-r[1], -r[2], titleKey(r[3]), r[3].casefold(), r[4].casefold(), r[0]))
     for iPlace, r in enumerate(lOrder, 1): oDb.execute("UPDATE books SET standing = ? WHERE prime = ?", (iPlace, r[0]))
-    for iPlace, r in enumerate(lOrder[:10], 1): oKb.log("TOP %d %s, %.1f points" % (iPlace, r[3], r[1]))
+    for iPlace, r in enumerate(lOrder[:20], 1): oKb.log("TOP %d %s, %.1f points" % (iPlace, r[3], r[1]))
     oKb.describe(oDb, dDescriptions)
     for sField, lsValues in (("category", sorted(set(d["category"] for d in lBooks if d["category"]))), ("status", lsStatuses),
                              ("ebook_access", ["borrowable", "for print-disabled readers", "free to read", "none"]),
@@ -854,7 +902,7 @@ def build(oKb, bOffline=False):
         "license": "CC BY-SA 4.0: original guide text and arrangement; source selections are factual data. Attributed Wikipedia text follows its source license.",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "notice": ("BestBooks2026 records works chosen by qualifying year-end sources, ranked under the method in its report. "
-                   "A summary is the opening of the book's English Wikipedia article, linked and shared under CC BY-SA 4.0, or else an original topic; edition links are searches or catalog records, not guarantees of accessibility."),
+                   "A summary is two sentences written for this guide, or else the opening of the book's English Wikipedia article, linked and shared under CC BY-SA 4.0, or else an original topic; edition links are searches or catalog records, not guarantees of accessibility."),
         "metadataStatus": ("Offline build: only cached catalog responses, if present; missing facts are unknown, not evidence of unavailability."
                            if bOffline else "Catalog enrichment attempted; missing facts are unknown, not evidence of unavailability."),
         "source": "; ".join(d["publication"] for d in lSources),
@@ -924,6 +972,33 @@ def build(oKb, bOffline=False):
         if os.path.isfile(sStagedPage): os.remove(sStagedPage)
 
 
+def writeWorksheet(oKb, lBooks, dFacts, dWritten):
+    """THE SUMMARIES WORKSHEET (19 December 2026). Each book with no written summary yet is listed in logs, beside the
+    build's log, with what the build learned about it: its kind and topic, the publisher's description as Google Books
+    or Open Library gives it, and the Wikipedia opening. Jamal uploads the logs folder as usual, and the next
+    summaries.tsv is written from it in the guide's own words. The file stays on this computer: the publishers' words are
+    theirs, so they are read here, never published."""
+    lsOut = ["# BestBooks2026 summaries worksheet", "", "Books with no written summary yet: %d." % 0, ""]
+    iCount = 0
+    for dBook in sorted(lBooks, key=lambda d: titleKey(d["title"])):
+        if (dBook["title"].strip().casefold(), dBook["author"].strip().casefold()) in dWritten: continue
+        iCount += 1
+        dMore = dFacts.get((dBook["title"], dBook["author"]), {})
+        lsOut += ["## %s%s, by %s" % (dBook["title"], (": " + dBook["subtitle"]) if dBook["subtitle"] else "", dBook["author"]), "",
+                  "- Kind: %s" % dBook["category"], "- Topic: %s" % (dBook["topic"] or "(none)"), "",
+                  "Publisher's description:", "", (dMore.get("summary") or "(none found)").strip(), "",
+                  "Wikipedia opening:", "", (dMore.get("wiki_summary") or "(none found)").strip(), ""]
+    lsOut[2] = "Books with no written summary yet: %d." % iCount
+    sPath = os.path.join(os.path.dirname(oKb.sLogPath) if oKb.sLogPath else os.path.join(kbCore.sProject, "logs"),
+                         "DbDo-BestBooks2026-summaries-%s.md" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+    try:
+        io.open(sPath, "w", encoding="utf-8-sig", newline="\r\n").write("\n".join(lsOut) + "\n")
+        oKb.log("WORKSHEET %d books without a written summary: %s" % (iCount, sPath))
+        if iCount: oKb.say("Summaries worksheet: %s still need a written summary; the list is %s." % (kbCore.plural(iCount, "book"), sPath))
+    except OSError as oError:
+        oKb.log("WORKSHEET could not be written: %s" % oError)
+
+
 def splitAuthors(sAuthor):
     """The writers a list's author line names: "Kai Bird with Susan Goldmark" is two."""
     return [s.strip(" ,") for s in re.split(r"\s*,?\s+(?:with|and)\s+|\s*&\s*", sAuthor or "") if s.strip(" ,")]
@@ -966,6 +1041,11 @@ def gatherFacts(oKb, lBooks, bOffline):
                         for sField, oValue in dWriters.get(sName, {}).items():
                             if oValue and not dWriters.setdefault(sCredit, {}).get(sField): dWriters[sCredit][sField] = oValue
             dMore["writers"] = lsCredited
+            try:
+                dMore["interviews"] = bookFacts.authorInterviews(oFetch, dBook["title"], dBook["author"], iYear)
+            except Exception as oError:
+                oKb.log("INTERVIEWS %s by %s failed: %s" % (dBook["title"], dBook["author"], oError))
+            oKb.log("INTERVIEWS %s by %s: %s" % (dBook["title"], dBook["author"], "; ".join("%s %s %s" % (d["kind"], d["outlet"], d["url"]) for d in dMore.get("interviews", [])) or "none found"))
             dWiki = bookFacts.wikipediaBook(oFetch, dBook["title"], dBook["author"])
             if dWiki: dMore["wiki_summary"], dMore["wiki_url"] = dWiki["summary"], dWiki["url"]
         except Exception as oError:
@@ -1026,7 +1106,7 @@ def main(lsArgs):
         print("makeBestBooks2026 does not know %s. It takes --due and --offline." % ", ".join(lsUnknown))
         return 1
     oKb = kbCore.Builder(sDbName, sDbName, __file__)
-    oKb.lsSources = [os.path.join(sData, s) for s in ("books.tsv", "lists.tsv", "picks.tsv", "sources.tsv")]
+    oKb.lsSources = [os.path.join(sData, s) for s in ("books.tsv", "lists.tsv", "picks.tsv", "sources.tsv", "summaries.tsv", "considered.tsv", "interviews.tsv")]
     if "--due" in lsArgs and not due(oKb):
         print("BestBooks2026.db is current.")
         return 0

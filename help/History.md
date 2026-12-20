@@ -5,10 +5,19 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 19 December 2026, evening -- BestBooks2026 is quieter and says more
+
+- **Less to hear for each book.** The Chosen by and Formats lines are gone from the page and the round-up report. Points appear once, in each book's own entry, and no longer in the Top Ten or in the list of books more than one source chose. Formats mattered more when few books came in a form a blind reader could use; most now come as e-text or audio from Bookshare, NLS or Audible. Which lists chose a book is still in the database.
+- **Two sentences on what each book is about.** A book's description comes first from two sentences written for this directory, from the publisher's description and reviews, without giving away the ending. A book that has none yet gets the first two sentences of its Wikipedia article, or else its topic. Each build lists the books still waiting, with what it found about each, so the rest can be written.
+- **A top ten in fiction and a top ten in nonfiction.** The top of the page now names the ten highest-ranked novels and story collections and the ten highest-ranked nonfiction books, each numbered 1 to 10, instead of one top ten. Poetry keeps its own section. The list of books chosen by more than one source is gone: the books at the top were all chosen by more than one, so it mostly repeated them. Each book's Points line still gives its overall rank and how many sources chose it.
+- **Interviews with the author.** Each book can now link to an interview with its author about it: at most one each of audio, video and text, such as "NPR (audio)". The twenty books in the two top tens were looked up by hand, and nineteen have at least one. For the rest, each build asks Apple's podcast directory for an author conversation and The Guardian for an interview article, and counts one only when it names both the book and its author; the log lists what it found for each book, so the next build can be judged.
+- **Three more sources.** Amazon's editors' top 20, The New York Times's 10 best books and The Guardian's best fiction now count, adding 21 books.
+- **The sources it weighed and did not count.** The sources section names each publication checked by the same rules that does not count, with the reason: Audible picks listens, not books; the Royal Society's science book prize is an award shortlist; The Washington Post closed its books section in February; and so on. Those that qualify and are not yet recorded are named too.
+
 ## 19 December 2026, late afternoon -- JobTrail adds a job from an email
 
 - **Add-Job-from-Posting reads job emails.** Many leads arrive by email, such as a match from Indeed or a listing a friend forwards, and they carry none of the data the script read from job pages, so they could not be added. Save the email in Outlook as a web page or as text, choose it, and the script reads the title and employer from its subject, then its job number, pay, place, date posted, the job's own web address and its description. An email about no one job, such as LinkedIn's note that a company has hired near you, adds nothing and says so.
-- **Every build proves it** on a made-up job email beside the made-up job page it already used.
+- **Every build proves it** on a made-up job email, saved from Outlook as a web page the way most email is saved, beside the made-up job page it already used. An email saved as text works too.
 
 ## 19 December 2026, mid-afternoon -- six more classics in LifeSkills
 

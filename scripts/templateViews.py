@@ -249,14 +249,16 @@ dViews = {
         # THE ROUND-UP'S VIEW (13 December 2026): each book with its lists counted and named, and a link to Amazon's Books
         # search for its title and author, which lists every edition -- hardcover, paperback, Kindle and audiobook -- where
         # the url DbDo keeps is the Kindle search. Report-Best-Books-of-2026.md reads it.
-        # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; top_ten
-        # and multiple are 'yes' or empty, so a report's {{#if}} can pick those books out for its short indexes.
+        # RANKED (16 December 2026): points, sources and standing come from makeBestBooks2026's ranking algorithm; multiple
+        # is 'yes' or empty, and fiction_place and nonfiction_place give a book's place among the ten highest of its
+        # category (19 December 2026, a top ten of each), empty otherwise, so a report's {{#if}} can pick them out.
         # SUMMARY_URL (19 December 2026): the round-up report links a Wikipedia summary to its article, and the template
         # check failed both builds of that day because this view lacked the column.
         ("view_books_most_recommended", "Each book with its ranking points, the lists that chose it and a search for it on Amazon, the highest ranked first.",
-         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.summary_url, b.translation, b.contributors, b.year, b.first_published, b.listed_formats, b.formats_url, b.formats_checked, "
+         "SELECT b.title, b.subtitle, b.author, b.genre, b.publisher, b.topic, b.summary, b.summary_url, b.interviews, b.translation, b.contributors, b.year, b.first_published, b.listed_formats, b.formats_url, b.formats_checked, "
          "printf('%%.1f', b.points) AS points, b.sources, b.standing, (SELECT count(*) FROM books) AS books, "
-         "CASE WHEN b.standing <= 10 THEN 'yes' END AS top_ten, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
+         "CASE WHEN b.category = 'Fiction' AND (SELECT count(*) FROM books c WHERE c.category = b.category AND c.standing < b.standing) < 10 THEN 1 + (SELECT count(*) FROM books c WHERE c.category = b.category AND c.standing < b.standing) END AS fiction_place, "
+         "CASE WHEN b.category = 'Nonfiction' AND (SELECT count(*) FROM books c WHERE c.category = b.category AND c.standing < b.standing) < 10 THEN 1 + (SELECT count(*) FROM books c WHERE c.category = b.category AND c.standing < b.standing) END AS nonfiction_place, CASE WHEN b.sources > 1 THEN 'yes' END AS multiple, "
          "printf('%%04d', b.standing) AS standing_order, %s AS lists, "
          "(SELECT group_concat(chosen, '; ') FROM (SELECT l.publication || ', ' || l.name || CASE WHEN m.notes LIKE 'number %%' THEN ', ' || m.notes ELSE '' END AS chosen "
          "FROM maps m JOIN lists l ON l.prime = m.prime2 WHERE m.tbl1 = 'books' AND m.prime1 = b.prime AND m.kind = 'on_list' AND m.tbl2 = 'lists' "

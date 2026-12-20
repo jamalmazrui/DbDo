@@ -357,3 +357,39 @@ def bardProbe(oFetch, fnLog):
         fnLog("BARD PROBE %s answered %s" % (sBardRoot, ("%d characters: %s" % (len(sText), re.sub(r"\s+", " ", sText)[:1500])) if sText else "nothing"))
     except Exception as oError:
         fnLog("BARD PROBE %s failed: %s" % (sBardRoot, oError))
+
+
+def authorInterviews(oFetch, sTitle, sAuthor, iYear):
+    """AUTHOR INTERVIEWS (19 December 2026, Jamal: "For every book, I also want you to see if there is an author interview
+    available, either AV, text, or both"). Two open catalogs are asked, and only an answer that names both the book's title
+    and its first writer's surname, dated from the middle of the year before the lists' year, counts:
+    - audio: Apple's podcast directory (the iTunes Search API, no key), where author conversations from NPR, the LA Review
+      of Books, Kirkus and many others are listed as podcast episodes; the link is the episode's Apple Podcasts page;
+    - text: The Guardian's interviews (its Open Platform search, tag tone/interviews). The key is the GUARDIAN_API_KEY
+      environment variable, else "test", the Guardian's own key for light use; a refusal is logged and the cache kept.
+    A list of {"kind", "outlet", "url", "name"}, at most one of each kind; empty when nothing fits."""
+    lsSurnames = [s.split()[-1] for s in re.split(r",| and | with |&", sAuthor or "") if s.strip()]
+    if not lsSurnames: return []
+    sTitlePlain, sSurname = plain(sTitle), plain(lsSurnames[0])
+    sSince = "%d-06-01" % (iYear - 1)
+    def names(sText):
+        sText = plain(sText)
+        return sTitlePlain in sText and sSurname in sText
+    lOut = []
+    oAnswer = oFetch.text("https://itunes.apple.com/search?" + urllib.parse.urlencode(
+        {"term": "%s %s" % (sTitle, lsSurnames[0]), "media": "podcast", "entity": "podcastEpisode", "limit": 25, "country": "US"})) or {}
+    for dItem in sorted(oAnswer.get("results") or [], key=lambda d: d.get("releaseDate") or "", reverse=True):
+        sText = " ".join(str(dItem.get(k) or "") for k in ("trackName", "description", "shortDescription"))
+        if (dItem.get("releaseDate") or "")[:10] < sSince or not dItem.get("trackViewUrl"): continue
+        if not names(sText): continue
+        lOut.append({"kind": "audio", "outlet": dItem.get("collectionName") or "Podcast", "url": dItem["trackViewUrl"].split("?")[0], "name": dItem.get("trackName") or ""})
+        break
+    sKey = os.environ.get("GUARDIAN_API_KEY") or "test"
+    oAnswer = oFetch.text("https://content.guardianapis.com/search?" + urllib.parse.urlencode(
+        {"q": '"%s"' % sTitle.replace('"', ""), "tag": "tone/interviews", "from-date": sSince, "show-fields": "trailText", "page-size": 10, "api-key": sKey})) or {}
+    for dItem in ((oAnswer.get("response") or {}).get("results") or []):
+        sText = (dItem.get("webTitle") or "") + " " + ((dItem.get("fields") or {}).get("trailText") or "")
+        if not names(sText) and not (sSurname in plain(sText) and len(sTitlePlain) >= 8): continue
+        lOut.append({"kind": "text", "outlet": "The Guardian", "url": dItem.get("webUrl") or "", "name": dItem.get("webTitle") or ""})
+        break
+    return [d for d in lOut if d["url"]]
