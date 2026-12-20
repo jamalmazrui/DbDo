@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026 -- lists stop at the end too
+
+- **A search in a list no longer goes round.** In the Alternate Menu and every other list in DbDo's dialogs, Control+J, Control+K and F3 look from the item below the cursor to the last one, and their Shift forms look up to the first. When nothing matches that way, the cursor stays put and you hear "No match", as the grid's searches have said since 3 December. This comes from HomerDev 1.470, which DbDo is now built with. Typing a letter to move in a list still goes round, as Windows lists always do.
+
 ## 19 December 2026, night -- a form feed between whole records
 
 - **When a copy keeps its values whole, a form feed now separates the records.** Copy Grid, Copy Record and the other copies, and Export Data to a .txt file, still use Tab and Newline unless a value holds a tab or a line break. Then they use the unit separator between values, as before, and now a form feed and a line break between records, so the copy opened in EdSharp has one record to a section, and Control+PageDown moves from one to the next. Merge Data reads every form back.
