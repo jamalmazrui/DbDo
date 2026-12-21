@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026, close of day -- BestBooks2026 1.12: a written summary for every book
+
+- Every one of the 292 books now has a two-sentence summary written for the guide, replacing the short topic lines and the Wikipedia openings.
+- The summaries follow one style: ninth-grade plain language, present tense, and a tension whose outcome only the book reveals, with no spoilers, no prizes and no stock phrases.
+- They were drawn from the lists' own descriptions and from reviews, then written fresh in the guide's own words.
+- The Introduction now says plainly that the summaries are written for the guide; it names the fallbacks again only if a book ever lacks one.
+- The page version now reads 1.12.0; it had stayed at 1.10.0.
+
 ## 20 December 2026, last thing -- the optional image field
 
 - **image, beside url.** A table may now have an **image** field, TEXTURL: the web address of one picture of the record, such as a book's cover, a station's logo or a famous person's portrait. It is optional, unlike the standard url field, which stays the web page most about the record. The guide's Standard fields section explains the difference.

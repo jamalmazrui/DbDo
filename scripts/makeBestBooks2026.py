@@ -83,7 +83,7 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.10.0"
+sPageVersion = "v1.12.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
@@ -985,11 +985,11 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "It is prepared by Jamal Mazrui." % (iYear, iYear), "",
              "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.", "",
              coverageText(oDb), "",
-             "This directory was published in December %d. Books are grouped by kind, the kinds in alphabetical order, and ranked within each kind, highest first. "
-             "Each book's heading is its title and any subtitle, and it links to the book's editions on Amazon. The paragraph under it says what the book is about: "
-             "two sentences written for this guide when it has them, else what the opening of its English Wikipedia article says about its content, shared under CC BY-SA 4.0, else a short line on its topic. "
+             ("This directory was published in December %d. Books are grouped by kind, the kinds in alphabetical order, and ranked within each kind, highest first. "
+              "Each book's heading is its title and any subtitle, and it links to the book's editions on Amazon. The paragraph under it says what the book is about: " % iYear)
+             + summaryWording() + " "
              "Its details follow in alphabetical order; **Interviews** links to talks with the author about the book, each marked audio, video or text. Illustrated books and comics may rely on pictures. "
-             "Appendixes list every book by title and every writer by surname; titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case." % iYear, "",
+             "Appendixes list every book by title and every writer by surname; titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case.", "",
              "Cover pictures, where a book has one, come from [Open Library](https://openlibrary.org/), the Internet Archive's open catalog of books.", "",
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
@@ -1151,6 +1151,19 @@ def twoSentences(sText):
     lsParts = re.split(r"(?<![\s.][A-Z]\.)(?<!\b(?:Mr|Ms|Dr|St|Jr)\.)(?<!\bMrs\.)(?<=[.!?])\s+(?=[A-Z\u201c\"])", " " + (sText or "").strip())
     lsParts[0] = lsParts[0].lstrip()
     return " ".join(lsParts[:2]).strip()
+
+
+def summaryWording():
+    """WRITTEN SUMMARIES FOR EVERY BOOK (20 December 2026, Jamal: two sentences, ninth-grade, present tense, built on a
+    tension whose outcome only the book reveals, no repetitive or cliche wording). When summaries.tsv covers every book,
+    the Introduction says so plainly; while any book still falls back to Wikipedia or its topic line, it names the
+    fallbacks, so the page never claims more than it delivers."""
+    dWritten = writtenSummaries()
+    lBooks = readTsv("books.tsv")
+    iMissing = sum(1 for d in lBooks if (d["title"].strip().casefold(), d["author"].strip().casefold()) not in dWritten)
+    if iMissing == 0: return "two sentences written for this guide, without giving away how it ends."
+    return ("two sentences written for this guide when it has them, else what the opening of its English Wikipedia article says "
+            "about its content, shared under CC BY-SA 4.0, else a short line on its topic.")
 
 
 def writtenSummaries():
