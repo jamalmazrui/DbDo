@@ -672,10 +672,15 @@ rem hour, about eight hours in all with the rest of the build. Web time YouTube'
 set "sTechArgs=--transcripts 300 --listen 900"
 set "sTechSaid=up to five minutes on the web and fifteen of speech recognition"
 set "sSkillsArgs=--transcripts 120 --listen 300"
+rem DESCRIBED TOURS TOO (20 December 2026, Jamal: "make sure DescribedTours.db includes [transcripts], preferring the
+rem official ones"): makeDirectoryDbs gets the same kind of time, and overnight TechTraining gives up an hour of
+rem listening to it, so the whole night stays about eight hours.
+set "sToursArgs=--transcripts 120 --listen 300"
 if "%HomerOvernight%"=="1" (
-  set "sTechArgs=--transcripts 3600 --listen 23400"
-  set "sTechSaid=overnight: up to an hour on the web and six and a half hours of speech recognition"
+  set "sTechArgs=--transcripts 3600 --listen 19800"
+  set "sTechSaid=overnight: up to an hour on the web and five and a half hours of speech recognition"
   set "sSkillsArgs=--transcripts 900 --listen 3600"
+  set "sToursArgs=--transcripts 900 --listen 3600"
 )
 if exist "!sHere!scripts\makeTechTraining.py" (
   echo TechTraining: transcripts, !sTechSaid! ...
@@ -862,8 +867,10 @@ for %%F in (makeConsumerPubs.py makeConsumerPubs.cmd) do if exist "!sHere!script
   echo Retired scripts\%%F: makeDocCollections builds ConsumerPubs.db now.>> "!log!"
 )
 for %%S in (makeDocCollections makeDirectoryDbs) do if exist "!sHere!scripts\%%S.py" (
-  echo %%S: python scripts\%%S.py --due>> "!log!"
-  python "!sHere!scripts\%%S.py" --due
+  set "sKbArgs="
+  if /i "%%S"=="makeDirectoryDbs" set "sKbArgs=!sToursArgs!"
+  echo %%S: python scripts\%%S.py --due !sKbArgs!>> "!log!"
+  python "!sHere!scripts\%%S.py" --due !sKbArgs!
   set "iKb=!errorlevel!"
   echo %%S: exit code !iKb!>> "!log!"
   if not "!iKb!"=="0" echo %%S did not finish; its log in logs names why. The build goes on.

@@ -53,7 +53,7 @@ Each qualifying source gives a book up to 100 points:
 
 A book's place is calculated from the source's own order; combined places are this guide's convention, not rankings issued by the publication. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on, combining only the lists that have a book at that rank. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection. A work repeated in a lower tier keeps its higher place and does not occupy another slot. An unranked final tier uses all remaining places in the publication’s declared selection, including places for works not imported or excluded for eligibility. Only eligible recorded books receive points. A one-book selection gives that book 100 points.
 
-A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. The place shown with each book is its place among all the recorded books. A top-ten cutoff may split a tie.
+A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. A top-ten cutoff may split a tie.
 
 ### What "best of 2026" means here
 
@@ -181,7 +181,7 @@ These publications were weighed by the same criteria. Their books do not count h
 **Contributors:** {{contributors}}{{/if}}{{#if first_published}}\
 **Earlier English edition:** {{first_published}}{{/if}}{{#if interviews}}\
 **Interviews:** {{interviews}}{{/if}}\
-**Points:** {{points}} (rank {{standing}} of {{books}}, {{sources}} {{plural sources "source"}}){{#if publisher}}\
+**Points:** {{points}} ({{sources}} {{plural sources "source"}}){{#if publisher}}\
 **Publisher:** {{publisher}}{{/if}}{{#if translation}}\
 **Translation:** {{translation}}{{/if}}
 

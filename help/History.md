@@ -5,6 +5,18 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026, near midnight -- overnight time shared
+
+- **An hour moved.** `build_release overnight` now gives TechTraining five and a half hours of speech recognition instead of six and a half, so another database's transcripts can share the night, which stays about eight hours in all.
+
+## 20 December 2026, late night -- BestBooks2026 1.11: summaries about the books
+
+- **No rank in each entry.** A book's Points line no longer says its place among all 292, such as "rank 4 of 292"; the books are already in order within each kind, and the standing stays in the database for sorting.
+- **About the book, not its prizes.** Wikipedia openings often spent their sentences on prizes, nominations, reviews and publishing history. Those sentences are now left out, and a sentence about publication stays only when it also says what the book is about. A book left with nothing about its content shows its topic instead.
+- **A page of its own.** The public best-books page no longer mentions the program or its database, so it reads as a guide in its own right. It also has its own look: a deep blue-to-green banner, a rule above each book, soft panels for the two top-ten lists, and the long indexes in two columns on a wide screen. Two small drawings of books, made for the page and free of anyone's rights, catch the eye: a book in its four formats, print, large print, braille and audio, under the introduction's heading, and a shelf of books above the fiction top ten, each with alt text. Every text color meets the 4.5 to 1 contrast rule, links stay underlined, the keyboard focus shows as a thick outline, and the page's wording and order are unchanged for a screen reader.
+- **Covers beside the titles.** A book Open Library has a cover for now shows it at the start of its heading, inside the same link as its title, as WCAG technique H2 advises: the picture's alt text is empty, since the title already names it, so a screen reader hears the heading once. The heading still opens the book's editions. Covers come from Open Library's Covers API by cover id, credited in the introduction; a publisher that asks to be contacted first is listed in data\BestBooks2026\noCovers.tsv, and its books show none.
+- **Nineteen more summaries written for the guide.** The books whose openings were mostly about prizes, among them Switzy, John of John, May We Feed the King and The End of Everything, now have two spoiler-free sentences on what each is about, 51 in all.
+
 ## 20 December 2026, night -- transcripts overnight, and for BlindSkills
 
 - **An overnight build.** `build_release overnight` (HomerDev 1.470.4) gives the transcripts hours instead of minutes: TechTraining an hour on the web and six and a half hours of speech recognition, BlindSkills a quarter hour and an hour, about eight hours with the rest of the build. An ordinary build_release is unchanged.

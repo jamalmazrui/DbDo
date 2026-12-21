@@ -125,7 +125,9 @@ def openLibraryBook(oFetch, sTitle, sAuthor):
     A SECOND, LOOSER ASK (12 December 2026): the first real build matched 54 of 106 books by title and author fields;
     a book Open Library files under a longer title or another spelling of the name is then sought by the words of the
     title and the author's surname together, and kept only when its title and one of its authors match."""
-    sFields = "key,title,author_name,author_key,first_publish_year,isbn,number_of_pages_median,ebook_access,ia,language,subject"
+    # cover_i (20 December 2026): the work's cover picture on Open Library, shown by its cover id, which the Covers API
+    # serves without the per-visitor limit that cover-by-ISBN addresses have.
+    sFields = "key,title,author_name,author_key,first_publish_year,isbn,number_of_pages_median,ebook_access,ia,language,subject,cover_i"
     sAuthorFirst = re.split(r"\s+(?:with|and)\s+|,", sAuthor)[0].strip()
     lDocs = (oFetch.text("https://openlibrary.org/search.json?" + urllib.parse.urlencode(
         {"title": sTitle, "author": sAuthorFirst, "fields": sFields, "limit": 5})) or {}).get("docs", [])
@@ -146,7 +148,8 @@ def openLibraryBook(oFetch, sTitle, sAuthor):
                     "ebook_access": d.get("ebook_access") or "",
                     "archive_url": ("https://archive.org/details/" + lsIa[0]) if lsIa else "",
                     "subjects": [s for s in d.get("subject", [])[:8] if len(s) < 40],
-                    "author_keys": d.get("author_key", []), "author_names": d.get("author_name", [])}
+                    "author_keys": d.get("author_key", []), "author_names": d.get("author_name", []),
+                    "cover_id": d.get("cover_i") or ""}
     return {}
 
 

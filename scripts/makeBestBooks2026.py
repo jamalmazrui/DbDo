@@ -91,7 +91,7 @@ lsStatuses = ["want to read", "reading", "read"]
 dSpecs = {
     "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "summary_url", "interviews", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
                "published", "pages", "isbn", "listed_formats", "formats_url", "formats_checked", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
-               "overdrive_search", "library_search", "open_library", "google_books"],
+               "overdrive_search", "library_search", "open_library", "google_books", "cover_url"],
               ["title", "author"], ["title", "author"]),
     "lists": (["publication", "name", "year", "selections", "tier"], ["publication", "name", "year"], ["publication", "name", "year"]),
     "writers": (["name", "description", "born", "died", "country", "occupation", "awards", "wikipedia", "wikidata"], ["name"], ["name"]),
@@ -105,7 +105,7 @@ dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
           "listed_formats": "TEXTLINE", "formats_url": "TEXTURL", "formats_checked": "TEXTDATE",
-          "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL",
+          "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL", "cover_url": "TEXTURL",
           "overdrive_search": "TEXTURL", "pages": "INTEGER", "published": "TEXTLINE", "wikidata": "TEXTLINE", "wikipedia": "TEXTURL"}
 dKinds = {"on_list": "A list that named this book among the year's best; the link's notes give its rank when the list numbers its books.",
           "written_by": "A writer of this book, as the selecting source credits them."}
@@ -122,7 +122,7 @@ dDescriptions = {
     ("books", "category"): "Fiction, Nonfiction, Poetry or another category. Control+F2 lists them.",
     ("books", "genre"): "The Publishers Weekly list it is on, such as Mystery or Romance, else its category. Control+F2 lists them.",
     ("books", "topic"): "What the book is about, in a few words.",
-    ("books", "summary"): "What the book is about, in two sentences: written for this guide when it has them, else the opening of its English Wikipedia article, shared under CC BY-SA 4.0, else its topic.",
+    ("books", "summary"): "What the book is about, in two sentences: written for this guide when it has them, else what the opening of its English Wikipedia article says of its content, shared under CC BY-SA 4.0, else its topic.",
     ("books", "summary_url"): "The Wikipedia article the summary comes from; blank when the summary is the book's own topic.",
     ("books", "interviews"): "Links to interviews with the author about the book, at most one each of audio, video and text, such as \"[NPR (audio)](url)\"; blank when none was found.",
     ("books", "publisher"): "Its publisher.",
@@ -150,6 +150,7 @@ dDescriptions = {
     ("books", "overdrive_search"): "An OverDrive search, for the e-book or audiobook your public library lends through Libby.",
     ("books", "library_search"): "A WorldCat search, to find it in a library near you.",
     ("books", "open_library"): "Its Open Library page.",
+    ("books", "cover_url"): "Its cover picture, served by Open Library's Covers API, which the public page shows beside its title.",
     ("books", "google_books"): "Its Google Books page.",
     ("writers", ""): "Every writer of the books, with facts from Open Library, Wikidata and Wikipedia. Enter lists their books.",
     ("writers", "name"): "The writer's name.",
@@ -294,7 +295,7 @@ Books are grouped by kind, with the kinds in alphabetical order. Within each kin
 **Contributors:** {{contributors}}{{/if}}{{#if first_published}}\\
 **Earlier English edition:** {{first_published}}{{/if}}{{#if interviews}}\\
 **Interviews:** {{interviews}}{{/if}}\\
-**Points:** {{points}} (rank {{standing}} of {{books}}, {{sources}} {{plural sources "source"}}){{#if publisher}}\\
+**Points:** {{points}} ({{sources}} {{plural sources "source"}}){{#if publisher}}\\
 **Publisher:** {{publisher}}{{/if}}{{#if translation}}\\
 **Translation:** {{translation}}{{/if}}
 
@@ -395,7 +396,7 @@ Each qualifying source gives a book up to 100 points:
 
 A book's place is calculated from the source's own order; combined places are this guide's convention, not rankings issued by the publication. A numbered list gives its order directly. When a source has two numbered lists side by side, such as one for fiction and one for nonfiction, the two number 1 books share the first two places, the two number 2 books the next two, and so on, combining only the lists that have a book at that rank. Books a source lists without numbers share the places their list covers equally, so each gets the middle of those places. A source's headline list, such as its top ten, comes before the rest of its selection. A work repeated in a lower tier keeps its higher place and does not occupy another slot. An unranked final tier uses all remaining places in the publication’s declared selection, including places for works not imported or excluded for eligibility. Only eligible recorded books receive points. A one-book selection gives that book 100 points.
 
-A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. The place shown with each book is its place among all the recorded books. A top-ten cutoff may split a tie.
+A book's points are the sum over the sources that chose it, so a book chosen by two sources can reach 200. The sum is rounded to one decimal place. Books are ordered by those points, then by how many sources chose them, then by title and author. Equal points and source counts indicate a tie in evidence; alphabetical order breaks the tie for display only. A top-ten cutoff may split a tie.
 
 ### What "best of %(year)s" means here
 
@@ -601,12 +602,363 @@ def coverageText(oDb):
             % (kbCore.plural(iBooks, "book"), kbCore.plural(iSources, "publication"), kbCore.plural(iLists, "list")))
 
 
+# A PAGE OF ITS OWN, PLEASANT TO LOOK AT (20 December 2026, Jamal: "drop all "DbDo" references from the best-books web
+# page, as I want it to be a stand-alone page that does not give an impression that it is a byproduct or plugin to
+# something else. Make sure it is also formatted in a pleasing visual manner, without compromising accessibility, so I
+# can encourage sighted friends, as well as blind friends, to visit the page"). The page names no program; the database
+# keeps its own notes. Its look is a stylesheet beside it, assets/css/style.scss, which MyPages' post copies into the
+# page's repository, where GitHub's Jekyll builds it over the Cayman theme. Nothing in it changes the page's structure,
+# order or wording, so a screen reader hears the same page; every text color is at least 4.5 to 1 against its
+# background (WCAG 1.4.3), links stay marked by more than color, the keyboard focus is a thick outline, and the two
+# columns of the long indexes fall back to one on a narrow screen, keeping reading order.
+sPageStyle = """---
+---
+
+@import "jekyll-theme-cayman";
+
+// The Best Books of 2026: a warm paper page, a deep blue-to-green banner, and each book set apart by a rule.
+// Every text color here is at least 4.5 to 1 against its background.
+$ink: #1f2328;        // body text, 15 to 1 on the paper
+$muted: #4d5560;      // field labels, 7.5 to 1
+$accent: #0b5d47;     // headings, 7.6 to 1
+$accentSoft: #e7f2ee; // the top-ten panels
+$link: #0a58a8;       // links, 6.6 to 1
+$paper: #fbfaf7;
+$rule: #d8dee4;
+$focus: #f2b705;
+
+body { color: $ink; background: $paper; }
+
+.page-header {
+  background-color: #0b3d6b;
+  background-image: linear-gradient(120deg, #0b3d6b, #0b5d47);
+  .project-name { color: #fff; }
+  .project-tagline { color: #fff; opacity: 1; }
+  .btn { color: #fff; background-color: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.7); }
+  .btn:hover, .btn:focus { background-color: rgba(255, 255, 255, 0.25); color: #fff; }
+}
+
+.main-content {
+  max-width: 52rem;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: $ink;
+
+  a { color: $link; text-decoration: underline; text-underline-offset: 0.15em; }
+  a:focus { outline: 3px solid $focus; outline-offset: 2px; }
+
+  h2 {
+    color: $accent;
+    margin-top: 2.6em;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid $accentSoft;
+  }
+
+  // Each book: a hairline above, its linked title in dark ink, underlined in the accent color.
+  h3 {
+    color: $ink;
+    margin-top: 2.2em;
+    padding-top: 1.2em;
+    border-top: 1px solid $rule;
+    line-height: 1.35;
+    a { color: $ink; text-decoration: none; border-bottom: 2px solid $accent; }
+    a:hover, a:focus { color: $accent; border-bottom-width: 3px; }
+  }
+
+  // A book's cover, in its heading's link, a small picture before the title.
+  h3 a img { height: 5.5em; width: auto; vertical-align: middle; margin: 0 0.8em 0.3em 0; border-radius: 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+
+  // The sentences on what the book is about, a little larger than its details.
+  h3 + p { font-size: 1.08em; }
+
+  // Field labels such as Author and Points, quieter than the values they name.
+  p > strong:first-child, p > br + strong { color: $muted; font-weight: 600; }
+
+  // The two top-ten lists as soft panels.
+  #top-fiction + ol, #top-nonfiction + ol {
+    background: $accentSoft;
+    border-radius: 10px;
+    padding: 1em 1.2em 1em 2.6em;
+    li { margin: 0.4em 0; }
+  }
+
+  // The long indexes in two columns where there is room; the reading order is unchanged.
+  #contents + ul, #appendix-a + ul, #appendix-b + ul { columns: 2; column-gap: 2.5em; }
+  #appendix-a + ul, #appendix-b + ul { font-size: 0.95em; li { break-inside: avoid; } }
+
+  @media (max-width: 42em) {
+    #contents + ul, #appendix-a + ul, #appendix-b + ul { columns: 1; }
+  }
+
+  // The two illustrations, centered, never wider than the page.
+  img { display: block; margin: 1.2em auto 1.8em; max-width: 100%; height: auto; border-radius: 14px; }
+
+  .site-footer { border-top-color: $rule; }
+}
+"""
+
+# TWO PICTURES, NOT MORE (20 December 2026, Jamal: "a couple of pleasing or interesting, free images of books ... with
+# alt text, of course -- please do not overdo this -- just if it helps to grab visual attention"). Drawn here, as SVG,
+# so they are free of anyone's rights, sharp at any size and a few kilobytes: a book's four formats under the introduction's
+# heading and a shelf of books under the first top-ten list's. Each has alt text saying what it shows.
+# THE WAYS TO READ (20 December 2026, Jamal: "Even better, depict alternate book formats such as print, large print,
+# braille, and/or audio"): the first picture shows the four, each labeled, so every reader sees their own way in.
+dPagePictures = {
+    "bookFormats.svg": ("Four ways to read a book: a print book, a large-print book with big letters, a braille book with raised dots, "
+                        "and an audiobook playing on a phone with headphones", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250">
+<rect width="100%" height="100%" rx="14" fill="#f3efe6"/>
+<path d="M100 68 C70 54 40 52 20 60 L20 170 C40 164 70 166 100 180 Z" fill="#0b3d6b"/>
+<path d="M100 68 C130 54 160 52 180 60 L180 170 C160 164 130 166 100 180 Z" fill="#0b3d6b"/>
+<path d="M100 62 C70 48 44 46 26 54 L26 164 C44 158 70 160 100 172 Z" fill="#fffdf7"/>
+<path d="M100 62 C130 48 156 46 174 54 L174 164 C156 158 130 160 100 172 Z" fill="#fbf7ec"/>
+<path d="M100 62 L100 172" stroke="#c8c2b4" stroke-width="2"/>
+<path d="M34 70 L88 72" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 72 L166 70" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 82 L88 84" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 84 L166 82" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 94 L88 96" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 96 L166 94" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 106 L88 108" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 108 L166 106" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 118 L88 120" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 120 L166 118" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 130 L88 132" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 132 L166 130" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 142 L88 144" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 144 L166 142" stroke="#7d858f" stroke-width="2" stroke-linecap="round"/>
+<text x="100" y="222" text-anchor="middle" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">Print</text>
+<path d="M290 68 C260 54 230 52 210 60 L210 170 C230 164 260 166 290 180 Z" fill="#0b5d47"/>
+<path d="M290 68 C320 54 350 52 370 60 L370 170 C350 164 320 166 290 180 Z" fill="#0b5d47"/>
+<path d="M290 62 C260 48 234 46 216 54 L216 164 C234 158 260 160 290 172 Z" fill="#fffdf7"/>
+<path d="M290 62 C320 48 346 46 364 54 L364 164 C346 158 320 160 290 172 Z" fill="#fbf7ec"/>
+<path d="M290 62 L290 172" stroke="#c8c2b4" stroke-width="2"/>
+<text x="248" y="122" text-anchor="middle" font-family="Georgia, serif" font-size="46" font-weight="700" fill="#1f2328">Aa</text>
+<path d="M224 146 L276 148" stroke="#4d5560" stroke-width="5" stroke-linecap="round"/>
+<path d="M304 90 L356 88" stroke="#4d5560" stroke-width="5" stroke-linecap="round"/><path d="M304 114 L356 112" stroke="#4d5560" stroke-width="5" stroke-linecap="round"/><path d="M304 138 L346 137" stroke="#4d5560" stroke-width="5" stroke-linecap="round"/>
+<text x="290" y="222" text-anchor="middle" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">Large print</text>
+<path d="M480 68 C450 54 420 52 400 60 L400 170 C420 164 450 166 480 180 Z" fill="#b5532b"/>
+<path d="M480 68 C510 54 540 52 560 60 L560 170 C540 164 510 166 480 180 Z" fill="#b5532b"/>
+<path d="M480 62 C450 48 424 46 406 54 L406 164 C424 158 450 160 480 172 Z" fill="#fffdf7"/>
+<path d="M480 62 C510 48 536 46 554 54 L554 164 C536 158 510 160 480 172 Z" fill="#fbf7ec"/>
+<path d="M480 62 L480 172" stroke="#c8c2b4" stroke-width="2"/>
+<circle cx="453" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="458" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="438" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="438" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="443" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="443" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="458" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="438" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="443" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="438" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="458" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="458" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="438" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="153" r="1.9" fill="#6b5f4b"/>
+<circle cx="453" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="443" cy="153" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="423" cy="153" r="1.9" fill="#6b5f4b"/>
+<circle cx="428" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="408" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="413" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="82" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="77" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="72" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="101" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="96" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="91" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="110" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="110" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="110" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="110" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="110" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="115" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="120" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="134" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="139" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="129" r="1.9" fill="#6b5f4b"/>
+<circle cx="496" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="501" cy="153" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="511" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="516" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="526" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="531" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="541" cy="158" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="148" r="1.9" fill="#6b5f4b"/>
+<circle cx="546" cy="153" r="1.9" fill="#6b5f4b"/>
+<text x="480" y="222" text-anchor="middle" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">Braille</text>
+<rect x="638" y="62" width="64" height="112" rx="10" fill="#2f2f3a"/>
+<rect x="644" y="72" width="52" height="88" rx="4" fill="#e7f2ee"/>
+<path d="M662 100 L682 114 L662 128 Z" fill="#0b5d47"/>
+<rect x="650.0" y="143.0" width="3" height="6" rx="1.5" fill="#0b3d6b"/>
+<rect x="655.6" y="139.0" width="3" height="14" rx="1.5" fill="#0b3d6b"/>
+<rect x="661.2" y="135.0" width="3" height="22" rx="1.5" fill="#0b3d6b"/>
+<rect x="666.8" y="140.0" width="3" height="12" rx="1.5" fill="#0b3d6b"/>
+<rect x="672.4" y="137.0" width="3" height="18" rx="1.5" fill="#0b3d6b"/>
+<rect x="678.0" y="142.0" width="3" height="8" rx="1.5" fill="#0b3d6b"/>
+<rect x="683.6" y="138.0" width="3" height="16" rx="1.5" fill="#0b3d6b"/>
+<rect x="689.2" y="141.0" width="3" height="10" rx="1.5" fill="#0b3d6b"/>
+<path d="M610 110 C610 36 730 36 730 110" stroke="#6b3f7a" stroke-width="9" fill="none" stroke-linecap="round"/>
+<rect x="598" y="100" width="22" height="44" rx="9" fill="#6b3f7a"/><rect x="720" y="100" width="22" height="44" rx="9" fill="#6b3f7a"/>
+<text x="670" y="222" text-anchor="middle" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">Audio</text>
+</svg>"""),
+    "bookShelf.svg": ("A row of colorful books standing on a wooden shelf, one leaning against its neighbor", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240">
+<rect width="100%" height="100%" rx="14" fill="#f3efe6"/>
+<rect x="20" y="206" width="680" height="16" rx="3" fill="#8a5a2b"/>
+<rect x="20" y="218" width="680" height="6" rx="2" fill="#6e4520"/>
+<rect x="44" y="77" width="34" height="129" rx="3" fill="#0b3d6b"/>
+<rect x="44" y="93" width="34" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="44" y="182" width="34" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="56.0" y="117" width="10" height="49" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="82" y="45" width="38" height="161" rx="3" fill="#0b5d47"/>
+<rect x="82" y="61" width="38" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="82" y="182" width="38" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="96.0" y="85" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="124" y="82" width="26" height="124" rx="3" fill="#b5532b"/>
+<rect x="124" y="98" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="124" y="182" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="132.0" y="122" width="10" height="44" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="154" y="80" width="42" height="126" rx="3" fill="#c99a2e"/>
+<rect x="154" y="96" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="154" y="182" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="170.0" y="120" width="10" height="46" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="200" y="49" width="34" height="157" rx="3" fill="#6b3f7a"/>
+<rect x="200" y="65" width="34" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="200" y="182" width="34" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="212.0" y="89" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="238" y="54" width="26" height="152" rx="3" fill="#2f6f8f"/>
+<rect x="238" y="70" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="238" y="182" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="246.0" y="94" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="268" y="84" width="30" height="122" rx="3" fill="#8a2f3c"/>
+<rect x="268" y="100" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="268" y="182" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="278.0" y="124" width="10" height="42" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="302" y="59" width="26" height="147" rx="3" fill="#3f6b2f"/>
+<rect x="302" y="75" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="302" y="182" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="310.0" y="99" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<g transform="translate(-6 0)"><g transform="rotate(13 370 206)"><rect x="332" y="82" width="38" height="124" rx="3" fill="#d07a3a"/><rect x="332" y="98" width="38" height="5" fill="#ffffff" opacity="0.55"/><rect x="332" y="182" width="38" height="5" fill="#ffffff" opacity="0.55"/></g></g>
+<rect x="392" y="81" width="30" height="125" rx="3" fill="#24527a"/>
+<rect x="392" y="97" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="392" y="182" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="402.0" y="121" width="10" height="45" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="426" y="59" width="42" height="147" rx="3" fill="#5a4a8a"/>
+<rect x="426" y="75" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="426" y="182" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="442.0" y="99" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="472" y="34" width="26" height="172" rx="3" fill="#a8742a"/>
+<rect x="472" y="50" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="472" y="182" width="26" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="480.0" y="74" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="502" y="79" width="42" height="127" rx="3" fill="#0b3d6b"/>
+<rect x="502" y="95" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="502" y="182" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="518.0" y="119" width="10" height="47" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="548" y="46" width="30" height="160" rx="3" fill="#0b5d47"/>
+<rect x="548" y="62" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="548" y="182" width="30" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="558.0" y="86" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="582" y="83" width="42" height="123" rx="3" fill="#b5532b"/>
+<rect x="582" y="99" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="582" y="182" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="598.0" y="123" width="10" height="43" rx="2" fill="#ffffff" opacity="0.25"/>
+<rect x="628" y="49" width="42" height="157" rx="3" fill="#c99a2e"/>
+<rect x="628" y="65" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="628" y="182" width="42" height="5" fill="#ffffff" opacity="0.55"/>
+<rect x="644.0" y="89" width="10" height="60" rx="2" fill="#ffffff" opacity="0.25"/>
+</svg>"""),
+}
+
+
+def coverUrl(sCoverId, sPublisher):
+    """A book's cover picture by its Open Library cover id, or "" when it has none or its publisher asks first.
+    COVERS (20 December 2026, Jamal asked where publishers permit a cover to be linked). No single rule holds: many
+    presses say their covers need no permission for publicity or review (Princeton, California, Penn), and some ask to
+    be contacted first (Grove Atlantic). Showing a cover to identify a book in a guide to it is the use publishers'
+    publicity pages invite, and Open Library's Covers API exists for showing covers on public websites, asking a
+    courtesy link, which the introduction gives. A publisher that asks to be contacted, or that objects, is named in
+    data\\BestBooks2026\\noCovers.tsv, and its books show no cover."""
+    if not sCoverId: return ""
+    sPlain = (sPublisher or "").casefold()
+    for d in (readTsv("noCovers.tsv") if os.path.isfile(os.path.join(sData, "noCovers.tsv")) else []):
+        if d.get("publisher", "").strip() and d["publisher"].strip().casefold() in sPlain: return ""
+    return "https://covers.openlibrary.org/b/id/%s-M.jpg" % sCoverId
+
+
 def writePage(oKb, oDb, sPath, sSourcesMd):
     """THE PUBLIC PAGE (16 December 2026, Jamal: "I want both BestBooks2026.db ... and BestBooks2026 as a GH page"),
     written from the database just built, so the two always agree. Same order and wording as the round-up report,
     plus an index of every writer, co-authors included, which a report of one table cannot make."""
     lRows = [dict(zip([c[0] for c in oCur.description], r)) for oCur in [oDb.execute(
-        "SELECT prime, title, subtitle, author, category, genre, publisher, topic, summary, summary_url, interviews, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked "
+        "SELECT prime, title, subtitle, author, category, genre, publisher, topic, summary, summary_url, interviews, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked, cover_url "
         "FROM books WHERE year = ? ORDER BY standing", (iYear,))] for r in oCur.fetchall()]
     dChosen, dWriters = {}, {}
     for sPrime, sPub, sList, sNotes in oDb.execute(
@@ -628,17 +980,17 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              'license: "CC BY-SA 4.0"', 'license_url: "https://creativecommons.org/licenses/by-sa/4.0/"',
              "keywords:", "  - best books of %d" % iYear, "  - book recommendations", "  - year-end book lists", "  - accessible reading guide", "---", "",
              "## Introduction {#introduction}", "",
+             "![%s.](images/bookFormats.svg)" % dPagePictures["bookFormats.svg"][0], "",
              "The Best Books of %d is an accessible guide to the books chosen by year-end best-books lists of %d, ranked by an open method. "
-             "It is prepared by Jamal Mazrui for use with DbDo, a database program made for people who use a screen reader." % (iYear, iYear), "",
+             "It is prepared by Jamal Mazrui." % (iYear, iYear), "",
              "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.", "",
              coverageText(oDb), "",
              "This directory was published in December %d. Books are grouped by kind, the kinds in alphabetical order, and ranked within each kind, highest first. "
              "Each book's heading is its title and any subtitle, and it links to the book's editions on Amazon. The paragraph under it says what the book is about: "
-             "two sentences written for this guide when it has them, else the opening of its English Wikipedia article, shared under CC BY-SA 4.0. "
+             "two sentences written for this guide when it has them, else what the opening of its English Wikipedia article says about its content, shared under CC BY-SA 4.0, else a short line on its topic. "
              "Its details follow in alphabetical order; **Interviews** links to talks with the author about the book, each marked audio, video or text. Illustrated books and comics may rely on pictures. "
              "Appendixes list every book by title and every writer by surname; titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case." % iYear, "",
-             "BestBooks%d.db is the companion database for DbDo, distributed through the [BestBooks2026 in the DbDo Library](https://JamalMazrui.github.io/DbDoLibrary/#db-bestbooks2026), "
-             "for searching, sorting and keeping a reading list." % iYear, "",
+             "Cover pictures, where a book has one, come from [Open Library](https://openlibrary.org/), the Internet Archive's open catalog of books.", "",
              "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
              "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
@@ -653,10 +1005,11 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     # sources, which seemed repetitive"). The books at the top were all chosen by more than one source, so it mostly
     # repeated them; the source count stays in each book's Points line, and On-Both-Publications finds them in the database.
     # A TOP TEN EACH IN FICTION AND NONFICTION (19 December 2026, Jamal: "Rather than the 20 top books, how about the top
-    # 10 fiction and the top 10 nonfiction?"). Numbered within the category; a book's overall rank stays in its Points
-    # line. Poetry, a category of its own, has its own section below.
+    # 10 fiction and the top 10 nonfiction?"). Numbered within the category; a book's overall standing stays in the
+    # database. Poetry, a category of its own, has its own section below.
     for sCategory, sAnchor in (("Fiction", "top-fiction"), ("Nonfiction", "top-nonfiction")):
         lsOut += ["## The Top Ten in %s {#%s}" % (sCategory, sAnchor), ""]
+        if sAnchor == "top-fiction": lsOut += ["![%s.](images/bookShelf.svg)" % dPagePictures["bookShelf.svg"][0], ""]
         for iPlace, d in enumerate([d for d in lRows if d["category"] == sCategory][:10], 1):
             lsOut.append("%d. [%s](#%s), by %s" % (iPlace, d["title"], anchorOf("book", d["title"]), d["author"]))
         lsOut.append("")
@@ -674,7 +1027,13 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
             # label, then the fields in alphabetical order. The format evidence and the date it was checked stay in the
             # database; the page says once, up front, when it was published.
             sHeading = d["title"] + ((": " + d["subtitle"]) if d["subtitle"] else "")
-            lsOut += ["### [%s](%s) {#%s}" % (sHeading, d["url"].replace("i=digital-text&", ""), anchorOf("book", d["title"])), ""]
+            # THE COVER IN THE HEADING'S LINK (20 December 2026, Jamal: "make that part of the h3 with the book title,
+            # without causing repetitive screen reader text (alt text should be omitted if it is redundant) ... I still
+            # want the h3 to be a link to the publisher or Amazon page for all editions"). WCAG technique H2: the picture
+            # and the title in one link, the picture's alt text empty, since the title beside it already names what it
+            # shows. A screen reader says the heading and its link once; a sighted reader sees the cover too.
+            sCover = ("![](%s) " % d["cover_url"]) if d.get("cover_url") else ""
+            lsOut += ["### [%s%s](%s) {#%s}" % (sCover, sHeading, d["url"].replace("i=digital-text&", ""), anchorOf("book", d["title"])), ""]
             sAbout = (d["summary"] or d["topic"] or "").strip()
             if sAbout:
                 if not sAbout.endswith((".", "!", "?", '"', "\u201d")): sAbout += "."
@@ -686,8 +1045,11 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
             # except for once within each book entry ... drop the field about available formats"; a blind reader can
             # nearly always find a book as e-text or audio through Bookshare, NLS or Audible now). Which lists chose a
             # book stays in the database and its notes; points appear once, here.
+            # NO RANK ON THE PAGE (20 December 2026, Jamal: "drop the ranking field for each book, e.g., 4 out of 292,
+            # which is not useful information"). The books are already in order within each kind; the standing stays in
+            # the database, where Sort can use it.
             lFields = [("Author", d["author"]),
-                       ("Points", "%.1f (rank %d of %d, %s)" % (d["points"], d["standing"], iBooks, kbCore.plural(d["sources"], "source"))),
+                       ("Points", "%.1f (%s)" % (d["points"], kbCore.plural(d["sources"], "source"))),
                        ("Earlier English edition", d["first_published"]), ("Publisher", d["publisher"]), ("Translation", d["translation"]),
                        ("Contributors", d["contributors"]), ("Interviews", d["interviews"])]
             # ONE LINE A FIELD, NO BLANK LINE BETWEEN (19 December 2026, Jamal: "JAWS is reading a blank line between each
@@ -722,6 +1084,16 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     if lsMissing: raise ValueError("the page links to headings it lacks: %s" % ", ".join(lsMissing))
     os.makedirs(os.path.dirname(sPath), exist_ok=True)
     io.open(sPath, "wb").write(b"\xef\xbb\xbf" + sText.encode("utf-8"))
+    # The page's look, beside it. No byte order mark: Jekyll reads the front matter only when the file starts with it.
+    sStyle = os.path.join(os.path.dirname(sPath), "assets", "css", "style.scss")
+    os.makedirs(os.path.dirname(sStyle), exist_ok=True)
+    io.open(sStyle, "wb").write(sPageStyle.replace("\n", "\r\n").encode("utf-8"))
+    oKb.log("PAGE STYLE %s" % sStyle)
+    for sName, (sAlt, sSvg) in sorted(dPagePictures.items()):
+        sPicture = os.path.join(os.path.dirname(sPath), "images", sName)
+        os.makedirs(os.path.dirname(sPicture), exist_ok=True)
+        io.open(sPicture, "wb").write((sSvg.strip() + "\n").replace("\n", "\r\n").encode("utf-8"))
+        oKb.log("PAGE PICTURE %s: %s" % (sPicture, sAlt))
     oKb.log("PAGE %s: %s, %d headings, %d internal links, all resolved; %d summaries from Wikipedia, %d from topics" % (sPath, kbCore.plural(iBooks, "book"), len(lsIds), len(re.findall(r"\]\(#", sText)),
             sum(1 for d in lRows if d["summary_url"]), sum(1 for d in lRows if not d["summary_url"])))
     return sPath
@@ -740,6 +1112,35 @@ def readTsv(sName):
         if len(lsCells) != len(lsHeader): raise ValueError("TSV column count: %s line %d" % (sName, iLine))
         lRows.append(dict(zip(lsHeader, lsCells)))
     return lRows
+
+
+# ABOUT THE BOOK, NOT ITS PRIZES (20 December 2026, Jamal: "disappointed in the two sentence summaries, many of which
+# include information about prizes or prize nominations, rather than summarizing book content"). A Wikipedia opening often
+# spends its sentences on prizes, reviews and publishing history; these are left out. A sentence about publication stays
+# only when it also says what the book is about. When nothing about the content is left, the book's topic is used.
+reAwardTalk = re.compile(r"\b(prize|award|longlist|long-list|shortlist|short-list|finalist|nominat|booker|pulitzer|bestsell|best-sell|"
+                         r"acclaim|well received|reception|reviews?\b|critics|praised|selected for|named one of|book of the year|"
+                         r"won\b|winner|honou?r)", re.I)
+rePublishing = re.compile(r"\b(published|publication|imprint|debut novel|first novel|second novel|third novel|fourth novel|"
+                          r"\d+(st|nd|rd|th) (novel|book|collection)|fiftieth)\b", re.I)
+reContent = re.compile(r"\b(about|follows|following|tells|centers|centres|details|examines|explores|narrates|recounts|story of|"
+                       r"set in|takes place|traces|chronicles|portrait of|account of|history of|argues)\b", re.I)
+reBareIntro = re.compile(r"^[^.]{0,120}\bis an? (\d{4} )?([\w\- ]+ )?(novel|book|work|memoir|autobiography|collection|"
+                         r"biography)( of [\w\- ]+)?( (written )?by (the )?([a-z\-]+ ){0,4}(([A-Z][\w'\u2019\-]*\.?|de|van|von|St\.) ?){1,5})?\.$")
+
+
+def contentSentences(sText):
+    """The sentences of a Wikipedia opening that tell what the book is about."""
+    lsParts = re.split(r"(?<![\s.][A-Z]\.)(?<!\b(?:Mr|Ms|Dr|St|Jr)\.)(?<!\bMrs\.)(?<=[.!?])\s+(?=[A-Z\u201c\"])", " " + (sText or "").strip())
+    lsKeep = []
+    for sPart in (s.strip() for s in lsParts if s.strip()):
+        if reAwardTalk.search(sPart): continue
+        if rePublishing.search(sPart) and not reContent.search(sPart): continue
+        if reBareIntro.match(sPart) and not reContent.search(sPart.split(" is ", 1)[-1]): continue   # a title may say "story of"
+        lsKeep.append(sPart)
+    # Something must say what the book holds: a sentence naming its story or subject, or one long enough to describe it.
+    if not any(reContent.search(s) or len(s.split()) >= 15 for s in lsKeep): return ""
+    return " ".join(lsKeep[:2]).strip()
 
 
 def twoSentences(sText):
@@ -883,8 +1284,8 @@ def build(oKb, bOffline=False):
         lsTags = [dBook["category"], sGenre] + sorted(set(d["publication"] for d in lsMine)) + dMore.get("subjects", [])[:5]
         dValues = {
             "title": dBook["title"], "subtitle": dBook["subtitle"], "author": dBook["author"], "category": dBook["category"], "genre": sGenre,
-            "topic": dBook["topic"], "summary": sWritten or twoSentences(dMore.get("wiki_summary", "")) or dBook["topic"],
-            "summary_url": "" if sWritten else dMore.get("wiki_url", ""),
+            "topic": dBook["topic"], "summary": sWritten or contentSentences(dMore.get("wiki_summary", "")) or dBook["topic"],
+            "summary_url": "" if (sWritten or not contentSentences(dMore.get("wiki_summary", ""))) else dMore.get("wiki_url", ""),
             "interviews": interviewLinks(dCuratedInterviews.get((dBook["title"].strip().casefold(), dBook["author"].strip().casefold()), []), dMore.get("interviews", [])), "publisher": dBook["publisher"], "translation": dBook["translation"], "contributors": dBook.get("contributors", ""), "year": int(sYear),
             "first_published": dBook.get("first_published", ""), "points": dScore["points"], "sources": dScore["sources"],
             "listed_formats": dBook.get("listed_formats", ""), "formats_url": dBook.get("formats_url", ""), "formats_checked": dBook.get("formats_checked", ""),
@@ -892,6 +1293,7 @@ def build(oKb, bOffline=False):
             "ebook_access": sAccess, "google_ebook": dMore.get("google_ebook", ""), "archive_url": dMore.get("archive_url", ""),
             "audio_search": searchUrl("https://www.audible.com/search?keywords=", dBook["title"], dBook["author"]),
             "open_library": dMore.get("open_library", ""), "google_books": dMore.get("google_books", ""),
+            "cover_url": coverUrl(dMore.get("cover_id"), dBook["publisher"]),
             "notes": sNotes, "tags": "\n".join(dict.fromkeys(s for s in lsTags if s)),
             "url": searchUrl("https://www.amazon.com/s?i=digital-text&k=", dBook["title"], dBook["author"])}
         dValues.update(bookFacts.searchLinks(dBook["title"], dBook["author"]))
@@ -1126,7 +1528,7 @@ def main(lsArgs):
         print("makeBestBooks2026 does not know %s. It takes --due and --offline." % ", ".join(lsUnknown))
         return 1
     oKb = kbCore.Builder(sDbName, sDbName, __file__)
-    oKb.lsSources = [os.path.join(sData, s) for s in ("books.tsv", "lists.tsv", "picks.tsv", "sources.tsv", "summaries.tsv", "considered.tsv", "interviews.tsv")]
+    oKb.lsSources = [os.path.join(sData, s) for s in ("books.tsv", "lists.tsv", "picks.tsv", "sources.tsv", "summaries.tsv", "considered.tsv", "interviews.tsv", "noCovers.tsv")]
     if "--due" in lsArgs and not due(oKb):
         print("BestBooks2026.db is current.")
         return 0

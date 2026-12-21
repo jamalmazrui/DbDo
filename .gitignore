@@ -244,6 +244,7 @@ data/TalkingBookTopics/
 data/RadioTrail/
 data/TechTraining/
 data/BlindSkills/
+data/DescribedTours/
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building
 templates/DisabilityEmployment/DisabilityEmployment.db

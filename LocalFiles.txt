@@ -51,6 +51,8 @@ data/TechTraining/
 # data/BlindSkills/ (20 December 2026) keeps makeBlindSkills' answers about transcripts and the pages it read, as
 # data/TechTraining/ does.
 data/BlindSkills/
+# data/DescribedTours/ (20 December 2026) keeps makeDirectoryDbs' answers about tour transcripts, as data/BlindSkills/ does.
+data/DescribedTours/
 # The template itself until its size is known and it is decided how it ships (cycle 2, 27 November 2026).
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building
