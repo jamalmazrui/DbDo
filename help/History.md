@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 21 December 2026 -- the library page says less about downloads
+
+- The DbDo Library page and the library's own introduction no longer describe how a database is packed for download, which added words without helping. The page comes from kit 1.470.7.
+
 ## 20 December 2026, close of day -- BestBooks2026 1.12: a written summary for every book
 
 - Every one of the 292 books now has a two-sentence summary written for the guide, replacing the short topic lines and the Wikipedia openings.
