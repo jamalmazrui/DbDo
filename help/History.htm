@@ -259,6 +259,11 @@
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
 <li><a
+href="#december-2026-night-transcripts-overnight-and-for-blindskills"
+id="toc-december-2026-night-transcripts-overnight-and-for-blindskills">20
+December 2026, night – transcripts overnight, and for
+BlindSkills</a></li>
+<li><a
 href="#december-2026-later-bestbooks2026-1.10-corrections-from-a-second-review"
 id="toc-december-2026-later-bestbooks2026-1.10-corrections-from-a-second-review">20
 December 2026, later – BestBooks2026 1.10: corrections from a second
@@ -1628,6 +1633,36 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-night-transcripts-overnight-and-for-blindskills">20
+December 2026, night – transcripts overnight, and for BlindSkills</h2>
+<ul>
+<li><strong>An overnight build.</strong>
+<code>build_release overnight</code> (HomerDev 1.470.4) gives the
+transcripts hours instead of minutes: TechTraining an hour on the web
+and six and a half hours of speech recognition, BlindSkills a quarter
+hour and an hour, about eight hours with the rest of the build. An
+ordinary build_release is unchanged.</li>
+<li><strong>BlindSkills has transcripts.</strong> Each lesson now has a
+transcript field, with its source, found or heard the same way as
+TechTraining’s: the publisher’s transcript page or document, the video’s
+captions, or speech recognition of the recording. A full-text index
+covers them, so a word said in a lesson finds it. BlindSkills is now
+rebuilt at every build, two minutes on the web and five of speech
+recognition, so its transcripts keep filling in.</li>
+<li><strong>Transcripts in documents.</strong> A transcript published as
+a Word file or PDF, as Hadley’s are, is converted whole, for
+TechTraining as well as BlindSkills.</li>
+<li><strong>Word search in every BlindVibeCoding table.</strong> A fresh
+check of every database found each table that needs a full-text index
+already has one. BlindVibeCoding’s guidelines and workflows were the
+exceptions, too small for the rule but beside four indexed tables, so
+they get an index too: Filter Records now offers Full-text match in all
+six.</li>
+<li><strong>SpeechImpact already had them.</strong> Each of its 11
+speeches carries its whole published text, in the Text part of its
+notes, covered by its full-text index; no change was needed.</li>
+</ul>
 <h2
 id="december-2026-later-bestbooks2026-1.10-corrections-from-a-second-review">20
 December 2026, later – BestBooks2026 1.10: corrections from a second

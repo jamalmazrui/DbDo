@@ -5,6 +5,14 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026, night -- transcripts overnight, and for BlindSkills
+
+- **An overnight build.** `build_release overnight` (HomerDev 1.470.4) gives the transcripts hours instead of minutes: TechTraining an hour on the web and six and a half hours of speech recognition, BlindSkills a quarter hour and an hour, about eight hours with the rest of the build. An ordinary build_release is unchanged.
+- **BlindSkills has transcripts.** Each lesson now has a transcript field, with its source, found or heard the same way as TechTraining's: the publisher's transcript page or document, the video's captions, or speech recognition of the recording. A full-text index covers them, so a word said in a lesson finds it. BlindSkills is now rebuilt at every build, two minutes on the web and five of speech recognition, so its transcripts keep filling in.
+- **Transcripts in documents.** A transcript published as a Word file or PDF, as Hadley's are, is converted whole, for TechTraining as well as BlindSkills.
+- **Word search in every BlindVibeCoding table.** A fresh check of every database found each table that needs a full-text index already has one. BlindVibeCoding's guidelines and workflows were the exceptions, too small for the rule but beside four indexed tables, so they get an index too: Filter Records now offers Full-text match in all six.
+- **SpeechImpact already had them.** Each of its 11 speeches carries its whole published text, in the Text part of its notes, covered by its full-text index; no change was needed.
+
 ## 20 December 2026, later -- BestBooks2026 1.10: corrections from a second review
 
 - **A new source, the Chicago Sun-Times and WBEZ.** Their joint selection of 23 books counts as one source; 14 of its books were already in the guide, and 9 are new, such as Major Taylor and Everybody Loses. The guide now has 292 books from 10 publications.

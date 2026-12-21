@@ -28,12 +28,21 @@ import datetime, glob, os, platform, re, sqlite3, string, sys, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import makeMusicTrail as trail
 
-sVersion = "2026-10-15 version 4: reads the shared directory entry shape (unlabelled description, Source page and Transcript links, Length); medium from the address"
+sVersion = "2026-12-20 version 5: each lesson's transcript, found or heard by makeTechTraining's engine"
+# TRANSCRIPTS (20 December 2026, Jamal: "Make sure that SpeechImpact.db, and if it exists, BlindSkills.db, also include
+# transcripts"). Each lesson's whole transcript is in transcript, with transcript_source saying where it came from: the
+# publisher's transcript page or document, the video's captions, or speech recognition of the recording on this
+# computer. The looking and the hearing are makeTechTraining's, shared, with their own kept answers in
+# data\BlindSkills\transcripts, so a build carries on where the last one stopped. --transcripts <seconds> gives the web
+# that long and --listen <seconds> gives speech recognition that long; with neither, only answers already kept are used.
 lsFields = ["title", "skill", "category", "year", "minutes", "medium", "audience", "presenter", "series", "source", "structured_discovery",
-            "summary", "source_url", "transcript_url"]
+            "summary", "source_url", "transcript_url", "transcript", "transcript_source"]
 dColumnTypes = {"audience": "TEXTLINE", "category": "TEXTLINE", "medium": "TEXTLINE", "minutes": "INTEGER", "presenter": "TEXTLINE",
             "series": "TEXTLINE", "skill": "TEXTLINE", "source": "TEXTLINE", "source_url": "TEXTURL", "structured_discovery": "TEXTLINE",
-            "summary": "TEXTMEMO", "title": "TEXTLINE", "transcript_url": "TEXTURL", "year": "TEXTDATE"}
+            "summary": "TEXTMEMO", "title": "TEXTLINE", "transcript_url": "TEXTURL", "year": "TEXTDATE",
+            "transcript": "TEXTMARKDOWN", "transcript_source": "TEXTLINE"}
+lsFtsColumns = ["title", "presenter", "skill", "series", "category", "summary", "transcript", "notes", "tags"]
+dFtsWeights = {"title": 10.0, "presenter": 5.0, "skill": 4.0, "series": 3.0, "category": 2.0, "summary": 2.0, "tags": 2.0}
 # NO STARTER MARKS (14 October 2026): with any record marked, Play Media plays the marked list rather than the lesson
 # the cursor is on, so marks made for a demonstration would hijack the first Alt+Shift+P a person presses. TechTraining
 # marks three; here the play list is a person's own, and the whole directory is a play list already (BlindSkills.m3u).
@@ -46,6 +55,10 @@ dDiscovery = {"Setting": "Made by a training center or agency that teaches by st
 sProject = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sLogPath = os.path.join(sProject, "logs", "DbDo-makeBlindSkills-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
 trail.sLogPath = sLogPath  # the shared helpers write to this log
+import makeTechTraining as engine
+trail.sLogPath = sLogPath  # importing the engine pointed the shared log at TechTraining's; it is BlindSkills' again
+engine.sTranscripts = os.path.join(sProject, "data", "BlindSkills", "transcripts")
+engine.sThing = "lesson"
 
 
 def log(sText): return trail.log(sText)
@@ -138,9 +151,12 @@ def readDirectory(sText):
     return lLessons, dCategories
 
 
-def build(sText, sTarget):
+def build(sText, sTarget, nBudget=0, nListen=0):
     lLessons, dCategories = readDirectory(sText)
     say("Read %d lessons in %d skill groups." % (len(lLessons), len(dCategories)))
+    # The engine reads a transcript link from resources, as TechTraining's entries carry it.
+    for dRow in lLessons: dRow["resources"] = "[Transcript](%s)" % dRow["transcript_url"] if dRow["transcript_url"] else ""
+    engine.gatherTranscripts(lLessons, nBudget, nListen)
     sTemp = sTarget + ".building"
     if os.path.exists(sTemp): os.remove(sTemp)
     os.makedirs(os.path.dirname(sTarget), exist_ok=True)
@@ -161,16 +177,27 @@ def build(sText, sTarget):
     trail.addLookups(oDb, "lessons", "medium", dMediaKinds, "BlindSkills")
     trail.addLookups(oDb, "lessons", "skill", {d["skill"]: "" for d in lLessons if d["skill"]}, "BlindSkills")
     trail.addLookups(oDb, "lessons", "structured_discovery", dDiscovery, "BlindSkills")
+    trail.addLookups(oDb, "lessons", "transcript_source", engine.dTranscriptKinds, "BlindSkills")
+    # THE FULL-TEXT INDEX (20 December 2026), made with the transcript, as TechTraining's is; checkTemplates' dFtsWanted
+    # holds the same weights: a title 10, a presenter 5, a skill 4, a series 3, a category and summary 2, a transcript 1.
+    engine.homerFts.createIndex(oDb, "lessons", "lesson_id", lsFtsColumns)
+    engine.homerFts.conform(oDb, "lessons_fts", log)
+    engine.homerFts.setRank(oDb, "lessons_fts", "bm25(%s)" % ", ".join("%.1f" % dFtsWeights.get(s, 1.0) for s in lsFtsColumns))
+    engine.homerFts.rebuild(oDb, "lessons_fts")
     # No views rows (7 December 2026): the views table is retired and no longer made; BlindSkills.inix holds the views.
     for sTitle in lsStarterMarks:
         if oDb.execute("UPDATE lessons SET marked = 1 WHERE title = ?", (sTitle,)).rowcount: log("Marked as a starter: " + sTitle)
         else: log("Starter not found, so not marked: " + sTitle)
     oDb.commit()
     sIntegrity = oDb.execute("PRAGMA integrity_check").fetchone()[0]
+    sFtsProblem = engine.homerFts.integrityProblem(oDb, "lessons_fts")
+    if sFtsProblem: sIntegrity = "full-text index: " + sFtsProblem
     dCounts = {s: oDb.execute("SELECT count(*) FROM %s" % s).fetchone()[0] for s in ("lessons", "defs")}
     dMedia = dict(oDb.execute("SELECT medium, count(*) FROM lessons GROUP BY medium").fetchall())
+    iWithTranscript = oDb.execute("SELECT count(*) FROM lessons WHERE transcript IS NOT NULL").fetchone()[0]
     iNoSkill = oDb.execute("SELECT count(*) FROM lessons WHERE skill IS NULL").fetchone()[0]
     if iNoSkill: log("Lessons with no skill: %d" % iNoSkill)
+    oDb.commit()
     oDb.execute("PRAGMA journal_mode = DELETE")
     oDb.execute("VACUUM")
     oDb.close()
@@ -184,13 +211,21 @@ def build(sText, sTarget):
     import checkTemplates
     checkTemplates.conform("BlindSkills", sTemp, log)
     os.replace(sTemp, sTarget)
-    say("Wrote %s: %d lessons (%d audio, %d video), %d pick-list values." % (sTarget, dCounts["lessons"], dMedia.get("audio", 0), dMedia.get("video", 0), dCounts["defs"]))
+    say("Wrote %s: %d lessons (%d audio, %d video), %d with a transcript, %d pick-list values." % (sTarget, dCounts["lessons"], dMedia.get("audio", 0), dMedia.get("video", 0), iWithTranscript, dCounts["defs"]))
     return dCounts
 
 
 def main(lsArgs):
     log("makeBlindSkills.py started; %s; script %s" % (sVersion, os.path.abspath(__file__)))
     log("Python %s at %s on %s; cwd %s; command line %s" % (platform.python_version(), sys.executable, platform.platform(), os.getcwd(), " ".join(sys.argv)))
+    dNumbers = {"--transcripts": 0, "--listen": 0}
+    for sSwitch in list(dNumbers):
+        if sSwitch in [a.lower() for a in lsArgs]:
+            iAt = [a.lower() for a in lsArgs].index(sSwitch)
+            bNumber = iAt + 1 < len(lsArgs) and re.match(r"^\d+$", lsArgs[iAt + 1])
+            dNumbers[sSwitch] = float(lsArgs[iAt + 1]) if bNumber else (120 if sSwitch == "--transcripts" else 300)
+            lsArgs = lsArgs[:iAt] + lsArgs[iAt + (2 if bNumber else 1):]
+    log("Transcript budget: %d seconds on the web, %d seconds of speech recognition" % (dNumbers["--transcripts"], dNumbers["--listen"]))
     sSource = findDirectory(lsArgs)
     log("Directory: %s" % (sSource or "not found"))
     if not sSource:
@@ -198,7 +233,7 @@ def main(lsArgs):
         return 1
     say("Reading " + sSource)
     with open(sSource, encoding="utf-8-sig") as fSource: sText = fSource.read()
-    build(sText, os.path.join(sProject, "templates", "BlindSkills", "BlindSkills.db"))
+    build(sText, os.path.join(sProject, "templates", "BlindSkills", "BlindSkills.db"), dNumbers["--transcripts"], dNumbers["--listen"])
     say("Log: " + sLogPath)
     return 0
 

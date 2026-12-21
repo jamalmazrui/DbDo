@@ -480,6 +480,13 @@ dFtsAdd = {
     "BookAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
     "FilmAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
     "MusicAwards|creators": ["name", "role", "description", "occupation", "awards", "notes", "tags"],
+    # ALIKE WITHIN A DATABASE (20 December 2026, Jamal: "evaluate whether any db should be converted to a db with fts").
+    # A fresh audit of every table found every table the rule wants already indexed, and every personal database's main
+    # tables too. Two tables fall short of the rule only by count: BlindVibeCoding's guidelines (29, with guidance and why
+    # of about 250 characters) and workflows (9, with steps of about 500). Their four sibling tables are indexed, so a
+    # word search worked in four of the six and not the other two; they get one too, as MusicAwards' creators did.
+    "BlindVibeCoding|guidelines": ["title", "area", "guidance", "why", "source", "notes", "tags"],
+    "BlindVibeCoding|workflows": ["title", "level", "goal", "steps", "notes", "tags"],
 }
 # THE AUDITED INDEXES (17 December 2026, Jamal: "an audit of each and every template db ... whether FTS is appropriate
 # or not, and if so, whether it is implemented optimally"). Each entry is the index a table should have: its columns in
@@ -501,6 +508,9 @@ dFtsWanted = {
     "MusicAwards|creators": [("name", 10.0), ("role", 3.0)] + lsWhoTheyAre,
     "TechTraining|presentations": [("title", 10.0), ("presenter", 5.0), ("series", 3.0), ("category", 2.0), ("summary", 2.0),
                                    ("resources", 1.0), ("transcript", 1.0), ("notes", 1.0), ("tags", 2.0)],
+    # BLINDSKILLS' TRANSCRIPTS (20 December 2026): makeBlindSkills makes this index with the transcript, as TechTraining's.
+    "BlindSkills|lessons": [("title", 10.0), ("presenter", 5.0), ("skill", 4.0), ("series", 3.0), ("category", 2.0), ("summary", 2.0),
+                            ("transcript", 1.0), ("notes", 1.0), ("tags", 2.0)],
     "RadioTrail|stations": [("name", 10.0), ("call_sign", 8.0), ("slogan", 3.0), ("genre", 3.0), ("format", 3.0), ("country", 1.0),
                             ("state", 2.0), ("city", 2.0), ("language", 1.0), ("owner", 2.0), ("description", 2.0), ("history", 1.0),
                             ("notes", 1.0), ("tags", 2.0)],

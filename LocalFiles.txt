@@ -48,6 +48,9 @@ data/RadioTrail/
 # data/TechTraining/ (17 December 2026) keeps makeTechTraining's answers about transcripts and the pages it read for
 # them, so each build asks only about presentations not yet answered. The publishers' text stays on this disk.
 data/TechTraining/
+# data/BlindSkills/ (20 December 2026) keeps makeBlindSkills' answers about transcripts and the pages it read, as
+# data/TechTraining/ does.
+data/BlindSkills/
 # The template itself until its size is known and it is decided how it ships (cycle 2, 27 November 2026).
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building

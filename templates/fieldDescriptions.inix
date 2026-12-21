@@ -61,6 +61,8 @@ source_url = The web address of the lesson itself.
 structured_discovery = Whether the lesson follows the structured discovery method, which teaches by problem solving.
 summary = What the lesson teaches, in a few sentences.
 title = The lesson's title.
+transcript = What was said in the lesson, from the publisher's transcript, the video's captions or speech recognition; Control+Shift+H shows it as a page.
+transcript_source = Where the transcript came from: a page's transcript, creator captions, automatic captions or speech recognition.
 transcript_url = The web address of the lesson's transcript, if there is one.
 year = The year the lesson was made.
 

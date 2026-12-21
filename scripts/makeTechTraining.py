@@ -96,6 +96,11 @@ setGenericWords = {"a", "accessible", "complete", "download", "episode", "for", 
                    "transcription", "view", "word"}
 lsMediaEnds = (".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".mp4", ".m4v", ".mov", ".webm")
 sTranscripts = os.path.join(os.path.dirname(sHere), "data", "TechTraining", "transcripts")
+# ONE ENGINE FOR EVERY DATABASE (20 December 2026, Jamal: "Make sure that SpeechImpact.db, and if it exists,
+# BlindSkills.db, also include transcripts"). makeBlindSkills imports this module and sets sTranscripts to its own
+# folder and sThing to "lesson", so its lessons are looked for and heard the same way, with their own kept answers.
+sThing = "presentation"
+lsDocumentEnds = (".docx", ".doc", ".pdf", ".rtf", ".txt", ".odt")
 sYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
 lsStarterMarks = ["Convert PowerPoint to PDF and Maintain Document Structure", "Quiet the Noise: Managing VoiceOver Sensory Overload on iOS",
                     "Transform PDFs with AI-Powered OCR: Your Guide to PDFgear for Mac"]
@@ -288,6 +293,10 @@ def pageTranscript(oCache, sUrl, sTitle, bWholePage, bFollow=True):
     but the page's "Full Transcript" heading is only a link to a separate page, so 0 words were found under it."""
     dResult = oCache.fetch(sUrl)
     if not dResult.get("body"): return "", "the page did not come: %s %s" % (dResult.get("code"), dResult.get("error"))
+    # A TRANSCRIPT THAT IS A DOCUMENT (20 December 2026): Hadley publishes its transcripts as Word files, so a link that
+    # ends in .docx, .pdf and the like is converted whole by the kit's bestMarkdown rather than read as a web page.
+    sExt = os.path.splitext(urllib.parse.urlparse(sUrl).path)[1].lower()
+    if sExt in lsDocumentEnds: return documentTranscript(dResult["body"], sExt, sTitle)
     sMarkup = dResult["body"].decode("utf-8", "replace")
     sFragment = transcriptSection(sMarkup, bWholePage)
     if bFollow and (not sFragment or wordCount(re.sub(r"<[^>]+>", " ", sFragment)) < iMinWords):
@@ -299,6 +308,26 @@ def pageTranscript(oCache, sUrl, sTitle, bWholePage, bFollow=True):
     sMarkdown = markdownOf(sFragment, sTitle)
     if wordCount(sMarkdown) < iMinWords: return "", "only %d words where the transcript should be" % wordCount(sMarkdown)
     return sMarkdown, ""
+
+
+def documentTranscript(binBody, sExt, sTitle):
+    """(markdown, problem) for a transcript published as a document: its best Markdown by the kit's bestMarkdown."""
+    try:
+        import bestMarkdown
+    except ImportError as oError:
+        return "", "bestMarkdown is not here: %s" % oError
+    sWork = tempfile.mkdtemp(prefix="DbDo-transcript-")
+    try:
+        sPath = os.path.join(sWork, "transcript" + sExt)
+        with open(sPath, "wb") as f: f.write(binBody)
+        sMarkdown = ((bestMarkdown.pick([sPath], fnLog=log) or {}).get("markdown") or "").strip()
+        sMarkdown = re.sub(r"(?m)^(#{1,3}) ", lambda o: "#" * min(6, len(o.group(1)) + 3) + " ", sMarkdown)
+        if wordCount(sMarkdown) < iMinWords: return "", "only %d words in the document" % wordCount(sMarkdown)
+        return sMarkdown, ""
+    except Exception as oError:
+        return "", "the document could not be converted: %s" % str(oError)[:200]
+    finally:
+        shutil.rmtree(sWork, ignore_errors=True)
 
 
 def findYtdlp():
@@ -479,7 +508,7 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         if dAnswer and dAnswer.get("status") == "found" and not isDue(dAnswer, setShared): setFound(dRow, dAnswer)
     nStart = nLastSaid = time.time()
     if lDue and nBudget > 0:
-        say("Transcripts: %d presentation%s to look for on the web; up to %d seconds this time, a line every ten seconds." % (len(lDue), "" if len(lDue) == 1 else "s", nBudget))
+        say("Transcripts: %d %s%s to look for on the web; up to %d seconds this time, a line every ten seconds." % (len(lDue), sThing, "" if len(lDue) == 1 else "s", nBudget))
         oCache = homerFetch.Cache(os.path.join(os.path.dirname(sTranscripts), "pages"), fLog=log, nDelay=1.0, iTimeout=60, iRetries=2)
         sYtdlp = findYtdlp() if any(d["medium"] == "video" for d in lDue) else ""
         # QUICK ONES FIRST (17 December 2026, the first two builds): a page took a second or two, but each video took

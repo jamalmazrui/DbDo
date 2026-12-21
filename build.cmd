@@ -665,10 +665,22 @@ rem kit's speech recognition for at most fifteen minutes, a line every ten secon
 rem data\TechTraining, so the next build carries on where this one stopped; scripts\makeTechTraining --listen 28800 hears
 rem more overnight. It runs before the template check, which describes the new fields. A failure is reported and logged
 rem but does not stop the build, and the old database is kept.
+rem OVERNIGHT (20 December 2026, Jamal: "Give me a DbDo build_release process now that I can run overnight to complete
+rem the transcripts"). "build_release overnight" sets HomerOvernight=1 (kit 1.470.4), and the transcripts then get
+rem hours: TechTraining an hour on the web and six and a half of speech recognition, BlindSkills a quarter hour and an
+rem hour, about eight hours in all with the rest of the build. Web time YouTube's refusal leaves unused goes to listening.
+set "sTechArgs=--transcripts 300 --listen 900"
+set "sTechSaid=up to five minutes on the web and fifteen of speech recognition"
+set "sSkillsArgs=--transcripts 120 --listen 300"
+if "%HomerOvernight%"=="1" (
+  set "sTechArgs=--transcripts 3600 --listen 23400"
+  set "sTechSaid=overnight: up to an hour on the web and six and a half hours of speech recognition"
+  set "sSkillsArgs=--transcripts 900 --listen 3600"
+)
 if exist "!sHere!scripts\makeTechTraining.py" (
-  echo TechTraining: transcripts, up to five minutes on the web and fifteen of speech recognition ...
-  echo TechTraining: python scripts\makeTechTraining.py --transcripts 300 --listen 900>> "!log!"
-  python "!sHere!scripts\makeTechTraining.py" --transcripts 300 --listen 900
+  echo TechTraining: transcripts, !sTechSaid! ...
+  echo TechTraining: python scripts\makeTechTraining.py !sTechArgs!>> "!log!"
+  python "!sHere!scripts\makeTechTraining.py" !sTechArgs!
   set "iTech=!errorlevel!"
   echo TechTraining: exit code !iTech!>> "!log!"
   if not "!iTech!"=="0" echo TechTraining.db was not rebuilt; its log in logs, named DbDo-makeTechTraining, names why. The build goes on.
@@ -909,10 +921,15 @@ if defined sMyPages if not exist "!sDirPrint!" (
 if defined sMyPages (
   set "sPages=!sMyPages!\pages"
   echo Directory templates: pages in !sPages!>> "!log!"
+  rem EVERY BUILD, FOR ITS TRANSCRIPTS (20 December 2026, Jamal: "Make sure that ... BlindSkills.db, also include
+  rem transcripts"). BlindSkills is now rebuilt at every build, not only when its page changes, since each build may
+  rem find or hear more of its lessons' transcripts: two minutes on the web and five of speech recognition, or a quarter
+  rem hour and an hour overnight. The fingerprint is still checked, so the log says whether the page changed too.
   python "!sDirPrint!" check "%CD%" "template BlindSkills" --in "!sPages!\BlindSkills\BlindSkills.md" scripts\makeBlindSkills.py scripts\makeMusicTrail.py --out templates\BlindSkills\BlindSkills.db >> "!log!" 2>&1
-  if errorlevel 1 (
-    echo Rebuilding the BlindSkills template, since its page changed ...
-    python "!sHere!scripts\makeBlindSkills.py" "!sPages!\BlindSkills\BlindSkills.md" >> "!log!" 2>&1
+  if errorlevel 0 (
+    echo BlindSkills: lessons and their transcripts ...
+    echo BlindSkills: python scripts\makeBlindSkills.py "!sPages!\BlindSkills\BlindSkills.md" !sSkillsArgs!>> "!log!"
+    python "!sHere!scripts\makeBlindSkills.py" "!sPages!\BlindSkills\BlindSkills.md" !sSkillsArgs!
     if errorlevel 1 (
       echo makeBlindSkills failed. Its log is in logs, named DbDo-makeBlindSkills with the date and time.
       popd & exit /b 1
