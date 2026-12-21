@@ -74,6 +74,8 @@
 !/ReadMe.md
 !/RepoFiles.txt
 !/scripts/acceptCheck.cmd
+!/scripts/addImages.cmd
+!/scripts/addImages.py
 !/scripts/auditMacros.cmd
 !/scripts/auditMacros.py
 !/scripts/auditPatterns.cmd
@@ -244,6 +246,7 @@ data/TalkingBookTopics/
 data/RadioTrail/
 data/TechTraining/
 data/BlindSkills/
+data/images/
 data/DescribedTours/
 templates/TalkingBookTopics/TalkingBookTopics.db
 templates/TalkingBookTopics/TalkingBookTopics.db.building

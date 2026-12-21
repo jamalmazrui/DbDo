@@ -167,6 +167,17 @@ DbDo recognizes certain field **names** and maintains or exposes them for you. A
 
 The distinction to hold onto: **added** and **edited** are *automatic* (DbDo writes them for you); **marked** is *state* you toggle; **notes**, **tags**, and **url** are *content* you edit through their own focused dialogs; **look** and **prime** are *derived identity* fields DbDo computes so records can be named and matched reliably.
 
+#### The optional image field
+
+Some tables also have an **image** field (TEXTURL): the web address of one picture of the record, such as a book's cover, an album's art, a radio station's logo or a famous person's portrait. It is not a standard field. A table has one only when every record is a single thing with a picture worth seeing, so you will find it on books, albums, films, stations and the people in the award databases, and not on lists, events or your own contacts.
+
+**url and image are different:**
+
+- **url** is standard. It is the web page most about the record, such as its home page or Wikipedia article, and it is for reading.
+- **image** is optional. It is the address of a picture of the record, and it is for looking at, by you or a sighted friend.
+
+Both open with **Open url** (Control+Shift+U): when a record has both, the list asks which, so the picture opens in your browser. **Browse HTML** (Control+Shift+H) shows the picture at the top of the record's page. A Markdown report can show it beside the record's title. The field's description (Shift+F1) says what the picture shows. Pictures in the template databases come from sources that allow showing them, such as Open Library's covers and Wikimedia Commons.
+
 #### Defs and maps
 
 Two optional companion tables let a database describe its own vocabulary:
@@ -1277,7 +1288,7 @@ Chords use screen-reader-canonical key names. A command with no chord is reachab
 | Unmark Record | Slash |
 | Mark All | Control+A |
 | Unmark All | Control+Shift+A |
-| Invert Marked | Control+I |
+| Invert Marked | Alt+Shift+I |
 | Mark and Next / Previous | Shift+Down or Shift+Period / Shift+Up |
 | Unmark and Next / Previous | Control+Shift+Down or Shift+Comma / Control+Shift+Up |
 | Mark to First / Last | Control+Shift+Home / Control+Shift+End |
@@ -1464,6 +1475,7 @@ When DbDo starts, it checks the web for a newer version. A few seconds after the
 | notes | TEXTMARKDOWN | free-form Markdown note | Shift+N |
 | tags | TEXTMEMO | keywords | Shift+T |
 | url | TEXTURL | associated link | Shift+U |
+| image (optional) | TEXTURL | a picture of the record, in some tables only; Control+Shift+U opens it | none |
 | look | derived | display label for the record | Shift+L |
 | prime | derived | prime human-facing identity | Shift+P |
 

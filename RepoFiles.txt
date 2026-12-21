@@ -51,6 +51,8 @@ LocalFiles.txt
 ReadMe.htm
 ReadMe.md
 RepoFiles.txt
+scripts/addImages.cmd
+scripts/addImages.py
 scripts/acceptCheck.cmd
 scripts/describeFields.cmd
 scripts/describeFields.py

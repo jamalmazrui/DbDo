@@ -1033,6 +1033,15 @@ rem DbDo"). scripts\templateExtras writes, beside each template's database, a St
 rem and a report.inix and a saved question when the template has none of its own; a file made by hand is never touched.
 rem It runs before describeFields, which packs the files into each database, and before the template check, which makes
 rem the views a generated report may read and checks every report and example. A failure is logged; the build goes on.
+rem PICTURES FOR THE TABLES THAT KNOW THEIR WIKIDATA ITEMS (20 December 2026, Jamal: "Clearly distinguish ... the
+rem optional, image field, and the standard, url field"). scripts\addImages gives each template table with a wikidata
+rem field an image field, TEXTURL, filled with its records' free pictures from Wikimedia Commons; url stays the page about
+rem the record. It runs before the field descriptions and the template check, which describe the new field, put it in
+rem the table's order and have the edited trigger watch it. Up to ten minutes asking Wikidata; a failure is logged and
+rem the build goes on, since a picture is never needed for a database to work.
+echo Images: python scripts\addImages.py --seconds 600 >> "!log!"
+python "!sHere!scripts\addImages.py" --seconds 600
+echo Images: exit code !errorlevel!>> "!log!"
 echo Template examples: python scripts\templateExtras.py >> "!log!"
 python "!sHere!scripts\templateExtras.py"
 echo Template examples: exit code !errorlevel!>> "!log!"

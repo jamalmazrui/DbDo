@@ -91,7 +91,7 @@ lsStatuses = ["want to read", "reading", "read"]
 dSpecs = {
     "books": (["title", "subtitle", "author", "category", "genre", "topic", "summary", "summary_url", "interviews", "publisher", "translation", "contributors", "year", "first_published", "points", "sources", "standing", "status",
                "published", "pages", "isbn", "listed_formats", "formats_url", "formats_checked", "ebook_access", "google_ebook", "archive_url", "audio_search", "librofm_search",
-               "overdrive_search", "library_search", "open_library", "google_books", "cover_url"],
+               "overdrive_search", "library_search", "open_library", "google_books", "image"],
               ["title", "author"], ["title", "author"]),
     "lists": (["publication", "name", "year", "selections", "tier"], ["publication", "name", "year"], ["publication", "name", "year"]),
     "writers": (["name", "description", "born", "died", "country", "occupation", "awards", "wikipedia", "wikidata"], ["name"], ["name"]),
@@ -105,7 +105,7 @@ dTypes = {"audio_search": "TEXTURL", "author": "TEXTLINE", "category": "TEXTLINE
           "archive_url": "TEXTURL", "awards": "TEXTMEMO", "born": "TEXTLINE", "country": "TEXTLINE", "description": "TEXTLINE",
           "died": "TEXTLINE", "ebook_access": "TEXTLINE", "google_books": "TEXTURL", "google_ebook": "TEXTLINE", "isbn": "TEXTLINE",
           "listed_formats": "TEXTLINE", "formats_url": "TEXTURL", "formats_checked": "TEXTDATE",
-          "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL", "cover_url": "TEXTURL",
+          "library_search": "TEXTURL", "librofm_search": "TEXTURL", "occupation": "TEXTLINE", "open_library": "TEXTURL", "image": "TEXTURL",
           "overdrive_search": "TEXTURL", "pages": "INTEGER", "published": "TEXTLINE", "wikidata": "TEXTLINE", "wikipedia": "TEXTURL"}
 dKinds = {"on_list": "A list that named this book among the year's best; the link's notes give its rank when the list numbers its books.",
           "written_by": "A writer of this book, as the selecting source credits them."}
@@ -150,7 +150,7 @@ dDescriptions = {
     ("books", "overdrive_search"): "An OverDrive search, for the e-book or audiobook your public library lends through Libby.",
     ("books", "library_search"): "A WorldCat search, to find it in a library near you.",
     ("books", "open_library"): "Its Open Library page.",
-    ("books", "cover_url"): "Its cover picture, served by Open Library's Covers API, which the public page shows beside its title.",
+    ("books", "image"): "The book's cover, from Open Library, shown beside its title on the public page; Control+Shift+U opens it.",
     ("books", "google_books"): "Its Google Books page.",
     ("writers", ""): "Every writer of the books, with facts from Open Library, Wikidata and Wikipedia. Enter lists their books.",
     ("writers", "name"): "The writer's name.",
@@ -958,7 +958,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     written from the database just built, so the two always agree. Same order and wording as the round-up report,
     plus an index of every writer, co-authors included, which a report of one table cannot make."""
     lRows = [dict(zip([c[0] for c in oCur.description], r)) for oCur in [oDb.execute(
-        "SELECT prime, title, subtitle, author, category, genre, publisher, topic, summary, summary_url, interviews, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked, cover_url "
+        "SELECT prime, title, subtitle, author, category, genre, publisher, topic, summary, summary_url, interviews, translation, contributors, first_published, points, sources, standing, url, listed_formats, formats_url, formats_checked, image "
         "FROM books WHERE year = ? ORDER BY standing", (iYear,))] for r in oCur.fetchall()]
     dChosen, dWriters = {}, {}
     for sPrime, sPub, sList, sNotes in oDb.execute(
@@ -1032,7 +1032,7 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
             # want the h3 to be a link to the publisher or Amazon page for all editions"). WCAG technique H2: the picture
             # and the title in one link, the picture's alt text empty, since the title beside it already names what it
             # shows. A screen reader says the heading and its link once; a sighted reader sees the cover too.
-            sCover = ("![](%s) " % d["cover_url"]) if d.get("cover_url") else ""
+            sCover = ("![](%s) " % d["image"]) if d.get("image") else ""
             lsOut += ["### [%s%s](%s) {#%s}" % (sCover, sHeading, d["url"].replace("i=digital-text&", ""), anchorOf("book", d["title"])), ""]
             sAbout = (d["summary"] or d["topic"] or "").strip()
             if sAbout:
@@ -1293,7 +1293,7 @@ def build(oKb, bOffline=False):
             "ebook_access": sAccess, "google_ebook": dMore.get("google_ebook", ""), "archive_url": dMore.get("archive_url", ""),
             "audio_search": searchUrl("https://www.audible.com/search?keywords=", dBook["title"], dBook["author"]),
             "open_library": dMore.get("open_library", ""), "google_books": dMore.get("google_books", ""),
-            "cover_url": coverUrl(dMore.get("cover_id"), dBook["publisher"]),
+            "image": coverUrl(dMore.get("cover_id"), dBook["publisher"]),
             "notes": sNotes, "tags": "\n".join(dict.fromkeys(s for s in lsTags if s)),
             "url": searchUrl("https://www.amazon.com/s?i=digital-text&k=", dBook["title"], dBook["author"])}
         dValues.update(bookFacts.searchLinks(dBook["title"], dBook["author"]))

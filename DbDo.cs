@@ -29427,7 +29427,15 @@ namespace DbDo
             try
             {
                 Directory.CreateDirectory(sFolder);
-                File.WriteAllText(sMd, "# " + sTitle + "\r\n\r\n" + sMarkdown, new UTF8Encoding(true));
+                // THE RECORD'S PICTURE AT THE TOP (20 December 2026, Jamal: the optional image field, a picture of the record,
+                // distinct from url, the page about it). When the table has an image field with a web address, the picture
+                // goes inside the page's first heading, before the title, with empty alt text: the title beside it already
+                // names what it shows, so a screen reader hears the heading once (WCAG technique H2's reasoning).
+                string sImage = "";
+                try { if (db.getFieldNames().Contains("image")) sImage = (db.getFieldValue("image") ?? "").Trim(); } catch { }
+                string sPicture = System.Text.RegularExpressions.Regex.IsMatch(sImage, @"^https?://\S+$") ? "![](" + sImage + ") " : "";
+                if (sPicture.Length > 0) DbDoLog.write("Browse HTML: the record's image shown at the top, " + sImage);
+                File.WriteAllText(sMd, "# " + sPicture + sTitle + "\r\n\r\n" + sMarkdown, new UTF8Encoding(true));
                 string sError;
                 if (!Homer.Conversion.convertAny(sMd, sHtm, out sError) || !File.Exists(sHtm))
                 {

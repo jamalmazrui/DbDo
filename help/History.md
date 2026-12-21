@@ -5,8 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 20 December 2026, last thing -- the optional image field
+
+- **image, beside url.** A table may now have an **image** field, TEXTURL: the web address of one picture of the record, such as a book's cover, a station's logo or a famous person's portrait. It is optional, unlike the standard url field, which stays the web page most about the record. The guide's Standard fields section explains the difference.
+- **Pictures for the tables that know their Wikidata items.** A new build step, addImages, gives every template table with a wikidata field an image field, filled from Wikidata's free pictures on Wikimedia Commons, and keeps its answers so later builds ask only about what is new. The award databases' people and works and BestBooks2026's writers get pictures this way.
+- **One name for a picture.** BestBooks2026's cover field is now image, RecipeTrail's image field is now declared TEXTURL, and the template check refuses a picture field under another name, such as cover_url or photo.
+- **Browse HTML shows the picture.** Control+Shift+H puts a record's image at the top of its page, inside the heading with the title, so a screen reader hears the heading once.
+
 ## 20 December 2026, near midnight -- overnight time shared
 
+- **The guide's key table corrected.** It listed Invert Marked on Control+I, which is Inspect Record; Invert Marked is Alt+Shift+I.
 - **An hour moved.** `build_release overnight` now gives TechTraining five and a half hours of speech recognition instead of six and a half, so another database's transcripts can share the night, which stays about eight hours in all.
 
 ## 20 December 2026, late night -- BestBooks2026 1.11: summaries about the books

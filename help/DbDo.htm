@@ -748,6 +748,31 @@ are <em>content</em> you edit through their own focused dialogs;
 <strong>look</strong> and <strong>prime</strong> are <em>derived
 identity</em> fields DbDo computes so records can be named and matched
 reliably.</p>
+<h4 id="the-optional-image-field">The optional image field</h4>
+<p>Some tables also have an <strong>image</strong> field (TEXTURL): the
+web address of one picture of the record, such as a book’s cover, an
+album’s art, a radio station’s logo or a famous person’s portrait. It is
+not a standard field. A table has one only when every record is a single
+thing with a picture worth seeing, so you will find it on books, albums,
+films, stations and the people in the award databases, and not on lists,
+events or your own contacts.</p>
+<p><strong>url and image are different:</strong></p>
+<ul>
+<li><strong>url</strong> is standard. It is the web page most about the
+record, such as its home page or Wikipedia article, and it is for
+reading.</li>
+<li><strong>image</strong> is optional. It is the address of a picture
+of the record, and it is for looking at, by you or a sighted
+friend.</li>
+</ul>
+<p>Both open with <strong>Open url</strong> (Control+Shift+U): when a
+record has both, the list asks which, so the picture opens in your
+browser. <strong>Browse HTML</strong> (Control+Shift+H) shows the
+picture at the top of the record’s page. A Markdown report can show it
+beside the record’s title. The field’s description (Shift+F1) says what
+the picture shows. Pictures in the template databases come from sources
+that allow showing them, such as Open Library’s covers and Wikimedia
+Commons.</p>
 <h4 id="defs-and-maps">Defs and maps</h4>
 <p>Two optional companion tables let a database describe its own
 vocabulary:</p>
@@ -3519,7 +3544,7 @@ Alternate Menu (Alt+F10).</p>
 </tr>
 <tr>
 <td>Invert Marked</td>
-<td>Control+I</td>
+<td>Alt+Shift+I</td>
 </tr>
 <tr>
 <td>Mark and Next / Previous</td>
@@ -4165,6 +4190,12 @@ one is there, or “Latest version” when DbDo is the newest. When the
 computer is offline, it says nothing.</p>
 <h3 id="standard-fields-summary">Standard fields (summary)</h3>
 <table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 36%" />
+</colgroup>
 <thead>
 <tr>
 <th>Field</th>
@@ -4209,6 +4240,13 @@ computer is offline, it says nothing.</p>
 <td>TEXTURL</td>
 <td>associated link</td>
 <td>Shift+U</td>
+</tr>
+<tr>
+<td>image (optional)</td>
+<td>TEXTURL</td>
+<td>a picture of the record, in some tables only; Control+Shift+U opens
+it</td>
+<td>none</td>
 </tr>
 <tr>
 <td>look</td>

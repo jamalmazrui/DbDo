@@ -258,6 +258,9 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-last-thing-the-optional-image-field"
+id="toc-december-2026-last-thing-the-optional-image-field">20 December
+2026, last thing – the optional image field</a></li>
 <li><a href="#december-2026-near-midnight-overnight-time-shared"
 id="toc-december-2026-near-midnight-overnight-time-shared">20 December
 2026, near midnight – overnight time shared</a></li>
@@ -1641,9 +1644,35 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-last-thing-the-optional-image-field">20 December
+2026, last thing – the optional image field</h2>
+<ul>
+<li><strong>image, beside url.</strong> A table may now have an
+<strong>image</strong> field, TEXTURL: the web address of one picture of
+the record, such as a book’s cover, a station’s logo or a famous
+person’s portrait. It is optional, unlike the standard url field, which
+stays the web page most about the record. The guide’s Standard fields
+section explains the difference.</li>
+<li><strong>Pictures for the tables that know their Wikidata
+items.</strong> A new build step, addImages, gives every template table
+with a wikidata field an image field, filled from Wikidata’s free
+pictures on Wikimedia Commons, and keeps its answers so later builds ask
+only about what is new. The award databases’ people and works and
+BestBooks2026’s writers get pictures this way.</li>
+<li><strong>One name for a picture.</strong> BestBooks2026’s cover field
+is now image, RecipeTrail’s image field is now declared TEXTURL, and the
+template check refuses a picture field under another name, such as
+cover_url or photo.</li>
+<li><strong>Browse HTML shows the picture.</strong> Control+Shift+H puts
+a record’s image at the top of its page, inside the heading with the
+title, so a screen reader hears the heading once.</li>
+</ul>
 <h2 id="december-2026-near-midnight-overnight-time-shared">20 December
 2026, near midnight – overnight time shared</h2>
 <ul>
+<li><strong>The guide’s key table corrected.</strong> It listed Invert
+Marked on Control+I, which is Inspect Record; Invert Marked is
+Alt+Shift+I.</li>
 <li><strong>An hour moved.</strong> <code>build_release overnight</code>
 now gives TechTraining five and a half hours of speech recognition
 instead of six and a half, so another database’s transcripts can share

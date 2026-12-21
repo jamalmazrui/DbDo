@@ -796,8 +796,29 @@ def retireViewsTable(oDb, sRoot, sDb):
     repaired(sRoot, "dropped the retired views table; its .inix already holds every value it kept")
 
 
+def retypeImage(sRoot, sDb):
+    """An image field declared other than TEXTURL is declared TEXTURL (20 December 2026: RecipeTrail's recipes had image
+    TEXTLINE). Both types have SQLite's TEXT affinity, so only the declared type in the table's definition changes; no
+    value is touched. The definition is edited in place, as SQLite allows for a change that keeps the affinity."""
+    oDb = sqlite3.connect(sDb, isolation_level=None)
+    try:
+        for (sTable, sSql) in oDb.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND sql IS NOT NULL").fetchall():
+            sNew = re.sub(r'(?i)("?image"?\s+)(TEXT[A-Z]*)\b', lambda o: o.group(1) + ("TEXTURL" if o.group(2).upper() != "TEXTURL" else o.group(2)), sSql)
+            if sNew == sSql: continue
+            iVersion = oDb.execute("PRAGMA schema_version").fetchone()[0]
+            oDb.execute("PRAGMA writable_schema = ON")
+            oDb.execute("UPDATE sqlite_master SET sql = ? WHERE type = 'table' AND name = ?", (sNew, sTable))
+            oDb.execute("PRAGMA schema_version = %d" % (iVersion + 1))
+            oDb.execute("PRAGMA writable_schema = OFF")
+            if oDb.execute("PRAGMA integrity_check").fetchone()[0] != "ok": raise ValueError(sTable + ": the retyped definition failed the integrity check")
+            repaired(sRoot, sTable + ".image is now declared TEXTURL, a picture's address")
+    finally:
+        oDb.close()
+
+
 def repair(sRoot, sDb):
     """Every repair DbDo's conventions settle, in one transaction."""
+    retypeImage(sRoot, sDb)
     oDb = sqlite3.connect(sDb, isolation_level=None)
     iBefore = len(lRepairs)
     try:
@@ -915,6 +936,15 @@ def checkDatabase(sRoot, oDb):
         lHave = [s for s, iPk, iHidden in columns(oDb, sTable)]
         lWant = primeRule.standardOrder(oDb, sTable, primeRule.dMainOrders.get(sTable))
         if lHave != lWant: fail(sRoot, sTable + ": the columns are not in the table's own order; --repair puts them as " + ", ".join(lWant))
+    # THE OPTIONAL IMAGE FIELD (20 December 2026, Jamal: "Clearly distinguish ... the optional, image field, and the
+    # standard, url field"). A picture's address is a field named image, declared TEXTURL; url stays the page about the
+    # record. A picture field under another name would hide it from what DbDo does with image.
+    for sTable in tables(oDb):
+        for r in oDb.execute("PRAGMA table_info(" + quoted(sTable) + ")").fetchall():
+            if r[1].lower() == "image" and (r[2] or "").upper() != "TEXTURL":
+                fail(sRoot, sTable + ".image is declared " + (r[2] or "with no type") + "; a picture's address is TEXTURL")
+            elif r[1].lower() in ("cover_url", "cover", "picture", "photo", "logo", "thumbnail", "image_url"):
+                fail(sRoot, sTable + "." + r[1] + " looks like a picture's address; DbDo's name for that field is image, TEXTURL")
     for sTable in tables(oDb):
         if primeRule.barSeparated(oDb, sTable):
             fail(sRoot, sTable + ": look or prime joins its parts with a vertical bar, so DbDo would rebuild it at the first open; --repair makes it char(31)")
