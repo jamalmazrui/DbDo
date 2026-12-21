@@ -5,6 +5,20 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 21 December 2026, dawn -- words beside each picture
+
+- **image_summary and image_details.** The image field stays a plain web address. Two optional fields right after it hold the words: image_summary (TEXTLINE), the one-line alt text, and image_details (TEXTINIX), the long description, author, license and source as inix keys (description, author, license, license_url, source, source_url): key/value facts, and a second Markdown field would have made Browse HTML and Hear Text ask which field to use. The addImages build step adds them to every table it gives pictures, and fills them from Wikimedia Commons' own record of each file, 50 files to a request, kept in data\images\commonsInfo.json and never written over a person's words.
+- **Describe Image reads them first,** and says the words come from this database; only when they are empty does it ask the publisher, the picture file and the local model. **Browse HTML** puts image_summary in the picture's alt text and image_details after the title. The template check requires the two fields' types and refuses either without an image field (kit 1.470.10).
+
+## 21 December 2026, near dawn -- Image Actions on Alt+I
+
+- **Image Actions** (Alt+I), I for the image field, opens a short list of buttons: **Describe Image** shows a description and says whose words they are, the picture's publisher first (such as Wikimedia Commons), then the picture's own, then a vision model on this computer; **Open Image** opens it in Windows' viewer for its type; **Copy Image url** copies its address. It acts on the current record or the marked ones. The image field's description and the guide say so (kit 1.470.9).
+
+## 21 December 2026, after midnight -- one macro key, and the books first
+
+- **Macro Actions on Alt+Shift+M, M for Macro.** Control+Shift+F9 and Alt+Shift+F12 said nothing about macros. Alt+Shift+M now opens a short list of buttons: R records in this view, A records in any view, P plays the last macro, S saves it. While a macro records or plays, Alt+Shift+M stops it. Record Macro, Play Macro and Save Macro stay on the Tools menu without keys. The guide and the macro audit follow (kit 1.470.8).
+- **BestBooks2026 1.13: the books come first.** The Introduction now says how books are ranked in two sentences and goes straight to the lists. Every detail of the method moved after the books, under How This Guide Was Made, where the ranking rules are now The Formula for Ranking Books. The page's tagline is shorter too.
+
 ## 21 December 2026 -- the library page says less about downloads
 
 - The DbDo Library page and the library's own introduction no longer describe how a database is packed for download, which added words without helping. The page comes from kit 1.470.7.

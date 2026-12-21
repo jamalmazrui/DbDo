@@ -62,6 +62,9 @@ section says why each key is the one it is.
 - Edit url\
   U for url.\
   Alt+Shift+U
+- Image Actions\
+  I for Image.\
+  Alt+I
 - List Bookmarks\
   Show saved bookmarks in a listbox; navigate to the selected one. B for Bookmarks.\
   Alt+Shift+B
@@ -289,6 +292,9 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Invoke Script\
   Run a script from the Scripts folder (.js, .sql, .dbdo, or a macro's .inix).\
   Alt+V
+- Macro Actions\
+  Record, play or save a macro of record moves, or stop one that is recording or playing. M for Macro.\
+  Alt+Shift+M
 - Open Command Prompt\
   Control+Backslash
 - Open Dot Prompt\
@@ -297,12 +303,6 @@ F8 starts a run and Shift completes it; Alt makes the run an unmark instead of a
 - Open in Explorer\
   Open the folder of the open database in Windows Explorer.\
   Alt+Backslash
-- Play Macro\
-  Play the macro you recorded or loaded last.\
-  Alt+Shift+F12
-- Record Macro\
-  Start recording a macro of record moves, or stop and save it, or stop one that is playing.\
-  Control+Shift+F9
 - Show in FileDir\
   Show the open database's file, selected in its folder, in FileDir.\
   Control+Shift+Backslash
@@ -575,6 +575,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Say Position
 - Alt+Enter\
   Record Properties
+- Alt+I\
+  Image Actions
 - Alt+J\
   Read the records in view that Jump finds, from the first, every shown column.\
   Read Jump Matches
@@ -657,6 +659,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Alt+Shift+L\
   Read the current column's values in the marked records, from the first.\
   Read Lean Marked
+- Alt+Shift+M\
+  Record, play or save a macro of record moves, or stop one that is recording or playing.\
+  Macro Actions
 - Alt+Shift+N\
   Edit Notes
 - Alt+Shift+O\
@@ -865,9 +870,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Exit DbDo
 - Alt+Shift+F1\
   ReadMe
-- Alt+Shift+F12\
-  Play the macro you recorded or loaded last.\
-  Play Macro
 - Alt+Shift+F3\
   Read the marked records in view that Find with Regex finds, from the first, every shown column.\
   Read Regex Matches Marked
@@ -900,9 +902,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - Control+Shift+F4\
   Close every window except the current one.\
   Close All but Current Window
-- Control+Shift+F9\
-  Start recording a macro of record moves, or stop and save it, or stop one that is playing.\
-  Record Macro
 - F1\
   Open the documentation in the default browser.\
   Documentation
@@ -1176,6 +1175,8 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - History of Changes\
   Open the history of changes in the default browser.\
   Control+Shift+F1
+- Image Actions\
+  Alt+I
 - Import Data\
   Bring one table of a file -- a worksheet, a table of another database, a CSV, Markdown, JSON or Inix file -- into this database, as a new table or merged into the table in this window.\
   Control+Shift+I
@@ -1192,6 +1193,9 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
 - List Bookmarks\
   Show saved bookmarks in a listbox; navigate to the selected one.\
   Alt+Shift+B
+- Macro Actions\
+  Record, play or save a macro of record moves, or stop one that is recording or playing.\
+  Alt+Shift+M
 - Mail Record\
   Control+M
 - Mark All\
@@ -1233,9 +1237,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Alt+O
 - Pick Value\
   Control+F2
-- Play Macro\
-  Play the macro you recorded or loaded last.\
-  Alt+Shift+F12
 - Play Media\
   Play the current record's stream address in the Homer Player; with records marked, play all of them.\
   Control+P
@@ -1299,9 +1300,6 @@ Shift and a letter asks. Nothing here changes anything; each answers a question 
   Alt+Shift+F1
 - Recent Databases\
   Alt+R
-- Record Macro\
-  Start recording a macro of record moves, or stop and save it, or stop one that is playing.\
-  Control+Shift+F9
 - Record Playback\
   Control+Shift+P
 - Record Properties\

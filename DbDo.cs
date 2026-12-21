@@ -16362,6 +16362,9 @@ namespace DbDo
             // saves the user from having to navigate to the url cell
             // first.
             miRecOpenUrl     = addItem(miEdit, "Open url",   "Open url",            Keys.Control | Keys.Shift | Keys.U, recOpenUrlClicked);
+            // IMAGE ACTIONS ON ALT+I (21 December 2026): I for the image field, which the command's name echoes. One key,
+            // a button dialog, as Macro Actions: Describe Image, Open Image, Copy Image url. See recImageActionsClicked.
+            addItem(miEdit, "&Image Actions...", "Image Actions", Keys.Alt | Keys.I, recImageActionsClicked);
             // THE SUITE'S CLIPBOARD FAMILY (kit SuiteCommands, 19 October 2026): the same
             // three commands, keys and code as in EdSharp and FileDir.
             addItem(miEdit, "Save Clipboard...",   "Save Clipboard",   Keys.Control | Keys.OemQuotes,              editSaveClipboard);
@@ -16921,14 +16924,16 @@ namespace DbDo
             // edit, as in EdSharp, whose View Script is now Edit Script too. Alt+Shift+S is free.
             miMiscEditScript       = addItem(miTools, "Edit Script...",                        "Edit Script",       Keys.Alt | Keys.Shift | Keys.V,     miscEditScriptClicked);
             miMiscOpenScriptFolder = addItem(miTools, "Open Script &Folder",                   "Open Script Folder", Keys.None,                          miscOpenScriptFolderClicked);
-            // MACROS (15 November 2026, kit 1.231.0): the handlers are in DbDoMacros.cs. Function keys, so no access
-            // letter on the first two.
-            // RECORD MACRO ON CONTROL+SHIFT+F9 (15 November 2026, the keyboard audit's A10, agreed by Claude and ChatGPT):
-            // EdSharp's Go to Environment holds Control+Shift+F12, and a suite command needs one key in every app.
-            // Control+Shift+F9 is claimed by no Homer app, Windows or screen reader. Play Macro stays on Alt+Shift+F12.
-            addItem(miTools, "Record Macro",                        "Record Macro",       Keys.Control | Keys.Shift | Keys.F9, macroRecordClicked);
-            addItem(miTools, "Play Macro",                          "Play Macro",         Keys.Alt | Keys.Shift | Keys.F12,     macroPlayClicked);
-            addItem(miTools, "Save &Macro...",                      "Save Macro",         Keys.None,                          macroSaveClicked);
+            // MACROS (15 November 2026, kit 1.231.0): the handlers are in DbDoMacros.cs.
+            // ONE MACRO KEY, M FOR MACRO (21 December 2026, Jamal: "I do not infer an association between the key
+            // bindings and the associated commands"). Control+Shift+F9 and Alt+Shift+F12 told nothing about macros. Every
+            // M key but Alt+Shift+M is taken across the suite, so Macro Actions takes it: a button dialog of Record This
+            // View, Record Any View, Play Macro and Save Macro (R, A, P, S), and while a macro records or plays, the same
+            // key stops it. Record, Play and Save stay on the menu, unbound, for anyone who wants them directly.
+            addItem(miTools, "&Macro Actions...",                   "Macro Actions",      Keys.Alt | Keys.Shift | Keys.M,     macroActionsClicked);
+            addItem(miTools, "Record Macro...",                     "Record Macro",       Keys.None,                          macroRecordClicked);
+            addItem(miTools, "Play Macro",                          "Play Macro",         Keys.None,                          macroPlayClicked);
+            addItem(miTools, "Save Macro...",                       "Save Macro",         Keys.None,                          macroSaveClicked);
             // PACK AND UNPACK (5 November 2026): a database's companion files go into it, so the .db alone is the package.
             addItem(miTools, "&Pack Files into Database...",   "Pack Files into Database",   Keys.None, toolsPackFilesClicked);
             addItem(miTools, "&Unpack Files from Database...", "Unpack Files from Database", Keys.None, toolsUnpackFilesClicked);
@@ -17396,6 +17401,7 @@ namespace DbDo
             add("Sqlean Console",     "Open the bundled sqlean.exe shell in its own console window on the current database",
                 "Control+Shift+GraveAccent. The full SQLite / SQLean command shell -- .tables, .schema, .dump, .import, REGEXP, median(), and the rest. Opens the current database read-only so it cannot contend with DbDo's writer; with no database open it starts on an in-memory database. The bundled sqlean.exe must sit beside DbDo.exe.");
             add("Exit-Console",       "Close the dot prompt and return to the GUI", "");
+            add("Macro Actions",      "Record, play or save a macro of record moves, or stop one that is recording or playing", "");
             add("Record Macro",       "Start recording a macro of record moves, or stop and save it, or stop one that is playing", "");
             add("Play Macro",         "Play the macro you recorded or loaded last", "");
             add("Save Macro",         "Save the macro you recorded or loaded last in the Scripts folder", "");
@@ -29431,11 +29437,23 @@ namespace DbDo
                 // distinct from url, the page about it). When the table has an image field with a web address, the picture
                 // goes inside the page's first heading, before the title, with empty alt text: the title beside it already
                 // names what it shows, so a screen reader hears the heading once (WCAG technique H2's reasoning).
-                string sImage = "";
-                try { if (db.getFieldNames().Contains("image")) sImage = (db.getFieldValue("image") ?? "").Trim(); } catch { }
-                string sPicture = System.Text.RegularExpressions.Regex.IsMatch(sImage, @"^https?://\S+$") ? "![](" + sImage + ") " : "";
-                if (sPicture.Length > 0) DbDoLog.write("Browse HTML: the record's image shown at the top, " + sImage);
-                File.WriteAllText(sMd, "# " + sPicture + sTitle + "\r\n\r\n" + sMarkdown, new UTF8Encoding(true));
+                string sImage = "", sAlt = "", sCredit = "";
+                try
+                {
+                    List<string> lNames = db.getFieldNames();
+                    if (lNames.Contains("image")) sImage = (db.getFieldValue("image") ?? "").Trim();
+                    // THE PICTURE'S OWN WORDS (21 December 2026): image_summary becomes its alt text, and image_details --
+                    // the long description and the credit its license asks for -- follows the heading. The alt text is
+                    // kept off the heading's link text only when there is none, so the heading is still heard once.
+                    if (lNames.Contains("image_summary")) sAlt = (db.getFieldValue("image_summary") ?? "").Trim().Replace("[", "(").Replace("]", ")");
+                    if (lNames.Contains("image_details")) sCredit = Homer.Picture.imageDetailsMarkdown(db.getFieldValue("image_details") ?? "").Trim();
+                }
+                catch { }
+                bool bPicture = System.Text.RegularExpressions.Regex.IsMatch(sImage, @"^https?://\S+$");
+                string sPicture = bPicture ? "![" + sAlt + "](" + sImage + ") " : "";
+                if (bPicture) DbDoLog.write("Browse HTML: the record's image shown at the top, " + sImage + (sAlt.Length > 0 ? ", with alt text" : ""));
+                string sAbout = bPicture && sCredit.Length > 0 ? sCredit + "\r\n\r\n" : "";
+                File.WriteAllText(sMd, "# " + sPicture + sTitle + "\r\n\r\n" + sAbout + sMarkdown, new UTF8Encoding(true));
                 string sError;
                 if (!Homer.Conversion.convertAny(sMd, sHtm, out sError) || !File.Exists(sHtm))
                 {
@@ -33996,6 +34014,105 @@ namespace DbDo
             {
                 ErrorDialog.show(this, "Open url", "Could not open " + sField + ": " + ex.Message);
             }
+        }
+
+        // --- Image Actions (Alt+I) ---
+        // WHY (21 December 2026, Jamal: "opening it in available viewer, defaulting to the Windows default for that image
+        // type; copying the url of the image to the Windows clipboard; describing the image via local AI available, if we
+        // could not get such info from the publisher of the image"). I for image, the optional field it acts on, as
+        // Control+P plays a record's media, Control+Shift+H browses its Markdown and Control+Shift+U opens its url. One
+        // key opens a button dialog, as Macro Actions (Alt+Shift+M) does:
+        //   D  Describe Image  -- the publisher's description, else the picture's own, else a local vision model's
+        //                         (the kit's Picture.describeImageAt), shown read-only with whose words they are;
+        //   O  Open Image      -- downloaded to the work folder and opened in Windows' viewer for its type;
+        //   C  Copy Image url  -- the address on the clipboard.
+        // Marked or Current, as every command that can act on several records: marked records' addresses are copied one
+        // to a line, opened one by one (more than ten asks first), and described one after another in one window.
+        private void recImageActionsClicked(object sender, EventArgs evArgs)
+        {
+            if (db == null || !db.hasRecordset() || db.recordCount == 0) { Say.say("No record selected"); return; }
+            List<string> lImageFields = new List<string>();
+            foreach (string sOne in db.getFieldNames()) if (string.Equals(sOne, "image", StringComparison.OrdinalIgnoreCase)) lImageFields.Add(sOne);
+            if (lImageFields.Count == 0) { Say.say("This table has no image field"); return; }
+            string sField = lImageFields[0];
+            string sChoice;
+            using (LbcDialog lbcDialog = new LbcDialog("Image Actions", this))
+            {
+                lbcDialog.addLabel("Describe the picture, open it in Windows' viewer for its type, or copy its web address.");
+                sChoice = lbcDialog.runWithButtons(new string[] { "&Describe Image", "&Open Image", "&Copy Image url", "Cancel" });
+            }
+            if (sChoice != "Describe Image" && sChoice != "Open Image" && sChoice != "Copy Image url") return;
+            List<int> lScope = scopePositions(sChoice);
+            if (lScope == null) return;
+            List<KeyValuePair<int, string>> lImages = new List<KeyValuePair<int, string>>();
+            // THE WORDS BESIDE THE PICTURE (21 December 2026): image_summary and image_details, when the table has them
+            // and the record fills them, are the answer Describe Image gives first, before asking anyone.
+            Dictionary<int, string> dKept = new Dictionary<int, string>();
+            List<string> lNames = db.getFieldNames();
+            bool bSummary = lNames.Contains("image_summary"), bDetails = lNames.Contains("image_details");
+            forEachPosition(lScope, delegate
+            {
+                string sUrl = (sourceValue(sField) ?? "").Trim();
+                if (!System.Text.RegularExpressions.Regex.IsMatch(sUrl, @"^https?://\S+$")) return;
+                lImages.Add(new KeyValuePair<int, string>(db.absolutePosition, sUrl));
+                string sSummary = bSummary ? (sourceValue("image_summary") ?? "").Trim() : "";
+                // image_details is inix (description, author, license, license_url, source, source_url); the kit reads it.
+                string sDetails = bDetails ? Homer.Picture.imageDetailsText(sourceValue("image_details") ?? "") : "";
+                string sKept = sDetails.Length == 0 ? sSummary : (sSummary.Length == 0 || sDetails.StartsWith(sSummary, StringComparison.Ordinal) ? sDetails : sSummary + "\r\n\r\n" + sDetails);
+                if (sKept.Length > 0) dKept[db.absolutePosition] = sKept;
+            });
+            DbDoLog.write("Image Actions: " + sChoice + ", " + lImages.Count + " of " + lScope.Count + " records with a picture");
+            if (lImages.Count == 0) { Say.say(lScope.Count == 1 ? "No picture in this record" : "No picture in the marked records"); return; }
+            if (sChoice == "Copy Image url")
+            {
+                List<string> lUrls = new List<string>();
+                foreach (KeyValuePair<int, string> kv in lImages) lUrls.Add(kv.Value);
+                try { Clipboard.SetText(string.Join("\r\n", lUrls.ToArray())); Say.say(lUrls.Count == 1 ? "Copied image url" : "Copied " + lUrls.Count + " image urls"); }
+                catch (Exception ex) { ErrorDialog.show(this, "Image Actions", "Could not copy: " + ex.Message); }
+                return;
+            }
+            string sWork = Path.Combine(Homer.Paths.work(), "images");
+            if (sChoice == "Open Image")
+            {
+                if (lImages.Count > 10 && LbcMessage.show(this, "Open " + lImages.Count + " pictures, one for each marked record?", "Image Actions",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                int iOpened = 0;
+                Say.say("Opening");
+                foreach (KeyValuePair<int, string> kv in lImages)
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(sWork);
+                        string sPath = Homer.Web.download(kv.Value, sWork, "image");
+                        if (string.IsNullOrEmpty(sPath) || !File.Exists(sPath)) throw new IOException("nothing was downloaded");
+                        System.Diagnostics.Process.Start(sPath);
+                        iOpened++;
+                    }
+                    catch (Exception exOne) { DbDoLog.write("Image Actions: open " + kv.Value + ": " + exOne.Message); }
+                }
+                if (iOpened == 0) ErrorDialog.show(this, "Image Actions", "The picture could not be opened. Open url (Control+Shift+U) opens it in the web browser.");
+                else if (iOpened > 1) Say.say("Opened " + iOpened + " pictures");
+                return;
+            }
+            // Describe Image: the work goes on while DbDo says what it is doing, since a local model can take a while.
+            Say.say(lImages.Count == 1 ? "Describing" : "Describing " + lImages.Count + " pictures");
+            StringBuilder sbText = new StringBuilder();
+            int iDone = 0;
+            foreach (KeyValuePair<int, string> kv in lImages)
+            {
+                string sText, sSource, sError;
+                Application.DoEvents();
+                bool bOk;
+                if (dKept.TryGetValue(kv.Key, out sText)) { bOk = true; sSource = "this database"; sError = ""; }
+                else bOk = Homer.Picture.describeImageAt(kv.Value, sWork, out sText, out sSource, out sError);
+                DbDoLog.write("Image Actions: describe " + kv.Value + ": " + (bOk ? "from " + sSource : "failed, " + sError));
+                if (lImages.Count > 1) sbText.Append("Record ").Append(kv.Key).Append("\r\n");
+                if (bOk) sbText.Append(sText).Append("\r\n(From ").Append(sSource).Append(".)\r\n\r\n");
+                else sbText.Append("No description: ").Append(sError).Append(".\r\n\r\n");
+                iDone++;
+                if (lImages.Count > 1 && iDone < lImages.Count) Say.say(iDone * 100 / lImages.Count + "%");
+            }
+            HelpDialog.show(this, "Image Description", sbText.ToString().TrimEnd());
         }
 
         // --- Pick Value (Control+F2) ---

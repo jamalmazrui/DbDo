@@ -945,6 +945,13 @@ def checkDatabase(sRoot, oDb):
                 fail(sRoot, sTable + ".image is declared " + (r[2] or "with no type") + "; a picture's address is TEXTURL")
             elif r[1].lower() in ("cover_url", "cover", "picture", "photo", "logo", "thumbnail", "image_url"):
                 fail(sRoot, sTable + "." + r[1] + " looks like a picture's address; DbDo's name for that field is image, TEXTURL")
+        # ITS TWO OPTIONAL COMPANIONS (21 December 2026): the words about the picture sit beside it, never inside it --
+        # image_summary TEXTLINE, the alt text, and image_details TEXTINIX, the long description and credit as inix keys.
+        dTypes = dict((r[1].lower(), (r[2] or "").upper()) for r in oDb.execute("PRAGMA table_info(" + quoted(sTable) + ")").fetchall())
+        for sCompanion, sType in (("image_summary", "TEXTLINE"), ("image_details", "TEXTINIX")):
+            if sCompanion not in dTypes: continue
+            if "image" not in dTypes: fail(sRoot, sTable + "." + sCompanion + " has no image field to describe")
+            elif dTypes[sCompanion] != sType: fail(sRoot, sTable + "." + sCompanion + " is declared " + (dTypes[sCompanion] or "with no type") + "; it should be " + sType)
     for sTable in tables(oDb):
         if primeRule.barSeparated(oDb, sTable):
             fail(sRoot, sTable + ": look or prime joins its parts with a vertical bar, so DbDo would rebuild it at the first open; --repair makes it char(31)")

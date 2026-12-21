@@ -176,7 +176,20 @@ Some tables also have an **image** field (TEXTURL): the web address of one pictu
 - **url** is standard. It is the web page most about the record, such as its home page or Wikipedia article, and it is for reading.
 - **image** is optional. It is the address of a picture of the record, and it is for looking at, by you or a sighted friend.
 
-Both open with **Open url** (Control+Shift+U): when a record has both, the list asks which, so the picture opens in your browser. **Browse HTML** (Control+Shift+H) shows the picture at the top of the record's page. A Markdown report can show it beside the record's title. The field's description (Shift+F1) says what the picture shows. Pictures in the template databases come from sources that allow showing them, such as Open Library's covers and Wikimedia Commons.
+A table with an image field may also have two fields right after it that hold words about the picture:
+
+- **image_summary** is its alt text, one line saying what the picture shows.
+- **image_details** holds its long description, who made it, its license and where it comes from, since many free pictures ask for that credit wherever they are shown. It is kept in inix, one fact to a line, such as `author=` and `license=`, so DbDo can show each fact where it fits.
+
+The award databases fill both from Wikimedia Commons, the home of their pictures.
+
+**Image Actions** (Alt+I), I for image, opens a short list of buttons for the record's picture, or the marked records' pictures:
+
+- **Describe Image** (D) shows a description in a read-only box, and says whose words they are. It reads image_summary and image_details first; when they are empty, it asks the picture's publisher, such as the uploader's description on Wikimedia Commons; then any description written into the picture file itself; and only then a vision model on your computer, through Ollama, so nothing is sent away. Describing with a model can take a while.
+- **Open Image** (O) opens the picture in Windows' own viewer for its type.
+- **Copy Image url** (C) puts the picture's web address on the clipboard, one to a line for marked records.
+
+**Open url** (Control+Shift+U) also lists the image field, so the picture can open in your browser. **Browse HTML** (Control+Shift+H) shows the picture at the top of the record's page, with image_summary as its alt text and image_details just after the title. A Markdown report can show it beside the record's title. The field's description (Shift+F1) says what the picture shows. Pictures in the template databases come from sources that allow showing them, such as Open Library's covers and Wikimedia Commons.
 
 #### Defs and maps
 
@@ -1112,11 +1125,13 @@ A .js script can also drive the window it runs in. **frm.showTable("albums")** o
 
 A **macro** repeats a sequence of moves you made, without writing a script. In this first version a macro holds the record moves: **First Record**, **Last Record**, **Next Record** and **Previous Record** on the Navigate menu, and **Go to Record** (Control+G) with a row number.
 
-1. **Record Macro** (Control+Shift+F9, on the Tools menu) asks where the macro may play. **This View** keeps it to this database, table, filter and order; **Any View** lets it play on any table with records.
-2. Make your moves from the Navigate menu, or with Go to Record and a row number. DbDo says each one as usual.
-3. Press **Record Macro** (Control+Shift+F9) again to stop. DbDo says how many steps it recorded and asks for a name, which becomes the macro's file name in the Scripts folder. If you cancel, **Save Macro** (Tools menu, M) saves it later.
+One key does it all: **Macro Actions** (Alt+Shift+M, on the Tools menu), M for Macro. It opens a short list of buttons, each with its own letter.
 
-**Play Macro** (Alt+Shift+F12) plays the macro you recorded or loaded last, in the window you are in. A saved macro is also listed by **Invoke Script** (Alt+V), beside your scripts; choosing it plays it. Press Control+Shift+F9 while a macro plays to stop it.
+1. Press Alt+Shift+M, then **R** for **Record This View**, which keeps the macro to this database, table, filter and order, or **A** for **Record Any View**, which lets it play on any table with records.
+2. Make your moves from the Navigate menu, or with Go to Record and a row number. DbDo says each one as usual.
+3. Press Alt+Shift+M again to stop. DbDo says how many steps it recorded and asks for a name, which becomes the macro's file name in the Scripts folder. If you cancel, Alt+Shift+M and **S** for **Save Macro** saves it later.
+
+To play the macro you recorded or loaded last, press Alt+Shift+M and **P** for **Play Macro**. It plays in the window you are in. Press Alt+Shift+M while it plays to stop it. A saved macro is also listed by **Invoke Script** (Alt+V), beside your scripts; choosing it plays it. **Record Macro**, **Play Macro** and **Save Macro** are also on the Tools menu by themselves, without keys.
 
 **What makes a recording incomplete.** Only moves a macro can repeat are recorded. If you use another command while recording, press an arrow, Home, End or Page key in the grid, type a letter to jump to a row, or give Go to Record a percent, a relative amount or text, DbDo says so at once, and the recording will not play. Say commands are fine: they only listen. Cancelling Go to Record's prompt records nothing and keeps the recording complete.
 
@@ -1475,7 +1490,7 @@ When DbDo starts, it checks the web for a newer version. A few seconds after the
 | notes | TEXTMARKDOWN | free-form Markdown note | Shift+N |
 | tags | TEXTMEMO | keywords | Shift+T |
 | url | TEXTURL | associated link | Shift+U |
-| image (optional) | TEXTURL | a picture of the record, in some tables only; Control+Shift+U opens it | none |
+| image (optional) | TEXTURL | a picture of the record, in some tables only; Alt+I describes, opens or copies it | none |
 | look | derived | display label for the record | Shift+L |
 | prime | derived | prime human-facing identity | Shift+P |
 

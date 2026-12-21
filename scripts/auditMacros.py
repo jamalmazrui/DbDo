@@ -30,7 +30,7 @@ THE CODE RULES, each a pass or a fail with its evidence:
   5. host cases         the host's validate, expect and execute each have a case for every command.
   6. one choke point    addItem's click runs every command through runWithMacro; the window starts the recorder
                         (initializeMacros) and stops a playing macro before it closes (cancelMacroBeforeClose).
-  7. the menu           Record Macro, Play Macro and Save Macro are on the Tools menu, with their keys, and each has
+  7. the menu           Macro Actions (Alt+Shift+M), Record Macro, Play Macro and Save Macro are on the Tools menu, with their keys, and each has
                         a description in configs\DbDo.inix.
   8. the build          build.cmd compiles DbDoMacros.cs in both compile lines, takes Macro.cs from the kit, needs a
                         kit with the engine's audit, and runs the kit's macro test first; RepoFiles.txt names
@@ -163,13 +163,13 @@ def checkCode():
     finding("one choke point", not lsChoke, "addItem runs every command through runWithMacro; the window starts the recorder and stops playback before closing" if not lsChoke else "; ".join(lsChoke))
     # 7. the menu and descriptions
     lsMenu = []
-    dWanted = {"Record Macro": "Keys.Control | Keys.Shift | Keys.F9", "Play Macro": "Keys.Alt | Keys.Shift | Keys.F12", "Save Macro": "Keys.None"}
+    dWanted = {"Macro Actions": "Keys.Alt | Keys.Shift | Keys.M", "Record Macro": "Keys.None", "Play Macro": "Keys.None", "Save Macro": "Keys.None"}
     for sCommand, sKeys in dWanted.items():
         if not re.search(r'addItem\(miTools,\s*"[^"]*",\s*"' + sCommand + r'",\s*' + re.escape(sKeys) + r"\s*,", sDbDo): lsMenu.append("%s is not on the Tools menu with %s" % (sCommand, sKeys))
     sInix = readText(os.path.join(sRoot, "configs", "DbDo.inix"))
     for sCommand in dWanted:
         if not re.search(r"(?m)^" + sCommand + r"=[^,\n]+,\s*\S", sInix): lsMenu.append("configs\\DbDo.inix has no description for " + sCommand)
-    finding("the menu", not lsMenu, "Record Macro, Play Macro and Save Macro are on the Tools menu with their keys and described" if not lsMenu else "; ".join(lsMenu))
+    finding("the menu", not lsMenu, "Macro Actions (Alt+Shift+M), Record Macro, Play Macro and Save Macro are on the Tools menu with their keys and described" if not lsMenu else "; ".join(lsMenu))
     # 8. the build
     sBuild = readText(os.path.join(sRoot, "build.cmd"))
     lsBuild = []
@@ -184,7 +184,7 @@ def checkCode():
     finding("the build", not lsBuild, "both compile lines take DbDoMacros.cs, Macro.cs comes from a kit of 1.231.0 or later, its test runs first, and RepoFiles.txt keeps the macro files" if not lsBuild else "; ".join(lsBuild))
     # 9. the guide
     sGuide = readText(os.path.join(sRoot, "help", "DbDo.md"))
-    lsGuide = [s for s in ("Record Macro", "Play Macro", "Save Macro", "Control+Shift+F9", "Alt+Shift+F12") if s not in sGuide]
+    lsGuide = [s for s in ("Macro Actions", "Record Macro", "Play Macro", "Save Macro", "Alt+Shift+M") if s not in sGuide]
     finding("the guide", not lsGuide, "help\\DbDo.md explains recording, playing and saving" if not lsGuide else "help\\DbDo.md does not mention " + ", ".join(lsGuide))
 
 

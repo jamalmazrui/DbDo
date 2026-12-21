@@ -192,7 +192,7 @@ rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, i
 rem 1.452.0 (11 December 2026): ReportTemplate.lsProblems, the failed {{js}} expressions Run Report counts, and the
 rem   report tidying that keeps hard line breaks and fenced code.
 rem 1.456.0 (12 December 2026): Control+F2 opens a pick box, beside F4 and Alt+DownArrow, as Edit Settings picks in every Homer app.
-set "kitNeeded=1.469.39"
+set "kitNeeded=1.470.10"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
   echo ERROR: DbDo needs HomerDev !kitNeeded! or later, and C:\HomerDev is !homerVer!. >> "!log!"
@@ -300,6 +300,9 @@ set "homerSources=!homerSources! "!homerDev!\exec\CSharp\MediaPlayer.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Mpv.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Ollama.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Paths.cs""
+rem PICTURE (kit 1.470.9, 21 December 2026): Image Actions (Alt+I) describes a record's picture with the publisher's
+rem words first, then the picture's own, then a local vision model's.
+set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Picture.cs""
 rem Schema.cs too (kit 1.94.0): upgrades without loss -- a template's new fields, the edited trigger.
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Schema.cs""
 set "homerSources=!homerSources! "!homerDev!\exec\CSharp\Say.cs""

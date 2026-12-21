@@ -83,7 +83,7 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.12.0"
+sPageVersion = "v1.13.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
@@ -975,32 +975,33 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
     # sPageVersion, raised by hand when the page's form changes; the data's changes show in its counts.
     lsOut = ["---", 'title: "The Best Books of %d"' % iYear,
              'subtitle: "A Directory of %d Books Chosen by Year-End Lists of %d, Ranked by an Open Method"' % (iBooks, iYear),
-             'description: "The books chosen by qualifying year-end best-books lists of %d, ranked by points under written criteria, grouped by kind of book, with indexes by title and by writer."' % iYear,
+             'description: "The books that year-end lists named the best of %d, each with a two-sentence summary, grouped by kind and indexed by title and writer."' % iYear,
              'author: "Jamal Mazrui"', 'date: "December %d"' % iYear, 'version: "%s"' % sPageVersion, "lang: en-US",
              'license: "CC BY-SA 4.0"', 'license_url: "https://creativecommons.org/licenses/by-sa/4.0/"',
              "keywords:", "  - best books of %d" % iYear, "  - book recommendations", "  - year-end book lists", "  - accessible reading guide", "---", "",
              "## Introduction {#introduction}", "",
              "![%s.](images/bookFormats.svg)" % dPagePictures["bookFormats.svg"][0], "",
-             "The Best Books of %d is an accessible guide to the books chosen by year-end best-books lists of %d, ranked by an open method. "
-             "It is prepared by Jamal Mazrui." % (iYear, iYear), "",
-             "The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.", "",
+             "The Best Books of %d gathers in one place the books that newspapers, magazines and the book trade named the best of %d, "
+             "so you can find something worth reading next. It is prepared by Jamal Mazrui." % (iYear, iYear), "",
              coverageText(oDb), "",
-             ("This directory was published in December %d. Books are grouped by kind, the kinds in alphabetical order, and ranked within each kind, highest first. "
-              "Each book's heading is its title and any subtitle, and it links to the book's editions on Amazon. The paragraph under it says what the book is about: " % iYear)
-             + summaryWording() + " "
-             "Its details follow in alphabetical order; **Interviews** links to talks with the author about the book, each marked audio, video or text. Illustrated books and comics may rely on pictures. "
-             "Appendixes list every book by title and every writer by surname; titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case.", "",
-             "Cover pictures, where a book has one, come from [Open Library](https://openlibrary.org/), the Internet Archive's open catalog of books.", "",
-             "Which books the lists chose, and their ranks, are facts about the lists, linked below. This guide's own text and arrangement are available under "
-             "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
+             # THE BOOKS FIRST, THE FORMULA LATER (21 December 2026, Jamal: "a reader is pulled into excruciating detail
+             # about how the calculations were made, when most just want to get on to the resulting book list"). The
+             # Introduction says the method in two sentences and points to How This Guide Was Made, after the books,
+             # where the criteria, The Formula for Ranking Books and the sources keep every word they had.
+             "In short, each book earns points from every qualifying year-end list that chose it, and more for a higher place on that list. "
+             "The full method and every list used are in [How This Guide Was Made](#method), after the books.", "",
+             "Books are grouped by kind and ranked within each kind, highest first, after a top ten each in fiction and nonfiction. "
+             "Each heading is the book's title, linked to its editions on Amazon. Under it, two sentences say what the book is about, "
+             "and a few details follow, among them **Interviews** with the author where one was found. "
+             "Appendixes list every book by title and every writer by surname.", "",
+             "Cover pictures, where a book has one, come from [Open Library](https://openlibrary.org/), the Internet Archive's open catalog of books. "
+             "This guide's own text and arrangement are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
-             "- [Introduction](#introduction)", "- [How Books Were Chosen and Ranked](#method)", "- [The sources](#sources)", "- [The Top Ten in Fiction](#top-fiction)", "- [The Top Ten in Nonfiction](#top-nonfiction)"]
+             "- [Introduction](#introduction)", "- [The Top Ten in Fiction](#top-fiction)", "- [The Top Ten in Nonfiction](#top-nonfiction)"]
     dCount = dict((s, sum(1 for d in lRows if d["genre"] == s)) for s in lsGenres)
     for s in lsGenres: lsOut.append("- [%s (%d)](#%s)" % (s, dCount[s], anchorOf("kind", s)))
-    lsOut += ["- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", "",
-              "## How Books Were Chosen and Ranked {#method}", "", sCriteria % {"year": iYear}, "",
-              "### The sources {#sources}", "", sSourcesMd, "",
-              ]
+    lsOut += ["- [How This Guide Was Made](#method)", "  - [The Formula for Ranking Books](#formula)", "  - [The sources](#sources)",
+              "- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", ""]
     # NO MORE-THAN-ONE-SOURCE LIST (19 December 2026, Jamal: "drop the list of books that appeared in at least two
     # sources, which seemed repetitive"). The books at the top were all chosen by more than one source, so it mostly
     # repeated them; the source count stays in each book's Points line, and On-Both-Publications finds them in the database.
@@ -1057,6 +1058,19 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
             # hard line break that Pandoc and GitHub both read, so each field is still a line of its own.
             lsLines = ["**%s:** %s" % (sLabel, sValue) for sLabel, sValue in sorted(lFields, key=lambda t: t[0].lower()) if sValue]
             lsOut += [s + "\\" for s in lsLines[:-1]] + lsLines[-1:] + [""]
+    # HOW THIS GUIDE WAS MADE, AFTER THE BOOKS (21 December 2026): the same criteria as the round-up report, word for word,
+    # with "How books are ranked" titled The Formula for Ranking Books here, as Jamal named it.
+    sMethod = (sCriteria % {"year": iYear}).replace("### How books are ranked", "### The Formula for Ranking Books {#formula}")
+    lsOut += ["## How This Guide Was Made {#method}", "",
+              "This directory was published in December %d. Its rankings summarize the sources below, not every book's literary merit or popularity, "
+              "and no guide covers every publication; the note on each source gives its coverage. Which books the lists chose, and their ranks, "
+              "are facts about the lists, linked below." % iYear, "",
+              "The paragraph under each book's heading says what the book is about: " + summaryWording() + " "
+              "Its details follow in alphabetical order; **Interviews** links to talks with the author about the book, each marked audio, video or text. "
+              "Illustrated books and comics may rely on pictures. In the appendixes, titles ignore a leading \"A\", \"An\" or \"The\", and all sorting ignores case.", "",
+              sMethod, "",
+              "### The sources {#sources}", "", sSourcesMd, "",
+              "[Back to the table of contents](#contents)", ""]
     lsOut += ["## Appendix A: Books by Title {#appendix-a}", ""]
     for d in sorted(lRows, key=lambda d: titleKey(d["title"])):
         lsOut.append("- [%s](#%s), by %s" % (d["title"], anchorOf("book", d["title"]), d["author"]))

@@ -258,6 +258,17 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a href="#december-2026-dawn-words-beside-each-picture"
+id="toc-december-2026-dawn-words-beside-each-picture">21 December 2026,
+dawn – words beside each picture</a></li>
+<li><a href="#december-2026-near-dawn-image-actions-on-alti"
+id="toc-december-2026-near-dawn-image-actions-on-alti">21 December 2026,
+near dawn – Image Actions on Alt+I</a></li>
+<li><a
+href="#december-2026-after-midnight-one-macro-key-and-the-books-first"
+id="toc-december-2026-after-midnight-one-macro-key-and-the-books-first">21
+December 2026, after midnight – one macro key, and the books
+first</a></li>
 <li><a href="#december-2026-the-library-page-says-less-about-downloads"
 id="toc-december-2026-the-library-page-says-less-about-downloads">21
 December 2026 – the library page says less about downloads</a></li>
@@ -1652,6 +1663,56 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2 id="december-2026-dawn-words-beside-each-picture">21 December 2026,
+dawn – words beside each picture</h2>
+<ul>
+<li><strong>image_summary and image_details.</strong> The image field
+stays a plain web address. Two optional fields right after it hold the
+words: image_summary (TEXTLINE), the one-line alt text, and
+image_details (TEXTINIX), the long description, author, license and
+source as inix keys (description, author, license, license_url, source,
+source_url): key/value facts, and a second Markdown field would have
+made Browse HTML and Hear Text ask which field to use. The addImages
+build step adds them to every table it gives pictures, and fills them
+from Wikimedia Commons’ own record of each file, 50 files to a request,
+kept in data.json and never written over a person’s words.</li>
+<li><strong>Describe Image reads them first,</strong> and says the words
+come from this database; only when they are empty does it ask the
+publisher, the picture file and the local model. <strong>Browse
+HTML</strong> puts image_summary in the picture’s alt text and
+image_details after the title. The template check requires the two
+fields’ types and refuses either without an image field (kit
+1.470.10).</li>
+</ul>
+<h2 id="december-2026-near-dawn-image-actions-on-alti">21 December 2026,
+near dawn – Image Actions on Alt+I</h2>
+<ul>
+<li><strong>Image Actions</strong> (Alt+I), I for the image field, opens
+a short list of buttons: <strong>Describe Image</strong> shows a
+description and says whose words they are, the picture’s publisher first
+(such as Wikimedia Commons), then the picture’s own, then a vision model
+on this computer; <strong>Open Image</strong> opens it in Windows’
+viewer for its type; <strong>Copy Image url</strong> copies its address.
+It acts on the current record or the marked ones. The image field’s
+description and the guide say so (kit 1.470.9).</li>
+</ul>
+<h2
+id="december-2026-after-midnight-one-macro-key-and-the-books-first">21
+December 2026, after midnight – one macro key, and the books first</h2>
+<ul>
+<li><strong>Macro Actions on Alt+Shift+M, M for Macro.</strong>
+Control+Shift+F9 and Alt+Shift+F12 said nothing about macros.
+Alt+Shift+M now opens a short list of buttons: R records in this view, A
+records in any view, P plays the last macro, S saves it. While a macro
+records or plays, Alt+Shift+M stops it. Record Macro, Play Macro and
+Save Macro stay on the Tools menu without keys. The guide and the macro
+audit follow (kit 1.470.8).</li>
+<li><strong>BestBooks2026 1.13: the books come first.</strong> The
+Introduction now says how books are ranked in two sentences and goes
+straight to the lists. Every detail of the method moved after the books,
+under How This Guide Was Made, where the ranking rules are now The
+Formula for Ranking Books. The page’s tagline is shorter too.</li>
+</ul>
 <h2 id="december-2026-the-library-page-says-less-about-downloads">21
 December 2026 – the library page says less about downloads</h2>
 <ul>

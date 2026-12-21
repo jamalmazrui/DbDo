@@ -138,7 +138,7 @@ namespace DbDo
 
         private static bool isMacroControl(string sCommand)
         {
-            return sCommand == "Record Macro" || sCommand == "Play Macro" || sCommand == "Save Macro";
+            return sCommand == "Macro Actions" || sCommand == "Record Macro" || sCommand == "Play Macro" || sCommand == "Save Macro";
         }
 
         private static bool macroObservational(string sCommand)
@@ -158,7 +158,7 @@ namespace DbDo
             bool bRoot = iMacroDepth == 0;
             if (macroSession != null && macroSession.bPlaying && !isMacroControl(sCommand) && !macroObservational(sCommand))
             {
-                Say.sayForced("A macro is playing. Record Macro stops it.");
+                Say.sayForced("A macro is playing. Alt+Shift+M stops it.");
                 DbDoLog.write("macro: refused " + sCommand + " during playback");
                 return false;
             }
@@ -273,12 +273,43 @@ namespace DbDo
                     sChoice = lbcDialog.runWithButtons(new string[] { "This View", "Any View", "Cancel" });
                 }
                 if (sChoice != "This View" && sChoice != "Any View") return false;
-                macroSession.start(sChoice == "Any View");
-                bMacroGapSaid = false;
-                Say.sayForced("Recording a macro. Press Control+Shift+F9 to stop.");
-                return true;
+                return startMacroRecording(sChoice == "Any View");
             }
             catch (Exception exError) { return reportMacroError(exError); }
+        }
+
+        private bool startMacroRecording(bool bAnyView)
+        {
+            macroSession.start(bAnyView);
+            bMacroGapSaid = false;
+            Say.sayForced("Recording a macro. Press Alt+Shift+M to stop.");
+            return true;
+        }
+
+        // MACRO ACTIONS (Alt+Shift+M, 21 December 2026): M for Macro, then the button's letter -- R to record in this
+        // view, A in any view, P to play, S to save. While a macro records or plays, the key stops it, with no dialog.
+        private async void macroActionsClicked(object oSender, EventArgs evArgs)
+        {
+            bool bHave;
+            string sChoice;
+            try
+            {
+                if (macroSession.bPlaying || macroSession.bRecording) { toggleMacroRecording(); return; }
+                bHave = macroSession.iCount > 0;
+                using (LbcDialog lbcDialog = new LbcDialog("Macro Actions", this))
+                {
+                    lbcDialog.addLabel(bHave
+                        ? "Record a new macro, or play or save " + macroSession.sName + ", the one recorded or loaded last. This View plays only on this table with this filter and order; Any View plays on any table."
+                        : "A macro records First, Last, Next and Previous Record, and Go to Record with a row number. This View plays only on this table with this filter and order; Any View plays on any table.");
+                    sChoice = lbcDialog.runWithButtons(bHave
+                        ? new string[] { "&Record This View", "Record &Any View", "&Play Macro", "&Save Macro", "Cancel" }
+                        : new string[] { "&Record This View", "Record &Any View", "Cancel" });
+                }
+                if (sChoice == "Record This View" || sChoice == "Record Any View") startMacroRecording(sChoice == "Record Any View");
+                else if (sChoice == "Play Macro") await playLastMacroAsync();
+                else if (sChoice == "Save Macro") saveRecordedMacro();
+            }
+            catch (Exception exError) { reportMacroError(exError); }
         }
 
         private bool saveRecordedMacro()

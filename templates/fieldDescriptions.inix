@@ -11,7 +11,9 @@
 [*]
 added = When this record was added; DbDo fills it in.
 edited = When this record was last changed; DbDo updates it on every save.
-image = A picture of this record, such as a cover or a portrait, from a source that allows showing it; Control+Shift+U opens it. Unlike url, the page about the record, it is for looking at.
+image = A picture of this record, such as a cover or a portrait, from a source that allows showing it; Alt+I, Image Actions, describes it, opens it or copies its address. Unlike url, the page about the record, it is for looking at.
+image_details = The picture's long description, who made it, its license and where it comes from, as inix keys; Describe Image (Alt+I, then D) shows it.
+image_summary = The picture's alt text, one line saying what it shows; Describe Image reads it first, and Browse HTML puts it in the picture.
 look = How the record is said in a list, built by DbDo from the table's look fields, which are also the default columns.
 marked = Whether you have marked this record, 1 for marked and 0 for not; Control+Space toggles it.
 notes = Your own notes in sentences, as long as you like; Markdown is welcome.
@@ -283,7 +285,7 @@ name = The ingredient's name.
 cook_minutes = How long the cooking takes, in minutes.
 course = Where it fits in a meal, such as main, side or dessert; Control+F2 offers the choices.
 cuisine = The cooking tradition, such as Italian or Mexican; Control+F2 offers the choices.
-image = The web address of a picture of the dish; Control+Shift+U opens it.
+image = The web address of a picture of the dish; Alt+I, Image Actions, describes it, opens it or copies its address.
 name = The recipe's name.
 prep_minutes = How long the preparation takes, in minutes.
 servings = How many people it serves.

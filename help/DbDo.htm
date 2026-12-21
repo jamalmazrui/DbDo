@@ -765,14 +765,43 @@ reading.</li>
 of the record, and it is for looking at, by you or a sighted
 friend.</li>
 </ul>
-<p>Both open with <strong>Open url</strong> (Control+Shift+U): when a
-record has both, the list asks which, so the picture opens in your
-browser. <strong>Browse HTML</strong> (Control+Shift+H) shows the
-picture at the top of the record’s page. A Markdown report can show it
-beside the record’s title. The field’s description (Shift+F1) says what
-the picture shows. Pictures in the template databases come from sources
-that allow showing them, such as Open Library’s covers and Wikimedia
-Commons.</p>
+<p>A table with an image field may also have two fields right after it
+that hold words about the picture:</p>
+<ul>
+<li><strong>image_summary</strong> is its alt text, one line saying what
+the picture shows.</li>
+<li><strong>image_details</strong> holds its long description, who made
+it, its license and where it comes from, since many free pictures ask
+for that credit wherever they are shown. It is kept in inix, one fact to
+a line, such as <code>author=</code> and <code>license=</code>, so DbDo
+can show each fact where it fits.</li>
+</ul>
+<p>The award databases fill both from Wikimedia Commons, the home of
+their pictures.</p>
+<p><strong>Image Actions</strong> (Alt+I), I for image, opens a short
+list of buttons for the record’s picture, or the marked records’
+pictures:</p>
+<ul>
+<li><strong>Describe Image</strong> (D) shows a description in a
+read-only box, and says whose words they are. It reads image_summary and
+image_details first; when they are empty, it asks the picture’s
+publisher, such as the uploader’s description on Wikimedia Commons; then
+any description written into the picture file itself; and only then a
+vision model on your computer, through Ollama, so nothing is sent away.
+Describing with a model can take a while.</li>
+<li><strong>Open Image</strong> (O) opens the picture in Windows’ own
+viewer for its type.</li>
+<li><strong>Copy Image url</strong> (C) puts the picture’s web address
+on the clipboard, one to a line for marked records.</li>
+</ul>
+<p><strong>Open url</strong> (Control+Shift+U) also lists the image
+field, so the picture can open in your browser. <strong>Browse
+HTML</strong> (Control+Shift+H) shows the picture at the top of the
+record’s page, with image_summary as its alt text and image_details just
+after the title. A Markdown report can show it beside the record’s
+title. The field’s description (Shift+F1) says what the picture shows.
+Pictures in the template databases come from sources that allow showing
+them, such as Open Library’s covers and Wikimedia Commons.</p>
 <h4 id="defs-and-maps">Defs and maps</h4>
 <p>Two optional companion tables let a database describe its own
 vocabulary:</p>
@@ -3036,23 +3065,28 @@ moves: <strong>First Record</strong>, <strong>Last Record</strong>,
 <strong>Next Record</strong> and <strong>Previous Record</strong> on the
 Navigate menu, and <strong>Go to Record</strong> (Control+G) with a row
 number.</p>
+<p>One key does it all: <strong>Macro Actions</strong> (Alt+Shift+M, on
+the Tools menu), M for Macro. It opens a short list of buttons, each
+with its own letter.</p>
 <ol type="1">
-<li><strong>Record Macro</strong> (Control+Shift+F9, on the Tools menu)
-asks where the macro may play. <strong>This View</strong> keeps it to
-this database, table, filter and order; <strong>Any View</strong> lets
-it play on any table with records.</li>
+<li>Press Alt+Shift+M, then <strong>R</strong> for <strong>Record This
+View</strong>, which keeps the macro to this database, table, filter and
+order, or <strong>A</strong> for <strong>Record Any View</strong>, which
+lets it play on any table with records.</li>
 <li>Make your moves from the Navigate menu, or with Go to Record and a
 row number. DbDo says each one as usual.</li>
-<li>Press <strong>Record Macro</strong> (Control+Shift+F9) again to
-stop. DbDo says how many steps it recorded and asks for a name, which
-becomes the macro’s file name in the Scripts folder. If you cancel,
-<strong>Save Macro</strong> (Tools menu, M) saves it later.</li>
+<li>Press Alt+Shift+M again to stop. DbDo says how many steps it
+recorded and asks for a name, which becomes the macro’s file name in the
+Scripts folder. If you cancel, Alt+Shift+M and <strong>S</strong> for
+<strong>Save Macro</strong> saves it later.</li>
 </ol>
-<p><strong>Play Macro</strong> (Alt+Shift+F12) plays the macro you
-recorded or loaded last, in the window you are in. A saved macro is also
-listed by <strong>Invoke Script</strong> (Alt+V), beside your scripts;
-choosing it plays it. Press Control+Shift+F9 while a macro plays to stop
-it.</p>
+<p>To play the macro you recorded or loaded last, press Alt+Shift+M and
+<strong>P</strong> for <strong>Play Macro</strong>. It plays in the
+window you are in. Press Alt+Shift+M while it plays to stop it. A saved
+macro is also listed by <strong>Invoke Script</strong> (Alt+V), beside
+your scripts; choosing it plays it. <strong>Record Macro</strong>,
+<strong>Play Macro</strong> and <strong>Save Macro</strong> are also on
+the Tools menu by themselves, without keys.</p>
 <p><strong>What makes a recording incomplete.</strong> Only moves a
 macro can repeat are recorded. If you use another command while
 recording, press an arrow, Home, End or Page key in the grid, type a
@@ -4244,8 +4278,8 @@ computer is offline, it says nothing.</p>
 <tr>
 <td>image (optional)</td>
 <td>TEXTURL</td>
-<td>a picture of the record, in some tables only; Control+Shift+U opens
-it</td>
+<td>a picture of the record, in some tables only; Alt+I describes, opens
+or copies it</td>
 <td>none</td>
 </tr>
 <tr>

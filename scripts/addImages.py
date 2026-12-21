@@ -16,6 +16,20 @@ it); asks Wikidata, 200 items at a time, about the items not asked lately; and w
 record's image is empty, never over one a builder or a person gave. A record whose item has no picture keeps an
 empty image.
 
+WORDS ABOUT THE PICTURE (21 December 2026, Jamal approved: image stays TEXTURL, the words go beside it). A table with
+an image field also gets two optional companions, kept right after it:
+    image_summary  TEXTLINE      the alt text, one line of at most 250 characters, as the IPTC caption standard caps it;
+    image_details  TEXTINIX      the long description, the picture's author, license and source, as inix keys
+                                 (description, author, license, license_url, source, source_url), since many
+                                 Commons pictures are CC BY-SA and ask for that credit wherever they are shown.
+                                 INIX, NOT MARKDOWN (21 December 2026, Jamal: "inix content is easy to parse"): the
+                                 details are key/value facts, and a second Markdown field would make Browse HTML
+                                 and Hear Text ask which field to use in every table with pictures.
+Both come from Wikimedia Commons' own record of the file (its extmetadata: ImageDescription, ObjectName, Artist,
+LicenseShortName, LicenseUrl), asked 50 files at a time, and are written only where a record's image_summary is
+empty, never over words a builder or a person gave. DbDo's Describe Image (Alt+I) reads them first, and Browse HTML
+puts the summary in the picture's alt text.
+
 KEPT ANSWERS. data\images\wikidataImages.json keeps each item's answer and when it was asked, so a build asks only
 about items not asked in 60 days, or 14 for an item that had no picture then. The file stays on this computer.
 
@@ -30,7 +44,10 @@ import datetime, glob, json, os, platform, re, sqlite3, sys, time, traceback, ur
 sProject = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sCache = os.path.join(sProject, "data", "images", "wikidataImages.json")
 sLogPath = os.path.join(sProject, "logs", "DbDo-addImages-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+sCommonsCache = os.path.join(sProject, "data", "images", "commonsInfo.json")
 sEndpoint = "https://query.wikidata.org/sparql"
+sCommonsApi = "https://commons.wikimedia.org/w/api.php"
+iCommonsBatch, iSummaryMax = 50, 250
 # Wikidata asks every client to name itself; the project's page is its contact, as homerFetch's agent is.
 sUserAgent = "DbDo-addImages/1 (+https://github.com/JamalMazrui/DbDo)"
 iBatch, iFreshDays, iFreshEmptyDays, iWidth = 200, 60, 14, 400
@@ -86,6 +103,78 @@ def askWikidata(lsQids):
         # An item with several pictures keeps the first one Wikidata gives.
         if sImage and not dFound.get(sQid): dFound[sQid] = urllib.parse.unquote(sImage.rsplit("/", 1)[-1])
     return dFound
+
+
+def readJson(sPath):
+    try:
+        with open(sPath, encoding="utf-8-sig") as f: return json.load(f)
+    except (OSError, ValueError): return {}
+
+
+def writeJson(sPath, dData):
+    os.makedirs(os.path.dirname(sPath), exist_ok=True)
+    with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as f: json.dump(dData, f, ensure_ascii=False, indent=0, sort_keys=True)
+
+
+def plainText(sHtml):
+    """Commons' extmetadata values are HTML; the words alone, spaces tidied."""
+    import html as htmlModule
+    sText = re.sub(r"<[^>]+>", " ", sHtml or "")
+    return re.sub(r"\s+", " ", htmlModule.unescape(sText)).strip()
+
+
+def askCommons(lsFiles):
+    """{file: {"description", "name", "artist", "license", "licenseUrl"}} from Commons for up to 50 file names; raises
+    on a failed request. A file Commons does not know gets {} so it is not asked again soon."""
+    dQuery = {"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "extmetadata", "iiextmetadatalanguage": "en",
+              "iiextmetadatafilter": "ImageDescription|ObjectName|Artist|LicenseShortName|LicenseUrl",
+              "titles": "|".join("File:" + s for s in lsFiles)}
+    oRequest = urllib.request.Request(sCommonsApi + "?" + urllib.parse.urlencode(dQuery), headers={"User-Agent": sUserAgent})
+    with urllib.request.urlopen(oRequest, timeout=90) as oResponse: dAnswer = json.load(oResponse)
+    dQuery = dAnswer.get("query", {})
+    dTitle = dict((s, s) for s in ("File:" + f for f in lsFiles))
+    for d in dQuery.get("normalized", []): dTitle[d.get("from", "")] = d.get("to", "")
+    dByTitle = {}
+    for dPage in dQuery.get("pages", {}).values():
+        lInfo = dPage.get("imageinfo") or [{}]
+        dMeta = lInfo[0].get("extmetadata", {})
+        dByTitle[dPage.get("title", "")] = dict((sKey, plainText(dMeta.get(sField, {}).get("value", ""))) for sKey, sField in
+            (("description", "ImageDescription"), ("name", "ObjectName"), ("artist", "Artist"), ("license", "LicenseShortName"), ("licenseUrl", "LicenseUrl")))
+    return dict((sFile, dByTitle.get(dTitle.get("File:" + sFile, ""), {})) for sFile in lsFiles)
+
+
+def summaryOf(dInfo):
+    """The alt text: the description's first sentence, else the picture's title, cut at a word to 250 characters."""
+    sText = dInfo.get("description", "")
+    oSentence = re.match(r"(.+?[.!?])(\s|$)", sText)
+    if oSentence and len(oSentence.group(1)) >= 20: sText = oSentence.group(1)
+    if not sText: sText = dInfo.get("name", "")
+    if len(sText) > iSummaryMax: sText = sText[:iSummaryMax].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    return sText
+
+
+def inixValue(sKey, sValue):
+    """One inix pair. A value with a line break or an equals sign is fenced with backticks, or with triple quotes
+    when it holds a backtick, as the inix rules say; any other value is one plain line."""
+    sValue = (sValue or "").strip()
+    if "\n" not in sValue and "=" not in sValue: return "%s=%s" % (sKey, sValue)
+    sFence = '"""' if "`" in sValue else "`"
+    return "%s=%s\n%s\n%s" % (sKey, sFence, sValue, sFence)
+
+
+def detailsOf(sFile, dInfo):
+    """The picture's details as inix: its long description, then the credit Commons asks for -- author, license and
+    the file's own page. Empty values are left out, as a field earns its line."""
+    lPairs = [("description", dInfo.get("description", "")), ("author", dInfo.get("artist", "")), ("license", dInfo.get("license", "")),
+              ("license_url", dInfo.get("licenseUrl", "")), ("source", "Wikimedia Commons"),
+              ("source_url", "https://commons.wikimedia.org/wiki/File:%s" % urllib.parse.quote(sFile.replace(" ", "_")))]
+    return "\n".join(inixValue(sKey, sValue) for sKey, sValue in lPairs if sValue)
+
+
+def commonsFile(sUrl):
+    """The Commons file name in an image address addImages wrote; "" for any other address."""
+    oMatch = re.match(r"^https?://commons\.wikimedia\.org/wiki/Special:FilePath/([^?#]+)", sUrl or "", re.I)
+    return urllib.parse.unquote(oMatch.group(1)).replace("_", " ") if oMatch else ""
 
 
 def imageUrl(sFile):
@@ -154,6 +243,30 @@ def main(lsArgs):
             if iAsked % 1000 < iBatch: say("  images: %d of %d items asked" % (iAsked, len(lsDue)))
             writeCache(dCache)
             time.sleep(1.0)
+    # COMMONS' WORDS ABOUT EACH PICTURE, within the same time budget, for files not asked lately.
+    dCommons = readJson(sCommonsCache)
+    setFiles = set(d.get("file") for d in dCache.values() if d.get("file"))
+    lsFilesDue = sorted(s for s in setFiles if not isFresh(dict(dCommons.get(s, {}), file="x")))
+    log("FILES %d pictures known, %d due to ask Commons about" % (len(setFiles), len(lsFilesDue)))
+    if lsFilesDue and not bOffline and nSeconds > 0:
+        say("Images: asking Wikimedia Commons about %d pictures." % len(lsFilesDue))
+        nStart, iAsked = time.time(), 0
+        for iAt in range(0, len(lsFilesDue), iCommonsBatch):
+            if time.time() - nStart > nSeconds:
+                say("Images: time is up; %d pictures wait for the next build." % (len(lsFilesDue) - iAt)); break
+            lsBatch = lsFilesDue[iAt:iAt + iCommonsBatch]
+            try: dFound = askCommons(lsBatch)
+            except Exception as oError:
+                log("COMMONS failed for %d files starting %s: %s" % (len(lsBatch), lsBatch[0], oError))
+                say("Images: Commons did not answer (%s); the rest wait for the next build." % str(oError)[:120])
+                break
+            sToday = datetime.date.today().isoformat()
+            for sFile, dInfo in dFound.items(): dCommons[sFile] = dict(dInfo, asked=sToday)
+            iAsked += len(lsBatch)
+            log("COMMONS %d files, %d with a description" % (len(lsBatch), sum(1 for d in dFound.values() if d.get("description"))))
+            if iAsked % 1000 < iCommonsBatch: say("  images: %d of %d pictures described" % (iAsked, len(lsFilesDue)))
+            writeJson(sCommonsCache, dCommons)
+            time.sleep(1.0)
     iCode = 0
     for sDb, lTables in dTargets.items():
         sName = os.path.basename(sDb)[:-3]
@@ -170,6 +283,20 @@ def main(lsArgs):
                     if sFile:
                         oDb.execute("UPDATE %s SET image = ? WHERE rowid = ?" % quoted(sTable), (imageUrl(sFile), iRow))
                         iFilled += 1
+                lsColumns = [r[1] for r in oDb.execute("PRAGMA table_info(%s)" % quoted(sTable))]
+                for sColumn, sType in (("image_summary", "TEXTLINE"), ("image_details", "TEXTINIX")):
+                    if sColumn not in lsColumns:
+                        oDb.execute("ALTER TABLE %s ADD COLUMN %s %s" % (quoted(sTable), sColumn, sType))
+                        log("COLUMN %s.%s: added %s %s" % (sName, sTable, sColumn, sType))
+                iWords = 0
+                for (iRow, sImage) in oDb.execute("SELECT rowid, image FROM %s WHERE coalesce(image, '') <> '' AND coalesce(image_summary, '') = ''" % quoted(sTable)).fetchall():
+                    sFile = commonsFile(sImage)
+                    dInfo = dCommons.get(sFile, {}) if sFile else {}
+                    sSummary = summaryOf(dInfo)
+                    if not sSummary: continue
+                    oDb.execute("UPDATE %s SET image_summary = ?, image_details = ? WHERE rowid = ?" % quoted(sTable), (sSummary, detailsOf(sFile, dInfo), iRow))
+                    iWords += 1
+                log("TABLE %s.%s: %d pictures given words this build" % (sName, sTable, iWords))
                 iWith = oDb.execute("SELECT count(*) FROM %s WHERE coalesce(image, '') <> ''" % quoted(sTable)).fetchone()[0]
                 iAll = oDb.execute("SELECT count(*) FROM %s" % quoted(sTable)).fetchone()[0]
                 log("TABLE %s.%s: %d pictures added this build; %d of %d records have one" % (sName, sTable, iFilled, iWith, iAll))
