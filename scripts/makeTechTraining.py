@@ -56,7 +56,7 @@ The old file is replaced only when the new one is complete and passes its own ch
 logs\\DbDo-makeTechTraining-<date>-<time>.log, names every entry it read and every one it could not.
 """
 
-import datetime, glob, hashlib, html, json, os, platform, re, shutil, sqlite3, string, subprocess, sys, tempfile, time, traceback, urllib.parse, urllib.request
+import datetime, glob, hashlib, html, json, os, platform, re, shutil, sqlite3, string, subprocess, sys, tempfile, time, traceback, urllib.error, urllib.parse, urllib.request
 
 sHere = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sHere)
@@ -470,8 +470,19 @@ def listenTranscript(dRow, fnFits=None):
         # The kit's transcript opens with its own title line; the record has the title, so headings start at four.
         sMarkdown = re.sub(r"\A#\s[^\n]*\n+", "", sMarkdown)
         sMarkdown = re.sub(r"(?m)^(#{1,3}) ", lambda o: "#" * min(6, len(o.group(1)) + 2) + " ", sMarkdown).strip()
-        if wordCount(sMarkdown) < iMinWords: return "", "only %d words were heard" % wordCount(sMarkdown), nSeconds
+        # A SHORT TRACK HAS FEW WORDS (21 December 2026). The 150-word floor is for presentations; a 25-second tour stop
+        # holds about 60 words, so sixteen Capitol stops were kept as having none and the tour never got its transcript.
+        # With the length known, the floor is half a word a second (speech runs about two and a half), which still
+        # turns away music or silence; without it, the old floor stands.
+        iFloor = min(iMinWords, max(5, int(nSeconds * 0.5))) if nSeconds else iMinWords
+        if wordCount(sMarkdown) < iFloor: return "", "only %d words were heard" % wordCount(sMarkdown), nSeconds
         return sMarkdown, "", nSeconds
+    except urllib.error.HTTPError as oError:
+        # GONE IS AN ANSWER (21 December 2026). A Holocaust Museum track answered 404 in thirteen builds running, and
+        # each time it was kept as "failed", asked again, and held its whole tour back. A recording no longer at its
+        # address is now kept as having no transcript; like any such answer, it is looked at again in 60 days.
+        if oError.code in (404, 410): return "", "gone: the recording is no longer at its address (HTTP %d)" % oError.code, nSeconds
+        return "", "speech recognition failed: %s" % str(oError)[:300], nSeconds
     except Exception as oError:
         return "", "speech recognition failed: %s" % str(oError)[:300], nSeconds
     finally:
@@ -505,6 +516,8 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         dAnswer = readAnswer(dRow)
         if isDue(dAnswer, setShared): lDue.append(dRow)
         elif dAnswer.get("status") == "listen": lListen.append(dRow)
+        elif dAnswer.get("status") == "none" and not dAnswer.get("floor") and any(re.match(r"only \d+ words were heard", s) for s in dAnswer.get("problems", [])):
+            lListen.append(dRow)   # turned away by the old 150-word floor; heard again once under the floor for its length
         if dAnswer and dAnswer.get("status") == "found" and not isDue(dAnswer, setShared): setFound(dRow, dAnswer)
     nStart = nLastSaid = time.time()
     if lDue and nBudget > 0:
@@ -583,12 +596,28 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
         nListenStart = time.time()
         # THE PACE, MEASURED AS IT GOES (19 December 2026): the base.en model heard six-minute recordings in about 35
         # seconds, a tenth of their length. Each recording heard this run refines the pace; until one is, a fifth.
-        lPace = [0.0, 0.0]   # seconds of work, seconds of sound
+        # THE PACE, KEPT BETWEEN BUILDS (21 December 2026, Jamal: "The latest build_release refused to transcribe the last
+        # 9"). Each build began at the guess of a fifth, so with 413 seconds it would begin nothing over 34 minutes, and
+        # twenty-four whole-tour recordings were refused in every build since 3:27 that morning. The measured pace was
+        # 0.035 -- a 34-minute tour heard in 73 seconds -- but it was forgotten when each build ended. It is now kept
+        # in listenPace.inix beside the answers, and a build starts from it.
+        sPaceFile = os.path.join(os.path.dirname(sTranscripts), "listenPace.inix")
+        lPace = [0.0, 0.0]   # seconds of work, seconds of sound, this build
+        nKeptPace = 0.0
+        try:
+            with open(sPaceFile, encoding="utf-8-sig") as f: oPace = re.search(r"(?m)^pace=([0-9.]+)", f.read())
+            if oPace: nKeptPace = float(oPace.group(1))
+        except (OSError, ValueError): pass
+        log("Listening pace: %s" % ("%.3f seconds of work per second of sound, kept from earlier builds" % nKeptPace if nKeptPace else "none kept yet; a fifth is assumed"))
+        def pace(): return lPace[0] / lPace[1] if lPace[1] else (nKeptPace or 0.2)
         def fits(nSeconds):
             nLeft = nListen - (time.time() - nListenStart)
-            nPace = lPace[0] / lPace[1] if lPace[1] else 0.2
-            # A length not told is begun only with half the time still left; the minute reports show its progress.
-            return nSeconds * nPace <= nLeft if nSeconds else nLeft >= nListen / 2
+            # NEVER STARVED (21 December 2026): the first recording of a build is begun whenever its hearing should
+            # take under half an hour, even past the time given, so one too long for any build's share is still
+            # heard; the minute reports show its progress.
+            if nSeconds and not lPace[1] and dCounts["heard"] == 0 and nSeconds * pace() <= 1800: return True
+            # A length not told is begun only with half the time still left.
+            return nSeconds * pace() <= nLeft if nSeconds else nLeft >= nListen / 2
         iLater = 0
         for dRow in lListen:
             nUsed = time.time() - nListenStart
@@ -605,13 +634,20 @@ def gatherTranscripts(lPresentations, nBudget, nListen):
                 say("  %s; left for a later build" % ("%d minutes long, more than the time left" % round(nSeconds / 60) if nSeconds else "its length is not told, and too little time is left"))
                 log("Later %s: %s seconds of sound, %d seconds of listening left" % (dRow["title"], int(nSeconds), nListen - (time.time() - nListenStart)))
                 continue
-            dExtra = {"minutes": max(1, round(nSeconds / 60))} if nSeconds else {}
+            dExtra = dict({"minutes": max(1, round(nSeconds / 60))} if nSeconds else {}, floor=1)
             if sMarkdown: dAnswer = writeAnswer(dRow, dict({"status": "found", "source": "speech recognition", "transcript_url": dRow["url"], "markdown": sMarkdown}, **dExtra)); setFound(dRow, dAnswer)
             else: writeAnswer(dRow, dict({"status": "failed" if "failed" in sProblem or "download" in sProblem else "none", "problems": [sProblem]}, **dExtra))
             dCounts["heard"] += 1
             if sMarkdown and nSeconds: lPace[0] += time.time() - nOne; lPace[1] += nSeconds
             log("Heard %s in %d seconds (%s of sound): %s" % (dRow["title"], time.time() - nOne, "%d seconds" % nSeconds if nSeconds else "length unknown",
                 "a transcript of %d words" % wordCount(sMarkdown) if sMarkdown else sProblem))
+        if lPace[1]:
+            nNewPace = lPace[0] / lPace[1] if not nKeptPace else 0.5 * nKeptPace + 0.5 * lPace[0] / lPace[1]
+            try:
+                with open(sPaceFile, "w", encoding="utf-8-sig", newline="\r\n") as f:
+                    f.write("; Seconds of speech-recognition work per second of sound, as measured; builds start from it.\n[Listening]\npace=%.4f\n" % nNewPace)
+                log("Listening pace kept: %.3f" % nNewPace)
+            except OSError as oError: log("The listening pace was not kept: %s" % oError)
         if iLater: say("  %d recording%s left for later builds, too long for the time left." % (iLater, "" if iLater == 1 else "s"))
     dCounts["waiting"] = len(lDue) - dCounts["asked"]
     for dRow in lPresentations:

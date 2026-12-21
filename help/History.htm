@@ -258,6 +258,11 @@
 <li><a href="#dbdo-history-of-changes"
 id="toc-dbdo-history-of-changes">DbDo History of Changes</a>
 <ul>
+<li><a
+href="#december-2026-noon-speech-recognition-that-keeps-going-and-a-shorter-build"
+id="toc-december-2026-noon-speech-recognition-that-keeps-going-and-a-shorter-build">21
+December 2026, noon – speech recognition that keeps going, and a shorter
+build</a></li>
 <li><a href="#december-2026-dawn-words-beside-each-picture"
 id="toc-december-2026-dawn-words-beside-each-picture">21 December 2026,
 dawn – words beside each picture</a></li>
@@ -1663,6 +1668,29 @@ recent release is at the top. For the overview of what DbDo is, see
 reference, see <code>DbDo.md</code>.</p>
 <p>Press <strong>Control+Shift+F1</strong> inside DbDo to open this file
 in your browser, or type <code>history</code> at the dot prompt.</p>
+<h2
+id="december-2026-noon-speech-recognition-that-keeps-going-and-a-shorter-build">21
+December 2026, noon – speech recognition that keeps going, and a shorter
+build</h2>
+<ul>
+<li><strong>The listening pace is remembered.</strong> Each build used
+to guess that hearing a recording takes a fifth of its length, so it
+would not begin anything over about half an hour, and long recordings
+waited forever. The real pace, about a thirtieth, is now kept between
+builds, and a build’s first recording is always begun when hearing it
+should take under half an hour.</li>
+<li><strong>Short recordings count.</strong> A recording of under a
+minute holds only a few dozen words, so the 150-word minimum turned them
+away. With the length known, the minimum is now half a word a second;
+recordings turned away before are heard again once.</li>
+<li><strong>A recording that is gone is settled.</strong> A web address
+that answers “not found” is now kept as having no transcript and checked
+again in 60 days, instead of being tried in every build.</li>
+<li><strong>The long-document timing runs only overnight.</strong> It
+took about three of a build’s six minutes to repeat what earlier builds
+had already shown, so it now runs only with build_release
+overnight.</li>
+</ul>
 <h2 id="december-2026-dawn-words-beside-each-picture">21 December 2026,
 dawn – words beside each picture</h2>
 <ul>

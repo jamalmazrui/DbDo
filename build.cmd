@@ -1833,14 +1833,21 @@ rem A table of whole documents loads slowly however few its records: 45 records 
 rem --probe-long-text times each template table with a text of 32,000 characters or more four ways -- every column, the
 rem long columns left out, the long columns read as bytes, and the longest value alone -- so the next change to how
 rem DbDo opens such tables rests on measurements. It never stops the build. Its report is logs\DbDo-longText-<time>.log.
-echo Timing the tables of large documents, which can take a few minutes ...
-"DbDo.exe" --probe-long-text "!sHere!logs\DbDo-longText-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
-echo Long-text probe: exit code !errorlevel!>> "!log!"
-if exist "!sHere!logs\DbDo-longText-%sStamp%.log" (
-  type "!sHere!logs\DbDo-longText-%sStamp%.log" >> "!log!"
-  echo The timings are in logs\DbDo-longText-%sStamp%.log.
+rem OVERNIGHT ONLY (21 December 2026, Jamal: "Haven't we learned enough about that already?"). Yes: twenty builds
+rem gave the same answer -- leaving the long columns out opens any table in well under two seconds, which is what DbDo
+rem does -- and the probe spent about three minutes of every six-minute build relearning it. It now runs only in
+rem "build_release overnight", so a change in the driver or the data still shows up within a day.
+if "%HomerOvernight%"=="1" (
+  echo Timing the tables of large documents, which can take a few minutes ...
+  "DbDo.exe" --probe-long-text "!sHere!logs\DbDo-longText-%sStamp%.log" "!sHere!templates" >> "!log!" 2>&1
+  echo Long-text probe: exit code !errorlevel!>> "!log!"
+  if exist "!sHere!logs\DbDo-longText-%sStamp%.log" (
+    type "!sHere!logs\DbDo-longText-%sStamp%.log" >> "!log!"
+  ) else (
+    echo The long-text probe wrote no report; see the build log.
+  )
 ) else (
-  echo The long-text probe wrote no report; see the build log.
+  echo Long-text probe: skipped; it runs only overnight.>> "!log!"
 )
 dir DbDo.exe | findstr DbDo.exe
 rem ---- the geo probe (12 December 2026) ----

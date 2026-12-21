@@ -5,6 +5,13 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 21 December 2026, noon -- speech recognition that keeps going, and a shorter build
+
+- **The listening pace is remembered.** Each build used to guess that hearing a recording takes a fifth of its length, so it would not begin anything over about half an hour, and long recordings waited forever. The real pace, about a thirtieth, is now kept between builds, and a build's first recording is always begun when hearing it should take under half an hour.
+- **Short recordings count.** A recording of under a minute holds only a few dozen words, so the 150-word minimum turned them away. With the length known, the minimum is now half a word a second; recordings turned away before are heard again once.
+- **A recording that is gone is settled.** A web address that answers "not found" is now kept as having no transcript and checked again in 60 days, instead of being tried in every build.
+- **The long-document timing runs only overnight.** It took about three of a build's six minutes to repeat what earlier builds had already shown, so it now runs only with build_release overnight.
+
 ## 21 December 2026, dawn -- words beside each picture
 
 - **image_summary and image_details.** The image field stays a plain web address. Two optional fields right after it hold the words: image_summary (TEXTLINE), the one-line alt text, and image_details (TEXTINIX), the long description, author, license and source as inix keys (description, author, license, license_url, source, source_url): key/value facts, and a second Markdown field would have made Browse HTML and Hear Text ask which field to use. The addImages build step adds them to every table it gives pictures, and fills them from Wikimedia Commons' own record of each file, 50 files to a request, kept in data\images\commonsInfo.json and never written over a person's words.
