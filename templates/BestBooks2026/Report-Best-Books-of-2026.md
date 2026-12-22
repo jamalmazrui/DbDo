@@ -14,7 +14,7 @@ An accessible guide to the books chosen by year-end best-books lists of 2026, ra
 
 The guide is intended to help you discover books and decide what to read next. Its rankings summarize the included sources, not every book's literary merit or popularity. Coverage is incomplete across all possible publications; the source notes give the coverage of each included publication.
 
-Coverage: 292 books from 10 publications across 24 lists.
+Coverage: 296 books from 12 publications across 26 lists.
 
 Books are grouped by kind, with the kinds in alphabetical order. Within each kind, the books come in ranked order, highest first. Each heading is the book's title and any subtitle, linked to a search for it on Amazon; a two-sentence description follows, then **Author**, **Points** and, when known, **Contributors**, **Earlier English edition**, **Interviews** (links to interviews with the author, marked audio, video or text), **Publisher** and **Translation**. Appendixes list every book by title and by author. Titles ignore a leading "A", "An" or "The"; authors are sorted by surname; all sorting ignores case.
 
@@ -111,6 +111,12 @@ The magazine’s editors and critics selected 24 essential reads for its Decembe
 
 - [The New Yorker, The Essential Reads](https://www.newyorker.com/best-books-2026) (24 books)
 
+#### NPR {#source-npr}
+
+A national news organization with professional book criticism; Maureen Corrigan, book critic for NPR's Fresh Air, chose the ten best books of the year, published December 9. All ten titles of Fresh Air critic Maureen Corrigan's year-end list are included, unranked, and scored as a list of 10. NPR's Books We Love, more than 380 books chosen by its staff and critics, is not yet recorded, so these points reflect partial coverage of the publication's selection. Recorded here: 10 of its 10 books. Checked 21 December 2026.
+
+- [NPR, Maureen Corrigan Picks the 10 Best Books of 2026](https://www.stlpr.org/npr/2026-12-09/maureen-corrigan-picks-the-10-best-books-of-2026) (10 books)
+
 #### Publishers Weekly {#source-publishers-weekly}
 
 The book trade's weekly magazine since 1872; its reviews editors choose the list each year. All 150 announced titles on thirteen lists were reviewed, including 100 adult and 50 children’s or young-adult selections. Of these, 149 eligible works are ranked; one explicitly wordless picture book (Night Ride) is excluded. The Top 10 precede the other 140 published placements; the declared size remains 150. Recorded here: 149 of its 150 books, with 1 book left out as not eligible. Checked 16 December 2026.
@@ -130,6 +136,12 @@ The book trade's weekly magazine since 1872; its reviews editors choose the list
 - [Publishers Weekly, Science Fiction, Fantasy and Horror](https://best-books.publishersweekly.com/pw/best-books/2026/sf-fantasy-horror) (8 books)
 - [Publishers Weekly, Young Adult](https://best-books.publishersweekly.com/pw/best-books/2026/young-adult) (15 books)
 
+#### Slate {#source-slate}
+
+An online magazine with professional book criticism; its book critic, Laura Miller, chose the ten best books of the year, published December 6. All ten titles are included; the list is not ranked. Recorded here: 10 of its 10 books. Checked 21 December 2026.
+
+- [Slate, The 10 Best Books of 2026](https://slate.com/culture/2026/12/best-books-2026-nonfiction-novels.html) (10 books)
+
 #### TIME {#source-time}
 
 A national news magazine since 1923; its books editor and staff journalists choose the list through year-round reading and debate. The full annual selection contains 100 distinct titles: 56 fiction, 38 nonfiction and 6 poetry. The two ranked top-ten lists overlap the collection; they form the joint first tier, and the remaining 80 unranked titles form the second tier. TIME does not publish a combined ranking. Recorded here: 100 of its 100 books. Checked 16 December 2026.
@@ -144,12 +156,11 @@ A national news magazine since 1923; its books editor and staff journalists choo
 These publications were weighed by the same criteria. Their books do not count here, for the reason given.
 
 - **Audible:** Its editors choose the year's best listens, judged as audio productions and including podcasts and Audible Originals, so it is not a selection of books. The books its parent company's editors chose are counted under Amazon.
-- **Boston Globe:** No 2026 year-end selection of books from the Globe was found when this guide was checked.
-- **Los Angeles Times:** Its critics' 21 best fiction and 21 best nonfiction books of 2026 meet the criteria; its pages could not be read to record them.
-- **NPR:** Books We Love, more than 380 books of 2026 chosen by NPR staff and critics, meets the criteria; its picks are not yet recorded here.
+- **Boston Globe:** No 2026 year-end selection of books from the Globe was found when this guide was checked on December 21.
+- **Los Angeles Times:** No 2026 year-end selection of books from the Times was found when this guide was checked on December 21.
 - **Royal Society:** Its Trivedi Science Book Prize names a winner and a shortlist, and award shortlists do not count (criterion 3).
-- **The Times (London):** Its critics' books of the year, shown publicly at the Times Bookshop, have not yet been checked for 2026.
-- **The Washington Post:** The Post closed its books section, Book World, in February 2026. A December staff conversation about the year's books was reported, but it could not be read to check whether it is a critics' selection of the best books.
+- **The Times (London):** No 2026 books of the year from The Times were found when this guide was checked on December 21.
+- **The Washington Post:** The Post closed its books section, Book World, in February 2026, and no 2026 year-end selection of books from it was found when this guide was checked on December 21.
 
 ## The Top Ten in Fiction {#top-fiction}
 
