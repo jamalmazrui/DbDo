@@ -7,9 +7,9 @@ Press **Control+Shift+F1** inside DbDo to open this file in your browser, or typ
 
 ## 21 December 2026, night -- recordings of NFB programs gathered for judging
 
-- **A new build step, gatherNfbEvents.** It reads the recording archives of the NFB Seniors Division (its Senior Conversations and Virtual Senior Retreats), the Jacobus tenBroek Disability Law Symposium, the Dare to Be Remarkable conference, and the Access On webinars of the NFB Center of Excellence in Nonvisual Access. It checks that each recording plays with no sign-in, measures its length, and lists every candidate in notes\NfbEvents-candidates.md.
+- **A new build step, gatherNfbEvents.** It reads the recording archives of the NFB Seniors Division (its Senior Conversations and Virtual Senior Retreats), the Jacobus tenBroek Disability Law Symposium, and the Dare to Be Remarkable conference. The Access On webinars are left out, since Tech Training already holds them. It checks that each recording plays with no sign-in, measures its length, and lists every candidate in notes\NfbEvents-candidates.md.
 - **Each recording with its transcript.** A transcript beside a recording, or one on the same page whose title matches it or names its day, is kept with it as its official transcript, so a presentation can be heard or read. Any other transcript on the page is listed too.
-- **Nothing is listed yet.** Each candidate is judged afterward against the Blind Skills and Tech Training criteria. The step gathers once, then again only when it changes, so later builds are not slowed.
+- **Nothing is listed yet.** Each candidate is judged afterward against the Blind Skills and Tech Training criteria. The step gathers once, then again only when a new version of it arrives, so later builds are not slowed.
 
 ## 21 December 2026, late evening -- BestBooks2026 1.15: the books more than one publication chose come first
 

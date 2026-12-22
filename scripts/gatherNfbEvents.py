@@ -7,7 +7,7 @@ WHY (21 December 2026, Jamal: "Add the step, but I want you to decide what to in
 application of its eligibility criteria"). The NFB Seniors Division keeps audio of its Senior Conversations (2014 on)
 and of its Virtual Senior Retreats (2020 on); the Jacobus tenBroek Disability Law Symposium keeps audio and transcripts
 of each year's sessions (2009 on); Dare to Be Remarkable, NFB's conference for blindness professionals, has pages
-that may link recordings; and the Access On webinars of NFB's Center of Excellence in Nonvisual Access keep an archive. The pages name their recordings only by labels such as "MP3 Recording", and the AI that
+that may link recordings. The Access On webinars are not gathered: Tech Training already holds them. The pages name their recordings only by labels such as "MP3 Recording", and the AI that
 judges them could neither see the addresses nor reach nfb.org, so this step runs here, where the recordings are heard.
 
 WHAT IT DOES. It reads each program's pages, and the year pages they link, politely (one request every two seconds,
@@ -25,7 +25,7 @@ any directory or database changes: which candidates qualify is decided afterward
 
 import datetime, html, json, os, platform, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
 
-sVersion = "2026-12-21 version 2, transcripts matched to recordings: Seniors Division, tenBroek Symposium, Dare to Be Remarkable and Access On recordings"
+sVersion = "2026-12-21 version 3: Seniors Division, tenBroek Symposium and Dare to Be Remarkable recordings, transcripts matched; Access On left to Tech Training"
 sUserAgent = "DbDo-gatherNfbEvents/1 (+https://github.com/JamalMazrui/DbDo)"
 nPauseSeconds = 2.0
 iTimeoutSeconds = 30
@@ -33,19 +33,20 @@ iSampleBytes = 65536
 # THE STARTING PAGES. Each program's own archive or year pages, as search found them on 21 December 2026; a year page
 # they link that this list lacks is found by following links whose text names the program.
 lPrograms = [
-    ("Senior Conversations", ["https://seniors.nfb.org/node/97", "https://seniors.nfb.org/node/96"], r"(?i)senior conversation"),
+    # The archive pages node/97 and node/96 answered 404 on 21 December 2026, so the division's home page is the start
+    # too, and links that name Senior Conversations, or an archive of them, lead to wherever the archive now is.
+    ("Senior Conversations", ["https://seniors.nfb.org/", "https://seniors.nfb.org/node/97"], r"(?i)senior conversation"),
     ("Senior Retreat", ["https://www.seniors.nfb.org/archived-senior-retreats", "https://seniors.nfb.org/node/95"], r"(?i)senior retreat"),
-    ("tenBroek Symposium", ["https://nfb.org/node/15599", "https://nfb.org/node/15598", "https://nfb.org/node/15595",
+    ("tenBroek Symposium", ["https://nfb.org/programs-services/legal-program/jacobus-tenbroek-disability-law-symposium", "https://nfb.org/node/15599", "https://nfb.org/node/15598", "https://nfb.org/node/15595",
                             "https://nfb.org/node/15594", "https://nfb.org/node/15592", "https://nfb.org/node/15591",
                             "https://nfb.org/node/15590", "https://nfb.org/node/15124", "https://nfb.org/node/15574",
                             "https://nfb.org/node/15732", "https://nfb.org/node/16527"], r"(?i)tenbroek.*symposium"),
     ("Dare to Be Remarkable", ["https://nfb.org/node/14514", "https://nfb.org/node/15973"], r"(?i)dare to be remarkable"),
-    # ACCESS ON WEBINARS (21 December 2026, while looking for the Assistive Technology Trainers Division, which keeps no
-    # public archive found): the Center of Excellence in Nonvisual Access's training events in web accessibility and
-    # access technology, once Accessibility Boutiques and Seminars, with an archive page of past events and recordings.
-    # The NFB in Computer Science is not here: its meeting recordings go only to members who pay dues.
-    ("Access On webinars", ["https://nfb.org/node/11616", "https://nfb.org/programs-services/center-excellence-nonvisual-access/events",
-                            "https://nfb.org/web-accessibility-day"], r"(?i)archive|webinar|seminar|boutique|training day"),
+    # NOT ACCESS ON (21 December 2026, Jamal: "I think AccessOn archives have already been investigated and used in Homer
+    # collections ... please be mindful of history of preparing these directories so we do not reinvent the wheel").
+    # Tech Training already holds 70 Access On episodes and NFB's accessibility boutiques, so they are not gathered
+    # again; the first run's crawl of them wandered into presidential releases and podcasts besides. Nor is the NFB in
+    # Computer Science: its meeting recordings go only to members who pay dues.
 ]
 lsAudioExtensions = [".mp3", ".m4a", ".wav", ".ogg", ".aac", ".mp4", ".m4v"]
 lsVideoHosts = ["youtube.com", "youtu.be", "vimeo.com"]
@@ -289,10 +290,16 @@ def main(lsArgs):
     log("gatherNfbEvents %s; script %s; Python %s at %s on %s; working directory %s; command line %s" % (
         sVersion, os.path.abspath(__file__), platform.python_version(), sys.executable, platform.platform(), os.getcwd(), " ".join(sys.argv)))
     bForce = "--force" in [s.lower() for s in lsArgs]
-    if not bForce and os.path.isfile(sJsonPath) and os.path.getmtime(sJsonPath) >= os.path.getmtime(os.path.abspath(__file__)):
+    # GATHERED BY THIS VERSION, NOT BY DATE (21 December 2026): the 18:18 build skipped version 2 because an unzipped
+    # script keeps the zip's older date, so its results looked newer. The results now say which version made them.
+    sMadeBy = ""
+    if os.path.isfile(sJsonPath):
+        try: sMadeBy = json.load(open(sJsonPath, encoding="utf-8")).get("version", "")
+        except Exception as oError: log("results unreadable, so gathering again: %s" % oError)
+    if not bForce and sMadeBy == sVersion:
         say("NFB event recordings: already gathered; scripts\\gatherNfbEvents --force gathers again.")
         return 0
-    say("NFB event recordings: gathering from the Seniors Division, the tenBroek Symposium, Dare to Be Remarkable and Access On ...")
+    say("NFB event recordings: gathering from the Seniors Division, the tenBroek Symposium and Dare to Be Remarkable ...")
     lCandidates = []
     for sProgram, lsStarts, sPattern in lPrograms:
         lMine = gatherProgram(sProgram, lsStarts, sPattern)

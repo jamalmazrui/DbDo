@@ -695,10 +695,10 @@ if exist "!sHere!scripts\makeTechTraining.py" (
 )
 rem NFB EVENT RECORDINGS (21 December 2026, Jamal: "Add the step, but I want you to decide what to include in each
 rem directory, based on application of its eligibility criteria"). gatherNfbEvents reads the recording archives of the
-rem NFB Seniors Division, the tenBroek Disability Law Symposium, Dare to Be Remarkable and the Access On webinars, proves
+rem NFB Seniors Division, the tenBroek Disability Law Symposium and Dare to Be Remarkable (not Access On: Tech Training has it), proves
 rem each recording plays with no sign-in, measures its length, and lists the candidates in notes\NfbEvents-candidates.md
 rem and results\NfbEvents-candidates.json. It changes no directory: the candidates are judged against Blind Skills' and
-rem Tech Training's criteria afterward. It gathers once, then again only when the script changes.
+rem Tech Training's criteria afterward. It gathers once, then again only when its version changes.
 if exist "!sHere!scripts\gatherNfbEvents.py" (
   echo NFB event recordings: python scripts\gatherNfbEvents.py>> "!log!"
   python "!sHere!scripts\gatherNfbEvents.py"
