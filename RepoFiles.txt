@@ -60,6 +60,8 @@ scripts/describeFields.py
 scripts/convertReports.cmd
 scripts/convertReports.py
 # retypeText (1 December 2026) keeps Markdown for long or structured text in the templates.
+scripts/gatherNfbEvents.cmd
+scripts/gatherNfbEvents.py
 scripts/retypeText.cmd
 scripts/retypeText.py
 # watchTemplates (7 December 2026) names the build step that changed a template database.

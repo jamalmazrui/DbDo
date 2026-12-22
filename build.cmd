@@ -693,6 +693,19 @@ if exist "!sHere!scripts\makeTechTraining.py" (
   echo TechTraining: exit code !iTech!>> "!log!"
   if not "!iTech!"=="0" echo TechTraining.db was not rebuilt; its log in logs, named DbDo-makeTechTraining, names why. The build goes on.
 )
+rem NFB EVENT RECORDINGS (21 December 2026, Jamal: "Add the step, but I want you to decide what to include in each
+rem directory, based on application of its eligibility criteria"). gatherNfbEvents reads the recording archives of the
+rem NFB Seniors Division, the tenBroek Disability Law Symposium, Dare to Be Remarkable and the Access On webinars, proves
+rem each recording plays with no sign-in, measures its length, and lists the candidates in notes\NfbEvents-candidates.md
+rem and results\NfbEvents-candidates.json. It changes no directory: the candidates are judged against Blind Skills' and
+rem Tech Training's criteria afterward. It gathers once, then again only when the script changes.
+if exist "!sHere!scripts\gatherNfbEvents.py" (
+  echo NFB event recordings: python scripts\gatherNfbEvents.py>> "!log!"
+  python "!sHere!scripts\gatherNfbEvents.py"
+  set "iNfbEvents=!errorlevel!"
+  echo NFB event recordings: exit code !iNfbEvents!>> "!log!"
+  if not "!iNfbEvents!"=="0" echo NFB event recordings were not gathered; its log in logs, named DbDo-gatherNfbEvents, names why. The build goes on.
+)
 rem RESOLUTIONS (8 December 2026, Jamal: "add two, optional public databases: ACBResolutions.db and NFBResolutions.db.
 rem Since resolutions are intended as public documents, I approve them now being in a public database ... This should be an
 rem FTS db."). makeResolutions builds both with one schema, from each organization's resolutions pages at acb.org and

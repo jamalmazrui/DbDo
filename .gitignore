@@ -102,6 +102,8 @@
 !/scripts/finish.cmd
 !/scripts/fixEncoding.cmd
 !/scripts/fixEncoding.py
+!/scripts/gatherNfbEvents.cmd
+!/scripts/gatherNfbEvents.py
 !/scripts/harvestBeatles.py
 !/scripts/homerFetch.py
 !/scripts/homerFts.py

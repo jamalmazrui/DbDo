@@ -5,6 +5,12 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 21 December 2026, night -- recordings of NFB programs gathered for judging
+
+- **A new build step, gatherNfbEvents.** It reads the recording archives of the NFB Seniors Division (its Senior Conversations and Virtual Senior Retreats), the Jacobus tenBroek Disability Law Symposium, the Dare to Be Remarkable conference, and the Access On webinars of the NFB Center of Excellence in Nonvisual Access. It checks that each recording plays with no sign-in, measures its length, and lists every candidate in notes\NfbEvents-candidates.md.
+- **Each recording with its transcript.** A transcript beside a recording, or one on the same page whose title matches it or names its day, is kept with it as its official transcript, so a presentation can be heard or read. Any other transcript on the page is listed too.
+- **Nothing is listed yet.** Each candidate is judged afterward against the Blind Skills and Tech Training criteria. The step gathers once, then again only when it changes, so later builds are not slowed.
+
 ## 21 December 2026, late evening -- BestBooks2026 1.15: the books more than one publication chose come first
 
 - **The consensus first.** After the two top tens, the page now lists the 56 books chosen by more than one publication, grouped by kind and ranked within each kind. The other 240, each chosen by one publication, follow under Also Chosen by One Publication, grouped by kind and listed by title.
