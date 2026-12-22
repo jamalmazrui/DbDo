@@ -5,6 +5,18 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 21 December 2026, late evening -- BestBooks2026 1.15: the books more than one publication chose come first
+
+- **The consensus first.** After the two top tens, the page now lists the 56 books chosen by more than one publication, grouped by kind and ranked within each kind. The other 240, each chosen by one publication, follow under Also Chosen by One Publication, grouped by kind and listed by title.
+- **Every book is kept.** Requiring two publications would have dropped books only because some year-end lists could not be recorded, and would have emptied kinds few lists cover, such as poetry, romance and comics. A book moves up to the first sections on its own when a later list chooses it too.
+- **Links still work.** The first sections keep the kind addresses, so links into the page still land.
+
+## 21 December 2026, evening -- BestBooks2026 1.14: Slate and NPR join the sources
+
+- **Two more publications.** Slate's ten best books, chosen by its critic Laura Miller, and the ten best books chosen by Maureen Corrigan, the book critic for NPR's Fresh Air, now count. NPR is marked as partly covered, since its Books We Love, more than 380 books, is not yet recorded. The guide now draws on 12 publications and ranks 296 books.
+- **Four new books.** Contrapposto by Dave Eggers, The Boundless Deep by Richard Holmes, Darkness Becomes Bright by Emily Ogden and O Now! by Niall Williams join the lists, each with a two-sentence summary.
+- **The publications still missing.** The Washington Post closed its books section in February 2026, and no 2026 year-end selection was found from the Boston Globe, the Los Angeles Times or The Times of London. The notes on publications considered now say so.
+
 ## 21 December 2026, noon -- speech recognition that keeps going, and a shorter build
 
 - **The listening pace is remembered.** Each build used to guess that hearing a recording takes a fifth of its length, so it would not begin anything over about half an hour, and long recordings waited forever. The real pace, about a thirtieth, is now kept between builds, and a build's first recording is always begun when hearing it should take under half an hour.

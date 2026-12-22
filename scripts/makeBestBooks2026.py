@@ -83,7 +83,7 @@ import bookFacts
 import kbCore
 
 iYear = 2026
-sPageVersion = "v1.13.0"
+sPageVersion = "v1.15.0"
 sDbName = "BestBooks%d" % iYear
 sData = os.path.join(kbCore.sProject, "data", sDbName)
 lsStatuses = ["want to read", "reading", "read"]
@@ -990,7 +990,9 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              # where the criteria, The Formula for Ranking Books and the sources keep every word they had.
              "In short, each book earns points from every qualifying year-end list that chose it, and more for a higher place on that list. "
              "The full method and every list used are in [How This Guide Was Made](#method), after the books.", "",
-             "Books are grouped by kind and ranked within each kind, highest first, after a top ten each in fiction and nonfiction. "
+             "After a top ten each in fiction and nonfiction come the books chosen by more than one publication, grouped by kind and ranked "
+             "within each kind, highest first. The books chosen by only one publication follow, under Also Chosen by One Publication, "
+             "grouped by kind and listed by title. "
              "Each heading is the book's title, linked to its editions on Amazon. Under it, two sentences say what the book is about, "
              "and a few details follow, among them **Interviews** with the author where one was found. "
              "Appendixes list every book by title and every writer by surname.", "",
@@ -998,8 +1000,25 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
              "This guide's own text and arrangement are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).", "",
              "## Table of Contents {#contents}", "",
              "- [Introduction](#introduction)", "- [The Top Ten in Fiction](#top-fiction)", "- [The Top Ten in Nonfiction](#top-nonfiction)"]
-    dCount = dict((s, sum(1 for d in lRows if d["genre"] == s)) for s in lsGenres)
-    for s in lsGenres: lsOut.append("- [%s (%d)](#%s)" % (s, dCount[s], anchorOf("kind", s)))
+    # THE CONSENSUS FIRST, AND EVERY BOOK KEPT (21 December 2026, Jamal: "Go for the optimal path"). He found the
+    # total of books large and asked how many a rule of more than one source would leave: 56 of 296. Dropping the
+    # rest would have punished books for lists this guide could not record (The New York Times' 100 Notable Books,
+    # NPR's Books We Love, the Guardian's nonfiction) and emptied kinds few lists cover, such as poetry, romance and
+    # comics. So the books chosen by more than one publication come first, by kind and in ranked order; the books
+    # chosen by one follow by kind, listed by title, since a ranking among single choices says little. A book moves
+    # up on its own when a later list chooses it too. The first sections keep the kind anchors, so old links work.
+    lSections = []
+    for sGenre in lsGenres:
+        lMany = [d for d in lRows if d["genre"] == sGenre and d["sources"] > 1]
+        if lMany: lSections.append(("many", "%s (%d)" % (sGenre, len(lMany)), anchorOf("kind", sGenre), lMany))
+    for sGenre in lsGenres:
+        lOne = sorted([d for d in lRows if d["genre"] == sGenre and d["sources"] <= 1], key=lambda d: titleKey(d["title"]))
+        if lOne: lSections.append(("one", "%s: Also Chosen by One Publication (%d)" % (sGenre, len(lOne)), anchorOf("kind", sGenre) + "-one", lOne))
+    iMany = sum(len(t[3]) for t in lSections if t[0] == "many")
+    lsOut.append("- Chosen by more than one publication (%d)" % iMany)
+    lsOut += ["  - [%s](#%s)" % (t[1], t[2]) for t in lSections if t[0] == "many"]
+    lsOut.append("- Also chosen by one publication (%d)" % (iBooks - iMany))
+    lsOut += ["  - [%s](#%s)" % (t[1].replace(": Also Chosen by One Publication", ""), t[2]) for t in lSections if t[0] == "one"]
     lsOut += ["- [How This Guide Was Made](#method)", "  - [The Formula for Ranking Books](#formula)", "  - [The sources](#sources)",
               "- [Appendix A: Books by Title](#appendix-a)", "- [Appendix B: Writers by Surname](#appendix-b)", ""]
     # NO MORE-THAN-ONE-SOURCE LIST (19 December 2026, Jamal: "drop the list of books that appeared in at least two
@@ -1014,9 +1033,9 @@ def writePage(oKb, oDb, sPath, sSourcesMd):
         for iPlace, d in enumerate([d for d in lRows if d["category"] == sCategory][:10], 1):
             lsOut.append("%d. [%s](#%s), by %s" % (iPlace, d["title"], anchorOf("book", d["title"]), d["author"]))
         lsOut.append("")
-    for sGenre in lsGenres:
-        lsOut += ["## %s (%d) {#%s}" % (sGenre, dCount[sGenre], anchorOf("kind", sGenre)), ""]
-        for d in [d for d in lRows if d["genre"] == sGenre]:
+    for sKind, sSection, sAnchor, lBooks in lSections:
+        lsOut += ["## %s {#%s}" % (sSection, sAnchor), ""]
+        for d in lBooks:
             # THE SUBTITLE IN THE HEADING AND THE SUMMARY FIRST (19 December 2026, Jamal: "The subtitle of a book should be
             # part of the same h3 heading separated by a colon and space from the title ... the topic or publisher summary
             # should come in the first paragraph after the h3 heading, without a field name"). The heading's id still comes
