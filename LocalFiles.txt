@@ -29,6 +29,8 @@ notes/
 # What checkBlindSkillsMedia finds on this computer, and the yt-dlp it fetches when there is none.
 results/
 temp/
+# What gatherNfbEvents found, kept so a build never gathers it twice (30 December 2026).
+data/NfbEvents-candidates.json
 
 # THE BRAILLEFORUM ARCHIVE STAYS HERE (25 November 2026, Jamal's ruling). The ACB Braille Forum's words are ACB's, and
 # the database grows past what GitHub takes, so the template's database, the copy being built, the pilot and the cache

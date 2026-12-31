@@ -61,7 +61,7 @@ def readPage(sPages, sName):
 
 def key(sName):
     """A name as compared: accents, punctuation, case and spacing set aside."""
-    s = unicodedata.normalize("NFKD", sName or "")
+    s = unicodedata.normalize("NFKD", (sName or "").replace("\u0131", "i"))
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", s)).strip()
 

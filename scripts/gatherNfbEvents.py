@@ -18,14 +18,19 @@ embedded there. Each audio file is then asked for its first bytes, to prove it i
 length is measured: by ffprobe when it is on this computer, else from the file's size and its first MP3 frame's bit
 rate, which the candidate notes as an estimate.
 
-WHAT IT WRITES. results\\NfbEvents-candidates.json, every candidate with every fact found; notes\\NfbEvents-candidates.md,
+WHAT IT WRITES. data\\NfbEvents-candidates.json, every candidate with every fact found (in results until 30 December 2026); notes\\NfbEvents-candidates.md,
 the same as a list to read; and logs\\DbDo-gatherNfbEvents-<date>-<time>.log, every request and its result. Nothing in
-any directory or database changes: which candidates qualify is decided afterward, against each directory's criteria.
+any directory or database changes, and the list to read is copied into the log, which is what gets uploaded: which candidates qualify is decided afterward, against each directory's criteria.
 """
 
 import datetime, html, json, os, platform, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
 
 sVersion = "2026-12-21 version 3: Seniors Division, tenBroek Symposium and Dare to Be Remarkable recordings, transcripts matched; Access On left to Tech Training"
+# MEASURED BY THIS VERSION (30 December 2026). The gathering of 30 December left many lengths unknown: nfb.org answers a
+# request for a recording's first bytes without its size, so ffprobe said N/A, which was read as a number and logged as an
+# error, and the estimate had no size to work from. Now N/A is an unknown length, and the size is asked for by itself. When
+# only this version changes, the recordings with no length are measured again and nothing is gathered again.
+sMeasureVersion = "2026-12-30 version 1: size asked for by itself when the first bytes come without it"
 sUserAgent = "DbDo-gatherNfbEvents/1 (+https://github.com/JamalMazrui/DbDo)"
 nPauseSeconds = 2.0
 iTimeoutSeconds = 30
@@ -58,7 +63,10 @@ dBitRates = {1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 32
 sProject = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sStamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
 sLogPath = os.path.join(sProject, "logs", "DbDo-gatherNfbEvents-%s.log" % sStamp)
-sJsonPath = os.path.join(sProject, "results", "NfbEvents-candidates.json")
+# IN DATA, NOT RESULTS (30 December 2026): results holds outputs Jamal moves away, and without this record the next build
+# would spend ten minutes gathering everything again. A record still in results is read once, then kept in data.
+sJsonPath = os.path.join(sProject, "data", "NfbEvents-candidates.json")
+sOldJsonPath = os.path.join(sProject, "results", "NfbEvents-candidates.json")
 sNotesPath = os.path.join(sProject, "notes", "NfbEvents-candidates.md")
 nLastRequest = 0.0
 
@@ -98,6 +106,24 @@ def fetch(sUrl, iBytes=0):
     except Exception as oError:
         log("GET %s -> error %s" % (sUrl, oError))
         return 0, sUrl, "", b"", 0
+
+
+def sizeOf(sUrl):
+    """A file's size in bytes, by its headers alone: first a HEAD request, then a plain GET closed unread; 0 if untold."""
+    global nLastRequest
+    for sMethod in ("HEAD", "GET"):
+        nWait = nPauseSeconds - (time.time() - nLastRequest)
+        if nWait > 0: time.sleep(nWait)
+        nLastRequest = time.time()
+        try:
+            oRequest = urllib.request.Request(sUrl, headers={"User-Agent": sUserAgent, "Accept-Encoding": "identity"}, method=sMethod)
+            with urllib.request.urlopen(oRequest, timeout=iTimeoutSeconds) as oResponse:
+                iSize = int(oResponse.headers.get("Content-Length") or 0)
+                log("SIZE %s %s -> %d, %d bytes" % (sMethod, sUrl, oResponse.status, iSize))
+                if iSize: return iSize
+        except Exception as oError:
+            log("SIZE %s %s -> error %s" % (sMethod, sUrl, oError))
+    return 0
 
 
 def plainText(sMarkup):
@@ -207,10 +233,12 @@ def measure(dCandidate, sFfprobe):
             oRun = subprocess.run([sFfprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1",
                                    "-user_agent", sUserAgent, sUrl], capture_output=True, text=True, timeout=120)
             log("RUN ffprobe %s: exit %d, %s %s" % (sUrl, oRun.returncode, oRun.stdout.strip(), oRun.stderr.strip()[:200]))
-            if oRun.returncode == 0 and oRun.stdout.strip(): nSeconds, sMethod = float(oRun.stdout.strip()), "ffprobe"
+            sSeconds = oRun.stdout.strip()
+            if oRun.returncode == 0 and re.match(r"^\d+(\.\d+)?$", sSeconds): nSeconds, sMethod = float(sSeconds), "ffprobe"
         except Exception as oError:
             log("RUN ffprobe %s: error %s" % (sUrl, oError))
     if not nSeconds and sUrl.lower().split("?")[0].endswith(".mp3"):
+        if not iTotal: iTotal = dCandidate["bytes"] = sizeOf(sUrl)
         nSeconds, sMethod = mp3Seconds(binData, iTotal), "estimated from size and bit rate"
     if nSeconds:
         dCandidate["minutes"] = max(1, int(round(nSeconds / 60.0)))
@@ -266,11 +294,11 @@ def gatherProgram(sProgram, lsStarts, sNamePattern):
     return lCandidates
 
 
-def writeNotes(lCandidates):
+def writeNotes(lCandidates, sGathered=""):
     """The candidates as a Markdown list, grouped by program, for the judging step."""
     lsOut = ["# NFB event recordings: candidates for Blind Skills and Tech Training", "",
              "Gathered %s by scripts\\gatherNfbEvents.py (%s). Nothing is listed in a directory until it is judged against that "
-             "directory's criteria." % (datetime.date.today().isoformat(), sVersion), ""]
+             "directory's criteria." % (sGathered[:10] or datetime.date.today().isoformat(), sVersion), ""]
     for sProgram, lsStarts, sPattern in lPrograms:
         lMine = [d for d in lCandidates if d["program"] == sProgram]
         lsOut += ["## %s (%d)" % (sProgram, len(lMine)), ""]
@@ -282,7 +310,32 @@ def writeNotes(lCandidates):
         lsOut.append("")
     os.makedirs(os.path.dirname(sNotesPath), exist_ok=True)
     with open(sNotesPath, "w", encoding="utf-8-sig", newline="\r\n") as oFile: oFile.write("\n".join(lsOut))
+    log("THE LIST, as written to %s:\n%s" % (sNotesPath, "\n".join(lsOut)))
     return True
+
+
+def saveCandidates(lCandidates, sGathered):
+    """The record of the gathering, with the versions that gathered and measured it."""
+    os.makedirs(os.path.dirname(sJsonPath), exist_ok=True)
+    with open(sJsonPath, "w", encoding="utf-8") as oFile: json.dump({"version": sVersion, "measure": sMeasureVersion, "gathered": sGathered,
+                                                                    "candidates": lCandidates}, oFile, indent=1, ensure_ascii=False)
+    return True
+
+
+def measureAgain(dRecord):
+    """Measures only the recordings that play but have no length, in a gathering an earlier measuring version made."""
+    lCandidates = dRecord.get("candidates", [])
+    lUnknown = [d for d in lCandidates if d.get("check", "").startswith("audio") and not d.get("minutes")]
+    say("NFB event recordings: measuring %d whose length is unknown; nothing is gathered again." % len(lUnknown))
+    sFfprobe = findFfprobe() if lUnknown else ""
+    for iNumber, d in enumerate(lUnknown, 1):
+        if iNumber % 20 == 0: say("  measuring: %d of %d ..." % (iNumber, len(lUnknown)))
+        measure(d, sFfprobe)
+    saveCandidates(lCandidates, dRecord.get("gathered", ""))
+    writeNotes(lCandidates, dRecord.get("gathered", ""))
+    iLeft = sum(1 for d in lUnknown if not d.get("minutes"))
+    say("NFB event recordings: %d measured, %d still unknown." % (len(lUnknown) - iLeft, iLeft))
+    return 0
 
 
 def main(lsArgs):
@@ -292,11 +345,14 @@ def main(lsArgs):
     bForce = "--force" in [s.lower() for s in lsArgs]
     # GATHERED BY THIS VERSION, NOT BY DATE (21 December 2026): the 18:18 build skipped version 2 because an unzipped
     # script keeps the zip's older date, so its results looked newer. The results now say which version made them.
-    sMadeBy = ""
-    if os.path.isfile(sJsonPath):
-        try: sMadeBy = json.load(open(sJsonPath, encoding="utf-8")).get("version", "")
-        except Exception as oError: log("results unreadable, so gathering again: %s" % oError)
-    if not bForce and sMadeBy == sVersion:
+    dRecord = {}
+    sRecord = next((s for s in (sJsonPath, sOldJsonPath) if os.path.isfile(s)), "")
+    if sRecord:
+        try: dRecord = json.load(open(sRecord, encoding="utf-8"))
+        except Exception as oError: log("%s unreadable, so gathering again: %s" % (sRecord, oError))
+    log("record: %s; gathered by %s; measured by %s" % (sRecord or "none", dRecord.get("version", ""), dRecord.get("measure", "")))
+    if not bForce and dRecord.get("version", "") == sVersion:
+        if dRecord.get("measure", "") != sMeasureVersion or sRecord != sJsonPath: return measureAgain(dRecord)
         say("NFB event recordings: already gathered; scripts\\gatherNfbEvents --force gathers again.")
         return 0
     say("NFB event recordings: gathering from the Seniors Division, the tenBroek Symposium and Dare to Be Remarkable ...")
@@ -309,9 +365,7 @@ def main(lsArgs):
     for iNumber, d in enumerate(lCandidates, 1):
         if iNumber % 20 == 0: say("  checking and measuring: %d of %d ..." % (iNumber, len(lCandidates)))
         measure(d, sFfprobe)
-    os.makedirs(os.path.dirname(sJsonPath), exist_ok=True)
-    with open(sJsonPath, "w", encoding="utf-8") as oFile: json.dump({"version": sVersion, "gathered": datetime.datetime.now().isoformat(timespec="seconds"),
-                                                                    "candidates": lCandidates}, oFile, indent=1, ensure_ascii=False)
+    saveCandidates(lCandidates, datetime.datetime.now().isoformat(timespec="seconds"))
     writeNotes(lCandidates)
     iPlays = sum(1 for d in lCandidates if d.get("check", "").startswith(("audio", "video")))
     say("NFB event recordings: %d candidate%s, %d of them answered as audio or video; notes\\NfbEvents-candidates.md lists them." % (

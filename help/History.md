@@ -5,6 +5,16 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 31 December 2026 -- BlindCreations grows to 251 apps
+
+- **Twenty-eight apps join.** Among them are AccessiMind OS, Backtalk, Google Workspace for JAWS, Gram Access, PetalFeed, PureLink, The Chat Place and Voice-O-Matic.
+- **Seven developers join.** Sarper Arıkan, Andrea Dessolis, Ahmed Samy El-khouly, Cory Kadlik, Jonathan Mosen, who was already listed as an author, Jamie Wallace, and Kamal Yaser. The database now holds 251 apps, 114 books, 169 creators and 89 presentations.
+
+## 30 December 2026, night -- lengths for the NFB recordings
+
+- **Unknown lengths are measured.** The gathering of NFB recordings left many with no length, because the site sends a recording without saying how large it is. The size is now asked for by itself, and the length worked out from it.
+- **Nothing is gathered twice.** Only the recordings with no length are measured again. The record of the gathering moves from results to data, so clearing results no longer costs a ten-minute gathering, and the list to judge is copied into the log.
+
 ## 30 December 2026 -- the library's counts brought up to date
 
 - **Counts that had fallen behind.** Blind Skills has over 100 lessons and Tech Training over 1,200 presentations, and the library has 35 knowledgebases. The library's list, the guide and the announcement now say so.
