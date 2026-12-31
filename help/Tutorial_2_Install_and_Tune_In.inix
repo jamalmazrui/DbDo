@@ -71,17 +71,17 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
+Say=A station I already know is quickest found by its name. Control plus J, Jump, looks down the column I am in, name, and asks what to look for.
 Key=Control+J
-Hear=Jump dialog
+Hear=Jump to Match (column: name) dialog
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
+Say=I type A C B and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
 Type=ACB
 Key=Enter
-Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
+Hear=ACB Media 1, The United States Of America, ACB Media, blindness, 2877 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -111,8 +111,10 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Escape closes the player. Jump again for another: Control plus J, K E X P, and Enter. Jump looks forward from where I am.
+Before=Escape, Control+J
+Type=KEXP
 Key=Enter
-Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9404 of 18655
+Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, 9404 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

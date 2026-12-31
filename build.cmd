@@ -1754,7 +1754,7 @@ if exist "!sHere!templates\RadioTrail\RadioTrail.db" (
   if exist "!sHere!logs\DbDo-search-%sStamp%.log" type "!sHere!logs\DbDo-search-%sStamp%.log" >> "!log!"
   echo Search self-test: exit code !iSearch!>> "!log!"
   if not "!iSearch!"=="0" (
-    echo The search self-test failed: a search for a station in RadioTrail found nothing, or could not run.
+    echo The search self-test failed: a search for a station in RadioTrail found nothing, a filter lost the order, or the test could not run.
     echo Its report is logs\DbDo-search-%sStamp%.log, and the build log has the details.
     popd & popd & exit /b 1
   )

@@ -25,15 +25,15 @@ Hear=DbDo ready
 
 Say=Keywords looks from the station I am on, so Control plus Home first takes me to the top of the list.
 Key=Control+Home
-Hear=Row 1 of 18655
+Hear=1 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Control plus K, K for Keywords, searches every column for words: names, genres, notes, all of them.
 Key=Control+K
-Hear=Keywords dialog
-Hear=Keywords: edit
+Hear=Forward Keywords dialog
+Hear=Keywords, edit combo
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -41,21 +41,21 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=I type seahawks and press Enter. The cursor moves to the first station that mentions the team.
 Type=seahawks
 Key=Enter
-Hear=Radio Browser, 99.3 KDRM, Row 2527 of 18655
+Hear=99.3 KDRM, Washington, The United States Of America, 2000s, 90s, pop, hot ac, 2527 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=F3 goes to the next match, Shift plus F3 to the one before.
 Key=F3
-Hear=Radio Browser, CISL "Sportsnet 650" Richmond, BC
+Hear=CISL "Sportsnet 650" Richmond, BC, British Columbia, Canada
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Alt plus K reads every station Keywords finds, from the first, and leaves the cursor where it is. Control stops it. Keywords hides nothing; to see only the matches, filter.
 Key=Alt+K
-Hear=Radio Browser, 99.3 KDRM
+Hear=99.3 KDRM, Washington, The United States Of America
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -84,6 +84,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 [step]
 
 Say=Seven: stations in Washington, British Columbia and Idaho. Control plus F again; with a filter in force, buttons for it come first: New filter, And condition, Or condition, Edit filter, Invert filter and Clear filter. A for And condition keeps seahawks and adds a condition.
+Before=Control+F
 Key=A
 Hear=And Condition dialog
 Hear=Keywords match button
@@ -98,10 +99,9 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I move to the state box, type Washington, and press Enter.
-; Alt+S is the state box's letter if no box before it starts with S; the next walk's log confirms it.
-Before=Alt+S
-Type=Washington
+Say=The first box is name. Rather than Tab to the state box, I name the column where I am: state equals Washington, and Enter.
+; Filter Records tests the field a box names (27 November 2026). Alt+S is the slogan box's letter, not state's.
+Type=state=Washington
 Key=Enter
 Hear=5 records match.
 Note=Confirm the wording with a live run: buildTutorials -live.
@@ -130,23 +130,24 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Down Arrow to the second, KIRO in Tacoma.
+Say=Down Arrow to the second, KIRO on FM.
 Key=Down Arrow
-Hear=Radio Browser, KIRO -FM, Row 2 of 5
+Hear=KIRO -FM, Washington, The United States Of America, talk, 2 of 5
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Down Arrow again, to the third.
 Key=Down Arrow
-Hear=Radio Browser, KIRO 710 ESPN Seattle, Row 3 of 5
+Hear=KIRO 710 ESPN Seattle, Washington, The United States Of America, sports, news, 3 of 5
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=The sports station. Control plus P plays it.
+Say=The sports station. Control plus P opens it in the Homer Player, and Enter there plays it.
 Key=Control+P
-Hear=Homer Player, KIRO 710 ESPN Seattle
+Hear=KIRO 710 ESPN Seattle
+Hear=1 track from stations
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -161,14 +162,23 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Shift plus Down Arrow marks a station and moves to the next. For a run of records, F8 starts it where I am, and Shift plus F8 completes it where I stop. Control plus A marks every record in view.
 Key=Control+A
-Hear=Marked 5 records
+Hear=Mark All: 5 rows
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Now the payoff. With records marked, Control plus P plays all of them, one after another, as a playlist.
+Say=Now the payoff. With records marked, Control plus P asks which I mean: the marked records, or only the current one.
 Key=Control+P
-Hear=Homer Player, 5 tracks, 99.3 KDRM
+Hear=Play Media dialog
+Hear=Marked records (5) button
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Enter takes the marked ones, and the Homer Player opens with all of them, a playlist that plays one after another.
+Key=Enter
+Hear=99.3 KDRM
+Hear=5 tracks from stations
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

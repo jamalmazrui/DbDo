@@ -145,7 +145,7 @@ You know your screen reader's own keys already, and three of them are worth reme
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
+- ACB Media 1, The United States Of America, ACB Media, blindness, 2877 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -610,21 +610,21 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 10: Control+J
 
-A station I already know is quickest found by its name. Control plus J, Jump, asks which column and what to look for.
+A station I already know is quickest found by its name. Control plus J, Jump, looks down the column I am in, name, and asks what to look for.
 
 Screen reader:
 
-- Jump dialog
+- Jump to Match (column: name) dialog
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 11: Enter
 
-I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
+I type A C B and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
+- ACB Media 1, The United States Of America, ACB Media, blindness, 2877 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -666,7 +666,7 @@ Escape closes the player. Jump again for another: Control plus J, K E X P, and E
 
 Screen reader:
 
-- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9404 of 18655
+- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, 9404 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -753,7 +753,7 @@ Keywords looks from the station I am on, so Control plus Home first takes me to 
 
 Screen reader:
 
-- Row 1 of 18655
+- 1 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -763,8 +763,8 @@ Control plus K, K for Keywords, searches every column for words: names, genres, 
 
 Screen reader:
 
-- Keywords dialog
-- Keywords: edit
+- Forward Keywords dialog
+- Keywords, edit combo
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -774,7 +774,7 @@ I type seahawks and press Enter. The cursor moves to the first station that ment
 
 Screen reader:
 
-- Radio Browser, 99.3 KDRM, Row 2527 of 18655
+- 99.3 KDRM, Washington, The United States Of America, 2000s, 90s, pop, hot ac, 2527 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -784,7 +784,7 @@ F3 goes to the next match, Shift plus F3 to the one before.
 
 Screen reader:
 
-- Radio Browser, CISL "Sportsnet 650" Richmond, BC
+- CISL "Sportsnet 650" Richmond, BC, British Columbia, Canada
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -794,7 +794,7 @@ Alt plus K reads every station Keywords finds, from the first, and leaves the cu
 
 Screen reader:
 
-- Radio Browser, 99.3 KDRM
+- 99.3 KDRM, Washington, The United States Of America
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -853,7 +853,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 13: Enter
 
-I move to the state box, type Washington, and press Enter.
+The first box is name. Rather than Tab to the state box, I name the column where I am: state equals Washington, and Enter.
 
 Screen reader:
 
@@ -894,11 +894,11 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 17: Down Arrow
 
-Down Arrow to the second, KIRO in Tacoma.
+Down Arrow to the second, KIRO on FM.
 
 Screen reader:
 
-- Radio Browser, KIRO -FM, Row 2 of 5
+- KIRO -FM, Washington, The United States Of America, talk, 2 of 5
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -908,17 +908,18 @@ Down Arrow again, to the third.
 
 Screen reader:
 
-- Radio Browser, KIRO 710 ESPN Seattle, Row 3 of 5
+- KIRO 710 ESPN Seattle, Washington, The United States Of America, sports, news, 3 of 5
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 19: Control+P
 
-The sports station. Control plus P plays it.
+The sports station. Control plus P opens it in the Homer Player, and Enter there plays it.
 
 Screen reader:
 
-- Homer Player, KIRO 710 ESPN Seattle
+- KIRO 710 ESPN Seattle
+- 1 track from stations
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -938,21 +939,33 @@ Shift plus Down Arrow marks a station and moves to the next. For a run of record
 
 Screen reader:
 
-- Marked 5 records
+- Mark All: 5 rows
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 22: Control+P
 
-Now the payoff. With records marked, Control plus P plays all of them, one after another, as a playlist.
+Now the payoff. With records marked, Control plus P asks which I mean: the marked records, or only the current one.
 
 Screen reader:
 
-- Homer Player, 5 tracks, 99.3 KDRM
+- Play Media dialog
+- Marked records (5) button
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 23: Control+Shift+F
+### Step 23: Enter
+
+Enter takes the marked ones, and the Homer Player opens with all of them, a playlist that plays one after another.
+
+Screen reader:
+
+- 99.3 KDRM
+- 5 tracks from stations
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 24: Control+Shift+F
 
 Escape. Control plus Shift plus F clears the filter, and every station is back, the marks kept. Marks stay when DbDo closes, so a marked station is a favorite to come back to.
 
@@ -962,11 +975,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 24
+### Step 25
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 25
+### Step 26
 
 Search every column.
 
@@ -974,7 +987,7 @@ Screen reader:
 
 - Control plus K
 
-### Step 26
+### Step 27
 
 Show only the matches.
 
@@ -982,7 +995,7 @@ Screen reader:
 
 - Control plus F
 
-### Step 27
+### Step 28
 
 Say the filter.
 
@@ -990,7 +1003,7 @@ Screen reader:
 
 - Shift plus F
 
-### Step 28
+### Step 29
 
 Order by a column.
 
@@ -998,7 +1011,7 @@ Screen reader:
 
 - Alt plus O
 
-### Step 29
+### Step 30
 
 Mark a record.
 
@@ -1006,7 +1019,7 @@ Screen reader:
 
 - Semicolon
 
-### Step 30
+### Step 31
 
 Play the marked stations.
 
@@ -1329,7 +1342,7 @@ I choose BookTrail and press Enter. Each book is heard author first, then series
 
 Screen reader:
 
-- Austen, Jane, Pride and Prejudice, library, Row 1 of 6
+- Austen, Jane, Pride and Prejudice, library, 1 of 6
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1339,7 +1352,7 @@ Six sample books: audio from BARD, text from Bookshare, braille, an eBook, and a
 
 Screen reader:
 
-- Doyle, Arthur Conan, Sherlock Holmes, 1, A Study in Scarlet, BARD (NLS), Row 3 of 6
+- Doyle, Arthur Conan, Sherlock Holmes, 1, A Study in Scarlet, BARD (NLS), 3 of 6
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1370,7 +1383,7 @@ Down Arrow to Reading List, and Enter. Books in progress come first, then what I
 
 Screen reader:
 
-- Doyle, Arthur Conan, Sherlock Holmes, 3, The Adventures of Sherlock Holmes, Bookshare, Row 1 of 2
+- Doyle, Arthur Conan, Sherlock Holmes, 3, The Adventures of Sherlock Holmes, Bookshare, 1 of 2
 
 Confirm the wording with a live run: buildTutorials -live.
 

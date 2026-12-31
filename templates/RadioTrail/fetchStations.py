@@ -3043,14 +3043,19 @@ def syncTutorials(c, logLine, say):
     for sPath in lsWalks:
         sText = open(sPath, encoding="utf-8-sig", newline="").read()
         lsLines = sText.split("\n")
+        iLastRow = 0
         for i, sLine in enumerate(lsLines):
             if not sLine.startswith("Hear="): continue
             sNew = re.sub(r"\b\d+ stations from \d+ countries", "%d stations from %d countries" % (iTotal, iCountries), sLine)
             sNew = re.sub(r"\bFilter cleared\. %s records\." % sOld, "Filter cleared. %d records." % iTotal, sNew)
             for sName, iRow in dRows.items():
                 if ("Hear=" + sName + ",") in sNew or (", " + sName + ",") in sNew or (", " + sName + ", Row") in sNew:
-                    sNew = re.sub(r"\bRow \d+ of %s\b" % sOld, "Row %d of %d" % (iRow, iTotal), sNew)
-                    sNew = re.sub(r"(Records list view, %s, )\d+ of %s\b" % (re.escape(sName), sOld), r"\g<1>%d of %d" % (iRow, iTotal), sNew)
+                    # WITH OR WITHOUT THE WORD ROW (31 December 2026): the first live run showed that JAWS says a station's
+                    # fields and then "2527 of 18655", so the walks no longer say Row.
+                    sNew = re.sub(r"\b\d+ of %s\b" % sOld, "%d of %d" % (iRow, iTotal), sNew)
+                    iLastRow = iRow
+            # Inspect Record's title gives the row of the station last reached, not its name, so its row was never set.
+            if iLastRow: sNew = re.sub(r"\(record \d+ of %s\)" % sOld, "(record %d of %d)" % (iLastRow, iTotal), sNew)
             sNew = re.sub(r"\b(\d+) of %s\b" % sOld, r"\1 of %d" % iTotal, sNew)
             lsLines[i] = sNew
         sNewText = "\n".join(lsLines)

@@ -4331,6 +4331,16 @@ namespace DbDo
             if (string.IsNullOrEmpty(sWhereSql))
             { selectTable(sTable); return; }
 
+            // A FILTER KEEPS THE ORDER (31 December 2026, from the first live run of Tutorial 3). The filtered view opened
+            // with no ORDER BY and an empty sort, so seahawks brought its 7 stations in the order of their ids, KIRO -FM
+            // first, rather than by name. The empty order was then saved over the person's own, and Clear Filter, finding
+            // "the sort changed", loaded the whole table again rather than put back the one it had kept. The order in
+            // force now goes into the same query; a table not yet open takes its saved order, or prime's.
+            // ROLLBACK: set sSortKept to "" here.
+            bool bSameTable = oRecordset != null && sSourceSql == null && string.Equals(sCurrentTable, sTable, StringComparison.OrdinalIgnoreCase);
+            string sSortKept = "";
+            try { sSortKept = ((bSameTable ? sActiveSort : savedSortFor(sTable)) ?? "").Trim(); } catch { sSortKept = ""; }
+
             cacheCurrentTableSettings();
             // The first filter on this table keeps its unfiltered recordset for Clear Filter.
             if (string.IsNullOrEmpty(sSqlWhere) && sSourceSql == null && oRecordset != null
@@ -4357,6 +4367,32 @@ namespace DbDo
                 : AdoConstants.adLockOptimistic;
             string sSql = "SELECT * FROM " + quoteOpenTable(sTable)
                 + " WHERE " + sWhereSql;
+            // buildOrderByClause reads a link's look through the current table, so that is set first.
+            sCurrentTable = sTable;
+            bool bOrdered = false;
+            if (sSortKept.Length > 0)
+            {
+                try
+                {
+                    string sExtKept = "";
+                    try { sExtKept = System.IO.Path.GetExtension(sFilePath ?? "").TrimStart('.').ToLowerInvariant(); } catch { }
+                    string sOrderKept = buildOrderByClause(sSortKept, sExtKept);
+                    if (sOrderKept.Length > 0)
+                    {
+                        oRecordset.Open(sSql + " ORDER BY " + sOrderKept, oConn,
+                            AdoConstants.adOpenStatic, iLock, AdoConstants.adCmdText);
+                        bOrdered = true;
+                    }
+                }
+                catch (Exception exOrdered)
+                {
+                    try { DbDoLog.write("Filter: the ordered query failed, so the view opens unordered: " + exOrdered.Message); } catch { }
+                    releaseCom(oRecordset);
+                    oRecordset = createComObject("ADODB.Recordset");
+                    oRecordset.CursorLocation = AdoConstants.adUseClient;
+                }
+            }
+            if (!bOrdered)
             try
             {
                 oRecordset.Open(sSql, oConn,
@@ -4373,7 +4409,8 @@ namespace DbDo
             sSourceSql = null;
             sSqlWhere = sWhereSql; sSqlWhereSpoken = "";
             bCurrentIsView = bIsView;
-            sActiveSort = "";   // fresh open starts unsorted; cached sort re-applied via applyTableSettings
+            sActiveSort = bOrdered ? sSortKept : "";
+            try { DbDoLog.write("Filter: order " + (bOrdered ? "kept, " + sSortKept : "none")); } catch { }
             // A view is read-only by nature (SQLite/ADO cannot
             // update it); mark it innate so edits are blocked and
             // Alt+Z cannot unlock it. A real table clears the flag.
@@ -30050,15 +30087,18 @@ namespace DbDo
             {
                 // The box opens on this session's keywords, to confirm or revise, or on the current cell's value
                 // when there are none (3 December 2026); earlier keywords are a Down Arrow away.
+                // NAMED FOR ITS COMMAND (31 December 2026): the box was still titled Find, with its edit named Text, after
+                // the command became Keywords, so a reader said "Find, Text" where every guide says Keywords.
                 SearchDialogResult res = runSearchDialog(
-                    "Find",
-                    "Substring (case-insensitive) across all fields:",
+                    bForward ? "Forward Keywords" : "Reverse Keywords",
+                    "in any field, in capitals or not:",
                     !string.IsNullOrEmpty(sLastFindSubstring) ? sLastFindSubstring : cellSearchText(),
                     false,
                     SearchHistory.SectionFind,
-                    null, // no column picker for Find
+                    null, // no column picker for Keywords
                     null,
-                    false);
+                    false,
+                    "Keywords");
                 if (res == null) return;
                 sLastFindSubstring = res.sText;
                 bLastFindCaseSensitive = false;
@@ -30085,7 +30125,7 @@ namespace DbDo
             }
             catch (Exception ex)
             {
-                ErrorDialog.show(this, "Find", ex.Message);
+                ErrorDialog.show(this, "Keywords", ex.Message);
             }
         }
 
@@ -30151,7 +30191,8 @@ namespace DbDo
                     SearchHistory.SectionRegex,
                     null, // no column picker for Find-Regex
                     null,
-                    true);
+                    true,
+                    "Pattern");
                 if (res == null) return;
                 // Pre-compile to validate; bad regex surfaces here
                 // rather than crashing inside the walk.
@@ -30276,7 +30317,8 @@ namespace DbDo
             string sHistorySection,
             List<string> lCols,
             string sInitialCol,
-            bool   bAllowCase)
+            bool   bAllowCase,
+            string sFieldName = "Text")
         {
             // The dialog is a standalone Form rather than an
             // LbcDialog because we need event wiring on the Recent
@@ -30336,7 +30378,7 @@ namespace DbDo
                 // SearchHistory for this section; selecting an entry also
                 // restores the case-sensitive flag it was used with.
                 Label lblText = new Label();
-                lblText.Text = "&Text (type, or Down arrow for up to 10 recent): " + sTextLabel;
+                lblText.Text = "&" + sFieldName + " (type, or Down arrow for up to 10 recent): " + sTextLabel;
                 lblText.Location = new Point(12, iY);
                 lblText.Size = new Size(iControlWidth, iLabelHeight * 2);
                 dlg.Controls.Add(lblText);
@@ -30347,7 +30389,7 @@ namespace DbDo
                 cbText.DropDownStyle = ComboBoxStyle.DropDown; // editable
                 cbText.Location = new Point(12, iY);
                 cbText.Size = new Size(iControlWidth, iLineHeight);
-                cbText.AccessibleName = "Text";
+                cbText.AccessibleName = sFieldName;
                 int iHistMax = Math.Min(10, lHistory.Count);
                 for (int iH = 0; iH < iHistMax; iH++)
                     cbText.Items.Add(lHistory[iH].sTerm ?? "");
@@ -46499,6 +46541,22 @@ namespace DbDo
                         if (!bGood) iResult = 1;
                         lsOut.Add((bGood ? "PASS " : "FAIL ") + sTerm + ": Any Field " + iAny + (iAny == 1 ? " record" : " records") + "; Keywords "
                             + (iPos > 0 ? "found at record " + iPos : "not found") + (iUnread > 0 ? "; " + iUnread + " records unread, " + sError : ""));
+                        // A FILTER KEEPS THE ORDER, PROVED IN EVERY BUILD (31 December 2026): the first record of the
+                        // filtered view is the one Keywords reaches first, and clearing the filter gives the table back.
+                        string sSortWas = oDb.sort ?? "";
+                        if (!bGood || sSortWas.Length == 0 || !oDb.hasField("prime")) { lsOut.Add("INFO " + sTerm + ": the filter's order was not tested"); continue; }
+                        int iAll = oDb.recordCount;
+                        oDb.absolutePosition = iPos;
+                        string sFirstByOrder = oDb.getFieldValue("prime") ?? "";
+                        oDb.selectTableFiltered(sTable, sWhere, sTerm);
+                        oDb.absolutePosition = 1;
+                        string sFirstInView = oDb.getFieldValue("prime") ?? "";
+                        string sSortNow = oDb.sort ?? "";
+                        oDb.clearAllFilters();
+                        bool bOrder = sFirstInView == sFirstByOrder && sSortNow == sSortWas && oDb.recordCount == iAll;
+                        if (!bOrder) iResult = 1;
+                        lsOut.Add((bOrder ? "PASS " : "FAIL ") + sTerm + ": filtered, order " + (sSortNow.Length > 0 ? sSortNow : "none") + " (was " + sSortWas + "); first record "
+                            + sFirstInView.Replace('\u001f', '|') + (sFirstInView == sFirstByOrder ? "" : " rather than " + sFirstByOrder.Replace('\u001f', '|')) + "; cleared to " + oDb.recordCount + " of " + iAll);
                     }
                 }
             }

@@ -30,7 +30,10 @@ sVersion = "2026-12-21 version 3: Seniors Division, tenBroek Symposium and Dare 
 # request for a recording's first bytes without its size, so ffprobe said N/A, which was read as a number and logged as an
 # error, and the estimate had no size to work from. Now N/A is an unknown length, and the size is asked for by itself. When
 # only this version changes, the recordings with no length are measured again and nothing is gathered again.
-sMeasureVersion = "2026-12-30 version 1: size asked for by itself when the first bytes come without it"
+sMeasureVersion = "2026-12-31 version 2: a size no one states is counted by reading the file"
+iCountCap = 200 * 1024 * 1024  # a recording larger than this is not counted
+nCountEach, nCountRun = 180.0, 600.0  # seconds spent counting one recording, and all of a run
+nCountSpent = 0.0
 sUserAgent = "DbDo-gatherNfbEvents/1 (+https://github.com/JamalMazrui/DbDo)"
 nPauseSeconds = 2.0
 iTimeoutSeconds = 30
@@ -123,7 +126,30 @@ def sizeOf(sUrl):
                 if iSize: return iSize
         except Exception as oError:
             log("SIZE %s %s -> error %s" % (sMethod, sUrl, oError))
-    return 0
+    return countBytes(sUrl)
+
+
+def countBytes(sUrl):
+    """The size of a file its server will not state: read to its end and counted, nothing kept; 0 if it was not reached."""
+    # THE SITE GIVES NO SIZE EVEN WHEN ASKED (31 December 2026): nfb.org answered both ways of asking about 32 older
+    # recordings with 200 and no length, so the version before this one measured none of them. Reading one is the only
+    # way left; the limits above keep a slow server from holding a build, and the next run goes on where this one stopped.
+    global nCountSpent
+    if nCountSpent >= nCountRun:
+        log("COUNT %s: not begun, this run's %d seconds are spent" % (sUrl, nCountRun)); return 0
+    nStarted, iBytes, bEnd = time.time(), 0, False
+    try:
+        with urllib.request.urlopen(urllib.request.Request(sUrl, headers={"User-Agent": sUserAgent}), timeout=iTimeoutSeconds) as oResponse:
+            while iBytes <= iCountCap and time.time() - nStarted < nCountEach:
+                binPart = oResponse.read(262144)
+                if not binPart: bEnd = True; break
+                iBytes += len(binPart)
+    except Exception as oError:
+        log("COUNT %s -> error %s" % (sUrl, oError))
+    nTook = time.time() - nStarted
+    nCountSpent += nTook
+    log("COUNT %s -> %d bytes, %s, %.1f seconds" % (sUrl, iBytes, "whole" if bEnd else "not finished", nTook))
+    return iBytes if bEnd else 0
 
 
 def plainText(sMarkup):
@@ -326,11 +352,14 @@ def measureAgain(dRecord):
     """Measures only the recordings that play but have no length, in a gathering an earlier measuring version made."""
     lCandidates = dRecord.get("candidates", [])
     lUnknown = [d for d in lCandidates if d.get("check", "").startswith("audio") and not d.get("minutes")]
+    global sMeasureVersion
     say("NFB event recordings: measuring %d whose length is unknown; nothing is gathered again." % len(lUnknown))
     sFfprobe = findFfprobe() if lUnknown else ""
     for iNumber, d in enumerate(lUnknown, 1):
-        if iNumber % 20 == 0: say("  measuring: %d of %d ..." % (iNumber, len(lUnknown)))
+        if iNumber % 5 == 0: say("  measuring: %d of %d ..." % (iNumber, len(lUnknown)))
         measure(d, sFfprobe)
+    # OUT OF TIME, NOT DONE: the record then carries another version, so the next run measures the rest.
+    if nCountSpent >= nCountRun: sMeasureVersion += ", unfinished"
     saveCandidates(lCandidates, dRecord.get("gathered", ""))
     writeNotes(lCandidates, dRecord.get("gathered", ""))
     iLeft = sum(1 for d in lUnknown if not d.get("minutes"))

@@ -5,6 +5,15 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 31 December 2026, afternoon -- a filter keeps your order
+
+- **Filtered records stay in order.** Filter Records used to show its matches in the order they were added to the table, and to forget the order you had chosen with Alt+O. Now the matches keep the order in force. Every build tests this on RadioTrail.
+- **Clear Filter should be faster on a large table.** DbDo keeps the full table while a filter is on, but the lost order made it load the table again. Now it can use the one it kept.
+- **The Keywords box says its name.** Control+K opened a box titled Find, with an edit box named Text. It is now titled Forward Keywords, or Reverse Keywords with Shift, and its edit box is named Keywords. In Find with Regex, the edit box is named Pattern.
+- **Tutorial 3 presses every key it names.** Its first live recording missed a Control+F, so the second half acted on the wrong window. The tutorial also shows how to filter by a column from any box, by typing state=Washington, and explains the choice Play Media offers when records are marked.
+- **Tutorials say what a screen reader says.** Tutorials 0, 2, 3 and 5 no longer put the word Row before a position, since JAWS does not say it.
+- **Lengths for older NFB recordings.** The site does not state the size of 32 recordings, even when asked. The gathering now reads each one to count its size, for at most ten minutes in a run, and keeps nothing it reads.
+
 ## 31 December 2026 -- BlindCreations grows to 251 apps
 
 - **Twenty-eight apps join.** Among them are AccessiMind OS, Backtalk, Google Workspace for JAWS, Gram Access, PetalFeed, PureLink, The Chat Place and Voice-O-Matic.
