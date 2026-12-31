@@ -91,7 +91,7 @@ Radio comes first: RadioTrail, internet radio stations in English from around th
 
 Screen reader:
 
-- 18660 stations from 174 countries.
+- 18655 stations from 174 countries.
 
 ### Step 7
 
@@ -145,7 +145,7 @@ You know your screen reader's own keys already, and three of them are worth reme
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18660
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -155,7 +155,7 @@ Insert plus Tab says what has the focus: its name, its role, and its value or st
 
 Screen reader:
 
-- Records list view, ACB Media 1, 2877 of 18660
+- Records list view, ACB Media 1, 2877 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -604,7 +604,7 @@ The first time, DbDo opens RadioTrail: internet radio stations in English, one t
 
 Screen reader:
 
-- 1 of 18660|0 percent
+- 1 of 18655|0 percent
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -624,7 +624,7 @@ I leave the column as name, type A C B, and press Enter. The ten streams of the 
 
 Screen reader:
 
-- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18660
+- ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -634,7 +634,7 @@ Control plus I, Inspect Record, shows the record in a form, read only. Tab moves
 
 Screen reader:
 
-- Inspect Record (record 2877 of 18660) dialog
+- Inspect Record (record 2877 of 18655) dialog
 - name, read only, ACB Media 1
 
 Confirm the wording with a live run: buildTutorials -live.
@@ -666,7 +666,7 @@ Escape closes the player. Jump again for another: Control plus J, K E X P, and E
 
 Screen reader:
 
-- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9406 of 18660
+- KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9404 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -753,7 +753,7 @@ Keywords looks from the station I am on, so Control plus Home first takes me to 
 
 Screen reader:
 
-- Row 1 of 18660
+- Row 1 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -774,7 +774,7 @@ I type seahawks and press Enter. The cursor moves to the first station that ment
 
 Screen reader:
 
-- Radio Browser, 99.3 KDRM, Row 2527 of 18660
+- Radio Browser, 99.3 KDRM, Row 2527 of 18655
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -958,7 +958,7 @@ Escape. Control plus Shift plus F clears the filter, and every station is back, 
 
 Screen reader:
 
-- Filter cleared. 18660 records.
+- Filter cleared. 18655 records.
 
 Confirm the wording with a live run: buildTutorials -live.
 

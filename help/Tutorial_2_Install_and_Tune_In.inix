@@ -66,7 +66,7 @@ Hear=DbDo ready
 
 Say=The first time, DbDo opens RadioTrail: internet radio stations in English, one to a row, in order by name. Alt plus Delete, Say Position, says where I am and how many.
 Key=Alt+Delete
-Hear=1 of 18660|0 percent
+Hear=1 of 18655|0 percent
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -81,14 +81,14 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=I leave the column as name, type A C B, and press Enter. The ten streams of the American Council of the Blind come together, and the NFB Radio Network is a jump away.
 Type=ACB
 Key=Enter
-Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18660
+Hear=ACB Media 1, The United States Of America, ACB Media, blindness, Row 2877 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
 Say=Control plus I, Inspect Record, shows the record in a form, read only. Tab moves from field to field, and Escape closes it.
 Key=Control+I
-Hear=Inspect Record (record 2877 of 18660) dialog
+Hear=Inspect Record (record 2877 of 18655) dialog
 Hear=name, read only, ACB Media 1
 Note=Confirm the wording with a live run: buildTutorials -live.
 
@@ -112,7 +112,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 Say=Escape closes the player. Jump again for another: Control plus J, K E X P, and Enter. Jump looks forward from where I am.
 Key=Enter
-Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9406 of 18660
+Hear=KEXP, The United States Of America, afrobeats, alternative, alternative rock, ambient, dj mixes, dj remix, djs, electronic, folk, highlife, hip hop, indie, indie rock, jazz, live sessions, local music, mrcrosby, music, punk, rock, talk, various, Row 9404 of 18655
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]

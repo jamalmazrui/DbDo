@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 30 December 2026 -- the library's counts brought up to date
+
+- **Counts that had fallen behind.** Blind Skills has over 100 lessons and Tech Training over 1,200 presentations, and the library has 35 knowledgebases. The library's list, the guide and the announcement now say so.
+
 ## 21 December 2026, night -- recordings of NFB programs gathered for judging
 
 - **A new build step, gatherNfbEvents.** It reads the recording archives of the NFB Seniors Division (its Senior Conversations and Virtual Senior Retreats), the Jacobus tenBroek Disability Law Symposium, and the Dare to Be Remarkable conference. The Access On webinars are left out, since Tech Training already holds them. It checks that each recording plays with no sign-in, measures its length, and lists every candidate in notes\NfbEvents-candidates.md.
