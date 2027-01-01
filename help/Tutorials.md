@@ -1309,7 +1309,7 @@ Screen reader:
 
 ## 5 - Catalog Your Books
 
-BookTrail, a catalog of books in every form: the next book to read, a count of how books came, a reading log written as a document, and how bookFido fills it from your own libraries.
+BookTrail, a catalog of books in every form: the next book to read, a count by status, a reading log written as a document, and how bookFido fills it from your own libraries.
 
 **Before you start:** DbDo is open.
 
@@ -1338,11 +1338,11 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 4: Enter
 
-I choose BookTrail and press Enter. Each book is heard author first, then series, volume and title, the order it is sorted in, so a series reads in order.
+I choose BookTrail and press Enter. Each book is heard as author, title and status. The order is author, series and volume, so a series reads in order.
 
 Screen reader:
 
-- Austen, Jane, Pride and Prejudice, library, 1 of 6
+- Austen, Jane, Pride and Prejudice, read, 1 of 6
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1352,7 +1352,7 @@ Six sample books: audio from BARD, text from Bookshare, braille, an eBook, and a
 
 Screen reader:
 
-- Doyle, Arthur Conan, Sherlock Holmes, 1, A Study in Scarlet, BARD (NLS), 3 of 6
+- Doyle, Arthur Conan, A Study in Scarlet, read, 3 of 6
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1363,7 +1363,7 @@ Control plus I, Inspect Record, shows every field that has a value in a form, re
 Screen reader:
 
 - Inspect Record (record 3 of 6) dialog
-- title, read only, A Study in Scarlet
+- title, read only edit, A Study in Scarlet
 
 Confirm the wording with a live run: buildTutorials -live.
 
@@ -1373,21 +1373,31 @@ Status, format, series, and when it was read. Escape. What to read next is a sav
 
 Screen reader:
 
-- Invoke Script dialog, Reading-By-Year, 1 of 2
+- Graphics-Status-Bar-Chart.js, 1 of 5
 
 Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 8: Enter
 
-Down Arrow to Reading List, and Enter. Books in progress come first, then what I want to read, each series in order.
+I choose Reading List, and Enter. It says what it did: books in progress first, then what I want to read, each series in order.
 
 Screen reader:
 
-- Doyle, Arthur Conan, Sherlock Holmes, 3, The Adventures of Sherlock Holmes, Bookshare, 1 of 2
+- Invoke Script: Reading-List dialog
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 9: Shift+F
+### Step 9: Enter
+
+Enter closes the message, and the list is ready.
+
+Screen reader:
+
+- Doyle, Arthur Conan, The Adventures of Sherlock Holmes, reading, 1 of 2
+
+Confirm the wording with a live run: buildTutorials -live.
+
+### Step 10: Shift+F
 
 The third Holmes book, in text from Bookshare, then Frankenstein in braille. Shift plus F, Say Filter, confirms the filter the script made.
 
@@ -1397,23 +1407,23 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 10: Alt+Shift+S
+### Step 11: Alt+Shift+S
 
-Control plus Shift plus F clears it. Now counts. I move to the format column, and Alt plus Shift plus S, Generate Statistics, asks what to report on.
+Control plus Shift plus F clears it. Now counts. Right Arrow twice moves to the status column, and Alt plus Shift plus S, Generate Statistics, asks what to report on.
 
 Screen reader:
 
 - Generate Statistics
 
-### Step 11: UpArrow
+### Step 12: UpArrow
 
-Which columns starts on the shown ones. Up Arrow chooses the current column, format.
+Which columns starts on the shown ones. Up Arrow chooses the current column, status.
 
 Screen reader:
 
-- Current column, format
+- Current column, status
 
-### Step 12: Alt+K
+### Step 13: Alt+K
 
 Alt plus K, the kind.
 
@@ -1421,7 +1431,7 @@ Screen reader:
 
 - Kind
 
-### Step 13: F
+### Step 14: F
 
 F for Frequency.
 
@@ -1429,20 +1439,18 @@ Screen reader:
 
 - Frequency
 
-### Step 14: Control+Enter
+### Step 15: Control+Enter
 
-Control plus Enter counts each format.
+Control plus Enter counts each status.
 
 Screen reader:
 
-- Frequency: format
-- audio (BARD), 2
-- audio (commercial), 1
-- braille, 1
+- Frequency: status
+- the most common is read, 4 records
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 15: Alt+Shift+R
+### Step 16: Alt+Shift+R
 
 The count of each value; for a number column, the sum, average, least and most too. Escape. Alt plus Shift plus R, Run Report, writes a saved report as a document.
 
@@ -1452,7 +1460,7 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 16: Enter
+### Step 17: Enter
 
 Enter. The reading log, every book finished, newest first, opens to keep or share.
 
@@ -1462,11 +1470,11 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 17
+### Step 18
 
 A planned misstep: expecting the report to follow a filter. A report reads the table its definition names, not the records in view. To share only some, filter them and use Export Data, Control plus Shift plus X.
 
-### Step 18: Control+Shift+X
+### Step 19: Control+Shift+X
 
 Control plus Shift plus X writes the records in view as a spreadsheet, CSV, JSON or another format.
 
@@ -1476,27 +1484,27 @@ Screen reader:
 
 Confirm the wording with a live run: buildTutorials -live.
 
-### Step 19
+### Step 20
 
 Escape, for now. Typing a whole library in is not the plan. bookFido, a companion Homer program, catalogs the books in your libraries into BookTrail, and once your own books are in, these six samples are removed.
 
-### Step 20
-
-Each book you add takes the same fields, so a reading log, a count by format, or the next in a series comes from the same few keys.
-
 ### Step 21
+
+Each book you add takes the same fields, so a reading log, a count by status, or the next in a series comes from the same few keys.
+
+### Step 22
 
 What this walk taught. I name the command; the reader gives the key.
 
-### Step 22
+### Step 23
 
 Show a record whole.
 
 Screen reader:
 
-- Alt plus I
+- Control plus I
 
-### Step 23
+### Step 24
 
 Run a saved script.
 
@@ -1504,7 +1512,7 @@ Screen reader:
 
 - Alt plus V
 
-### Step 24
+### Step 25
 
 Report on the grid.
 
@@ -1512,7 +1520,7 @@ Screen reader:
 
 - Alt plus Shift plus S
 
-### Step 25
+### Step 26
 
 Run a report.
 
@@ -1520,7 +1528,7 @@ Screen reader:
 
 - Alt plus Shift plus R
 
-### Step 26
+### Step 27
 
 Export the records in view.
 

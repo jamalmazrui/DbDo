@@ -1,8 +1,8 @@
-﻿; Tutorial_5_Catalog_Your_Books.inix -- BookTrail: what to read next, counts by format, a reading log, and the catalog filled for you.
+﻿; Tutorial_5_Catalog_Your_Books.inix -- BookTrail: what to read next, a count by status, a reading log, and the catalog filled for you.
 
 [about]
 Title=5 - Catalog Your Books
-Intro=BookTrail, a catalog of books in every form: the next book to read, a count of how books came, a reading log written as a document, and how bookFido fills it from your own libraries.
+Intro=BookTrail, a catalog of books in every form: the next book to read, a count by status, a reading log written as a document, and how bookFido fills it from your own libraries.
 Setup=DbDo is open.
 Homework=Add a book you are reading now, with its format and status.
 
@@ -28,10 +28,10 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=I choose BookTrail and press Enter. Each book is heard author first, then series, volume and title, the order it is sorted in, so a series reads in order.
+Say=I choose BookTrail and press Enter. Each book is heard as author, title and status. The order is author, series and volume, so a series reads in order.
 Type=BookTrail
 Key=Enter
-Hear=Austen, Jane, Pride and Prejudice, library, 1 of 6
+Hear=Austen, Jane, Pride and Prejudice, read, 1 of 6
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -39,7 +39,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=Six sample books: audio from BARD, text from Bookshare, braille, an eBook, and a commercial audiobook. Down Arrow twice.
 Before=Down Arrow
 Key=Down Arrow
-Hear=Doyle, Arthur Conan, Sherlock Holmes, 1, A Study in Scarlet, BARD (NLS), 3 of 6
+Hear=Doyle, Arthur Conan, A Study in Scarlet, read, 3 of 6
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -47,7 +47,7 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=Control plus I, Inspect Record, shows every field that has a value in a form, read only; empty ones are left out, and Tab moves from one to the next.
 Key=Control+I
 Hear=Inspect Record (record 3 of 6) dialog
-Hear=title, read only, A Study in Scarlet
+Hear=title, read only edit, A Study in Scarlet
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -55,15 +55,22 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 Say=Status, format, series, and when it was read. Escape. What to read next is a saved script. Alt plus V, Invoke Script, lists the scripts beside this database.
 Before=Escape
 Key=Alt+V
-Hear=Invoke Script dialog, Reading-By-Year, 1 of 2
+Hear=Graphics-Status-Bar-Chart.js, 1 of 5
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Down Arrow to Reading List, and Enter. Books in progress come first, then what I want to read, each series in order.
-Before=Down Arrow
+Say=I choose Reading List, and Enter. It says what it did: books in progress first, then what I want to read, each series in order.
+Type=Reading-List
 Key=Enter
-Hear=Doyle, Arthur Conan, Sherlock Holmes, 3, The Adventures of Sherlock Holmes, Bookshare, 1 of 2
+Hear=Invoke Script: Reading-List dialog
+Note=Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Enter closes the message, and the list is ready.
+Key=Enter
+Hear=Doyle, Arthur Conan, The Adventures of Sherlock Holmes, reading, 1 of 2
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -75,15 +82,15 @@ Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
 
-Say=Control plus Shift plus F clears it. Now counts. I move to the format column, and Alt plus Shift plus S, Generate Statistics, asks what to report on.
-Before=Control+Shift+F
+Say=Control plus Shift plus F clears it. Now counts. Right Arrow twice moves to the status column, and Alt plus Shift plus S, Generate Statistics, asks what to report on.
+Before=Control+Shift+F, Right Arrow, Right Arrow
 Key=Alt+Shift+S
 Hear=Generate Statistics
 
 [step]
-Say=Which columns starts on the shown ones. Up Arrow chooses the current column, format.
+Say=Which columns starts on the shown ones. Up Arrow chooses the current column, status.
 Key=UpArrow
-Hear=Current column, format
+Hear=Current column, status
 
 [step]
 Say=Alt plus K, the kind.
@@ -96,12 +103,10 @@ Key=F
 Hear=Frequency
 
 [step]
-Say=Control plus Enter counts each format.
+Say=Control plus Enter counts each status.
 Key=Control+Enter
-Hear=Frequency: format
-Hear=audio (BARD), 2
-Hear=audio (commercial), 1
-Hear=braille, 1
+Hear=Frequency: status
+Hear=the most common is read, 4 records
 Note=Confirm the wording with a live run: buildTutorials -live.
 
 [step]
@@ -141,7 +146,7 @@ Hear=
 
 [step]
 
-Say=Each book you add takes the same fields, so a reading log, a count by format, or the next in a series comes from the same few keys.
+Say=Each book you add takes the same fields, so a reading log, a count by status, or the next in a series comes from the same few keys.
 Key=
 Hear=
 
@@ -155,7 +160,7 @@ Hear=
 
 Say=Show a record whole.
 Key=
-Hear=Alt plus I
+Hear=Control plus I
 
 [step]
 

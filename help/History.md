@@ -5,6 +5,10 @@ This file is the chronological record of DbDo releases. The most recent release 
 Press **Control+Shift+F1** inside DbDo to open this file in your browser, or type `history` at the dot prompt.
 
 
+## 31 December 2026, evening -- Tutorial 5 matches BookTrail
+
+- **Tutorial 5 follows BookTrail as it is now.** Its first live recording chose the wrong script and lost step from there. It now chooses Reading List by name, closes the message the script shows, moves to the status column before counting, and names the key for Inspect Record correctly, Control+I.
+
 ## 31 December 2026, afternoon -- a filter keeps your order
 
 - **Filtered records stay in order.** Filter Records used to show its matches in the order they were added to the table, and to forget the order you had chosen with Alt+O. Now the matches keep the order in force. Every build tests this on RadioTrail.
